@@ -83,8 +83,8 @@ on its own, and your brain never sees.
   dead microphone can send digital silence while the browser reports it as
   working.
 - **`caller-video`:** whether Voqalize receives a picture from the camera. A
-  closed privacy shutter, or a camera another app holds, sends black frames
-  while the browser reports a working camera.
+  closed privacy shutter, a covered lens or a virtual camera whose app is not
+  running sends black frames while the browser reports a working camera.
 
 They travel on the data channel under a label of their own, `voqalize`, not
 `rtvi-ai`, so they are not RTVI messages and are not in the whitelist below.
