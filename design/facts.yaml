@@ -804,18 +804,35 @@ facts:
       - '\b100\+? languages'
 
   speech.tts.clip_languages:
-    value: 11
-    source: https://speech.prod.voqalize.com/voices.json — the omnivoice voices' `languages`
-    verified: 2026-11-11
+    value: 30
+    source: https://speech.prod.voqalize.com/voices.json — the omnivoice voices' `languages` (and `locales`)
+    verified: 2026-11-29
     reproduce: >-
       python3 -c "import json,urllib.request;
       d=json.load(urllib.request.urlopen('https://speech.prod.voqalize.com/voices.json'));
-      print({v['id']: len(v['languages']) for v in d['voices'] if v['engine']=='omnivoice'})"
+      o=[v for v in d['voices'] if v['engine']=='omnivoice'];
+      print(len({l.split('-')[0] for v in o for l in v['languages']}),
+      len({x['locale'] for v in o for x in v.get('locales') or []}))"
     note: >-
+      **Counted from speech #268's roster (`tts-rs/data/omnivoice-prompts/voices.json`)
+      on 2026-11-29; true on prod only once #268 is released there.** Before it,
+      prod's voices spoke 13: bn, en, es, gu, hi, kn, ml, mr, or, pa, pt, ta, te.
+
+      **Every language a voice speaks is now a locale** (`ll-RR` or `ll-NNN`,
+      voice-casting LOCALES-DESIGN, 2026-11-28), and each locale is its own
+      language: es-ES, es-419 and es-MX are three. #268 serves 30 languages in
+      42 locales: the Indian languages bn, gu, hi, kn, ml, mr, or, pa, ta, te
+      (each `-IN`); the European bg, cs, da, de, el, es, fi, fr, hr, hu, it, nl,
+      pl, pt, ro, ru, sk, sv, uk; and English in ten locales, en-US, en-GB and
+      en-IN plus seven accented ones (en-DE, en-ES, en-FR, en-IT, en-MX, en-PL,
+      en-RO). Spanish is es-ES, es-419 and es-MX; Portuguese pt-PT and pt-BR.
+      `value` counts languages (primary subtags), not locales. `/voices.json`
+      keeps each voice's bare `languages` for a release, beside `locales` and
+      `default_locale`; the reproduce line prints both counts.
+
       **The number that makes "23 languages" a half-truth, and it has no
-      derivable source in this repo.** `vql-stt` *hears* 23; the omnivoice
-      personas have recorded reference clips for 11 — bn, en, gu, hi, kn, ml,
-      mr, or, pa, ta, te (Odia since 2026-11-11). A tts.language a voice does not speak is refused at mint
+      derivable source in this repo.** `vql-stt` *hears* 47; the omnivoice
+      voices speak 30, and not every voice speaks every one. A tts.language a voice does not speak is refused at mint
       with the field named, so an Assamese call is written `stt.language=AS,
       tts.language=HI` on purpose. A surface that says "23 languages" without
       saying which half is which is one clip away from the production bug this

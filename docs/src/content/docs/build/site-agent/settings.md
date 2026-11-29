@@ -60,8 +60,10 @@ set from `avatar.character`, whatever the patch says. With the avatar off the
 site keeps the voice it had. A character none of whose voices speaks every
 site language is refused.
 
-Javier is the character who speaks Spanish and Brazilian Portuguese, each
-beside English, so a site with either language starts with him.
+Every language a character speaks is a locale: Spanish is `es-ES`, `es-419`
+or `es-MX`, Portuguese `pt-PT` or `pt-BR`, and each is its own language.
+Several characters speak Spanish and Portuguese, each in its own locales;
+`GET /api/v1/catalog.get` lists every character's locales.
 
 ### What the assistant may do: `assist`
 
