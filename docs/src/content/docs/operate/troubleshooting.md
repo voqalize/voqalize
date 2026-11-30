@@ -46,7 +46,7 @@ Find the symptom, check the cause, apply the fix. If no row fits,
 | The brain's reply was never heard and the screen did not move | The user talked over the turn before your code reached `dispatch`, so the turn was cancelled (`never_spoken` units in the call record). An action already dispatched still arrives. | Expected barge-in behaviour. Dispatch next to the sentence it belongs with. See [Reading a call back](/operate/reading-a-call/#what-the-record-contains). |
 | An action never reaches the page's handler | The action class was renamed, so the page listens for the old name. | Rename both sides together. See [Actions](/build/brain/actions/#the-class-name-is-the-wire-name). |
 | Actions go missing under load, with an `overload` error | Your SDK shed frames from a full queue. | See [`overload`](/reference/errors/#overload). |
-| Speech and screen disagree on a Stage site | A cue was dropped or a move failed. | Run the `stage-debug` skill. See [Stage](/build/stage/). |
+| Speech and screen disagree on a Stage page | A cue was dropped or a move failed. | Run the `stage-debug` skill. See [Stage](/build/stage/). |
 
 ## Still stuck: read the session back
 

@@ -79,6 +79,23 @@ terms:
     word: organization
     retired: [tenant, workspace]
 
+  # Agents for customers (2026-11-30): a customer sees agents only, of two
+  # types. The backend still calls the website half a site; the public surface
+  # does not, except in names that shipped (`site.js`, the `site_*` error
+  # codes, the `assist.site_tools` switch). "Website" is the reader's word for
+  # their own pages, and stays.
+  - concept: An agent Voqalize builds from a customer's website and runs
+    word: managed agent
+    retired: [Site Agent, site]
+
+  - concept: An agent running a brain the customer writes and hosts
+    word: custom agent
+    retired: []
+
+  - concept: An action a managed agent may run on the website's pages, proven by a study
+    word: website tool
+    retired: [site tool]
+
   - concept: The person on the call
     word: user
     retired: [caller]

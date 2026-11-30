@@ -1,16 +1,16 @@
 ---
-title: Site Agent self studies
-description: Running a Site Agent study with your own coding agent over MCP. What the machine needs, the run step by step, the upload and its limits, what the checks refuse, and the states a self study passes through.
+title: Managed agent self studies
+description: Running a managed agent's study with your own coding agent over MCP. What the machine needs, the run step by step, the upload and its limits, what the checks refuse, and the states a self study passes through.
 ---
 
 So far Voqalize has run every study on its servers
-([Refreshes and review](/build/site-agent/refresh/)), and you have edited the
-knowledge by hand ([Edit the knowledge](/build/site-agent/knowledge/)). A
+([Refreshes and review](/build/managed-agents/refresh/)), and you have edited the
+knowledge by hand ([Edit the knowledge](/build/managed-agents/knowledge/)). A
 **self study** is the third way to write a version: your own coding agent runs
 the study on your machine, with your own model account, using Voqalize's study
 kit. Voqalize checks the result and stores it as a `self_study` version that
 waits for review like any other. A self study is never published on its own,
-and it does not count towards a site's monthly allowance of studies Voqalize
+and it does not count towards an agent's monthly allowance of studies Voqalize
 runs.
 
 ```text
@@ -20,7 +20,7 @@ runs.
   run the kit's explorer, then finalize.py
   upload.py ──────────── bundle.tar.gz ────────────▶ stored, not yet checked
   submit_self_study ───────────────────────────────▶ collecting: checks every quote,
-                                                       page and site tool
+                                                       page and website tool
   get_self_study ◀──────────────────────────────────  stored: a new version, waiting
                                                     or refused: reasons, a new URL
 ```
@@ -33,11 +33,11 @@ Windows, use WSL2. The kit's preflight says in plain words what is missing.
 ## The run, over MCP
 
 An owner or admin's coding agent, connected to the
-[MCP server](/reference/mcp/#site-agent-tools):
+[MCP server](/reference/mcp/#managed-agent-tools):
 
-- **Calls `start_self_study(organization, site_id)`.** It is refused with
-  `run_in_progress` while any other study of the site runs. The study is
-  `refresh` when the site has a study version to start from, else `initial`,
+- **Calls `start_self_study(organization, agent_id)`.** It is refused with
+  `run_in_progress` while any other study of the agent runs. The study is
+  `refresh` when the agent has a study version to start from, else `initial`,
   and it expires 24 hours after it starts.
 - **Saves the whole answer as `start.json`** in a new working directory. It
   holds `run_id`; `kit` (a signed link and its `version`); `input`, the
@@ -56,12 +56,27 @@ An owner or admin's coding agent, connected to the
 - **Uploads `bundle.tar.gz`** with the kit's `upload.py`.
 - **Calls `submit_self_study`** with the bundle's SHA-256 (`bundle.sha256`), the
   kit's `VERSION`, the grader record `{ran, rounds}`, and `owner_tested: true`
-  when a site tool proven only by this run is new or changed.
+  when a website tool proven only by this run is new or changed.
 - **Polls `get_self_study`** until the study is `stored` or the upload is
   refused.
 
 The kit link lasts one hour; `get_draft_bundle` and `start_knowledge_edit` hand
 out a fresh one.
+
+## The kit's commands
+
+The kit is also a Claude Code plugin, `voqalize-study`. Start Claude Code with
+`claude --plugin-dir <kit>`, with the Voqalize MCP server connected, and run
+`/study <organization> <agent_id>` for a self study or
+`/knowledge-edit <organization> <agent_id>` for a
+[knowledge edit](/build/managed-agents/knowledge/#knowledge-edits).
+`list_agents` with `type` `managed` lists the agent ids. Other coding agents
+follow the kit's `AGENTS.md`.
+
+When `start.json`'s `kit.version` is not the `VERSION` of the kit you have,
+download `kit.url` and use that kit instead. Kits from before 2026-11-30,
+whose commands were `/site-study` and `/site-edit` and named the website
+rather than the agent, are no longer accepted.
 
 ## The upload
 
@@ -72,19 +87,22 @@ out a fresh one.
 - The URL takes one upload. A second `PUT` to it fails; a refused upload comes
   with a new URL.
 - `kit_version` must be a released kit no older than the oldest Voqalize still
-  accepts; otherwise the upload is refused and the answer names the kit to
-  download.
+  accepts. An unknown or older kit's upload is refused with `kit_unsupported`
+  in `get_self_study`'s `refusal`, and that answer then carries `kit`, a signed
+  link to the current kit. Download and unpack it, use it in place of the old
+  one (in Claude Code, restart with `--plugin-dir` on the new directory), study
+  again with it and upload to the new URL.
 
 ## What the checks refuse
 
 After `submit_self_study` the study is `collecting`: Voqalize reads every fact's
-page, the page map and every site tool's proof. Any one of these refuses the
+page, the page map and every website tool's proof. Any one of these refuses the
 whole upload, and no version is stored from it:
 
 - a quote that is not on its page;
 - a page the reader may not read;
-- a site tool that is unproven or dangerous;
-- an error in the site tools' definitions;
+- a website tool that is unproven or dangerous;
+- an error in the website tools' definitions;
 - a bundle that does not validate.
 
 `get_self_study` then lists each reason as `{code, path, message}` and gives the
@@ -99,12 +117,12 @@ next upload URL. Fix, upload again, and submit again.
 | `stored` | `result_version` is the new version, waiting for review. |
 | `canceled` | Canceled, or `expired`; `detail` says which. |
 
-`cancel_self_study` frees the site for another study. Versions already stored
+`cancel_self_study` frees the agent for another study. Versions already stored
 stay; the upload URL stops taking uploads.
 
 ## What the reviewer sees
 
-The version records the grader's rounds, and each site tool your kit proved is
+The version records the grader's rounds, and each website tool your kit proved is
 listed in its `review_flags`: its requests were reported by your run, not
 watched by Voqalize's, so the reviewer confirms them before
-[approving](/build/site-agent/refresh/#review-in-full).
+[approving](/build/managed-agents/refresh/#review-in-full).

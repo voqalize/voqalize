@@ -1,29 +1,34 @@
 ---
-title: Site Agent settings
+title: Managed agent settings
 description: The assistant's name and greeting, its avatar, languages and per-language instructions, the button's look, where and when it shows, per-page options on the tag, how visitors reach a person, what the assistant may do, and pausing. Every key, its default, and how a change goes live.
 ---
 
 Everything so far changed what the assistant knows, through versions. How it
-looks and behaves on your pages is set separately, in the site's **settings**,
+looks and behaves on your pages is set separately, in the agent's **settings**,
 which the first studied publish filled in for you
-([The Site Agent](/build/site-agent/#the-first-studied-version-goes-live)).
+([Managed agents](/build/managed-agents/#the-first-studied-version-goes-live)).
 
-Settings belong to the site, not to a version: a save is live on the next
+Settings belong to the agent, not to a version: a save is live on the next
 page load, with no new version and no review. An owner or admin changes them
-in the console or with `update_site_settings` over
-[MCP](/reference/mcp/#site-agent-tools).
+in the console or with `update_agent_settings` over
+[MCP](/reference/mcp/#managed-agent-tools).
 
 ## Change settings over MCP
 
-`update_site_settings(organization, site_id, settings, expected_updated_at="")`.
+`update_agent_settings(organization, agent_id, settings, expected_updated_at="")`.
 
-- **`settings` is a JSON merge patch** over `site.settings` as `get_site` shows
+- **`settings` is a JSON merge patch** over `website.settings` as `get_agent` shows
   it. Name only what changes: an object merges key by key, `null` puts a key
   back to its default, and a list (such as `voice.languages` or
   `assist.tools_off`) is replaced whole.
-- **Pass the `site.updated_at` you read** as `expected_updated_at`. If the site
-  changed since, nothing is saved and the call is refused with `site_changed`;
-  read the site and send the patch again.
+- **Pass the `website.updated_at` you read** as `expected_updated_at`. If the
+  settings changed since, nothing is saved and the call is refused with
+  `site_changed`; read the agent and send the patch again.
+
+The agent's name and description are not settings. Change them, and its
+[recording](/operate/recordings/) default, with `update_agent`, as for any
+agent; a managed agent takes no other change there
+([Managed agents](/build/managed-agents/)).
 
 ## Keys
 
@@ -32,9 +37,9 @@ in the console or with `update_site_settings` over
 | `assistant_name` | `Assistant` | The name on the button and in the call; at most 40 characters. |
 | `greeting` | none | The assistant's first words; at most 160 characters. A page can override it ([tag options](#options-on-the-tag)). |
 | `avatar.enabled` | `true` | Whether the call shows an animated character. |
-| `avatar.character` | by language | Which character; the [catalog](/reference/catalog/) lists them. Left empty when the site is added, the site starts with the first of `emily`, `aditya`, `javier` and `ananya` who speaks every site language, else another who does, and the quick first read may pick a different character who speaks them. A character picked when the site is added is final. |
+| `avatar.character` | by language | Which character; the [catalog](/reference/catalog/) lists them. Left empty when the agent is created, the agent starts with the first of `emily`, `aditya`, `javier` and `ananya` who speaks every one of its languages, else another who does, and the quick first read may pick a different character who speaks them. A character picked when the agent is created is final. |
 | `voice.languages` | English | The languages the assistant speaks, each a [locale](#languages-are-locales), such as `en-IN`, `hi-IN`, `es-MX` or `es-419`. |
-| `voice.default_language` | the first language chosen when the site is added | The one calls start in; one of `voice.languages`. |
+| `voice.default_language` | the first language chosen when the agent is created | The one calls start in; one of `voice.languages`. |
 | `voice.instructions` | none | Per language, plain text the assistant follows when it speaks that language, such as the currency to say prices in: `{"hi-IN": "…"}`. Each key one of `voice.languages`, spelled as it is stored there; each text at most 500 characters. |
 | `colours.accent`, `.background`, `.text` | derived | The button's colours, each `#rrggbb`. |
 | `position` | `bottom-right` | `bottom-right` or `bottom-left`. |
@@ -57,37 +62,40 @@ folder itself.
 
 Each character speaks in its own voice, so the voice is not a setting: it is
 set from `avatar.character`, whatever the patch says. With the avatar off the
-site keeps the voice it had. A character none of whose voices speaks every
-site language is refused.
+agent keeps the voice it had. A character none of whose voices speaks every
+one of the agent's languages is refused.
 
-So a site added without a character starts with one who speaks all its
+So an agent created without a character starts with one who speaks all its
 languages: Emily for `en-US` with `es-MX` or `pt-BR`, Aditya for `en-IN` with
 `hi-IN`, Javier for `es-ES`.
 
 ### Languages are locales
 
-Each site language is a **locale**: a language and a region, written `ll-RR`
-(`en-IN`, `pt-BR`) or `ll-NNN` (`es-419`, Latin America). Each locale is its
-own language: `es-ES`, `es-419` and `es-MX` are three, and `en-GB`, `en-US` and
-`en-FR` (English with a French accent) are three. A locale is read in any case
-and with `_` for `-`, and stored in its normal form: `es_mx` is `es-MX`.
+Each of the agent's languages is a **locale**: a language and a region,
+written `ll-RR` (`en-IN`, `pt-BR`) or `ll-NNN` (`es-419`, Latin America). Each
+locale is its own language: `es-ES`, `es-419` and `es-MX` are three, and
+`en-GB`, `en-US` and `en-FR` (English with a French accent) are three. A
+locale is read in any case and with `_` for `-`, and stored in its normal
+form: `es_mx` is `es-MX`.
 
 A bare code (`hi`) or a language name (`hindi`, `english`) is still read:
 
-- **When the site is added** (`create_site`, the console's Add a site), it is
-  stored as the locale the site's character speaks it in: `english` is `en-IN`
-  for Aditya and `en-US` for Emily. Languages left out are English in the
-  same way: `en-US`, or the picked character's English (`en-IN` for Aditya).
+- **When the agent is created** (`create_managed_agent`, the console's Add a
+  website), it is stored as the locale the agent's character speaks it in:
+  `english` is `en-IN` for Aditya and `en-US` for Emily. Languages left out
+  are English in the same way: `en-US`, or the picked character's English
+  (`en-IN` for Aditya).
 - **In a settings save**, it is stored as sent. A call then speaks it in the
-  locale the site's voice has for it: the language's usual region when the
+  locale the agent's voice has for it: the language's usual region when the
   voice has it (`en-US`, `es-ES`, `pt-PT`, `fr-FR`, `-IN` for the languages of
-  India), else the voice's first locale for that language. Sites saved before
+  India), else the voice's first locale for that language. Agents saved before
   locales keep their names, read the same way.
 
-The locales a site can be added with, each spoken by at least one character;
-`create_site` refuses any other with `language_set_unvoiced`. A settings save
-checks less: only that each value names a language Voqalize knows and, with
-the avatar on, that the character is one offered for those languages.
+The locales an agent can be created with, each spoken by at least one
+character; `create_managed_agent` refuses any other with
+`language_set_unvoiced`. A settings save checks less: only that each value
+names a language Voqalize knows and, with the avatar on, that the character is
+one offered for those languages.
 
 | Language | Locales |
 |---|---|
@@ -97,10 +105,10 @@ the avatar on, that the character is one offered for those languages.
 | Languages of India | `hi-IN`, `bn-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `or-IN`, `pa-IN`, `ta-IN`, `te-IN` |
 | European languages | `bg-BG`, `cs-CZ`, `da-DK`, `de-DE`, `el-GR`, `fi-FI`, `fr-FR`, `hr-HR`, `hu-HU`, `it-IT`, `nl-NL`, `pl-PL`, `ro-RO`, `ru-RU`, `sk-SK`, `sv-SE`, `uk-UA` |
 
-A call never changes voice, so one character's own voice must speak every site
-language. Which locales each character can be given is `site_locales` on each
-of `characters` in the [catalog](/reference/catalog/), the list to trust where
-it and this table differ.
+A call never changes voice, so one character's own voice must speak every one
+of the agent's languages. Which locales each character can be given is
+`website_locales` on each of `characters` in the [catalog](/reference/catalog/),
+the list to trust where it and this table differ.
 
 ### What the assistant may do: `assist`
 
@@ -109,7 +117,7 @@ Each switch is on unless turned off.
 | Switch | Turns off |
 |---|---|
 | `forms` | Filling forms the study declared, and sending one after the visitor confirms. |
-| `search_box` | Typing into the site's search box. |
+| `search_box` | Typing into the website's search box. |
 | `account_pages` | The button on visitors' own pages, where the assistant only points at a section. |
 | `cart_pages` | The button on cart, checkout and payment pages, where the assistant only looks. |
 | `cart_edits` | Changing a cart line's quantity or removing it. |
@@ -117,10 +125,10 @@ Each switch is on unless turned off.
 | `switchers` | Switching language, region or currency. |
 | `bookings` | Filling a booking flow up to its confirm step. |
 | `rating` | Saying an item's live rating. |
-| `site_tools` | Every site tool. |
-| `open_actions` | Site tools that change something on the page reversibly. |
+| `site_tools` | Every website tool. |
+| `open_actions` | Website tools that change something on the page reversibly. |
 
-`assist.tools_off` lists site tools turned off one by one.
+`assist.tools_off` lists website tools turned off one by one.
 
 ## Refusals
 
@@ -129,10 +137,10 @@ Nothing is saved when a patch is refused:
 | Code | Means |
 |---|---|
 | `language_unsupported` | A value that is not a locale, code or name of a language Voqalize knows. |
-| `character_language_unsupported` | No voice of that character speaks every site language. |
+| `character_language_unsupported` | No voice of that character speaks every one of the agent's languages. |
 | `accent_low_contrast` | The accent colour is hidden by the background; the message names one to use. |
-| `site_archived` | The site is archived. |
-| `site_changed` | The site changed since `expected_updated_at`. |
+| `site_archived` | The agent's website is archived. |
+| `site_changed` | The settings changed since `expected_updated_at`. |
 
 ## Options on the tag
 
@@ -140,13 +148,13 @@ A page can set a few options for itself on the snippet's tag:
 
 | Attribute | Does |
 |---|---|
-| `data-language="hi-IN"` | The language a call on this page starts in. It must be one of the site's `voice.languages` or its `voice.default_language`, spelled as stored there (a locale on a site added with locales, a name such as `hindi` on an older one), in any case; any other value is ignored. |
+| `data-language="hi-IN"` | The language a call on this page starts in. It must be one of the agent's `voice.languages` or its `voice.default_language`, spelled as stored there (a locale on an agent created with locales, a name such as `hindi` on an older one), in any case; any other value is ignored. |
 | `data-greeting="…"` | The assistant's first words on this page. Plain text of at most 280 characters; tags and invisible characters are removed, and a longer value is ignored. |
 | `data-hide="1"` | Hide the button on this page. `true`, `yes` and an empty value also count. |
 
 ## Options from your page's code
 
-A page your site builds without a full reload can set the same options in
+A page your website builds without a full reload can set the same options in
 script, before or after `site.js` loads:
 
 ```html
@@ -159,10 +167,10 @@ script, before or after `site.js` loads:
 
 The keys are `hide`, `greeting`, `language` and `pageType`. `language`
 follows the same rule as `data-language`. `pageType` names
-one of the site's page types (letters, digits, `_` and `-`) when the address
+one of the website's page types (letters, digits, `_` and `-`) when the address
 alone does not say which kind of page this is. A value set in code beats the
 tag, a later value beats an earlier one, and an invalid value falls through to
-the tag and then to the site's settings. Reassigning `window.VoqalizeSite` and
+the tag and then to the agent's settings. Reassigning `window.VoqalizeSite` and
 calling `configure` both take effect at once.
 
 ## Where the button shows
@@ -182,9 +190,9 @@ Your own `show_on` exclusions always win.
 
 ## Pause the assistant
 
-**Pause** in the console turns the site's live key off: the button no longer
+**Pause** in the console turns the agent's live key off: the button no longer
 shows on your pages and no visitor call starts, while the snippet stays where
-it is. [Previews](/build/site-agent/preview/) still work, and studies still
+it is. [Previews](/build/managed-agents/preview/) still work, and studies still
 run. **Resume** turns it back on. There is no MCP tool for either.
 
 ## In the console only
@@ -192,7 +200,7 @@ run. **Resume** turns it back on. There is no MCP tool for either.
 - **Goals:** what the assistant leads visitors towards. A patch over MCP never
   changes them.
 - **Notes:** one-line corrections to what the assistant knows; see
-  [Notes in the console](/build/site-agent/knowledge/#notes-in-the-console).
+  [Notes in the console](/build/managed-agents/knowledge/#notes-in-the-console).
 - **The robots agreement:** whether the reader may read pages `robots.txt`
-  asks crawlers to skip ([robots.txt](/build/site-agent/security/#robotstxt)).
-- **Pause and resume**, above, and renaming the site.
+  asks crawlers to skip ([robots.txt](/build/managed-agents/security/#robotstxt)).
+- **Pause and resume**, above.

@@ -1,6 +1,6 @@
 ---
 title: Error codes
-description: Every error code on the wire, what raises it and whether the call survives it; the exceptions the SDK raises in your process; the refusals at sessions.connect; and the lines your user hears when your brain fails.
+description: Every error code on the wire, what raises it and whether the call survives it; the exceptions the SDK raises in your process; the refusals at sessions.connect; the lines your user hears when your brain fails; and the refusals that are particular to managed and custom agents.
 ---
 
 A code that ends the session and a code that refuses one request are different
@@ -223,6 +223,29 @@ is a tool call ([Tools](/build/brain/tools/#speak-first-and-call-in-the-same-res
 A callback that raises, returns nothing or hangs all land here.
 
 Which one it was is in the session's [record and logs](/operate/reading-a-call/).
+
+## Managed and custom agents
+
+These come back from the [MCP tools](/reference/mcp/) and the console when a
+change does not fit the agent's `type`, or the website a
+[managed agent](/build/managed-agents/) answers on. Each is `409`, and none
+touches a session in progress.
+
+| `code` | Cause | Fix |
+|---|---|---|
+| `agent_not_managed` | A call that needs a managed agent (knowledge, studies, previews, website settings) named a custom agent. | Name the managed agent, or create one with `create_managed_agent`. |
+| `agent_brain_managed_by_voqalize` | A change to a managed agent's brain: its `brain_url`, its connection mode, or Cortex credentials. | Change only its name, description or recording default. |
+| `agent_managed` | A key minted for a managed agent with `create_api_key`. Its live key and preview keys are the only ones it takes. | Use the snippet's key; rotate it in the console. Invite people with `create_preview_invite`. |
+| `agent_archive_use_pause` | `archive_agent` on a managed agent. | Pause it in the console instead ([Pause the assistant](/build/managed-agents/settings/#pause-the-assistant)). |
+| `site_origin_exists` | Another managed agent in your organization already answers on that website. `details` names the agent. | Use that agent. |
+| `site_run_active` | A study of the agent's website is running, so a knowledge edit cannot be submitted. | Submit when the study ends. |
+| `site_changed` | The agent's settings changed after the `expected_updated_at` you sent. Nothing was saved. | Read the agent again and send the patch again. |
+| `site_archived` | The managed agent is archived, so its settings cannot change. | An archived agent takes no changes. |
+| `site_paused` | The agent is paused, so a study cannot start. | Resume it in the console, then start the study. |
+
+The codes beginning `site_` keep the names they shipped with, so code that
+matches on them keeps working. The study, draft and invite refusals are on the
+page for each step: [Limits](/build/managed-agents/limits/) gathers them.
 
 ## Read next
 

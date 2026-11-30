@@ -1,16 +1,16 @@
 ---
-title: Site Agent CSP, bot protection and data
-description: What your site must allow for the Site Agent to work, and what crosses when Voqalize reads your site and when a visitor calls. The Content-Security-Policy sources, letting the reader past bot protection, the robots.txt agreement, and exactly what is sent.
+title: Managed agent CSP, bot protection and data
+description: What your website must allow for a managed agent to work, and what crosses when Voqalize reads your website and when a visitor calls. The Content-Security-Policy sources, letting the reader past bot protection, the robots.txt agreement, and exactly what is sent.
 ---
 
 The earlier pages assumed the snippet loads on your pages and the reader can
-reach them ([The Site Agent](/build/site-agent/)). This page covers sites
+reach them ([Managed agents](/build/managed-agents/)). This page covers websites
 where one of those needs a change on your side, then lists exactly what is
-sent: when Voqalize reads your site, and when a visitor calls.
+sent: when Voqalize reads your website, and when a visitor calls.
 
-## If your site sets a Content-Security-Policy
+## If your website sets a Content-Security-Policy
 
-If your site sends a `Content-Security-Policy`, add these sources:
+If your website sends a `Content-Security-Policy`, add these sources:
 
 ```text
 script-src   https://cdn.voqalize.com
@@ -20,7 +20,7 @@ img-src      https://cdn.voqalize.com
 
 - `cdn.voqalize.com` serves `site.js`, the call code it loads on the first
   click, and the avatar and its pictures.
-- `app.voqalize.com` is the API: the script reads the site's settings from it.
+- `app.voqalize.com` is the API: the script reads the agent's settings from it.
 - `signal.voqalize.com` is where a call starts: the script asks it for the
   call's voice connection.
 - `*.prod.voqalize.com` is where that voice connection is set up; the
@@ -43,7 +43,7 @@ instead; to style the button there under a strict `style-src`, add
 `'unsafe-inline'`. The voice travels over WebRTC, which a Content-Security-Policy
 does not govern.
 
-## If your site blocks automated visitors
+## If your website blocks automated visitors
 
 Voqalize reads your public pages when a study runs. Bot protection such as
 Cloudflare or Akamai may block the reader; the study's version is then
@@ -69,13 +69,13 @@ The reader never signs in, submits a form or buys anything.
 
 If the quick first read is turned away, by an answer of 401, 403, 429 or 503
 from `robots.txt` or the home page, the starter version knows nothing about
-the site and only says it is still learning. A server error on `robots.txt`
-means nothing on the site is read.
+the website and only says it is still learning. A server error on `robots.txt`
+means nothing on the website is read.
 
 ## robots.txt
 
-Adding a site in the console shows this notice, and adding the site is the
-agreement:
+Adding a website in the console shows this notice, and adding the website is
+the agreement:
 
 > Adding your site lets Voqalize read all its public pages, including ones
 > robots.txt asks crawlers to skip. You can turn this off in Settings.
@@ -84,24 +84,24 @@ With that agreement the reader may read pages your `robots.txt` asks crawlers
 to skip. Without it, studies obey `robots.txt`, and the reader matches
 `robots.txt` groups by its product token, `VoqalizeSiteReader`.
 
-- **Only an organization owner or admin can agree.** A site added by anyone else
-  obeys `robots.txt` until an owner or admin turns reading on in Settings.
-- **Over MCP the agreement is opt-in.** `create_site` takes it as
+- **Only an organization owner or admin can agree.** The studies of an agent created by
+  anyone else obey `robots.txt` until an owner or admin turns reading on in Settings.
+- **Over MCP the agreement is opt-in.** `create_managed_agent` takes it as
   `robots_acknowledgement_version`, the version of the wording agreed to; the
-  current wording is `2026-10-15-default`. Leave it empty and the site obeys
+  current wording is `2026-10-15-default`. Leave it empty and the agent's studies obey
   `robots.txt`. The answer's `robots_acknowledgement_recorded` says which.
 - **An agreement to an older wording counts as none.** Over MCP, an older
   version is refused with `robots_acknowledgement_outdated`.
 - **Turning it off and on** is a switch in the console's Settings; there is
-  no MCP tool for it. Anyone who may change the site can turn it off; only an
+  no MCP tool for it. Anyone who may change the agent can turn it off; only an
   owner or admin can turn it back on.
 - **Turned off while a study runs**, the study's version must be approved by a
   person, even where it would otherwise have published itself
-  ([Which versions publish themselves](/build/site-agent/refresh/#which-versions-publish-themselves)).
+  ([Which versions publish themselves](/build/managed-agents/refresh/#which-versions-publish-themselves)).
 
 ## What is sent
 
-### When Voqalize reads your site
+### When Voqalize reads your website
 
 - Public pages only, over the reader above.
 - No personal data goes into the knowledge. Reviews and comments your
@@ -109,7 +109,7 @@ to skip. Without it, studies obey `robots.txt`, and the reader matches
 
 ### When a visitor starts a call
 
-The call's start carries the site, the published version, the page's path with
+The call's start carries the agent, the published version, the page's path with
 no query string, the page type, whether it is a preview, and the page's own
 language and greeting if it set them. No name, email, account or cookie. The
 visitor's voice goes to Voqalize so the assistant can hear it.
@@ -136,10 +136,10 @@ title, no text, and the path cut at the private segment.
 ### What the assistant can do on the page
 
 It can open pages, search, sort and filter, show a section, open and close a
-dialog, choose an option, and point at things. With the site's `assist`
-switches on (the default), and only through site tools a check has proven, it
+dialog, choose an option, and point at things. With the agent's `assist`
+switches on (the default), and only through website tools a check has proven, it
 can also add to the cart, change or remove a cart line, apply a code the
-visitor says, switch language, region or currency, type into the site's search
+visitor says, switch language, region or currency, type into the website's search
 box, and fill a form or a booking up to its final step. A form is sent only
 after the visitor has heard its fields read back and said yes. It never
 presses payment, checkout or sign-out controls and never places an order.
@@ -149,6 +149,6 @@ assistant's judgment.
 ### What is kept
 
 Each call is a session in your organization, kept for 30 days like any other: its
-events, its transcript and Voqalize's logs. Site Agent calls are not recorded by
-default: the site's agents are created with recording off, and the snippet does
+events, its transcript and Voqalize's logs. Managed agent calls are not recorded
+by default: a managed agent is created with recording off, and the snippet does
 not ask for it.

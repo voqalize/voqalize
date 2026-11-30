@@ -56,6 +56,10 @@ brain, test it, deploy it, create the agent, connect your page.
 [Stage](/build/stage/), add [the avatar](/build/avatar/), or record
 [camera and screen](/build/video/).
 
+**A voice assistant for your website, with no brain to write.** A
+[managed agent](/build/managed-agents/) is built by Voqalize from your
+website's public pages and installed with one script tag.
+
 **Making it good to talk to.** [Designing for voice](/design/) covers the turn
 budget, interruption, the screen and tool design.
 
