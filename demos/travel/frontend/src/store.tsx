@@ -1,7 +1,7 @@
 /**
  * TravelStore — the single source of truth for the Travel Desk demo.
  *
- * Both the human (clicking the portal) and Tess (via `ui-command` RTVI messages)
+ * Both the human (clicking the portal) and Emily (via `ui-command` RTVI messages)
  * run the SAME transitions, so the screen stays consistent no matter who is
  * driving. Navigation is plain React state — never the router — so the
  * `PipecatClient` mounted alongside never unmounts and the call stays live.
@@ -16,7 +16,7 @@
  * `activeIdRef` and a render counter to paper over it. Persisting is an effect on
  * the committed state, not a side effect inside an updater.
  *
- * **An edit is a delta.** Tess changes one row at a time — `set_leg`,
+ * **An edit is a delta.** Emily changes one row at a time — `set_leg`,
  * `set_family`, `set_hotel_stay`, `update_trip` and their removes — so a moved
  * date keeps the leg's identity, and a leg keeps its fares and its pick unless
  * its route or date changed. The brain's mirror merges by the same rule.
@@ -86,7 +86,7 @@ interface State {
   hotelsCity: string | null;
   highlighted: Highlight | null;
   whatsappOpen: boolean;
-  /** Background searches Tess has kicked off (running + recently done). */
+  /** Background searches Emily has kicked off (running + recently done). */
   tasks: Task[];
 }
 
@@ -106,7 +106,7 @@ function loadItineraries(): Itinerary[] {
   try {
     const raw = window.localStorage.getItem(LS_ITINERARIES);
     const parsed = raw ? (JSON.parse(raw) as unknown) : null;
-    // Seed the saved drafts on first load (none saved yet). Once Tess or the
+    // Seed the saved drafts on first load (none saved yet). Once Emily or the
     // travel agent edits one, the list persists like any trip.
     if (Array.isArray(parsed) && parsed.length) return parsed as Itinerary[];
     return seedClone();
@@ -331,7 +331,7 @@ export interface TravelStore {
   registerAgentSend: (fn: AgentSend) => void;
   /** The travel agent's own gestures: run the transition, then say what they did. */
   byHand: ByHand;
-  /** Dispatch a `ui-command` RTVI event's `{ command, payload }` from Tess. */
+  /** Dispatch a `ui-command` RTVI event's `{ command, payload }` from Emily. */
   handleUiCommand: (command: string, payload: unknown) => void;
   /** Open the WhatsApp preview without marking it sent (manual share button). */
   openWhatsAppPreview: () => void;
@@ -700,7 +700,7 @@ export function TravelProvider({ children }: { children: ReactNode }) {
 
     /**
      * A search runs in the background: it animates in the task tray for a few
-     * seconds, then lands its options on the itinerary it was started for. Tess
+     * seconds, then lands its options on the itinerary it was started for. Emily
      * gets control back at once — never blocked — and several can run together.
      */
     const runTask = (
@@ -754,7 +754,7 @@ export function TravelProvider({ children }: { children: ReactNode }) {
     return { open, searchFlights, searchHotels };
   }, [apply, emit]);
 
-  // Tess's commands. Each payload is the shape its Python `Action` emits, so
+  // Emily's commands. Each payload is the shape its Python `Action` emits, so
   // there is nothing left to coerce or null-check, and the exhausted `default`
   // arm makes a new action a compile error here until it is handled.
   const handleUiCommand = useCallback(

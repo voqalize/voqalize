@@ -7,7 +7,7 @@ colleague, not a customer.
 
 A turn is one request unless it called a tool marked ``@needs_result_now``: each
 call runs as it arrives, its result is filed in the context, and the model reads
-it with the advisor's next message. So the prompt has Tess say her line in the
+it with the advisor's next message. So the prompt has Emily say her line in the
 same response as the calls it goes with — a line that waited on a result would
 wait for the advisor to speak again. The marked tool is the read of the console,
 ``get_advisor_context``, because an answer about the screen has to be said
@@ -80,7 +80,7 @@ from .app_events import (
     TabOpened,
 )
 
-AGENT_NAME = "Tess"
+AGENT_NAME = "Emily"
 BANK_NAME = "Meridian Home Loans"
 
 # Routable department queues (mirror frontend src/servicing/data.ts).
@@ -456,7 +456,7 @@ Narrower than ``Action`` on purpose: :meth:`ServicingBrain._mirror` matches on
 this, so a command added here and not mirrored is a type error rather than a
 picture that has quietly stopped agreeing with the screen."""
 
-#: What Tess says for a command that landed, when the model's turn said nothing —
+#: What Emily says for a command that landed, when the model's turn said nothing —
 #: see :mod:`voqalize_demos.silent_turn`. By then the command has run, so each
 #: line says it is done. Drafts speak in maker-checker terms, like the prompt.
 _LINES: dict[type[ScreenMove], tuple[str, ...]] = {
@@ -533,7 +533,7 @@ class ServicingBrain(GeminiBrain):
             if isinstance(raw_cases, list)
             else []
         }
-        # Tess's voice, to match the face on the call — settled here rather than sent with the connect
+        # Emily's voice, to match the face on the call — settled here rather than sent with the connect
         # request, since this is an internal console with no user to ask.
         await session.configure(
             Config(
@@ -551,7 +551,7 @@ class ServicingBrain(GeminiBrain):
         return f"Hi there — {AGENT_NAME} here. What would you like to start on?"
 
     async def respond(self, session: Session) -> AsyncGenerator[Speech, None]:
-        """The model's turn, and a line of Tess's own if it acted and said nothing.
+        """The model's turn, and a line of Emily's own if it acted and said nothing.
 
         The prompt has the model speak and call in the same response, and on a
         dialled call it sometimes called alone, leaving the advisor in silence
@@ -832,7 +832,7 @@ class ServicingBrain(GeminiBrain):
         self._show(action)
         blocker_note = f"; blocker: {action.blocker.title}" if action.blocker else ""
         # Read on the next turn, so it reports what was started, not an order to
-        # speak — the prompt has Tess say the headline with the call.
+        # speak — the prompt has Emily say the headline with the call.
         return (
             f"preparing {action.ref} in the background{blocker_note}; the workup shows "
             "on the case when the prep finishes"

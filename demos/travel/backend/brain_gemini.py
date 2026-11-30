@@ -1,6 +1,6 @@
 """TravelBrain — the travel-desk agent, on ``GeminiBrain``.
 
-Tess is a voice copilot for a professional travel agent building trip
+Emily is a voice copilot for a professional travel agent building trip
 itineraries live, on a call. Every tool but ``read_screen`` drives the agent's
 screen; each is one
 ``async def`` taking a single :class:`~voqalize.sdk.Action` and returning a
@@ -8,13 +8,13 @@ short string — the model calls the method, the method dispatches the
 ``ui-command``, ``self.session`` is simply there because a brain is one
 instance per call.
 
-**The screen is read, never remembered.** The itinerary Tess reasons from is
+**The screen is read, never remembered.** The itinerary Emily reasons from is
 :attr:`TravelBrain.trip` — the brain's own mirror, built by its own dispatches and
 patched by the agent's typed gestures (``app_events.py``), never a snapshot the
 browser pushes. It is read through ``read_screen``, which is local, free and
 silent, and it never enters the context: what goes in is one line naming what the
 agent just did. ``ScreenState.version`` is what makes that safe rather than
-hopeful — a tool aimed at a leg or a city the agent has moved since Tess last
+hopeful — a tool aimed at a leg or a city the agent has moved since Emily last
 read refuses instead of acting on it. See ``voqalize_demos.screen``.
 
 **An edit is a delta, never a re-send.** Changing a date, a family or a hotel stay
@@ -31,7 +31,7 @@ the one tool marked ``@needs_result_now``: it is the only one that reads what th
 model needs to answer from — what the agent changed by hand — so the model is
 asked again at once, with the screen in front of it. Every other tool acts, and
 its result only confirms or refuses. A turn in which it
-said nothing at all still ends in a line of Tess's own, from the pool of the last
+said nothing at all still ends in a line of Emily's own, from the pool of the last
 thing that landed on screen — see :meth:`TravelBrain.respond`.
 
 The drafts themselves live in the browser's localStorage, so ``TripOpened`` hands
@@ -80,7 +80,7 @@ from .app_events import (
     TripOpened,
 )
 
-_SYSTEM_INSTRUCTION = """You are Tess, the Travel Desk copilot — a voice assistant for a professional travel agent building trip itineraries for their clients. The agent talks to you live and YOU DRIVE THEIR SCREEN as you talk.
+_SYSTEM_INSTRUCTION = """You are Emily, the Travel Desk copilot — a voice assistant for a professional travel agent building trip itineraries for their clients. The agent talks to you live and YOU DRIVE THEIR SCREEN as you talk.
 
 LANGUAGE: Always speak English. Short, efficient sentences — one question or confirmation per turn, one or two sentences. This is voice: no markdown, lists or symbols; say "rupees", never the symbol.
 
@@ -102,9 +102,9 @@ EDITS ARE SMALL. Change exactly the thing they asked about and nothing else: upd
 
 Open with a brief greeting and ask which trip they want to work on."""
 
-_GREETING = "Hi, Tess here at the travel desk. Which trip shall we work on?"
+_GREETING = "Hi, Emily here at the travel desk. Which trip shall we work on?"
 
-#: What Tess says when the model called tools and said nothing, by what landed on
+#: What Emily says when the model called tools and said nothing, by what landed on
 #: screen. The prompt has the model speak first, so this is the fallback: a turn
 #: that ends in silence would leave the agent waiting until they speak again. By
 #: then the tool has run, so every line says it is done, not that it is running.
@@ -704,7 +704,7 @@ _ACTION_LINES: dict[type[Action], str] = {
 class TravelBrain(GeminiBrain):
     """One per session. The travel-desk copilot: LLM + screen-driving tools.
 
-    Tess's own voice — not the connecting page's to choose, since this is a
+    Emily's own voice — not the connecting page's to choose, since this is a
     professional tool the travel agent opens, not a user-facing surface — so
     it is settled here rather than sent with the connect request."""
 
@@ -768,7 +768,7 @@ class TravelBrain(GeminiBrain):
         return _GREETING
 
     async def respond(self, session: Session) -> AsyncGenerator[Speech, None]:
-        """The model's turn, and a line of Tess's own if it said nothing.
+        """The model's turn, and a line of Emily's own if it said nothing.
 
         The prompt has the model say a short line and call in the same response,
         and that line is heard as the screen changes — sooner than any line the
