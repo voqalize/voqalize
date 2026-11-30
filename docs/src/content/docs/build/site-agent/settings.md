@@ -32,9 +32,9 @@ in the console or with `update_site_settings` over
 | `assistant_name` | `Assistant` | The name on the button and in the call; at most 40 characters. |
 | `greeting` | none | The assistant's first words; at most 160 characters. A page can override it ([tag options](#options-on-the-tag)). |
 | `avatar.enabled` | `true` | Whether the call shows an animated character. |
-| `avatar.character` | by language | Which character; the [catalog](/reference/catalog/) lists them. Left unset when the site is added, it is the first of `emily`, `aditya`, `javier` and `ananya` who speaks every site language, else another character who does. |
+| `avatar.character` | by language | Which character; the [catalog](/reference/catalog/) lists them. Left empty when the site is added, the site starts with the first of `emily`, `aditya`, `javier` and `ananya` who speaks every site language, else another who does, and the quick first read may pick a different character who speaks them. A character picked when the site is added is final. |
 | `voice.languages` | English | The languages the assistant speaks, each a [locale](#languages-are-locales), such as `en-IN`, `hi-IN`, `es-MX` or `es-419`. |
-| `voice.default_language` | the first language | The one calls start in; one of `voice.languages`. |
+| `voice.default_language` | the first language chosen when the site is added | The one calls start in; one of `voice.languages`. |
 | `voice.instructions` | none | Per language, plain text the assistant follows when it speaks that language, such as the currency to say prices in: `{"hi-IN": "…"}`. Each key one of `voice.languages`, spelled as it is stored there; each text at most 500 characters. |
 | `colours.accent`, `.background`, `.text` | derived | The button's colours, each `#rrggbb`. |
 | `position` | `bottom-right` | `bottom-right` or `bottom-left`. |
@@ -84,7 +84,10 @@ A bare code (`hi`) or a language name (`hindi`, `english`) is still read:
   India), else the voice's first locale for that language. Sites saved before
   locales keep their names, read the same way.
 
-The locales a site can be given, each spoken by at least one character:
+The locales a site can be added with, each spoken by at least one character;
+`create_site` refuses any other with `language_set_unvoiced`. A settings save
+checks less: only that each value names a language Voqalize knows and, with
+the avatar on, that the character is one offered for those languages.
 
 | Language | Locales |
 |---|---|
@@ -125,7 +128,7 @@ Nothing is saved when a patch is refused:
 
 | Code | Means |
 |---|---|
-| `language_unsupported` | A language the assistant cannot speak, or a value that is not a locale, code or name. |
+| `language_unsupported` | A value that is not a locale, code or name of a language Voqalize knows. |
 | `character_language_unsupported` | No voice of that character speaks every site language. |
 | `accent_low_contrast` | The accent colour is hidden by the background; the message names one to use. |
 | `site_archived` | The site is archived. |

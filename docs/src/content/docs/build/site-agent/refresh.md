@@ -18,13 +18,15 @@ new version.
 - **Start one with Refresh** in the console, or with
   `start_discovery(organization, site_id, kind="refresh")` over
   [MCP](/reference/mcp/#site-agent-tools). It starts from the published
-  version, else the newest stored one; when that is a quick first read it is
-  refused with `no_version_to_refresh`. Your coding agent can also run a
+  version unless that is a quick first read, else from the newest stored
+  version; when that too is a quick first read, it is refused with
+  `no_version_to_refresh`. Your coding agent can also run a
   [self study](/build/site-agent/self-study/) instead.
 - **Re-check** on chosen site tools in the console is a shorter refresh that
   proves just those again, in about 10 minutes.
 - **A site may run 4 such studies a calendar month**, the full study,
-  refreshes and re-checks included. The quick first read does not count. Past that a start is refused with `run_limit_reached`.
+  refreshes and re-checks included. The quick first read does not count. Past
+  that a start is refused with `run_limit_reached`.
 - **One study of a site runs at a time**, whoever runs it. Another start is
   refused with `run_in_progress`.
 
@@ -35,8 +37,9 @@ what happens to it next.
 
 **The first full study publishes itself.** While every version the site has
 published is a quick read (`origin` `quick_study` or `starter`), or it has
-published none, a study Voqalize runs goes live as soon as its version is
-stored, with no review. That holds for a `ready_for_review` version and for a
+published none, the first study Voqalize runs that stores a usable version goes
+live as soon as it is stored, with no review: the full study, or a refresh
+after a full study that failed. That holds for a `ready_for_review` version and for a
 `partial` one, open conflicts included: until a person chooses, the assistant
 states neither of two conflicting facts and tells a visitor to ask a person.
 Choose afterwards by
@@ -88,7 +91,7 @@ Each version also records its `origin`, what wrote it:
 | `origin` | Written by |
 |---|---|
 | `quick_study` | The quick first read, a few minutes after the site is added. Published at once. |
-| `starter` | A simpler first read, made only when the quick study ends without a version. Published at once. |
+| `starter` | A simpler first read, made when the quick study ends without a version; also the first version of a site added before the quick study existed. Published at once. |
 | `managed_study` | A study Voqalize ran: the first, a refresh or a re-check. |
 | `knowledge_edit` | A draft someone submitted ([Edit the knowledge](/build/site-agent/knowledge/)). |
 | `self_study` | A study your own coding agent ran ([Self studies](/build/site-agent/self-study/)). |
@@ -135,7 +138,9 @@ with `decision` `approve` or `reject`:
   `conflict_resolution`, `based_on_version` the version you sent. The version
   live before it becomes `superseded`. While a study of the site runs this is
   refused with `site_run_active`; with a `decision` it is refused with
-  `decision_not_allowed`.
+  `decision_not_allowed`. Saving the choices already stored makes no new
+  version. Choices on a published quick first read are refused with
+  `starter_base`: it has no conflicts.
 - **Partial versions.** A `partial` version also needs `publish_anyway`
   naming every `id` in its `partial_failures`.
 - **A version that ran while the robots agreement was turned off** needs a

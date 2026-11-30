@@ -58,18 +58,20 @@ on the site. A version is never changed after it is stored; every change makes a
 new one. The site **publishes** one version at a time, and that is the one
 visitors are served.
 
-This first version is the **starter** (its `origin` is `quick_study`). It
-answers on every page carrying the snippet and tells visitors it is still
-learning the site. It is published
-without review, it cannot be edited, and once a studied version replaces it, it
-is never published again.
+This first version's `origin` is `quick_study`, or `starter` when the quick
+read fell back to a simpler one. It answers on every page carrying the snippet
+and tells visitors it is still learning the site. It is published without
+review, it cannot be edited, and once a studied version replaces it, it is
+never published again.
 
 ## The full study
 
-The quick first read is free. The site's first **study**, the full study, does
-not start on its own: an owner or admin starts it once the quick first read is
-done (`get_site` shows `stage` `quick_ready`), with **Run full study** in the
-console or `start_discovery` with `kind` `initial` over MCP. It reads the site
+The quick first read does not count toward the site's monthly studies. The
+site's first **study**, the full study, does not start on its own: an owner or
+admin starts it once the quick first read has finished, whether or not it
+produced a version (`get_site`'s `stage` is no longer `learning`), with
+**Run full study** in the console or `start_discovery` with `kind` `initial`
+over MCP. It reads the site
 in depth, can take up to three hours, and writes a new version from it.
 
 A start is refused with:
@@ -77,11 +79,10 @@ A start is refused with:
 | Code | When |
 |---|---|
 | `quick_study_running` | The quick first read is not done yet. |
-| `full_study_running` | A full study of the site is already running. |
+| `full_study_running` | Another study of the site (a full study, a refresh or a self study) is running. |
 | `full_study_in_review` | A full study's version waits for review; publish or reject it first. |
 | `site_paused` | The site is paused. |
 | `robots_review_required` | A study's version waits for its robots review. |
-| `run_in_progress` | Another study of the site is running. |
 | `run_limit_reached` | The site has used its studies for the month ([Limits](/build/site-agent/limits/)). |
 
 A study writes:
@@ -105,9 +106,10 @@ says how to let it in.
 
 ## The first studied version goes live
 
-While the site has published nothing but its quick first read, a study's
-`ready_for_review` or `partial` version **publishes itself** as soon as it is
-stored, unless the robots agreement was turned off while it ran: visitors get
+While the site has published nothing but a quick first read, the first study
+Voqalize runs that stores a `ready_for_review` or `partial` version (the full
+study, or a refresh after a full study that failed) **publishes itself** as
+soon as it is stored, unless the robots agreement was turned off while it ran: visitors get
 it on their next page load, with no review. Where the study found two facts
 that disagree, the assistant states neither and tells a visitor to ask a
 person until an owner or admin chooses between them
@@ -152,7 +154,7 @@ The script reads the site's settings and shows a button in a corner of the
 page. A visitor clicks it and talks. The assistant answers from the published
 version and follows the page as the visitor moves through the site: it can
 open pages, search, show a section, point at things and, through the site tools
-the reviewed version holds, act on the page. It never places an order or
+the published version holds, act on the page. It never places an order or
 presses a payment control.
 
 Each call is a session in your organization, read back like any other in
