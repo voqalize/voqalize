@@ -15,8 +15,8 @@ importers:
         specifier: ~1.10.8
         version: 1.10.8(@pipecat-ai/client-js@1.13.1)
       '@voqalize/avatar':
-        specifier: ^0.6.3
-        version: 0.6.3(@pipecat-ai/client-js@1.13.1)
+        specifier: ^0.8.0
+        version: 0.8.0(@pipecat-ai/client-js@1.13.1)
       '@voqalize/client-transport':
         specifier: 0.4.1
         version: 0.4.1(@pipecat-ai/client-js@1.13.1)(@pipecat-ai/small-webrtc-transport@1.10.8(@pipecat-ai/client-js@1.13.1))
@@ -322,8 +322,8 @@ packages:
   '@types/har-format@1.2.16':
     resolution: {integrity: sha512-fluxdy7ryD3MV6h8pTfTYpy/xQzCFC7m89nOH9y94cNqJ1mDIDPut7MnRHI3F6qRmh/cT2fUjG1MLdCNb4hE9A==}
 
-  '@voqalize/avatar@0.6.3':
-    resolution: {integrity: sha512-i37tRlTnt6wr/uQ6QBpoxbLPBjuPos6VFg/stbylwtZApu4TJo5nzHUeRlUSzYv1k2q2n6y8wSg7dAgqBm6XCQ==}
+  '@voqalize/avatar@0.8.0':
+    resolution: {integrity: sha512-Z6pvoPjDhUNeCpVzVeyLJVths8hyZjEAuO9GJBf2RwQDmp/SdNqCDURSwph9YnfF4fPtkyxIJ+i4M7e34lRbCw==}
     engines: {node: '>=20'}
     peerDependencies:
       '@pipecat-ai/client-js': '>=1.4 <2'
@@ -601,7 +601,7 @@ snapshots:
 
   '@types/har-format@1.2.16': {}
 
-  '@voqalize/avatar@0.6.3(@pipecat-ai/client-js@1.13.1)':
+  '@voqalize/avatar@0.8.0(@pipecat-ai/client-js@1.13.1)':
     optionalDependencies:
       '@pipecat-ai/client-js': 1.13.1
 
