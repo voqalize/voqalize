@@ -11,7 +11,7 @@ canonicalise what it names and refuse anything the index does not hold now.
 
 **The languages.** English, and Kannada on demand — the pilot's two. Both legs
 move together, and the voice does not change: Aria is one woman in two languages,
-and the ``gauri`` clip speaks Kannada. Naming one leg and not the other is
+and the ``meera`` voice speaks Kannada. Naming one leg and not the other is
 refused by the SDK, so the table states both.
 """
 
@@ -32,7 +32,7 @@ LanguageTag = Literal["en", "kn"]
 """The languages the call can be conducted in. A ``Literal`` so a language the
 pilot does not serve is a validation error, not a configure the speech tier refuses."""
 
-VOICE = Voice.OMNIVOICE_GAURI
+VOICE = Voice.OMNIVOICE_MEERA
 """Aria's voice in both languages — one woman, so the voice does not move with the language."""
 
 
