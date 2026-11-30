@@ -26,7 +26,7 @@ At connect, from your server:
 {
   "agent_id": "06a2…",
   "config": {
-    "tts": { "voice": "omnivoice/gauri", "language": "ta" },
+    "tts": { "voice": "omnivoice/aditya", "language": "ta" },
     "stt": { "language": "ta" }
   }
 }
@@ -44,12 +44,12 @@ class MyBrain(Brain):
         await session.configure(
             Config(
                 stt=SttConfig(language="ta"),
-                tts=TtsConfig(language="ta", voice="omnivoice/gauri"),
+                tts=TtsConfig(language="ta", voice="omnivoice/aditya"),
             )
         )
 ```
 
-A voice is its id (`omnivoice/gauri`) and a language its BCP-47 tag (`ta`,
+A voice is its id (`omnivoice/aditya`) and a language its BCP-47 tag (`ta`,
 `en-IN`); a tag is matched by the part before the first hyphen. The older
 `Voice` and `Language` enums still work and are deprecated
 ([the catalog](/reference/catalog/) has the details).
@@ -69,7 +69,7 @@ to understand Assamese and answer with the Hindi voice, say exactly that:
 ```python
 Config(
     stt=SttConfig(language="as"),                            # hear Assamese
-    tts=TtsConfig(language="hi", voice="omnivoice/gauri"),   # speak Hindi
+    tts=TtsConfig(language="hi", voice="omnivoice/aditya"),   # speak Hindi
 )
 ```
 
@@ -95,7 +95,7 @@ class LeadQual(Brain):
         await session.configure(
             Config(
                 stt=SttConfig(language=tag),
-                tts=TtsConfig(language=tag, voice="omnivoice/gauri"),
+                tts=TtsConfig(language=tag, voice="omnivoice/aditya"),
             )
         )
 ```
@@ -119,7 +119,7 @@ from voqalize.sdk.wire import Config, SttConfig, TtsConfig
 def both_legs(tag: str) -> Config:
     return Config(
         stt=SttConfig(language=tag),
-        tts=TtsConfig(language=tag, voice="omnivoice/gauri"),
+        tts=TtsConfig(language=tag, voice="omnivoice/aditya"),
     )
 
 
