@@ -320,7 +320,7 @@ class InterviewBotBrain(GeminiBrain):
         prompt."""
         await session.configure(
             Config(
-                tts=TtsConfig(voice=Voice.OMNIVOICE_GAURI, language=Language.EN),
+                tts=TtsConfig(voice=Voice.OMNIVOICE_EMILY, language=Language.EN),
                 stt=SttConfig(language=Language.EN, patience=PATIENCE),
             )
         )

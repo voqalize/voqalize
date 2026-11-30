@@ -35,7 +35,7 @@ from voqalize_demos._loaded.orderdesk.brain import (  # noqa: E402
     RemoveItems,
 )
 
-VOICE = "omnivoice/gauri"
+VOICE = "omnivoice/ananya"
 LANGUAGE = "hi"
 
 # One `row_added` payload, exactly as the browser sends it when the pharmacist

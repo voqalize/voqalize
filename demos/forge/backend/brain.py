@@ -517,7 +517,7 @@ class ForgeBrain(GeminiBrain):
         await session.configure(
             Config(
                 stt=SttConfig(language=Language.EN, patience=PATIENCE),
-                tts=TtsConfig(voice=Voice.OMNIVOICE_GAURI, language=Language.EN),
+                tts=TtsConfig(voice=Voice.OMNIVOICE_EMILY, language=Language.EN),
             )
         )
         logger.info("forge: session start — admin={!r}", self.admin_name)

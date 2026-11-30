@@ -145,8 +145,8 @@ DEMOS: dict[str, Expected] = {
     # avatar and her voice): English only, on every landing page. Asserted in
     # test_fernhollow_e2e.py, which reads the persona file.
     "fernhollow": Expected(voice="omnivoice/emily", language="en"),
-    "forge": Expected(voice="omnivoice/gauri", language="en"),
-    "interview_bot": Expected(voice="omnivoice/gauri", language="en"),
+    "forge": Expected(voice="omnivoice/emily", language="en"),
+    "interview_bot": Expected(voice="omnivoice/emily", language="en"),
     # Aria on karnatakadigital.in opens in English and moves both legs to Kannada
     # when the visitor asks or speaks it — one woman in two languages, so the
     # voice stays meera. Not a gallery card (the page is KDEM's own site), so it
@@ -166,8 +166,8 @@ DEMOS: dict[str, Expected] = {
     "legal": Expected(voice="omnivoice/madison", language="en"),
     # Auric opens in the language of the enquiry form's state; nothing in the
     # payload ⇒ the Hindi default.
-    "lead_qual": Expected(voice="omnivoice/gauri", language="hi"),
-    "orderdesk": Expected(voice="omnivoice/gauri", language="hi"),
+    "lead_qual": Expected(voice="omnivoice/ananya", language="hi"),
+    "orderdesk": Expected(voice="omnivoice/ananya", language="hi"),
     # Javier, PC Factory's tech advisor on www.pcfactory.cl: the store is
     # Chilean, so he opens in Spanish unless the toggle said English, and moves
     # both legs for the toggle or for English heard — javier in both. Not a
@@ -203,7 +203,7 @@ DEMOS: dict[str, Expected] = {
     # the toggle or for English heard. Asserted in test_ssilva_e2e.py.
     "ssilva": Expected(voice="omnivoice/javier", language="es", provider="openai"),
     "servicing": Expected(voice="omnivoice/emily", language="en"),
-    "shopping": Expected(voice="omnivoice/gaurav", language="en"),
+    "shopping": Expected(voice="omnivoice/aditya", language="en"),
     # The patient picks sugar's language on the page, before the call exists, so
     # it rides the connect request and this brain configures nothing. What the
     # page sends is checked where it is built
@@ -211,7 +211,7 @@ DEMOS: dict[str, Expected] = {
     # toggle); what is checkable from here is that no brain-side default has
     # grown back beside it.
     "sugar": Expected(at_connect=True),
-    "support": Expected(voice="omnivoice/gaurav", language="en"),
+    "support": Expected(voice="omnivoice/aditya", language="en"),
     "travel": Expected(voice="omnivoice/emily", language="en"),
     "uahurtado": Expected(voice="omnivoice/javier", language="es", provider="openai"),
     # Javier as Uno Salud Dental's guide on www.unosalud.cl and its booking: a
@@ -324,7 +324,7 @@ async def test_a_per_caller_language_follows_the_enquiry_state() -> None:
     agent, nine languages, which no single agent-record field could hold."""
     async with demo("lead_qual", ScriptedGemini()) as rig:
         await rig.driver.start_session(init={"name": "Meera", "state": "Tamil Nadu"})
-        check_voice_pair(rig, voice="omnivoice/gauri", language="ta")
+        check_voice_pair(rig, voice="omnivoice/meera", language="ta")
 
 
 async def test_aura_answers_in_the_language_the_page_offered() -> None:
