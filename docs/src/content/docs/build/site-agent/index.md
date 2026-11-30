@@ -4,9 +4,10 @@ description: A voice assistant for a website you already run, built by Voqalize 
 ---
 
 The Site Agent is a voice assistant for a website you already run. You give
-Voqalize the site's address. Voqalize reads its public pages, writes down what
-the assistant knows and what it may do on each kind of page, and a person on
-your side reviews that before visitors hear it. Visitors reach it through one
+Voqalize the site's address. Voqalize reads its public pages and writes down
+what the assistant knows and what it may do on each kind of page. The first
+full study goes live on its own; after that, a change that matters waits for a
+person on your side to review it before visitors hear it. Visitors reach it through one
 script tag. You write no brain and run no server.
 
 A voice agent you build yourself, with your own brain, needs none of this;
@@ -18,9 +19,9 @@ start at [How Voqalize works](/build/session/) instead.
   add the site ──────────────────▶ quick first read
                                      └─▶ starter version, published ─▶ "still learning"
                                    full study
-                                     └─▶ new version, waiting
-  review it, publish it ─────────▶ that version is published ───────▶ the assistant
+                                     └─▶ new version, published ────▶ the assistant
   paste site.js on your pages ──────────────────────────────────────▶ clicks, talks
+  review later versions, publish ▶ each one published ──────────────▶ kept current
 ```
 
 This page follows that path once, from adding the site to a visitor's first
@@ -55,8 +56,9 @@ on the site. A version is never changed after it is stored; every change makes a
 new one. The site **publishes** one version at a time, and that is the one
 visitors are served.
 
-This first version is the **starter**. It answers on every page carrying the
-snippet and tells visitors it is still learning the site. It is published
+This first version is the **starter** (its `origin` is `quick_study`). It
+answers on every page carrying the snippet and tells visitors it is still
+learning the site. It is published
 without review, it cannot be edited, and once a studied version replaces it, it
 is never published again.
 
@@ -75,25 +77,28 @@ in depth and writes a new version from it. A study writes:
 
 Before the version is stored, Voqalize **checks** it: every fact's quote is on
 its page, the page map reads the pages it claims to, and every site tool passed
-its proof. A version that passes waits for review with the status
-`ready_for_review`. Nothing visitors hear changes yet.
+its proof. A version that passes is `ready_for_review`; one where some checks
+failed is `partial`, and lists them.
 
 If your site's bot protection turns the reader away, the version is `blocked`
 instead; [Bot protection and robots.txt](/build/site-agent/security/#if-your-site-blocks-automated-visitors)
 says how to let it in.
 
-## Review and publish the first version
+## The first studied version goes live
 
-An organization owner or admin reads the new version and decides. In the console this
-is the site's review; over MCP it is `get_site_version` and
-`read_site_knowledge` to read, then:
+While the site has published nothing but its quick first read, a study's
+`ready_for_review` or `partial` version **publishes itself** as soon as it is
+stored, unless the robots agreement was turned off while it ran: visitors get
+it on their next page load, with no review. Where the study found two facts
+that disagree, the assistant states neither and tells a visitor to ask a
+person until an owner or admin chooses between them
+([conflicts on the published version](/build/site-agent/refresh/#review-in-full)).
+Read what went live with `get_site_version` and `read_site_knowledge`, or in
+the console's review.
 
-- **Approve it.** `review_site_version` with `decision` `approve`. Where the
-  study found two facts that disagree, approving needs a choice between them.
-  Approving changes nothing visitors get.
-- **Publish it.** `publish_site_version`. Without `confirm: true` it publishes
-  nothing and answers with what would change against the live version; show
-  that to the person, then call again with `confirm: true`.
+After that, a refresh publishes itself only when it changes nothing a person
+must see, and an edit or a self study always waits for review
+([Which versions publish themselves](/build/site-agent/refresh/#which-versions-publish-themselves)).
 
 The published version is now the studied one, and the starter's "still
 learning" greeting is gone. This first publish of a studied version also
@@ -141,7 +146,7 @@ crosses during a call.
 The site is live. The rest of this section, in reading order:
 
 - [Refreshes and review](/build/site-agent/refresh/): keeping it current,
-  which refreshes publish themselves, and every state a version can be in.
+  which versions publish themselves, and every state a version can be in.
 - [Edit the knowledge](/build/site-agent/knowledge/): changing what the
   assistant knows and may do yourself, through a checked draft.
 - [Self studies](/build/site-agent/self-study/): running a study with your own

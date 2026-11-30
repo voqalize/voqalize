@@ -1,13 +1,13 @@
 ---
 title: Site Agent refreshes and review
-description: Keeping a Site Agent current after its first version. Refreshes, which ones publish themselves, every state a version can be in, the published, preview and latest versions, and review and publish in full.
+description: Keeping a Site Agent current after its first version. Refreshes, which versions publish themselves, every state a version can be in, the published, preview and latest versions, and review and publish in full.
 ---
 
 Your site is live on its first studied version
 ([The Site Agent](/build/site-agent/)). The site will change after that. This
-page is how the assistant keeps up: a refresh writes a new version, and the
-review you met on the first version decides whether visitors get it. Along the
-way it names every state a version can be in.
+page is how the assistant keeps up: a refresh writes a new version, and a
+review decides whether visitors get it. Along the way it names every state a
+version can be in.
 
 ## Refresh
 
@@ -28,10 +28,24 @@ new version.
 A refresh is compared with the published version, and that comparison decides
 what happens to it next.
 
-## Which refreshes publish themselves
+## Which versions publish themselves
 
-The first study's version always waits for review. A refresh waits for review
-when it:
+**The first full study publishes itself.** While every version the site has
+published is a quick read (`origin` `quick_study` or `starter`), or it has
+published none, a study Voqalize runs goes live as soon as its version is
+stored, with no review. That holds for a `ready_for_review` version and for a
+`partial` one, open conflicts included: until a person chooses, the assistant
+states neither of two conflicting facts and tells a visitor to ask a person.
+Choose afterwards by
+[saving conflict choices on the published version](#review-in-full). Such a
+version records `approved_by` `system:first_full_study`.
+
+An `invalid` or `blocked` version never publishes itself. A version that ran
+while the robots agreement was turned off
+([robots.txt](/build/site-agent/security/#robotstxt)), a knowledge edit and a
+self study wait for review, first or not.
+
+Once a studied version has been published, a refresh waits for review when it:
 
 - adds, removes or changes a fact that what the assistant always knows (`l1`)
   states;
@@ -70,10 +84,12 @@ Each version also records its `origin`, what wrote it:
 
 | `origin` | Written by |
 |---|---|
-| `starter` | The quick first read. |
+| `quick_study` | The quick first read, a few minutes after the site is added. Published at once. |
+| `starter` | A simpler first read, made only when the quick study ends without a version. Published at once. |
 | `managed_study` | A study Voqalize ran: the first, a refresh or a re-check. |
 | `knowledge_edit` | A draft someone submitted ([Edit the knowledge](/build/site-agent/knowledge/)). |
 | `self_study` | A study your own coding agent ran ([Self studies](/build/site-agent/self-study/)). |
+| `conflict_resolution` | Conflict choices saved on the published version: a copy of it with the choices in, published at once. `based_on_version` names the version it copied. |
 
 ## Published, preview and latest
 
@@ -99,7 +115,7 @@ kept but want a person to look at. Read the knowledge itself with
 `read_site_knowledge` ([parts](/build/site-agent/knowledge/#what-a-version-holds)),
 or try it on your live site with a [preview](/build/site-agent/preview/).
 
-`review_site_version(organization, site_id, version, decision, resolutions=None, notes="", publish_anyway=None)`,
+`review_site_version(organization, site_id, version, decision=None, resolutions=None, notes="", publish_anyway=None)`,
 with `decision` `approve` or `reject`:
 
 - **Only a version waiting for review can be approved**: `ready_for_review` or
@@ -108,7 +124,15 @@ with `decision` `approve` or `reject`:
   choice for each. `resolutions` is the version's complete list,
   `{conflict_id, chosen_fact_id}`, with `chosen_fact_id` one of the conflict's
   fact ids or `"neither"`. It replaces what is stored, and is saved even if the
-  approval is then refused.
+  approval is then refused. `resolutions` with no `decision` saves the choices
+  and nothing else.
+- **Conflicts on the published version.** Send `resolutions` with no
+  `decision`. Saving them publishes version `latest_version + 1` at once: a
+  copy of the published version with your choices in, `origin`
+  `conflict_resolution`, `based_on_version` the version you sent. The version
+  live before it becomes `superseded`. While a study of the site runs this is
+  refused with `site_run_active`; with a `decision` it is refused with
+  `decision_not_allowed`.
 - **Partial versions.** A `partial` version also needs `publish_anyway`
   naming every `id` in its `partial_failures`.
 - **A version that ran while the robots agreement was turned off** needs a
@@ -127,7 +151,7 @@ with `decision` `approve` or `reject`:
   Show those to the person and call again with `confirm: true` once they say
   yes.
 - **The version must be `approved`**, or `superseded` (a rollback). A
-  `starter` version is never published again.
+  quick read (`quick_study` or `starter`) is never published again.
 - **A `partial` version** needs `publish_anyway` naming every
   `partial_failures` id again.
 - **A site tool nobody has proven on its current definition** refuses the

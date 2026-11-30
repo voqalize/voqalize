@@ -97,7 +97,7 @@ to skip. Without it, studies obey `robots.txt`, and the reader matches
   owner or admin can turn it back on.
 - **Turned off while a study runs**, the study's version must be approved by a
   person, even where it would otherwise have published itself
-  ([Which refreshes publish themselves](/build/site-agent/refresh/#which-refreshes-publish-themselves)).
+  ([Which versions publish themselves](/build/site-agent/refresh/#which-versions-publish-themselves)).
 
 ## What is sent
 

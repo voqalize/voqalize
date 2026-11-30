@@ -100,6 +100,7 @@ would make the draft larger than a version may be is refused with
 | `put_page` / `remove_page` | `{page}` / `{id}` | One page of the page map, in the shape `part="page_map"` shows. |
 | `put_listing` / `remove_listing` | `{listing}` / `{id}` | One listing of the page map. |
 | `put_tool` / `remove_tool` | `{tool}` / `{id}` | One site tool, in the shape of a `tools` entry in the draft's `adapter.json`. |
+| `put_page_type` / `remove_page_type` | `{page_type}` / `{id}` | One page type, whole, in the shape of a `page_types` entry in the draft's `adapter.json`: `id`, `label` and `match.url_patterns` (JavaScript regexes on the path, anchored with `^`) are required; `kind`, `match.requires`, `components` and `reads` are among the optional keys. Put adds it or replaces the one with its `id`. Remove is refused while a site tool's `available_on` or a price location in the draft's `brief.json` names it, and for the last page type; its components go with it. |
 | `put_component` / `remove_component` | `{page_type, component}` / `{page_type, id}` | One component of a page type. |
 | `set_page_type_reads` | `{page_type, reads}` | What is read on a page type. |
 | `set_navigation` | `{navigation}` | How a page move goes, whole: `{router, router_global, settle_ms}`, `router` one of `full_load`, `history_push`, `next`, `react_router`. |

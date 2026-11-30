@@ -167,7 +167,7 @@ Every tool takes `organization` first and answers with an object. The pages unde
 
 | Tool | Signature | Does |
 |---|---|---|
-| `create_site` | `(organization, website, robots_acknowledgement_version="", languages=None, default_language="", name="")` | Create a site for a website and start its first study. Answers with the site, its live key's snippet (shown once) and the first study. `languages` defaults to `["english"]`. See [robots.txt](/build/site-agent/security/#robotstxt) and [If your site blocks automated visitors](/build/site-agent/security/#if-your-site-blocks-automated-visitors). |
+| `create_site` | `(organization, website, robots_acknowledgement_version="", languages=None, default_language="", name="")` | Create a site for a website and start its first study. Answers with the site, its live key's snippet (shown once) and the first study. `languages` are [locales](/build/site-agent/settings/#languages-are-locales), English when left out. See [robots.txt](/build/site-agent/security/#robotstxt) and [If your site blocks automated visitors](/build/site-agent/security/#if-your-site-blocks-automated-visitors). |
 | `list_sites` | `(organization, limit=20, cursor="", include_archived=False)` | An organization's sites, with the published and latest versions and any study in progress. `limit` is capped at 100. |
 | `get_site` | `(organization, site_id, versions_cursor="")` | One site with its settings, its versions 10 to a page, and any study in progress. |
 | `get_site_version` | `(organization, site_id, version)` | One stored version: its review state, checks, conflicts and review flags. |
@@ -179,7 +179,7 @@ Every tool takes `organization` first and answers with an object. The pages unde
 | `get_draft_bundle` | `(organization, site_id)` | A link to the open draft as a `tar.gz`, valid for ten minutes. |
 | `submit_knowledge_edit` | `(organization, site_id, owner_tested=False)` | Turn the open draft into a new version, waiting for review. |
 | `discard_knowledge_edit` | `(organization, site_id)` | Throw the open draft away. |
-| `review_site_version` | `(organization, site_id, version, decision, resolutions=None, notes="", publish_anyway=None)` | Approve or reject a version. See [Review in full](/build/site-agent/refresh/#review-in-full). |
+| `review_site_version` | `(organization, site_id, version, decision=None, resolutions=None, notes="", publish_anyway=None)` | Approve or reject a version, or save its conflict choices; on the published version, saving them publishes a copy with them in. See [Review in full](/build/site-agent/refresh/#review-in-full). |
 | `publish_site_version` | `(organization, site_id, version, confirm=False, publish_anyway=None)` | Without `confirm`, show what publishing would change; with it, serve the version to every visitor. Publishing a `superseded` version rolls back. |
 | `start_self_study` | `(organization, site_id)` | Start a study that your own coding agent runs. See [Self studies](/build/site-agent/self-study/). |
 | `get_self_study` | `(organization, site_id, run_id)` | A self study as it stands, with its upload link. |
