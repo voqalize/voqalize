@@ -1,6 +1,6 @@
 ---
 name: stage-explorer
-description: Study a live website and write its Stage Spec (moves, spoken labels, kits, claims) so the voice agent can drive it; read what a hosted site already knows through the Voqalize sites MCP tools. Use when onboarding a site we do not control to Stage, or when a site's moves or labels no longer match the live page.
+description: Study a live website and write its Stage Spec (moves, spoken labels, kits, claims) so the voice agent can drive it; read what a managed agent already knows about it through the Voqalize managed agent MCP tools. Use when onboarding a site we do not control to Stage, or when a site's moves or labels no longer match the live page.
 ---
 
 # Exploring a site for Stage
@@ -12,11 +12,12 @@ the agent needs at call time runs on the page.
 
 ## 1. Read what is already known
 
-For a site already onboarded as a hosted site, read its knowledge before crawling:
+For a website that already has a managed agent, read its knowledge before crawling:
 
-- `list_sites(organization)` → the site's `id`, its published and latest versions.
-- `get_site_version(organization, site_id, version)` → its topics, parts and tools.
-- `read_site_knowledge(organization, site_id, part, version?)` with `l1` (the brief),
+- `list_agents(organization, type="managed")` → the agent's `id`, and under `website` its
+  primary origin and its published and latest versions.
+- `get_knowledge_version(organization, agent_id, version)` → its topics, parts and tools.
+- `read_knowledge(organization, agent_id, part, version?)` with `l1` (the brief),
   `l2:<topic>`, and, for the organization's owner or admin only, `page_map` (the pages and
   listings) and `questions`. Long parts come in pages: pass `next_cursor` back as `cursor`.
 
@@ -25,7 +26,7 @@ knowledge only through `start_knowledge_edit` → `edit_knowledge` → `check_kn
 `submit_knowledge_edit`, never by hand; a submitted version is reviewed and published by a
 person.
 
-Publishing a Stage Spec inside a hosted site's pack is not built yet (it waits for the next
+Publishing a Stage Spec inside a managed agent's pack is not built yet (it waits for the next
 pack format): until then the spec lives beside the site's own brain or extension, as
 `demos/<site>/scene.json` does.
 
