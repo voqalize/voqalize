@@ -22,7 +22,8 @@ in the console or with `update_agent_settings` over
   back to its default, and a list (such as `voice.languages` or
   `assist.tools_off`) is replaced whole.
 - **Pass the `website.updated_at` you read** as `expected_updated_at`. If the
-  settings changed since, nothing is saved and the call is refused with
+  agent's website changed since (any write to it moves that time, not only a
+  settings save), nothing is saved and the call is refused with
   `site_changed`; read the agent and send the patch again.
 
 The agent's name and description are not settings. Change them, and its
@@ -139,8 +140,8 @@ Nothing is saved when a patch is refused:
 | `language_unsupported` | A value that is not a locale, code or name of a language Voqalize knows. |
 | `character_language_unsupported` | No voice of that character speaks every one of the agent's languages. |
 | `accent_low_contrast` | The accent colour is hidden by the background; the message names one to use. |
-| `site_archived` | The agent's website is archived. |
-| `site_changed` | The settings changed since `expected_updated_at`. |
+| `site_archived` | The agent's website is archived, and takes no changes. |
+| `site_changed` | The agent's website changed since `expected_updated_at`. |
 
 ## Options on the tag
 

@@ -26,7 +26,7 @@ copy that has gone stale. To read the catalog from code, fetch that URL.
 | `open` | Prefixes under which any id is accepted, each with `prefix`, `engine` and `languages`. The engine behind the prefix judges the rest of the id. Often empty. |
 | `rules` | In words, how a voice id and a language tag are matched, or `null`. |
 | `languages` | The languages the recognizer hears, each with `name`, `code` and `display_name`; see [Language](#language-sttlanguage). |
-| `characters` | The avatar characters, each with `name`, `gender`, `age`, `ethnicity`, `tags`, `suggested_voices` and `languages`; see [Characters](#avatar-characters). |
+| `characters` | The avatar characters, each with `name`, `gender`, `age`, `ethnicity`, `tags`, `suggested_voices`, `languages` and `website_locales` (the locales a [managed agent](/build/managed-agents/settings/#languages-are-locales) can be given with that character); see [Characters](#avatar-characters). |
 | `avatar_package` | The `@voqalize/avatar` release whose characters `characters` lists. |
 | `stale` | `{voices, languages}`, each `true` while that list is being re-read. A stale list may be empty or out of date; read it again shortly rather than treating it as the truth. |
 

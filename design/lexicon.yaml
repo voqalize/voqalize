@@ -92,10 +92,6 @@ terms:
     word: custom agent
     retired: []
 
-  - concept: An action a managed agent may run on the website's pages, proven by a study
-    word: website tool
-    retired: [site tool]
-
   - concept: The person on the call
     word: user
     retired: [caller]
