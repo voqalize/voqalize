@@ -107,6 +107,19 @@ def retired(document: dict[str, object]) -> list[str]:
     return sorted(str(v["id"]) for v in served if str(v["engine"]) in RETIRED_ENGINES)
 
 
+def aliases(document: dict[str, object]) -> dict[str, dict[str, object]]:
+    """Retired voice ids the tier still serves as other voices, by id.
+
+    Speech publishes them under ``aliases`` (2026-11-30), apart from
+    ``voices``: each names the ``voice`` it is served as by default and, per
+    language, the voice in ``languages``.
+    """
+    served = document.get("aliases") or []
+    if not isinstance(served, list):
+        raise SystemExit("the catalog's `aliases` is not a list")
+    return {str(a["id"]): a for a in served}
+
+
 def proto_voices() -> dict[str, str]:
     """``voice_id`` → enum value name, read out of the descriptor."""
     from voqalize.sdk.wire import _frames_pb2 as pb
@@ -136,9 +149,11 @@ def cmd_check(args: argparse.Namespace) -> int:
     print(f"{args.host} resolves to: {', '.join(addresses)}")
 
     rosters: dict[str, list[dict[str, object]]] = {}
+    aliased: dict[str, dict[str, object]] = {}
     for address in addresses:
         document = fetch(args.host, address)
         rosters[address] = voices(document)
+        aliased = aliases(document)
         print(f"  {address}: {', '.join(str(v['id']) for v in rosters[address])}")
         for voice_id in retired(document):
             print(f"  · {address} still serves {voice_id}, whose engine is retired")
@@ -160,8 +175,21 @@ def cmd_check(args: argparse.Namespace) -> int:
     # it is printed, not failed.
     for voice_id in sorted(served - declared):
         print(f"  · {voice_id} is a string id only; the frozen `Voice` enum has no value for it")
+    # A retired voice keeps its enum value (old brains send it) and the tier
+    # serves it as an alias of another voice, so it is printed, not failed;
+    # an alias whose target is not served is a problem.
     for voice_id in sorted(declared - served):
-        problems.append(f"`Voice` claims {voice_id} and {args.host} does not serve it")
+        alias = aliased.get(voice_id)
+        if alias is None:
+            problems.append(f"`Voice` claims {voice_id} and {args.host} does not serve it")
+            continue
+        targets = {
+            str(alias["voice"]),
+            *(str(v) for v in dict(alias.get("languages") or {}).values()),
+        }  # type: ignore[arg-type]
+        print(f"  · {voice_id} is retired; {args.host} serves it as {', '.join(sorted(targets))}")
+        for target in sorted(targets - served):
+            problems.append(f"{voice_id} is an alias of {target}, which {args.host} does not serve")
 
     # A voice may speak a language the enum cannot spell. Until 0.10.0 that
     # was a voice quietly speaking one language fewer than it does, so it

@@ -89,17 +89,17 @@ import { Avatar } from '@voqalize/avatar/react';
 import { Maximize2, MessageSquare, Minimize2, PhoneOff } from 'lucide-react';
 import type { AmbientPresenceActivity } from '@voqalize/demo-kit';
 import ananyaPortrait from './portraits/ananya-portrait.png';
-import tusharPortrait from './portraits/tushar-portrait.png';
+import rohanPortrait from './portraits/rohan-portrait.png';
 import { agentName, type AuraFace } from './persona';
 
 const PRIMARY = '#4F46E5';
 const ACCENT = '#8B5CF6';
 
-/** The still each face wears on the launcher. `?avatar=tushar` puts the other
+/** The still each face wears on the launcher. `?avatar=rohan` puts the other
  *  character in the tile (`./persona`); the key is the character's name. */
 const PORTRAITS: Record<AuraFace, string> = {
   ananya: ananyaPortrait,
-  tushar: tusharPortrait,
+  rohan: rohanPortrait,
 };
 
 const ACTIVITY_LABEL: Record<AmbientPresenceActivity, string> = {

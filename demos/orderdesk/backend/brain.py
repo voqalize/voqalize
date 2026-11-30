@@ -1909,7 +1909,7 @@ class OrderDeskBrain(GeminiBrain):
         # this desk — not the speech tier, which owns the scale's mapping.
         await session.configure(
             Config(
-                tts=TtsConfig(voice=Voice.OMNIVOICE_GAURI, language=Language.HI),
+                tts=TtsConfig(voice=Voice.OMNIVOICE_ANANYA, language=Language.HI),
                 stt=SttConfig(language=Language.HI, patience=PATIENCE),
             )
         )

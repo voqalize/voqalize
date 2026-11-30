@@ -1,5 +1,5 @@
 /**
- * The counsel dock — Tanya at the foot of the left rail, and every control for
+ * The counsel dock — Emily at the foot of the left rail, and every control for
  * the call directly under her.
  *
  * **Why the bottom left.** The right of this screen is already spoken for: the
@@ -21,12 +21,11 @@
  * thing from where they were looking. Under the picture is where a decade of
  * video calls has taught everyone to find it.
  *
- * **The face is Tanya**, from `@voqalize/avatar` — the same animated character the
- * homepage agent wears, and she is here because the voice moved first: Docket
- * speaks with `omnivoice/madison`, an American English voice, as Tanya did
- * when she spoke with Kokoro's Ava.
+ * **The face is Emily**, from `@voqalize/avatar` — the same animated character the
+ * homepage agent wears. Face and voice are one character: Docket speaks with
+ * `omnivoice/emily`, Emily's own American English voice.
  *
- * She takes the live `PipecatClient` and the character name `"tanya"`, and
+ * She takes the live `PipecatClient` and the character name `"emily"`, and
  * drives herself off the `avatar` messages Voqalize already sends down the same
  * data channel the transcript rides. No video track, no second stream, nothing
  * to configure. The package fetches the avatar runtime and her character once
@@ -73,7 +72,7 @@ export function CounselDock({ status, activity, error, onBegin, onEnd }: Counsel
             {ACTIVITY_LABEL[activity]}
           </span>
         ) : null}
-        <span className="desk-counsel-plate">Tanya &middot; Counsel</span>
+        <span className="desk-counsel-plate">Emily &middot; Counsel</span>
       </div>
       <div className="desk-counsel-bar">
         {live ? <LiveControls activity={activity} onEnd={onEnd} /> : <BeginControl status={status} error={error} onBegin={onBegin} />}
@@ -84,11 +83,11 @@ export function CounselDock({ status, activity, error, onBegin, onEnd }: Counsel
 }
 
 /**
- * Tanya. Until her character has arrived the stage shows its own ground, which
+ * Emily. Until her character has arrived the stage shows its own ground, which
  * is what it shows behind her anyway.
  */
 function Face({ client }: { client: PipecatClient | null }) {
-  return <Avatar className="desk-counsel-face" client={client} character="tanya" aria-label="Tanya" />;
+  return <Avatar className="desk-counsel-face" client={client} character="emily" aria-label="Emily" />;
 }
 
 /** Before the call, and after it ends: one affordance, and what went wrong. */

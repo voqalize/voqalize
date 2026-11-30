@@ -71,7 +71,7 @@ def _config(language: Language) -> Config:
     """
     return Config(
         stt=SttConfig(language=language, patience=PATIENCE),
-        tts=TtsConfig(language=language, voice=Voice.OMNIVOICE_GAURI),
+        tts=TtsConfig(language=language, voice=Voice.OMNIVOICE_ANANYA),
     )
 
 

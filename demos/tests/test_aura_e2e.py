@@ -33,9 +33,12 @@ from ._harness import check_greeting, check_turn, check_voice_pair, demo
 
 discover()
 
-from voqalize_demos._loaded.aura.brain import _GREETING, _IDLE_MS  # noqa: E402
+from voqalize_demos._loaded.aura.brain import _GREETING, _GREETING_ROHAN, _IDLE_MS  # noqa: E402
 
-VOICE = "omnivoice/gauri"
+#: Aria's voice wherever it has the language; Kannada, Malayalam, Tamil and
+#: Telugu are read by meera, the woman's voice that has them.
+VOICE = "omnivoice/ananya"
+SOUTH_VOICE = "omnivoice/meera"
 LANGUAGE = "en"
 
 #: A sign-in handle in the line of context that hands one over. Matching the
@@ -154,7 +157,7 @@ async def test_the_language_the_page_picked_moves_the_greeting_and_both_legs() -
         greeting = await rig.driver.start_session(init={"language": "Tamil"})
         check_greeting(rig, greeting)
         assert greeting is not None and greeting.text == _GREETING["Tamil"]
-        check_voice_pair(rig, voice=VOICE, language="ta")
+        check_voice_pair(rig, voice=SOUTH_VOICE, language="ta")
 
 
 async def test_odia_moves_the_greeting_and_both_legs() -> None:
@@ -176,6 +179,30 @@ async def test_a_face_the_brain_does_not_know_is_still_aria() -> None:
         check_greeting(rig, greeting)
         assert greeting is not None and greeting.text == _GREETING["English"]
         check_voice_pair(rig, voice=VOICE, language=LANGUAGE)
+
+
+async def test_the_man_on_the_page_is_rohan_in_every_language() -> None:
+    """``?avatar=rohan`` puts the man in the tile, and the brain answers as him:
+    his own written opener in masculine grammar, and his one voice on both legs —
+    Tamil included, which Aria hands to another voice."""
+    async with demo("aura", _llm()) as rig:
+        greeting = await rig.driver.start_session(init={"avatar": "rohan", "language": "Hindi"})
+        check_greeting(rig, greeting)
+        assert greeting is not None and greeting.text == _GREETING_ROHAN["Hindi"]
+        check_voice_pair(rig, voice="omnivoice/rohan", language="hi")
+    async with demo("aura", _llm()) as rig:
+        greeting = await rig.driver.start_session(init={"avatar": "rohan", "language": "Tamil"})
+        assert greeting is not None and greeting.text == _GREETING_ROHAN["Tamil"]
+        check_voice_pair(rig, voice="omnivoice/rohan", language="ta")
+
+
+async def test_a_page_cached_with_the_mans_old_face_gets_rohan() -> None:
+    """A page cached from before the man's seat changed faces sends ``avatar:
+    tushar``; he is still a man on that page, so Rohan answers, not Aria."""
+    async with demo("aura", _llm()) as rig:
+        greeting = await rig.driver.start_session(init={"avatar": "tushar"})
+        assert greeting is not None and greeting.text == _GREETING_ROHAN["English"]
+        check_voice_pair(rig, voice="omnivoice/rohan", language=LANGUAGE)
 
 
 async def test_narrating_a_help_video_drives_the_screen() -> None:

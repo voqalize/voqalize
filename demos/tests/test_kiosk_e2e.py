@@ -5,7 +5,7 @@ prompt, its real eleven tools, its real Python rules — hosted on a real
 ``brain_server`` socket and driven by the conformance ``VoqalizeDriver``, with only
 the *model* scripted. See ``tests/_harness.py`` for what every demo's e2e proves.
 
-Tanvi is the demo where the **two strings per figure** rule is the whole design.
+Ananya is the demo where the **two strings per figure** rule is the whole design.
 Every fact on the shelf exists twice: ``₹1,50,000`` for the totem and "one and a
 half lakh rupees" for the voice, and handing the wrong one to the wrong consumer
 is silent — the transcript is perfect and the customer hears "one five zero comma
@@ -17,7 +17,7 @@ The other four things this file holds:
 
 * **A hand alone reaches the QR.** The whole journey is walked with
   ``send_ui_event`` and nothing else, asserting the action on the glass at every
-  step — and, at every step, that Tanvi said nothing and no model ran. Then one
+  step — and, at every step, that Ananya said nothing and no model ran. Then one
   word from the customer, and her first request already carries every gesture.
 
 * **The arithmetic is Python.** ``assess`` and ``shortlist`` are pure functions
@@ -74,8 +74,17 @@ from voqalize_demos._loaded.kiosk.cards import (  # noqa: E402
 from voqalize_demos._loaded.kiosk.eligibility import assess, shortlist  # noqa: E402
 from voqalize_demos._loaded.kiosk.prompts import GREETING, SYSTEM_INSTRUCTION  # noqa: E402
 
-#: One person, two languages — the clip does not change when the language does.
-VOICE = "omnivoice/gayatri"
+#: Ananya's voice for each language a clip speaks. No single female voice speaks
+#: all eleven Indian languages: ananya has no Kannada, Malayalam, Tamil or Telugu,
+#: so meera speaks those four. Every switch must send the voice for the language
+#: it lands on. ``VOICE`` is the opening (English) voice.
+ANANYA = "omnivoice/ananya"
+MEERA = "omnivoice/meera"
+VOICE_FOR = {
+    **dict.fromkeys(["en", "hi", "bn", "gu", "mr", "or", "pa"], ANANYA),
+    **dict.fromkeys(["kn", "ml", "ta", "te"], MEERA),
+}
+VOICE = ANANYA
 
 #: The profile every flow test drives: salaried, mid band, one card already,
 #: fuel is where the money goes. Chosen because it lands in the *standard* band
@@ -141,7 +150,7 @@ def _context_text(llm: ScriptedGemini) -> str:
 
 
 def _spoken(rig: DemoRig) -> list[str]:
-    """Every unit of speech Tanvi has put on the wire so far, in order.
+    """Every unit of speech Ananya has put on the wire so far, in order.
 
     The hand path's central claim is a *negative* one, and a negative claim needs
     something countable to be asserted against: this list not growing across a
@@ -184,7 +193,7 @@ _SAY = re.compile(r"SAY:(.*)", re.DOTALL)
 
 
 def _say_lines(llm: ScriptedGemini) -> list[str]:
-    """Every ``SAY:`` line the brain wrote, which is the text it told Tanvi to
+    """Every ``SAY:`` line the brain wrote, which is the text it told Ananya to
     speak verbatim. This is the only place the display/spoken split is checkable
     from outside the brain."""
     return [m.group(1) for result in _tool_results(llm) if (m := _SAY.search(result))]
@@ -315,7 +324,7 @@ async def test_the_kiosk_greets_and_both_legs_reach_the_wire() -> None:
 
 
 def test_the_opener_discloses_the_ai_in_its_first_sentence() -> None:
-    """Tanvi says she is an AI in her first sentence, in both languages.
+    """Ananya says she is an AI in her first sentence, in both languages.
 
     It is in the fixed table rather than the prompt because it cannot wait for a
     turn the customer might never take — someone who walks up, hears one line and
@@ -509,7 +518,7 @@ def _only_rules(profile: dict[str, str]) -> dict[str, Any]:
 
 def _mobile_script(*confirmations: tuple[str, str]) -> dict[str, Any]:
     """Capture a mobile number, then answer the read-back ``len(confirmations)``
-    times. Each entry is ``(what the customer says, what Tanvi says next)``."""
+    times. Each entry is ``(what the customer says, what Ananya says next)``."""
     script: dict[str, Any] = {
         "My number is nine eight seven six five four three two one zero.": reply_and_call(
             "Nine eight seven six five, four three two one zero. Is that right?",
@@ -529,7 +538,7 @@ async def test_a_clear_yes_settles_a_value_read_back_aloud() -> None:
     """The cubicle is private, so the number is spoken and the yes is spoken.
 
     Two things are asserted on the way: the totem shows the *masked* form at rest,
-    and the record the brain hands the model carries no number at all. Tanvi reads
+    and the record the brain hands the model carries no number at all. Ananya reads
     the number back in words in the same response that records it, so the result
     is read a turn later — and a number in it, in either form, is one she could
     say a second time, as digits."""
@@ -627,8 +636,8 @@ async def test_switching_to_hindi_moves_both_legs_together() -> None:
 
     Moving only the voice leaves the recognizer hearing Devanagari as English for
     the rest of the call, and every later reply is generated from that wrong
-    transcript. Tanvi is one person in two languages, so the *voice* must not
-    move with the language."""
+    transcript. English and Hindi are both Ananya's own voice, so the *voice*
+    does not move here; it moves only for Kannada, Malayalam, Tamil and Telugu."""
     llm = ScriptedGemini(
         {
             "क्या हम हिंदी में बात कर सकते हैं?": reply_and_call(
@@ -646,7 +655,7 @@ async def test_switching_to_hindi_moves_both_legs_together() -> None:
         assert rig.brain.language == "Hindi"
 
 
-async def test_a_silent_call_ends_in_a_line_of_tanvis_own_in_the_call_language() -> None:
+async def test_a_silent_call_ends_in_a_line_of_ananyas_own_in_the_call_language() -> None:
     """The prompt has the model speak with every call; this is the turn where it
     did not. The brain says one written line, in the language the voice is now
     speaking, in the same single request — and the line never reaches the
@@ -678,7 +687,7 @@ async def test_a_silent_call_ends_in_a_line_of_tanvis_own_in_the_call_language()
             if content.role == "model"
             for part in content.parts or []
         )
-        assert line not in spoken, f"Tanvi's line {line!r} reached the context"
+        assert line not in spoken, f"Ananya's line {line!r} reached the context"
 
 
 def _legs(rig: DemoRig) -> tuple[str, str, str]:
@@ -711,7 +720,7 @@ async def test_a_customer_already_speaking_tamil_moves_the_kiosk_without_asking(
         check_voice_pair(rig, voice=VOICE, language="en")
 
         await rig.driver.user_says("நான் ஒரு கிரெடிட் கார்டு பார்க்கிறேன்")
-        check_voice_pair(rig, voice=VOICE, language="ta")
+        check_voice_pair(rig, voice=MEERA, language="ta")
         assert rig.brain.language == "Tamil"
         changed = rig.command("language_changed")
         assert changed == {"language": "Tamil", "screen_language": "en"}, (
@@ -778,7 +787,7 @@ async def test_the_language_can_go_back_and_forth_and_back_to_english() -> None:
             ("English again", "English", "en"),
         ]:
             await rig.driver.user_says(said)
-            check_voice_pair(rig, voice=VOICE, language=code)
+            check_voice_pair(rig, voice=VOICE_FOR[code], language=code)
             assert rig.brain.language == language, (said, rig.brain.language)
         told = [
             c["payload"]["language"]
@@ -789,7 +798,7 @@ async def test_the_language_can_go_back_and_forth_and_back_to_english() -> None:
 
 
 async def test_the_language_chip_moves_the_voice_too_and_says_nothing() -> None:
-    """The chip used to change the screen's copy and leave Tanvi speaking English.
+    """The chip used to change the screen's copy and leave Ananya speaking English.
     Now it moves both legs — and, like every other gesture, it never takes the
     floor."""
     async with demo("kiosk", ScriptedGemini({})) as rig:
@@ -812,7 +821,7 @@ async def test_the_picker_reaches_any_language_not_just_hindi() -> None:
         said = _spoken(rig)
 
         await _by_hand(rig, "language_picked", {"language": "Kannada"})
-        check_voice_pair(rig, voice=VOICE, language="kn")
+        check_voice_pair(rig, voice=MEERA, language="kn")
         assert rig.brain.language == "Kannada"
         assert rig.command("language_changed") == {"language": "Kannada", "screen_language": "en"}
         assert _spoken(rig) == said, "the picker took the floor"
@@ -852,7 +861,7 @@ async def test_a_hindi_yes_reads_as_a_yes() -> None:
 
 
 async def test_a_tap_moves_the_screen_without_taking_the_floor() -> None:
-    """A hand on the glass is an answer, and it must never put Tanvi's voice over
+    """A hand on the glass is an answer, and it must never put Ananya's voice over
     the hand that is still moving.
 
     So ``on_rtvi`` moves the screen and says nothing: it folds the gesture into
@@ -1019,7 +1028,7 @@ _UPTO_THE_SHORTLIST = 1 + next(
 
 
 async def test_a_customer_who_never_speaks_walks_from_the_attract_loop_to_the_qr() -> None:
-    """The hand path, end to end, with the microphone live and Tanvi silent.
+    """The hand path, end to end, with the microphone live and Ananya silent.
 
     This is the demo's other half and it is asserted the way the spoken half is:
     the exact action on the glass at every step, the band and the ranking equal to
@@ -1027,7 +1036,7 @@ async def test_a_customer_who_never_speaks_walks_from_the_attract_loop_to_the_qr
     else. Two things are asserted at *every* step rather than at the end, because
     both are properties of each gesture and not of the walk:
 
-    * **Tanvi says nothing.** She greeted, once, and the wire carries no unit of
+    * **Ananya says nothing.** She greeted, once, and the wire carries no unit of
       speech after it. This is the requirement most likely to regress — the brain
       used to answer an idle tick after every tap — so the count is taken before
       the walk and compared after every gesture, not once at the finish.
@@ -1045,7 +1054,7 @@ async def test_a_customer_who_never_speaks_walks_from_the_attract_loop_to_the_qr
         for step in _BY_HAND:
             landed = await _by_hand(rig, step.event, step.payload)
             assert [name for name, _ in landed] == list(step.lands), (step.event, landed)
-            assert _spoken(rig) == after_the_greeting, f"{step.event}: Tanvi took the floor"
+            assert _spoken(rig) == after_the_greeting, f"{step.event}: Ananya took the floor"
             assert llm.calls == [], f"{step.event}: a gesture reached the model"
 
         # The walk is the vocabulary, so a thirteenth gesture cannot be added to
@@ -1126,7 +1135,7 @@ async def test_a_customer_who_never_speaks_walks_from_the_attract_loop_to_the_qr
 
 
 async def test_an_idle_kiosk_is_a_silent_one_however_long_the_customer_takes() -> None:
-    """The one Tanvi used to get wrong, and the only place it is visible.
+    """The one Ananya used to get wrong, and the only place it is visible.
 
     ``on_rtvi`` cannot speak — it is not a generator — so a gesture could never
     take the floor directly. What it *could* do, and used to, was leave a reply
@@ -1146,9 +1155,9 @@ async def test_an_idle_kiosk_is_a_silent_one_however_long_the_customer_takes() -
                 await _by_hand(rig, step.event, step.payload)
             walked = upto
             idle = await rig.driver.user_idle(timeout=0.5)
-            assert idle.units == [], f"Tanvi answered the silence after {walked} gesture(s)"
+            assert idle.units == [], f"Ananya answered the silence after {walked} gesture(s)"
 
-        assert _spoken(rig) == said, "Tanvi spoke without being spoken to"
+        assert _spoken(rig) == said, "Ananya spoke without being spoken to"
         assert llm.calls == [], "an idle tick reached the model"
 
 
@@ -1168,12 +1177,12 @@ async def test_a_quiet_customer_gets_the_first_question_without_a_word() -> None
 
         asked = _payloads(rig, "ask_profile")
         assert [q["field"] for q in asked] == ["employment"], asked
-        assert _spoken(rig) == said, "Tanvi spoke into the quiet"
+        assert _spoken(rig) == said, "Ananya spoke into the quiet"
         assert llm.calls == [], "the quiet reached the model"
 
 
-async def test_a_word_after_a_silent_run_reaches_tanvi_with_the_whole_visit_behind_it() -> None:
-    """The customer fills the kiosk in themselves, then says "hey Tanvi" — and she
+async def test_a_word_after_a_silent_run_reaches_ananya_with_the_whole_visit_behind_it() -> None:
+    """The customer fills the kiosk in themselves, then says "hey Ananya" — and she
     answers with the visit already in front of her.
 
     This is what the per-gesture note buys. Each one costs tokens rather than a
@@ -1184,7 +1193,7 @@ async def test_a_word_after_a_silent_run_reaches_tanvi_with_the_whole_visit_behi
     copy that cannot go stale."""
     llm = ScriptedGemini(
         {
-            "Hey Tanvi, which of these is cheapest?": [
+            "Hey Ananya, which of these is cheapest?": [
                 call("get_screen_context"),
                 reply("The Vantage Everyday asks no fee at all, and it is on your screen."),
             ],
@@ -1195,9 +1204,9 @@ async def test_a_word_after_a_silent_run_reaches_tanvi_with_the_whole_visit_behi
         for step in _BY_HAND[:_UPTO_THE_SHORTLIST]:
             await _by_hand(rig, step.event, step.payload)
         assert llm.calls == [], "the silent run reached the model"
-        assert len(_spoken(rig)) == 1, "Tanvi spoke before she was spoken to"
+        assert len(_spoken(rig)) == 1, "Ananya spoke before she was spoken to"
 
-        spoken_to = await rig.driver.user_says("Hey Tanvi, which of these is cheapest?")
+        spoken_to = await rig.driver.user_says("Hey Ananya, which of these is cheapest?")
         check_turn(rig, spoken_to, units=1)
         await _one_more_turn(rig)
 
@@ -1215,7 +1224,7 @@ async def test_a_word_after_a_silent_run_reaches_tanvi_with_the_whole_visit_behi
         "closed the card and went back to the three",
     ):
         assert note in opening, note
-    assert "Hey Tanvi" in opening
+    assert "Hey Ananya" in opening
     for value in ("salaried", "25k_60k", "vantage_fuel"):
         assert value not in opening, f"a change note is carrying {value!r}"
 
@@ -1343,7 +1352,7 @@ _WIRE_TOKENS = tuple(
 _BANNED = ("instant", "guaranteed", "approved", "magic", "effortless")
 
 
-#: Tool results that told Tanvi to (re)state a question. Each one made her say a
+#: Tool results that told Ananya to (re)state a question. Each one made her say a
 #: question twice: she had already asked it before calling the tool that said so.
 _ASKS_AGAIN = re.compile(
     r"SAY:\s*your question|then your next question|then carry on|"
@@ -1352,8 +1361,8 @@ _ASKS_AGAIN = re.compile(
 )
 
 
-async def test_no_tool_tells_tanvi_to_ask_a_question_again() -> None:
-    """The repeat bug, pinned at its cause. A live session had Tanvi ask one
+async def test_no_tool_tells_ananya_to_ask_a_question_again() -> None:
+    """The repeat bug, pinned at its cause. A live session had Ananya ask one
     question two and three times in a row: the prompt said to ask it before
     calling ``ask_profile``, and the tool's result said to ask it again. A question
     now has exactly one home — the line she calls ``ask_profile`` with — and its
@@ -1373,15 +1382,15 @@ async def test_no_tool_tells_tanvi_to_ask_a_question_again() -> None:
     assert asked and not any(re.search(r"\bask", r, re.IGNORECASE) for r in asked), asked
 
 
-async def test_nothing_the_brain_tells_tanvi_to_say_is_a_display_string() -> None:
+async def test_nothing_the_brain_tells_ananya_to_say_is_a_display_string() -> None:
     """The sweep. Every ``SAY:`` span the brain writes across a whole visit, swept
     for the figures and the raw tokens that belong only on the glass.
 
-    ``SAY:`` now introduces only text Tanvi is to *speak*, in the same turn: the
+    ``SAY:`` now introduces only text Ananya is to *speak*, in the same turn: the
     eligibility verdict, the recommendation and the card's perk — the tools this
     walk reaches that quote the card shelf, each marked ``@needs_result_now``. The
     generic directions ("a three-word acknowledgement", "your question") lost
-    their ``SAY:`` because they were what made Tanvi ask the same question twice:
+    their ``SAY:`` because they were what made Ananya ask the same question twice:
     a tool told her to say something she had already said before calling it. The
     consent panel and the QR lost theirs to the tool loop: their results are read
     a turn late, when a line to speak would be said a second time.
@@ -1417,7 +1426,7 @@ async def test_nothing_the_brain_tells_tanvi_to_say_is_a_display_string() -> Non
 
 async def test_only_the_reads_answer_in_the_same_turn() -> None:
     """The mark, pinned. A marked tool costs the customer a second model call on
-    every use, so it is kept to the tools whose result Tanvi cannot answer
+    every use, so it is kept to the tools whose result Ananya cannot answer
     without: the screen read, the rules, the ranking, the card's perk and the
     verdict on a read-back. Every other tool puts something on the glass or
     records what she already said, and she speaks first."""

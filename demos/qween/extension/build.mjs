@@ -96,7 +96,7 @@ await build({ ...bundle, outfile: join(out, "content.js"), target: "chrome120" }
 // The embed reaches every shopper's browser, not only desktop Chrome.
 await build({
   ...bundle,
-  outfile: join(out, "embed", "qween-trisha.js"),
+  outfile: join(out, "embed", "qween-ananya.js"),
   target: ["chrome100", "safari15", "firefox100"],
 });
 
@@ -106,5 +106,5 @@ manifest.version = pkg.version;
 writeFileSync(join(out, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 copyFileSync(join(here, "README.md"), join(out, "README.md"));
 
-console.log(`built ${out} and ${join(out, "embed", "qween-trisha.js")} (${wiring.apiBase})`);
+console.log(`built ${out} and ${join(out, "embed", "qween-ananya.js")} (${wiring.apiBase})`);
 console.log(`avatar runtime: ${avatarRuntime || "the npm pin"}`);

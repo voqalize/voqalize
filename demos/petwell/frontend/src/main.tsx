@@ -1,8 +1,8 @@
 /**
- * Petwell demo entrypoint — a vet hospital chain's website with Tushar, its AI
+ * Petwell demo entrypoint — a vet hospital chain's website with Rohan, its AI
  * front desk, docked in the corner.
  *
- * The site and the voice layer share one `SiteProvider`, so Tushar and the
+ * The site and the voice layer share one `SiteProvider`, so Rohan and the
  * visitor drive the same pages, booking panel and language; state-based
  * navigation keeps the live call alive across all of them.
  */

@@ -26,7 +26,7 @@ copy that has gone stale. To read the catalog from code, fetch that URL.
 | `open` | Prefixes under which any id is accepted, each with `prefix`, `engine` and `languages`. The engine behind the prefix judges the rest of the id. Often empty. |
 | `rules` | In words, how a voice id and a language tag are matched, or `null`. |
 | `languages` | The languages the recognizer hears, each with `name`, `code` and `display_name`; see [Language](#language-sttlanguage). |
-| `characters` | The avatar characters, each with `name`, `gender`, `age`, `ethnicity`, `tags`, `suggested_voices` and `languages`; see [Characters](#avatar-characters). |
+| `characters` | The avatar characters, each with `name`, `gender`, `age`, `ethnicity`, `tags`, `suggested_voices`, `languages` and `website_locales` (the locales a [managed agent](/build/managed-agents/settings/#languages-are-locales) can be given with that character); see [Characters](#avatar-characters). |
 | `avatar_package` | The `@voqalize/avatar` release whose characters `characters` lists. |
 | `stale` | `{voices, languages}`, each `true` while that list is being re-read. A stale list may be empty or out of date; read it again shortly rather than treating it as the truth. |
 
@@ -97,8 +97,8 @@ Each entry has these fields:
 
 | Field | Meaning |
 |---|---|
-| `id` | What you send as `tts.voice`, such as `omnivoice/gauri`. Matched without regard to case. The prefix before the `/` picks the engine; there is no other engine selector. |
-| `name` | The deprecated `Voice` enum member for it, such as `VOICE_OMNIVOICE_GAURI`, where one exists; otherwise the `id`. Send the `id`. |
+| `id` | What you send as `tts.voice`, such as `omnivoice/aditya`. Matched without regard to case. The prefix before the `/` picks the engine; there is no other engine selector. |
+| `name` | The deprecated `Voice` enum member for it, such as `VOICE_OMNIVOICE_ADITYA`, where one exists; otherwise the `id`. Send the `id`. |
 | `display` | A human name for the voice, and whether it sounds male or female. |
 | `languages` | The tags this voice speaks: the values `tts.language` accepts with it. A tag matches by the part before the first hyphen, so `hi-IN` is `hi`. |
 | `engine` | The engine behind the voice. |
@@ -113,8 +113,8 @@ What `tts.language` means depends on the voice, which is why the table states it
 per voice:
 
 - Most voices are **cloned** from a reference recording, one per language they
-  speak. `omnivoice/gauri` speaking `hi` and `omnivoice/gauri` speaking `en`
-  are two different recorded speakers.
+  speak. `omnivoice/aditya` speaking `hi` and `omnivoice/aditya` speaking `en`
+  read from two different recordings.
 - A voice whose accent comes from its model (its **checkpoint**) speaks only
   the language that model was trained on.
 

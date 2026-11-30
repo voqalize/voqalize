@@ -130,15 +130,38 @@ AGENT_NAME = "Aria"
 # (`_GREETINGS`) and the prompt names the forms to use (`_gender_rule`).
 #
 # The key is the avatar character's name. Aria wears `ananya`; she wore `tara`
-# until 2026-11-11, with the same voice and name, so only the face changed.
-_PERSONAS: dict[str, tuple[str, Voice, str]] = {
-    "ananya": (AGENT_NAME, Voice.OMNIVOICE_GAURI, "woman"),
-    "tushar": ("Tushar", Voice.OMNIVOICE_GAURAV, "man"),
+# until 2026-11-11. The man's seat is `rohan` (he was `tushar` until 2026-11-30).
+#
+# Each persona names a voice per language, keyed by the page's language name.
+# Rohan's one voice speaks all eleven. No woman's voice does: `ananya` has no
+# Kannada, Malayalam, Tamil or Telugu, and `meera` has no Bengali, Gujarati or
+# Punjabi, so Aria speaks with ananya's voice (her own face) wherever it has the
+# language and with meera's for the four southern languages it lacks.
+_ARIA_VOICES: dict[str, Voice] = {
+    "English": Voice.OMNIVOICE_ANANYA,
+    "Hindi": Voice.OMNIVOICE_ANANYA,
+    "Bengali": Voice.OMNIVOICE_ANANYA,
+    "Gujarati": Voice.OMNIVOICE_ANANYA,
+    "Marathi": Voice.OMNIVOICE_ANANYA,
+    "Odia": Voice.OMNIVOICE_ANANYA,
+    "Punjabi": Voice.OMNIVOICE_ANANYA,
+    "Kannada": Voice.OMNIVOICE_MEERA,
+    "Malayalam": Voice.OMNIVOICE_MEERA,
+    "Tamil": Voice.OMNIVOICE_MEERA,
+    "Telugu": Voice.OMNIVOICE_MEERA,
+}
+_ROHAN_VOICES: dict[str, Voice] = dict.fromkeys(_ARIA_VOICES, Voice.OMNIVOICE_ROHAN)
+
+_PERSONAS: dict[str, tuple[str, dict[str, Voice], str]] = {
+    "ananya": (AGENT_NAME, _ARIA_VOICES, "woman"),
+    "rohan": ("Rohan", _ROHAN_VOICES, "man"),
 }
 
 # Who answers when the page names no one, or someone this brain does not know —
 # a page cached from before a rename sends `tara`, and Aria should still pick up.
+# A cached page that still asks for the man by his old face's name gets Rohan.
 _DEFAULT_PERSONA = "ananya"
+_PERSONA_ALIASES = {"tushar": "rohan"}
 
 
 # ── Calculator maths (verbatim from the managed aura bot / browser store.tsx) ──
@@ -400,38 +423,41 @@ _GREETING: dict[LanguageName, str] = {
     "Telugu": ("నమస్తే, నేను ఆరియా, ఔరా బ్యాంక్ సపోర్ట్ నుండి మాట్లాడుతున్నాను. ఈరోజు నేను మీకు ఏమి సహాయం చేయగలను?"),
 }
 
-# Tushar's: the same sentences in masculine grammar. Only Hindi, Marathi and
+# Rohan's: the same sentences in masculine grammar. Only Hindi, Marathi and
 # Punjabi change beyond the name (रहा/सकता, बोलतोय/शकतो, ਸਕਦਾ); every other
 # language here puts no gender on a first-person present.
-_GREETING_TUSHAR: dict[LanguageName, str] = {
-    "English": "Hi, I'm Tushar from Aura Bank support. What can I help you with today?",
-    "Hindi": ("नमस्ते, मैं तुषार बोल रहा हूँ, ऑरा बैंक सपोर्ट से। आज मैं आपकी किस चीज़ में मदद कर सकता हूँ?"),
-    "Bengali": ("নমস্কার, আমি তুষার, অরা ব্যাঙ্ক সাপোর্ট থেকে বলছি। আজ আমি আপনাকে কী সাহায্য করতে পারি?"),
-    "Gujarati": ("નમસ્તે, હું તુષાર, ઓરા બેંક સપોર્ટ તરફથી બોલું છું. આજે હું તમને શેમાં મદદ કરી શકું?"),
+_GREETING_ROHAN: dict[LanguageName, str] = {
+    "English": "Hi, I'm Rohan from Aura Bank support. What can I help you with today?",
+    "Hindi": ("नमस्ते, मैं रोहन बोल रहा हूँ, ऑरा बैंक सपोर्ट से। आज मैं आपकी किस चीज़ में मदद कर सकता हूँ?"),
+    "Bengali": ("নমস্কার, আমি রোহন, অরা ব্যাঙ্ক সাপোর্ট থেকে বলছি। আজ আমি আপনাকে কী সাহায্য করতে পারি?"),
+    "Gujarati": ("નમસ્તે, હું રોહન, ઓરા બેંક સપોર્ટ તરફથી બોલું છું. આજે હું તમને શેમાં મદદ કરી શકું?"),
     "Kannada": (
-        "ನಮಸ್ಕಾರ, ನಾನು ತುಷಾರ್, ಔರಾ ಬ್ಯಾಂಕ್ ಸಪೋರ್ಟ್‌ನಿಂದ ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ. ಇಂದು ನಾನು ನಿಮಗೆ ಏನು ಸಹಾಯ ಮಾಡಬಹುದು?"
+        "ನಮಸ್ಕಾರ, ನಾನು ರೋಹನ್, ಔರಾ ಬ್ಯಾಂಕ್ ಸಪೋರ್ಟ್‌ನಿಂದ ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ. ಇಂದು ನಾನು ನಿಮಗೆ ಏನು ಸಹಾಯ ಮಾಡಬಹುದು?"
     ),
-    "Malayalam": ("നമസ്കാരം, ഞാൻ തുഷാർ, ഓറ ബാങ്ക് സപ്പോർട്ടിൽ നിന്നാണ്. ഇന്ന് ഞാൻ നിങ്ങളെ എന്തിൽ സഹായിക്കാം?"),
-    "Marathi": ("नमस्कार, मी तुषार, ऑरा बँक सपोर्टकडून बोलतोय. आज मी तुम्हाला कशात मदत करू शकतो?"),
-    "Odia": ("ନମସ୍କାର, ମୁଁ ତୁଷାର, ଅରା ବ୍ୟାଙ୍କ ସପୋର୍ଟରୁ କହୁଛି। ଆଜି ମୁଁ ଆପଣଙ୍କୁ କିପରି ସାହାଯ୍ୟ କରିପାରିବି?"),
-    "Punjabi": ("ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਤੁਸ਼ਾਰ ਹਾਂ, ਔਰਾ ਬੈਂਕ ਸਪੋਰਟ ਤੋਂ। ਅੱਜ ਮੈਂ ਤੁਹਾਡੀ ਕਿਸ ਚੀਜ਼ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?"),
+    "Malayalam": ("നമസ്കാരം, ഞാൻ രോഹൻ, ഓറ ബാങ്ക് സപ്പോർട്ടിൽ നിന്നാണ്. ഇന്ന് ഞാൻ നിങ്ങളെ എന്തിൽ സഹായിക്കാം?"),
+    "Marathi": ("नमस्कार, मी रोहन, ऑरा बँक सपोर्टकडून बोलतोय. आज मी तुम्हाला कशात मदत करू शकतो?"),
+    "Odia": ("ନମସ୍କାର, ମୁଁ ରୋହନ, ଅରା ବ୍ୟାଙ୍କ ସପୋର୍ଟରୁ କହୁଛି। ଆଜି ମୁଁ ଆପଣଙ୍କୁ କିପରି ସାହାଯ୍ୟ କରିପାରିବି?"),
+    "Punjabi": ("ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਰੋਹਨ ਹਾਂ, ਔਰਾ ਬੈਂਕ ਸਪੋਰਟ ਤੋਂ। ਅੱਜ ਮੈਂ ਤੁਹਾਡੀ ਕਿਸ ਚੀਜ਼ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?"),
     "Tamil": (
-        "வணக்கம், நான் துஷார், ஔரா வங்கி ஆதரவு பிரிவிலிருந்து பேசுகிறேன். இன்று உங்களுக்கு எதில் உதவ முடியும்?"
+        "வணக்கம், நான் ரோஹன், ஔரா வங்கி ஆதரவு பிரிவிலிருந்து பேசுகிறேன். இன்று உங்களுக்கு எதில் உதவ முடியும்?"
     ),
-    "Telugu": ("నమస్తే, నేను తుషార్, ఔరా బ్యాంక్ సపోర్ట్ నుండి మాట్లాడుతున్నాను. ఈరోజు నేను మీకు ఏమి సహాయం చేయగలను?"),
+    "Telugu": ("నమస్తే, నేను రోహన్, ఔరా బ్యాంక్ సపోర్ట్ నుండి మాట్లాడుతున్నాను. ఈరోజు నేను మీకు ఏమి సహాయం చేయగలను?"),
 }
 
-_GREETINGS: dict[str, dict[LanguageName, str]] = {"ananya": _GREETING, "tushar": _GREETING_TUSHAR}
+_GREETINGS: dict[str, dict[LanguageName, str]] = {"ananya": _GREETING, "rohan": _GREETING_ROHAN}
 
 
-def _config(language_name: LanguageName, voice: Voice = Voice.OMNIVOICE_GAURI) -> Config:
+def _config(language_name: LanguageName, voice: Voice | None = None) -> Config:
     """Both legs on the same language, and the idle timeout that makes a tap an answer.
 
-    Aria's voice is the same clip in every language — only the language moves.
+    The voice defaults to Aria's for the language (``_ARIA_VOICES``); the page's
+    choice of language picks it once, before the greeting, and it never moves.
     Naming one leg and not the other is refused at the call site rather than
     half-applied, which is why they are written together here and never apart.
     """
     language = _LANG_BY_NAME[language_name]
+    if voice is None:
+        voice = _ARIA_VOICES[language_name]
     return Config(
         # Every demo desk runs the same low `patience`, so what prod measures is
         # one setting rather than a spread nobody can compare. This is the desk
@@ -1299,6 +1325,9 @@ _PHRASE: dict[type[ScreenMove], Phrase] = {
 # each is held to the table it indexes here.
 assert set(_PHRASE) == set(get_args(ScreenMove.__value__)), "_PHRASE and ScreenMove disagree"
 assert set(_LANG_BY_NAME.values()) <= set(PHRASES), "a language Aria speaks has no PHRASES row"
+assert all(set(v) == set(_LANG_BY_NAME) for _, v, _ in _PERSONAS.values()), (
+    "a persona has no voice for a language the page offers"
+)
 
 
 async def _silence() -> AsyncGenerator[Any, None]:
@@ -1418,15 +1447,16 @@ class AuraBrain(GeminiBrain):
         self.payload = dict(session.init or {})
         self.language = _resolve_language(self.payload)
         persona = str(self.payload.get("avatar", "")).strip()
+        persona = _PERSONA_ALIASES.get(persona, persona)
         self.persona = persona if persona in _PERSONAS else _DEFAULT_PERSONA
-        self.agent_name, voice, self.gender = _PERSONAS[self.persona]
+        self.agent_name, voices, self.gender = _PERSONAS[self.persona]
 
         # `language` moves both legs at once: the recognizer's hint, and the TTS
-        # reference clip, which is the accent. Aria's voice does not change with
-        # it — one person, every language on the page. This lands before the
-        # greeting, so the opener below is spoken by the clip the customer asked
-        # for.
-        await session.configure(_config(self.language, voice))
+        # reference clip, which is the accent. The voice is the persona's for
+        # that language (`_PERSONAS`), settled here once for the whole call. This
+        # lands before the greeting, so the opener below is spoken by the clip
+        # the customer asked for.
+        await session.configure(_config(self.language, voices[self.language]))
 
         # And the prompt follows the voice. A model told to speak Tamil while the
         # clip reads English is the failure that looks correct in every log: the

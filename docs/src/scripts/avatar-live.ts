@@ -67,7 +67,7 @@ const DEFAULT_AVATAR = "emily";
 
 /** Our best characters, which lead the picker in this order. The rest follow
  *  in the runtime's own order, and a name here the runtime does not carry is
- *  skipped. The `/demos/avatar` strip keeps the same list (`AvatarDemo.tsx`). */
+ *  skipped. */
 const FEATURED = ["emily", "aditya", "javier", "ananya"];
 
 /** The roster with the featured faces first. */

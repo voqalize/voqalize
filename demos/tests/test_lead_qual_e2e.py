@@ -37,7 +37,9 @@ discover()
 
 from voqalize_demos._loaded.lead_qual.brain import _GREETING  # noqa: E402
 
-VOICE = "omnivoice/gauri"
+# Priya's voice follows the language: ananya for Hindi, meera for Tamil.
+HINDI_VOICE = "omnivoice/ananya"
+TAMIL_VOICE = "omnivoice/meera"
 
 TAMIL_LEAD = {"name": "Meera", "phone": "9840012345", "state": "Tamil Nadu", "city": "Coimbatore"}
 HINDI_LEAD = {"name": "Rajesh", "phone": "9820012345", "state": "Rajasthan", "city": "Jaipur"}
@@ -111,7 +113,7 @@ async def test_greeting_and_voice_reach_the_wire() -> None:
         greeting = await rig.driver.start_session(init=HINDI_LEAD)
         check_greeting(rig, greeting)
         assert greeting is not None and greeting.text == _GREETING["Hindi"]
-        check_voice_pair(rig, voice=VOICE, language="hi")
+        check_voice_pair(rig, voice=HINDI_VOICE, language="hi")
 
 
 async def test_the_enquiry_state_picks_the_language_for_the_greeting() -> None:
@@ -126,7 +128,7 @@ async def test_the_enquiry_state_picks_the_language_for_the_greeting() -> None:
         greeting = await rig.driver.start_session(init=TAMIL_LEAD)
         check_greeting(rig, greeting)
         assert greeting is not None and greeting.text == _GREETING["Tamil"]
-        check_voice_pair(rig, voice=VOICE, language="ta")
+        check_voice_pair(rig, voice=TAMIL_VOICE, language="ta")
 
 
 async def test_an_explicit_language_beats_the_state() -> None:
@@ -134,7 +136,7 @@ async def test_an_explicit_language_beats_the_state() -> None:
     customer who asked for Hindi is answered in Hindi."""
     async with demo("lead_qual", _llm()) as rig:
         await rig.driver.start_session(init={**TAMIL_LEAD, "language": "Hindi"})
-        check_voice_pair(rig, voice=VOICE, language="hi")
+        check_voice_pair(rig, voice=HINDI_VOICE, language="hi")
 
 
 async def test_switching_language_mid_call_moves_both_halves() -> None:
@@ -149,13 +151,13 @@ async def test_switching_language_mid_call_moves_both_halves() -> None:
     llm = _llm()
     async with demo("lead_qual", llm) as rig:
         await rig.driver.start_session(init=HINDI_LEAD)
-        check_voice_pair(rig, voice=VOICE, language="hi")
+        check_voice_pair(rig, voice=HINDI_VOICE, language="hi")
 
         before = len(llm.captured_contents)
         turn = await rig.driver.user_says("Can we speak in Tamil?")
         check_turn(rig, turn, units=1)
         assert len(llm.captured_contents) - before == 1, "an unmarked tool took a second request"
-        check_voice_pair(rig, voice=VOICE, language="ta")
+        check_voice_pair(rig, voice=TAMIL_VOICE, language="ta")
 
         turn = await rig.driver.user_says("சரி, சொல்லுங்கள்.")
         check_turn(rig, turn, units=1)

@@ -603,7 +603,7 @@ export function scenarioById(id: string): Scenario {
 export function buildSessionConfig(language: Language) {
   const code = language === 'Hindi' ? 'LANGUAGE_HI' : 'LANGUAGE_EN';
   return {
-    tts: { language: code, voice: 'VOICE_OMNIVOICE_GAURI' },
+    tts: { language: code, voice: 'VOICE_OMNIVOICE_ANANYA' },
     stt: { language: code },
   };
 }

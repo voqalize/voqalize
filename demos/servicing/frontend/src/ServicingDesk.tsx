@@ -19,7 +19,7 @@
  *     than inferred from a re-sent workspace. The store's `byHand` decides
  *     which of the two moved the screen; this file only carries the message.
  *
- * Once the call is live, Tess — the `tess` character from `@voqalize/avatar` —
+ * Once the call is live, Emily — the `emily` character from `@voqalize/avatar` —
  * sits in a small tile in the console's corner. She is driven entirely by the
  * `avatar` messages Voqalize sends on the data channel the call already has, so
  * the tile is the live client and a character name and nothing else; the brain
@@ -97,14 +97,14 @@ function BeginControl({
           ? "Connecting…"
           : status === "error"
             ? error || "Connection issue"
-            : "Ask Tess"}
+            : "Ask Emily"}
       </span>
       {connecting ? (
         <button className="svc-presence-btn is-connecting" disabled title="Connecting…">
           <Loader2 size={16} className="svc-presence-spin" />
         </button>
       ) : (
-        <button className="svc-presence-btn" onClick={onBegin} title="Talk to Tess">
+        <button className="svc-presence-btn" onClick={onBegin} title="Talk to Emily">
           <Mic size={16} />
         </button>
       )}
@@ -138,7 +138,7 @@ function LiveControls({
   );
 }
 
-// ── Tess ──────────────────────────────────────────────────────────────────────
+// ── Emily ──────────────────────────────────────────────────────────────────────
 // The tile mounts as soon as there is a client, while the advisor is still reading
 // the gate, and stays hidden until the call is live. Mounted on connect instead,
 // the face's first frame — a new GPU context and every shader compiled — landed on
@@ -148,12 +148,12 @@ function LiveControls({
 
 function TessTile({ client, activity, live }: { client: PipecatClient; activity: AmbientPresenceActivity; live: boolean }) {
   return (
-    <aside className={`svc-tess pstate-${activity}`} data-live={live} aria-label="Tess">
-      <div className="svc-tess-stage">
-        <Avatar client={client} character="tess" className="svc-tess-face" aria-label="Tess" />
+    <aside className={`svc-emily pstate-${activity}`} data-live={live} aria-label="Emily">
+      <div className="svc-emily-stage">
+        <Avatar client={client} character="emily" className="svc-emily-face" aria-label="Emily" />
       </div>
-      <div className="svc-tess-caption">
-        <strong>Tess</strong>
+      <div className="svc-emily-caption">
+        <strong>Emily</strong>
         <span>{STATE_LABEL[activity]}</span>
       </div>
     </aside>
@@ -292,8 +292,8 @@ function ServicingSession({
     <>
       <DemoGate
         open={!gate.joined}
-        title="Talk to Tess"
-        blurb="Tess is the servicing copilot on this console. Ask her to work a case — a payoff, a rate review, a payment relief request — and watch her drive the screen."
+        title="Talk to Emily"
+        blurb="Emily is the servicing copilot on this console. Ask her to work a case — a payoff, a rate review, a payment relief request — and watch her drive the screen."
         accent={PRESENCE.listening}
         agreed={gate.agreed}
         onAgreedChange={gate.setAgreed}
@@ -352,23 +352,23 @@ const PRESENCE_STYLES = `
 .svc-presence-spin{ animation:svc-presence-spin .9s linear infinite; }
 @keyframes svc-presence-spin{ to{ transform:rotate(360deg); } }
 
-/* Tess's tile: bottom-right, over the console, the way a meeting tile sits. */
-.svc-tess{ position:fixed; right:20px; bottom:20px; z-index:40; width:200px;
+/* Emily's tile: bottom-right, over the console, the way a meeting tile sits. */
+.svc-emily{ position:fixed; right:20px; bottom:20px; z-index:40; width:200px;
   border-radius:14px; overflow:hidden; background:#0B2E2B; border:1px solid #14b8a655;
   box-shadow:0 12px 32px #04211e59; font-family:'Archivo',system-ui,sans-serif;
   transition:border-color .2s ease, box-shadow .2s ease; }
-.svc-tess.pstate-speaking{ border-color:#14B8A6; box-shadow:0 12px 32px #04211e59, 0 0 0 3px #14b8a640; }
-.svc-tess.pstate-thinking{ border-color:#EA580C; }
-.svc-tess-stage{ position:relative; aspect-ratio:1; background:radial-gradient(circle at 50% 40%,#1A4A45,#0B2E2B 70%); }
-.svc-tess-face{ position:absolute; inset:0; }
+.svc-emily.pstate-speaking{ border-color:#14B8A6; box-shadow:0 12px 32px #04211e59, 0 0 0 3px #14b8a640; }
+.svc-emily.pstate-thinking{ border-color:#EA580C; }
+.svc-emily-stage{ position:relative; aspect-ratio:1; background:radial-gradient(circle at 50% 40%,#1A4A45,#0B2E2B 70%); }
+.svc-emily-face{ position:absolute; inset:0; }
 /* Mounted before the call and kept out of sight until it is live (TessTile).
    visibility, not display: the tile keeps its size, so the face is built and drawn
    at the size she will be seen at, and the avatar draws only while its tile is on
    screen, which a hidden tile still is. */
-.svc-tess[data-live="false"]{ visibility:hidden; }
-.svc-tess-caption{ display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+.svc-emily[data-live="false"]{ visibility:hidden; }
+.svc-emily-caption{ display:flex; align-items:baseline; justify-content:space-between; gap:8px;
   padding:8px 12px; font-size:12px; color:#9FD4CD; }
-.svc-tess-caption strong{ color:#EAF6F4; font-size:13px; font-weight:600; }
+.svc-emily-caption strong{ color:#EAF6F4; font-size:13px; font-weight:600; }
 
 /* Phone: the ring carries the state, so the label steps aside and only the
    affordances stay. */
@@ -376,8 +376,8 @@ const PRESENCE_STYLES = `
   .svc-presence{ gap:6px; }
   .svc-presence-label{ display:none; }
   .svc-presence-btn{ width:32px; height:32px; }
-  .svc-tess{ right:12px; bottom:12px; width:128px; }
-  .svc-tess-caption{ padding:6px 10px; }
-  .svc-tess-caption span{ display:none; }
+  .svc-emily{ right:12px; bottom:12px; width:128px; }
+  .svc-emily-caption{ padding:6px 10px; }
+  .svc-emily-caption span{ display:none; }
 }
 `;
