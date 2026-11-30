@@ -66,8 +66,9 @@ default, `limit` from 1,000 to 40,000, and `cursor` for the next page.
 ### The draft lifecycle
 
 - **`start_knowledge_edit(organization, site_id, base_version=None)`** opens a draft
-  from a stored version, the published one by default. A `starter` version
-  cannot be edited: run a study first. A site has one open draft; a second is
+  from a stored version, the published one by default. A quick first read
+  (`origin` `quick_study` or `starter`) cannot be edited: it is refused with
+  `starter_base`; run a study first. A site has one open draft; a second is
   refused with `draft_exists`, naming it. The answer has the `draft` (its
   `revision` starts at 0), its first `check`, and `kit`, a signed link to the
   study kit.
@@ -100,6 +101,7 @@ would make the draft larger than a version may be is refused with
 | `put_page` / `remove_page` | `{page}` / `{id}` | One page of the page map, in the shape `part="page_map"` shows. |
 | `put_listing` / `remove_listing` | `{listing}` / `{id}` | One listing of the page map. |
 | `put_tool` / `remove_tool` | `{tool}` / `{id}` | One site tool, in the shape of a `tools` entry in the draft's `adapter.json`. |
+| `put_page_type` / `remove_page_type` | `{page_type}` / `{id}` | One page type, whole, in the shape of a `page_types` entry in the draft's `adapter.json`: `id`, `label` and `match.url_patterns` (JavaScript regexes on the path; anchor each with `^`, or the checks warn) are required; `kind`, `match.requires`, `components` and `reads` are among the optional keys. Put adds it or replaces the one with its `id`. Remove is refused while a site tool's `available_on` or a price location in the draft's `brief.json` names it, and for the last page type; its components go with it. |
 | `put_component` / `remove_component` | `{page_type, component}` / `{page_type, id}` | One component of a page type. |
 | `set_page_type_reads` | `{page_type, reads}` | What is read on a page type. |
 | `set_navigation` | `{navigation}` | How a page move goes, whole: `{router, router_global, settle_ms}`, `router` one of `full_load`, `history_push`, `next`, `react_router`. |

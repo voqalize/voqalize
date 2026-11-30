@@ -13,8 +13,8 @@ on your team may do each step, and where each step can be taken.
 Publish an earlier `superseded` version with `publish_site_version`. It needs
 no new approval, and goes through the same `confirm` step as any publish
 ([Publish in full](/build/site-agent/refresh/#publish-in-full)). A rollback to
-a `partial` version needs `publish_anyway` again. A `starter` version cannot
-be rolled back to.
+a `partial` version needs `publish_anyway` again. A quick first read
+(`origin` `quick_study` or `starter`) cannot be rolled back to.
 
 Visitors get the earlier version on their next page load. The version you
 rolled back from becomes `superseded` in turn, so you can publish it again
@@ -42,12 +42,12 @@ owner or admin can agree to the robots notice for your site
 
 Every step in this section can be taken in the console. A coding agent
 connected to the [MCP server](/reference/mcp/#site-agent-tools) can add a site,
-read and edit knowledge, run a self study, review, publish, change settings
-and manage client invites. These are in the console only:
+start the full study or a refresh, read and edit knowledge, run a self study,
+review, publish, change settings and manage client invites. These are in the
+console only:
 
 - rotating the live key;
-- starting a study Voqalize runs (**Refresh**) or re-checking chosen site
-  tools;
+- re-checking chosen site tools;
 - previewing in your own browser (a member invite);
 - notes that correct what the assistant knows;
 - the site's goals;

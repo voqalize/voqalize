@@ -6,7 +6,7 @@ description: The assistant's name and greeting, its avatar, languages and per-la
 Everything so far changed what the assistant knows, through versions. How it
 looks and behaves on your pages is set separately, in the site's **settings**,
 which the first studied publish filled in for you
-([The Site Agent](/build/site-agent/#review-and-publish-the-first-version)).
+([The Site Agent](/build/site-agent/#the-first-studied-version-goes-live)).
 
 Settings belong to the site, not to a version: a save is live on the next
 page load, with no new version and no review. An owner or admin changes them
@@ -32,10 +32,10 @@ in the console or with `update_site_settings` over
 | `assistant_name` | `Assistant` | The name on the button and in the call; at most 40 characters. |
 | `greeting` | none | The assistant's first words; at most 160 characters. A page can override it ([tag options](#options-on-the-tag)). |
 | `avatar.enabled` | `true` | Whether the call shows an animated character. |
-| `avatar.character` | by language | Which character; the [catalog](/reference/catalog/) lists them. Left unset, it is `emily` on an English-only site, else `ananya`, or `meera` when the site speaks Tamil, Telugu, Kannada or Malayalam. |
-| `voice.languages` | `["english"]` | The languages the assistant speaks, as names, such as `hindi`, `spanish` or `portuguese` (Brazilian). |
-| `voice.default_language` | `english` | The one calls start in; one of `voice.languages`. |
-| `voice.instructions` | none | Per language, plain text the assistant follows when it speaks that language, such as the currency to say prices in: `{"hindi": "…"}`. Each key one of `voice.languages`; each text at most 500 characters. |
+| `avatar.character` | by language | Which character; the [catalog](/reference/catalog/) lists them. Left empty when the site is added, the site starts with the first of `emily`, `aditya`, `javier` and `ananya` who speaks every site language, else another who does, and the quick first read may pick a different character who speaks them. A character picked when the site is added is final. |
+| `voice.languages` | English | The languages the assistant speaks, each a [locale](#languages-are-locales), such as `en-IN`, `hi-IN`, `es-MX` or `es-419`. |
+| `voice.default_language` | the first language chosen when the site is added | The one calls start in; one of `voice.languages`. |
+| `voice.instructions` | none | Per language, plain text the assistant follows when it speaks that language, such as the currency to say prices in: `{"hi-IN": "…"}`. Each key one of `voice.languages`, spelled as it is stored there; each text at most 500 characters. |
 | `colours.accent`, `.background`, `.text` | derived | The button's colours, each `#rrggbb`. |
 | `position` | `bottom-right` | `bottom-right` or `bottom-left`. |
 | `show_on.include` | `["/**"]` | Path globs where the button shows. |
@@ -60,8 +60,47 @@ set from `avatar.character`, whatever the patch says. With the avatar off the
 site keeps the voice it had. A character none of whose voices speaks every
 site language is refused.
 
-Javier is the character who speaks Spanish and Brazilian Portuguese, each
-beside English, so a site with either language starts with him.
+So a site added without a character starts with one who speaks all its
+languages: Emily for `en-US` with `es-MX` or `pt-BR`, Aditya for `en-IN` with
+`hi-IN`, Javier for `es-ES`.
+
+### Languages are locales
+
+Each site language is a **locale**: a language and a region, written `ll-RR`
+(`en-IN`, `pt-BR`) or `ll-NNN` (`es-419`, Latin America). Each locale is its
+own language: `es-ES`, `es-419` and `es-MX` are three, and `en-GB`, `en-US` and
+`en-FR` (English with a French accent) are three. A locale is read in any case
+and with `_` for `-`, and stored in its normal form: `es_mx` is `es-MX`.
+
+A bare code (`hi`) or a language name (`hindi`, `english`) is still read:
+
+- **When the site is added** (`create_site`, the console's Add a site), it is
+  stored as the locale the site's character speaks it in: `english` is `en-IN`
+  for Aditya and `en-US` for Emily. Languages left out are English in the
+  same way: `en-US`, or the picked character's English (`en-IN` for Aditya).
+- **In a settings save**, it is stored as sent. A call then speaks it in the
+  locale the site's voice has for it: the language's usual region when the
+  voice has it (`en-US`, `es-ES`, `pt-PT`, `fr-FR`, `-IN` for the languages of
+  India), else the voice's first locale for that language. Sites saved before
+  locales keep their names, read the same way.
+
+The locales a site can be added with, each spoken by at least one character;
+`create_site` refuses any other with `language_set_unvoiced`. A settings save
+checks less: only that each value names a language Voqalize knows and, with
+the avatar on, that the character is one offered for those languages.
+
+| Language | Locales |
+|---|---|
+| English | `en-US`, `en-GB`, `en-IN`; with an accent: `en-DE`, `en-ES`, `en-FR`, `en-IT`, `en-MX`, `en-PL`, `en-RO` |
+| Spanish | `es-ES`, `es-419`, `es-MX` |
+| Portuguese | `pt-BR`, `pt-PT` |
+| Languages of India | `hi-IN`, `bn-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `or-IN`, `pa-IN`, `ta-IN`, `te-IN` |
+| European languages | `bg-BG`, `cs-CZ`, `da-DK`, `de-DE`, `el-GR`, `fi-FI`, `fr-FR`, `hr-HR`, `hu-HU`, `it-IT`, `nl-NL`, `pl-PL`, `ro-RO`, `ru-RU`, `sk-SK`, `sv-SE`, `uk-UA` |
+
+A call never changes voice, so one character's own voice must speak every site
+language. Which locales each character can be given is `site_locales` on each
+of `characters` in the [catalog](/reference/catalog/), the list to trust where
+it and this table differ.
 
 ### What the assistant may do: `assist`
 
@@ -89,7 +128,7 @@ Nothing is saved when a patch is refused:
 
 | Code | Means |
 |---|---|
-| `language_unsupported` | A language the assistant cannot speak. |
+| `language_unsupported` | A value that is not a locale, code or name of a language Voqalize knows. |
 | `character_language_unsupported` | No voice of that character speaks every site language. |
 | `accent_low_contrast` | The accent colour is hidden by the background; the message names one to use. |
 | `site_archived` | The site is archived. |
@@ -101,7 +140,7 @@ A page can set a few options for itself on the snippet's tag:
 
 | Attribute | Does |
 |---|---|
-| `data-language="hindi"` | The language a call on this page starts in, as a language name, not a code. It must be one of the site's languages, in any case; any other value is ignored. |
+| `data-language="hi-IN"` | The language a call on this page starts in. It must be one of the site's `voice.languages` or its `voice.default_language`, spelled as stored there (a locale on a site added with locales, a name such as `hindi` on an older one), in any case; any other value is ignored. |
 | `data-greeting="…"` | The assistant's first words on this page. Plain text of at most 280 characters; tags and invisible characters are removed, and a longer value is ignored. |
 | `data-hide="1"` | Hide the button on this page. `true`, `yes` and an empty value also count. |
 
@@ -112,13 +151,14 @@ script, before or after `site.js` loads:
 
 ```html
 <script>
-  window.VoqalizeSite = { greeting: "Looking for a gift? I can help.", language: "english" };
+  window.VoqalizeSite = { greeting: "Looking for a gift? I can help.", language: "en-IN" };
   // after site.js has loaded:
   // window.VoqalizeSite.configure({ hide: true });
 </script>
 ```
 
-The keys are `hide`, `greeting`, `language` and `pageType`. `pageType` names
+The keys are `hide`, `greeting`, `language` and `pageType`. `language`
+follows the same rule as `data-language`. `pageType` names
 one of the site's page types (letters, digits, `_` and `-`) when the address
 alone does not say which kind of page this is. A value set in code beats the
 tag, a later value beats an earlier one, and an invalid value falls through to
