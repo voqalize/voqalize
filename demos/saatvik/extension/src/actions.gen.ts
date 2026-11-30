@@ -184,7 +184,7 @@ export interface CalculatorResult {
   text?: string;
 }
 
-/** A move Tushar sent could not be carried out on the page. */
+/** A move Sunny sent could not be carried out on the page. */
 export interface CommandFailed {
   command: string;
 
@@ -341,7 +341,7 @@ export interface Estimate {
 }
 
 /**
- * What the visitor told Tushar, or typed into the enquiry form. Every field is
+ * What the visitor told Sunny, or typed into the enquiry form. Every field is
  * optional: a brief is useful from its first fact.
  */
 export interface LeadFields {

@@ -1,6 +1,6 @@
 """The lead brief — what Saatvik's sales team receives from one call.
 
-Tushar is a product expert, and the model keeps no lead. The brain fills it from
+Sunny is a product expert, and the model keeps no lead. The brain fills it from
 what it already sees: the page's own events (the pages and documents opened, the
 estimate run, the dealers shown, the form submitted), the visitor's questions,
 and what the model passes when it opens the enquiry form — the visitor's kind of
@@ -60,7 +60,7 @@ BUYERS: frozenset[str] = frozenset(
 
 
 class LeadFields(BaseModel):
-    """What the visitor told Tushar, or typed into the enquiry form. Every field is
+    """What the visitor told Sunny, or typed into the enquiry form. Every field is
     optional: a brief is useful from its first fact."""
 
     name: str | None = None
