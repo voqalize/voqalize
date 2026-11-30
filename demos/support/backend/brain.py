@@ -376,7 +376,7 @@ class SupportBrain(GeminiBrain):
     async def on_session_start(self, session: Session) -> None:
         await session.configure(
             Config(
-                tts=TtsConfig(voice=Voice.OMNIVOICE_GAURAV, language=Language.EN),
+                tts=TtsConfig(voice=Voice.OMNIVOICE_ADITYA, language=Language.EN),
                 stt=SttConfig(language=Language.EN, patience=PATIENCE),
                 idle=IdleConfig(timeout_ms=_IDLE_MS),
             )

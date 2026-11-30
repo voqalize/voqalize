@@ -37,7 +37,7 @@ from voqalize_demos._loaded.forge.brain import (  # noqa: E402  # pyright: ignor
     RunTests,
 )
 
-VOICE = "omnivoice/gauri"
+VOICE = "omnivoice/emily"
 LANGUAGE = "en"
 
 #: The catalog as ``data.ts``'s ``studioSeed()`` hands it over — the studio
