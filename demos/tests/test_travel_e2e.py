@@ -6,12 +6,12 @@ and driven by the conformance ``VoqalizeDriver``, with only the *model* scripted
 See ``tests/_harness.py`` for what every demo's e2e proves.
 
 Travel is the demo whose screen can move **by the travel agent's own hand**, not
-just by Tess's tools. Each of those gestures reaches the brain as one typed
+just by Emily's tools. Each of those gestures reaches the brain as one typed
 ``ui-event`` — ``trip_opened``, ``flights_viewed``, ``flight_selected`` — and the
 two properties asserted here are the ones that make that worth having:
 
 * the context gets **one line naming the act**, never the itinerary behind it, and
-* the version gate costs a hop **only when the agent moved the screen** — Tess's
+* the version gate costs a hop **only when the agent moved the screen** — Emily's
   own dispatches are not events, so they can never bill her for a re-read.
 
 Edits are deltas: each names the one row it touches, keeps every other row as it
@@ -104,7 +104,7 @@ def _llm() -> ScriptedGemini:
 
 async def test_greeting_and_voice_reach_the_wire() -> None:
     """The travel desk opens with a fixed English line — no model call on the start
-    path — and Tess's voice, in English, lands on **both** legs before that
+    path — and Emily's voice, in English, lands on **both** legs before that
     audio."""
     async with demo("travel", _llm()) as rig:
         greeting = await rig.driver.start_session()
@@ -250,7 +250,7 @@ async def test_only_a_gesture_costs_a_re_read_and_tess_own_dispatch_never_does()
     one response, the read first, since each call runs as it arrives.
 
     The half that used to need a flag is now free. The browser echoed every one of
-    Tess's own commands back as a snapshot indistinguishable from the agent moving
+    Emily's own commands back as a snapshot indistinguishable from the agent moving
     the screen by hand, so the brain had to suppress its own echo to avoid billing
     itself a hop. Emits now live at the agent's call site, so a dispatch is simply
     not an event — ``show_flights`` below costs the ``select_flight`` after it
@@ -295,7 +295,7 @@ async def test_only_a_gesture_costs_a_re_read_and_tess_own_dispatch_never_does()
         # the model has never seen this itinerary.
         await rig.driver.user_says("What's on screen?")
 
-        # Two turns Tess drives herself. Neither comes back as an event, so
+        # Two turns Emily drives herself. Neither comes back as an event, so
         # neither can make the other stale.
         await rig.driver.user_says("Bring the outbound options back up.")
         await rig.driver.user_says("Take the IndiGo one.")

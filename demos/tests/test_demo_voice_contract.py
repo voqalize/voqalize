@@ -159,11 +159,11 @@ DEMOS: dict[str, Expected] = {
     # same choice also picks which hand-written greeting is spoken. That switch,
     # and the page's choice, are asserted in test_kiosk_e2e.py.
     "kiosk": Expected(voice="omnivoice/gayatri", language="en"),
-    # Docket speaks with an American English voice and wears Tanya's face, in
+    # Docket speaks with Emily's American English voice and wears her face, in
     # the dock: a Delaware-law MSA read in US commercial-contract
     # register, where a cloned Indian-English persona was the accent of nobody in
-    # the scene. English only, which is all this voice speaks.
-    "legal": Expected(voice="omnivoice/madison", language="en"),
+    # the scene. English only, the language this desk is in.
+    "legal": Expected(voice="omnivoice/emily", language="en"),
     # Auric opens in the language of the enquiry form's state; nothing in the
     # payload ⇒ the Hindi default.
     "lead_qual": Expected(voice="omnivoice/gauri", language="hi"),
@@ -363,10 +363,10 @@ async def test_the_check_fails_when_a_half_is_wrong() -> None:
     expectation is rejected, on each half independently."""
     async with demo("legal", ScriptedGemini()) as rig:
         await rig.driver.start_session()
-        # The session really is en/`omnivoice/madison` — so each of these must raise, and
+        # The session really is en/`omnivoice/emily` — so each of these must raise, and
         # each is wrong in exactly one half, or a passing assertion would not say
         # which half the probe can see.
         with pytest.raises(ConformanceError, match="TTS language"):
-            check_voice_pair(rig, voice="omnivoice/madison", language="hi")
+            check_voice_pair(rig, voice="omnivoice/emily", language="hi")
         with pytest.raises(ConformanceError, match="TTS voice"):
-            check_voice_pair(rig, voice="omnivoice/gauri", language="en")
+            check_voice_pair(rig, voice="omnivoice/madison", language="en")

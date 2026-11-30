@@ -91,7 +91,7 @@ function BeginControl({
     ? "Connecting…"
     : connectionState === "error"
       ? error || "Connection issue"
-      : "Ask Tess";
+      : "Ask Emily";
   return (
     <div className="tv-presence">
       <span className="tv-presence-label" title={label}>
@@ -105,7 +105,7 @@ function BeginControl({
         <button
           className="tv-presence-btn"
           onClick={onBegin}
-          title={connectionState === "error" ? "Try again" : "Talk to Tess"}
+          title={connectionState === "error" ? "Try again" : "Talk to Emily"}
         >
           <Mic size={16} />
         </button>
@@ -160,37 +160,37 @@ const PRESENCE_STYLES = `
 .tv-presence-end:hover{color:var(--vermilion-text);background:var(--muted)}
 .tv-presence-spin{animation:tv-spin .9s linear infinite}
 
-/* Tess's tile: bottom-right, on the portal's paper, ringed in the live vermilion.
+/* Emily's tile: bottom-right, on the portal's paper, ringed in the live vermilion.
    It renders beside \`.tv-root\`, not inside it, so it spells the portal's tokens out. */
-.tv-tess{position:fixed;right:20px;bottom:20px;z-index:40;width:200px;border-radius:14px;
+.tv-emily{position:fixed;right:20px;bottom:20px;z-index:40;width:200px;border-radius:14px;
   overflow:hidden;background:#FFFDFA;border:1px solid #8C7E6A;
   box-shadow:0 12px 32px rgba(60,40,20,.18);transition:border-color .2s,box-shadow .2s}
-.tv-tess.pstate-speaking{border-color:#E24E2A;
+.tv-emily.pstate-speaking{border-color:#E24E2A;
   box-shadow:0 12px 32px rgba(60,40,20,.18),0 0 0 3px rgba(226,78,42,.22)}
-.tv-tess.pstate-thinking{border-color:#C9A227}
-.tv-tess-stage{position:relative;aspect-ratio:1;background:radial-gradient(circle at 50% 40%,#FBF3E6,#EADFCB 75%)}
-.tv-tess-face{position:absolute;inset:0}
+.tv-emily.pstate-thinking{border-color:#C9A227}
+.tv-emily-stage{position:relative;aspect-ratio:1;background:radial-gradient(circle at 50% 40%,#FBF3E6,#EADFCB 75%)}
+.tv-emily-face{position:absolute;inset:0}
 /* Mounted before the call and kept out of sight until it is live (\`TessTile\`).
    \`visibility\`, not \`display\`: the tile keeps its size, so the face is built and
    drawn at the size she will be seen at, and the avatar draws only while its tile
    is on screen, which a hidden tile still is. */
-.tv-tess[data-live="false"]{visibility:hidden}
-.tv-tess-caption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+.tv-emily[data-live="false"]{visibility:hidden}
+.tv-emily-caption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
   padding:8px 12px;font-size:12px;color:#6E665C;font-family:system-ui,sans-serif}
-.tv-tess-caption strong{color:#1A1613;font-size:13px;font-weight:600}
+.tv-emily-caption strong{color:#1A1613;font-size:13px;font-weight:600}
 
 @media(max-width:640px){
   .tv-presence{gap:7px}
   .tv-presence-label{font-size:11.5px;max-width:120px}
   .tv-presence-btn{flex:0 0 34px;width:34px;height:34px}
   .tv-presence-end{flex:0 0 24px;width:24px;height:24px}
-  .tv-tess{right:12px;bottom:12px;width:128px}
-  .tv-tess-caption{padding:6px 10px}
-  .tv-tess-caption span{display:none}
+  .tv-emily{right:12px;bottom:12px;width:128px}
+  .tv-emily-caption{padding:6px 10px}
+  .tv-emily-caption span{display:none}
 }
 `;
 
-// ── Tess, on screen ───────────────────────────────────────────────────────────
+// ── Emily, on screen ───────────────────────────────────────────────────────────
 // She sits bottom-right over the portal, the way a meeting tile does, and lip-syncs
 // to the bot's own audio track. The tile mounts as soon as there is a client, while
 // the visitor is still reading the gate, and stays hidden until the call is live.
@@ -199,12 +199,12 @@ const PRESENCE_STYLES = `
 // the visitor's first interruption.
 function TessTile({ client, activity, live }: { client: PipecatClient; activity: AmbientPresenceActivity; live: boolean }) {
   return (
-    <aside className={`tv-tess pstate-${activity}`} data-live={live} aria-label="Tess">
-      <div className="tv-tess-stage">
-        <Avatar client={client} character="tess" className="tv-tess-face" aria-label="Tess" />
+    <aside className={`tv-emily pstate-${activity}`} data-live={live} aria-label="Emily">
+      <div className="tv-emily-stage">
+        <Avatar client={client} character="emily" className="tv-emily-face" aria-label="Emily" />
       </div>
-      <div className="tv-tess-caption">
-        <strong>Tess</strong>
+      <div className="tv-emily-caption">
+        <strong>Emily</strong>
         <span>{STATE_LABEL[activity]}</span>
       </div>
     </aside>
@@ -253,7 +253,7 @@ function TravelSession({
     ),
   );
 
-  // Register the store's channel back to Tess and open the mic once live. The
+  // Register the store's channel back to Emily and open the mic once live. The
   // store sends one message per gesture, so there is no push loop here to debounce
   // — nothing is on a timer, and nothing goes out that the agent did not do.
   useEffect(() => {
@@ -288,8 +288,8 @@ function TravelSession({
     <>
       <DemoGate
         open={!gate.joined}
-        title="Talk to Tess"
-        blurb="Tess is the copilot on this travel desk. Plan a group trip out loud — say where it's going, who's travelling and when — and watch her build the itinerary on screen."
+        title="Talk to Emily"
+        blurb="Emily is the copilot on this travel desk. Plan a group trip out loud — say where it's going, who's travelling and when — and watch her build the itinerary on screen."
         accent={PRESENCE.listening}
         agreed={gate.agreed}
         onAgreedChange={gate.setAgreed}
