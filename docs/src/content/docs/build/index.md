@@ -3,6 +3,10 @@ title: Build an agent
 description: The order to build a Voqalize agent in, from the brain to the page, each step linked to the page that covers it.
 ---
 
+This page builds a **custom agent**, one that runs a brain you write. For a
+voice assistant on a website you already run, with no brain to write, use a
+[managed agent](/build/managed-agents/) instead.
+
 You write two things: a brain behind one WebSocket in your backend, and a page
 that starts a session with one request and your client. An agent record
 joins them. [How Voqalize works](/build/session/) explains the parts; the

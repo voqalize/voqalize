@@ -173,14 +173,11 @@ RETIRED_VOICES: dict[str, Voice] = {
 }
 
 #: What the model may say about a face beyond its name. Optional: a face with no
-#: line here is introduced by name alone, so a new character needs no edit.
+#: line here is introduced by name alone, so a new character needs no edit. The
+#: retired faces (tara, tanya, tanvi, trisha, tushar, tess; 2026-11-30) have none.
 BLURBS: dict[str, str] = {
     "emily": "The default here, the guide on the Voqalize homepage, and the design adviser in the Fernhollow demo.",
-    "tanya": "The face of the legal demo.",
-    "tess": "American, and the face of the servicing and travel demos.",
-    "tushar": "The male face in the bank demo, beside Ananya, and the front desk of the vet-booking demo.",
     "ananya": "The face of the bank demo.",
-    "tanvi": "The face of the kiosk demo.",
 }
 
 

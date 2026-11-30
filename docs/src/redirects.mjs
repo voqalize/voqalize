@@ -86,4 +86,18 @@ export const redirects = {
   // for the library under it. `/start/pipecat` above points straight here
   // rather than chaining through this hop.
   "/build/pipecat": "/build/client",
+
+  // Customers see agents only, of two types, since Part 2 of "Agents for
+  // customers" (2026-11-30): the Site Agent became the managed agent, the one
+  // Voqalize builds from your website, and the word "site" left the public
+  // surface. Each page kept its slug under the new section.
+  "/build/site-agent": "/build/managed-agents",
+  "/build/site-agent/refresh": "/build/managed-agents/refresh",
+  "/build/site-agent/knowledge": "/build/managed-agents/knowledge",
+  "/build/site-agent/self-study": "/build/managed-agents/self-study",
+  "/build/site-agent/preview": "/build/managed-agents/preview",
+  "/build/site-agent/settings": "/build/managed-agents/settings",
+  "/build/site-agent/security": "/build/managed-agents/security",
+  "/build/site-agent/manage": "/build/managed-agents/manage",
+  "/build/site-agent/limits": "/build/managed-agents/limits",
 };

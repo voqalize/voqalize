@@ -38,7 +38,7 @@ the console. There is no API key or client secret to configure.
 
 - **The handshake.** On connect, the server gives your agent one paragraph that
   explains brain, agent and session, and links to the docs.
-- **The docs as markdown.** Every page on this site is also served as raw
+- **The docs as markdown.** Every page of these docs is also served as raw
   markdown at its URL plus `.md` (for example
   `https://docs.voqalize.com/build/quickstart.md`), and
   [`/llms.txt`](https://docs.voqalize.com/llms.txt) indexes them, one line each.

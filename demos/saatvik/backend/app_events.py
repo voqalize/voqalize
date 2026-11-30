@@ -3,7 +3,7 @@
 The other direction is the :class:`~voqalize.sdk.Action` classes in ``brain.py``
 and ``lead.py``. These are sent by the adapter the extension injects into
 saatvikgroup.com, and they fire for the visitor's own clicks as well as for
-Tushar's moves, so the brain's picture of the page is true whoever moved it.
+Sunny's moves, so the brain's picture of the page is true whoever moved it.
 
 The site is Saatvik's, not ours, and it changes without asking. So the nested
 shapes are plain models that ignore a field they do not know, while the events
@@ -151,7 +151,7 @@ class BookingSubmitted(AppEvent):
 
 
 class CommandFailed(AppEvent):
-    """A move Tushar sent could not be carried out on the page."""
+    """A move Sunny sent could not be carried out on the page."""
 
     command: str
     reason: str = ""

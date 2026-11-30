@@ -119,7 +119,7 @@ nothing else. Use it when anyone who can load the page may talk to the agent: a
 public demo, a marketing page, a support widget.
 
 A `pk_` key is locked to the list of origins it was minted with, at least one.
-Add every site that embeds it, including the `http://localhost:5173`
+Add every origin that embeds it, including the `http://localhost:5173`
 you develop against. A request from any other origin, or with no `Origin`
 header at all (a server or a native app), is refused with `403
 origin_not_allowed`. A `pk_` may turn recording off but never on

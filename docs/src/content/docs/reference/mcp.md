@@ -1,6 +1,6 @@
 ---
 title: MCP server
-description: The hosted, OAuth-authenticated MCP endpoint and every tool on it, with signatures and defaults. Create agents, mint keys, set brain URLs, read sessions, call records, logs, recordings and usage, manage members, and manage Site Agent sites.
+description: The hosted, OAuth-authenticated MCP endpoint and every tool on it, with signatures and defaults. Create agents, mint keys, set brain URLs, read sessions, call records, logs, recordings and usage, manage members, and build and run managed agents.
 ---
 
 The Voqalize MCP server is the management surface: tools your coding agent
@@ -30,9 +30,12 @@ setup for Claude Code and `.mcp.json`.
   fails with the tool error `Too many requests. Slow down and retry.`; back off
   for a few seconds and call again.
 
-A refused call comes back as a tool error with a message that says why: not a
-member of that organization, role too low, no such agent or session, or bad input.
-There is no separate code to switch on. Every tool otherwise returns JSON.
+A refused call comes back as a tool error that reads `<message> (code: <code>)`,
+followed by `details: {…}` as JSON when the refusal has any (the agent holding
+an origin, a draft's current revision, the checks' errors). The message says
+why in words; the code is the stable value to branch on, such as
+`agent_managed` or `agent_archive_use_pause` ([Error codes](/reference/errors/#managed-and-custom-agents)).
+Every tool otherwise returns JSON.
 
 In the signatures below, `organization` is always the slug string from
 `list_organizations`. An empty string for an optional argument means *leave it
@@ -49,11 +52,27 @@ unchanged* on an update and *no filter* on a list.
 ## Agents
 
 Every agent-returning tool returns one record: `id`, `name`, `description`,
-`status` (`active` or `archived`), `stage`, `mode`, `brain_url`, `recording`, the
-Playground `test_url`, `last_session_at`, `brain_verified_at`, `created_at`,
-`updated_at`.
+`type`, `status` (`active` or `archived`), `stage`, `mode`, `brain_url`,
+`recording`, the Playground `test_url`, `last_session_at`, `brain_verified_at`,
+`created_at`, `updated_at`.
 
-- `mode` is `inbound`, `cortex` or `null`.
+- `type` is `custom`, an agent running a brain you write and host, or
+  `managed`, an agent Voqalize builds from your website and runs
+  ([Managed agents](/build/managed-agents/)). `create_agent` makes a custom
+  agent; `create_managed_agent`, below, makes a managed one.
+- A managed agent's brain is Voqalize's, so its `brain_url` is `null`, and
+  its record carries `website`. On a `list_agents` row that is
+  `primary_origin`, `status`, `stage`, `published_version`, `preview_version`,
+  `latest_version` and `active_run_id`; `get_agent` adds its origins,
+  `active_run`, `settings`, `settings_source` and `updated_at`. The
+  `website.stage` is `learning` while the quick first read runs, then
+  `quick_ready`, `full_running`, `full_ready` or `needs_attention`. A custom
+  agent's `website` is `null`.
+- On a managed agent, the agent-level `mode` and `stage` below describe
+  Voqalize's own brain, not your website: read `website.stage` instead.
+
+- `mode` is `inbound` or `cortex`, or `null` on a custom agent nobody has
+  configured.
 - `stage` is what you still have to do, not a health signal: `unconfigured` (no
   `brain_url`), `configured` (a `brain_url` is saved and no session has reached
   it), `verified` (a session reached *this* `brain_url` and ended without
@@ -64,11 +83,11 @@ Playground `test_url`, `last_session_at`, `brain_verified_at`, `created_at`,
 | Tool | Signature | Does |
 |---|---|---|
 | `create_agent` | `(organization, name, description="", brain_url="", recording=None) -> {agent, session_key: {value, note}}` | Create an agent. Owner or admin only. `session_key` is an `sk_` secret shown **once**, for your server to start sessions with. A `brain_url` sets `mode="inbound"`. |
-| `create_agent_credentials` | `(organization, agent_id, label="") -> {agent_id, agent_secret, cortex_url, key_id, expires, instructions, usage}` | Mint credentials for a brain that dials out over Cortex (local development, serverless, egress-only networks), and switch the agent to `cortex` mode. `agent_secret` is an `sk_` shown once that never expires; `usage` carries the environment variables and the `serve` call to paste. Minting revokes nothing: rotate by minting, redeploying, then `revoke_api_key` on the old one. See [Deploy the brain](/build/hosting/#a-brain-that-dials-out). |
-| `get_agent` | `(organization, agent_id) -> agent` | One agent. |
-| `list_agents` | `(organization, status=None, limit=20, cursor="") -> {agents, next_cursor}` | Agents, archived included. `status` is `active` or `archived`; anything else is refused. `limit` is capped at 100; a null `next_cursor` is the last page. |
-| `update_agent` | `(organization, agent_id, name="", description="", brain_url="", mode="", recording=None) -> agent` | Owner or admin only. Rename, re-describe, set the `brain_url`, or set the [recording](/operate/recordings/) default (`recording=None` leaves it). A `brain_url` sets `mode="inbound"`; `mode="cortex"` drops the `brain_url`. You rarely pass `mode`. |
-| `archive_agent` | `(organization, agent_id) -> agent` | Refuse new sessions with `agent_archived`, keeping the agent and its history. Sessions in progress continue. New credentials are refused while archived. |
+| `create_agent_credentials` | `(organization, agent_id, label="") -> {agent_id, agent_secret, cortex_url, key_id, expires, instructions, usage}` | Mint credentials for a brain that dials out over Cortex (local development, serverless, egress-only networks), and switch the agent to `cortex` mode. Custom agents only: on a managed agent it is refused with `agent_brain_managed_by_voqalize`. `agent_secret` is an `sk_` shown once that never expires; `usage` carries the environment variables and the `serve` call to paste. Minting revokes nothing: rotate by minting, redeploying, then `revoke_api_key` on the old one. See [Deploy the brain](/build/hosting/#a-brain-that-dials-out). |
+| `get_agent` | `(organization, agent_id, versions_cursor="") -> agent` | One agent. For a managed agent the answer also carries `versions`, its knowledge versions 10 to a page, newest first, each with its `status`, `origin` and check counts; pass `versions_next_cursor` back as `versions_cursor` for older ones. `versions` is `null` on a custom agent. |
+| `list_agents` | `(organization, status=None, type=None, limit=20, cursor="") -> {agents, next_cursor}` | Agents of both types. Archived custom agents are included; a managed agent whose website is archived is left out, so a page can be short while `next_cursor` is set. `status` is `active` or `archived`; anything else is refused. `type` is `managed` or `custom`, to list one kind only; an agent stored before the field existed is listed only without it. `limit` is capped at 100; a null `next_cursor` is the last page. |
+| `update_agent` | `(organization, agent_id, name="", description="", brain_url="", mode="", recording=None) -> agent` | Owner or admin only. Rename, re-describe, set the `brain_url`, or set the [recording](/operate/recordings/) default (`recording=None` leaves it). A `brain_url` sets `mode="inbound"`; `mode="cortex"` drops the `brain_url`. You rarely pass `mode`. On a managed agent only `name`, `description` and `recording` change, and a new name renames its website too; a `brain_url` or `mode` is refused with `agent_brain_managed_by_voqalize`. |
+| `archive_agent` | `(organization, agent_id) -> agent` | Archive a custom agent: refuse new sessions with `agent_archived`, keeping the agent and its history. Sessions in progress continue. New credentials are refused while archived. A managed agent is refused with `agent_archive_use_pause`: pause it with `pause_agent` instead. |
 | `unarchive_agent` | `(organization, agent_id) -> agent` | Admit new sessions again, with the existing credentials. |
 
 A `brain_url` must be `wss://` (`ws://` only for `localhost` and `127.0.0.1`).
@@ -78,13 +97,18 @@ the user hears the unreachable line, and `stage` stays `configured`.
 
 ## Keys
 
-A key row is `id`, `kind`, `label`, `prefix`, `agent_id`, `agent_name`,
-`allowed_origins`, `status`, `created_at`, `revoked_at`, `last_used_at`. The raw
-value appears only on the response that minted it.
+A key row is `id`, `kind`, `purpose`, `label`, `prefix`, `agent_id`,
+`agent_name`, `allowed_origins`, `status`, `created_at`, `revoked_at`,
+`last_used_at`. The raw value appears only on the response that minted it.
+
+`purpose` is `general` for a key minted here or with an agent, `website_live`
+for a managed agent's live key (the one in its snippet), or `website_preview`
+for one of its preview keys. A `website_*` key's origins are the website's:
+editing them with `update_api_key_origins` edits every key of that agent.
 
 | Tool | Signature | Does |
 |---|---|---|
-| `create_api_key` | `(organization, agent_id, label, kind="secret", allowed_origins=None) -> key + {value, note}` | Mint another key for one agent: `kind="secret"` (`sk_`, for your server) or `"publishable"` (`pk_`, for a browser page; pass its origins). `value` is shown once. |
+| `create_api_key` | `(organization, agent_id, label, kind="secret", allowed_origins=None) -> key + {value, note}` | Mint another key for one agent: `kind="secret"` (`sk_`, for your server) or `"publishable"` (`pk_`, for a browser page; pass its origins). `value` is shown once. A managed agent takes only the keys Voqalize mints for it, so it is refused with `agent_managed`. |
 | `list_api_keys` | `(organization, include_revoked=False, agent_id="") -> {keys}` | Keys, newest first, prefixes only. Not paged. `agent_id` narrows to one agent. |
 | `revoke_api_key` | `(organization, key_id) -> {ok, revoked, key}` | Revoke a key. Irreversible. |
 | `update_api_key_origins` | `(organization, key_id, allowed_origins) -> key` | Replace a publishable key's origins. Send the **complete** list. |
@@ -114,7 +138,7 @@ after a session read `expired` or `lost` replaces that state.
 | Tool | Signature | Does |
 |---|---|---|
 | `list_sessions` | `(organization, agent_id="", state=None, since=None, until=None, include_archived=False, limit=20, cursor="") -> {sessions, next_cursor}` | Sessions, newest first. Filter by agent, by one `state`, and by `created_at`: `since` inclusive, `until` exclusive, ISO-8601 with an offset; a `since` in the future is refused. Archived sessions are left out unless `include_archived=True`. `limit` is capped at 100. A page can be short while `next_cursor` is set; only a null `next_cursor` is the last page. |
-| `get_session` | `(organization, session_id) -> session` | One session in full: the row above plus `started_by`, `source` and `invite_id` (set on a Site Agent preview), `metadata`, the resolved `config`, `init`, a `recordings` summary (`id`, `role`, `state`, `duration_secs`, `failure_reason`), `video_stats`, and `files`. `files` says what became of the `call_record`, the `logs` and the `recording`; see [Reading a call back](/operate/reading-a-call/#whether-each-file-arrived). It is null until the session ends. |
+| `get_session` | `(organization, session_id) -> session` | One session in full: the row above plus `mode`, `started_by`, `source` and `invite_id` (set on a call made through a preview invite), `metadata`, the resolved `config`, `init`, a `recordings` summary (`id`, `role`, `state`, `duration_secs`, `failure_reason`), `video_stats`, and `files`. `files` says what became of the `call_record`, the `logs` and the `recording`; see [Reading a call back](/operate/reading-a-call/#whether-each-file-arrived). It is null until the session ends. `mode` says which key started a managed agent's call: `live` (its live key, served the published version) or `preview` (a [preview](/build/managed-agents/preview/) key, served its `preview_version`); it is null for other sessions and for older ones. |
 | `get_call_record` | `(organization, session_id, limit=2000, include_events=False) -> {session_id, record, turns, pace, meta, …}` | **The contract**: what your brain and the user exchanged, turn by turn. `record` is `found`, `missing` or `unavailable`; read it before concluding a session was silent. `include_events=True` adds the raw messages under the turns; `limit` bounds those, never the turns. |
 | `get_session_events` | `(organization, session_id) -> {session_id, events: [{occurred_at, event_type, id, actor_id, actor, payload}]}` | Voqalize's milestones (created, connected, ended), written while the session runs, so they answer for a session in progress. `actor` is `{id, email, name}` when a person acted, `null` when Voqalize did. |
 | `get_session_logs` | `(organization, session_id, level="INFO", service="", limit=500) -> {session_id, logs, logs_availability, truncated}` | Voqalize's log lines for the session. `level` is a floor (`DEBUG` to `CRITICAL`); `service` matches one process's lines exactly; `limit` is capped at 5000. |
@@ -152,42 +176,48 @@ that is too low, and the console shows the control disabled with the reason.
 
 | Tool | Signature | Does |
 |---|---|---|
-| `list_audit_events` | `(organization, action="", actor_id="", resource_id="", since=None, until=None, limit=20, cursor="") -> {events, next_cursor}` | The organization's audit log, newest first. Owner or admin only. One record per change a member or key made (an agent created or updated, a key minted or revoked, a member added) and per console sign-in (`auth.sign_in`, with the provider and browser in `after`). Each carries `actor_email` and `actor_role` as they were at the time (`actor_label`, the key's label, when a key made the change), `source_ip` (null for a background task), and `before` and `after`. `action`, `actor_id` and `resource_id` match exactly, and `resource_id` gives one thing's history; `actor_id` and `resource_id` cannot be combined; `since` is inclusive and `until` exclusive. `limit` is capped at 100. Records are kept for 400 days. The console shows the same log under **Settings → Audit log**. |
+| `list_audit_events` | `(organization, action="", actor_id="", resource_id="", agent_id="", since=None, until=None, limit=20, cursor="") -> {events, next_cursor}` | The organization's audit log, newest first. Owner or admin only. One record per change a member or key made (an agent created or updated, a key minted or revoked, a member added) and per console sign-in (`auth.sign_in`, with the provider and browser in `after`). Each carries `agent_id` where one agent was concerned, `actor_email` and `actor_role` as they were at the time (`actor_label`, the key's label, when a key made the change), `source_ip` (null for a background task), and `before` and `after`. `action`, `actor_id` and `resource_id` match exactly, and `resource_id` gives one thing's history; `actor_id` and `resource_id` cannot be combined; `agent_id` is everything recorded about one agent, a managed agent's website, knowledge, studies, settings and invites included (records from before 2026-11-30 carry none), and combines with `action` only; `since` is inclusive and `until` exclusive. `limit` is capped at 100. Records are kept for 400 days. The console shows the same log under **Settings → Audit log**. |
 
-## Site Agent tools
+## Managed agent tools
 
-These tools serve the Site Agent, Voqalize's hosted agent that answers visitors
-on a website you name; a voice agent you build does not need them. They manage
-its sites: what a site knows is edited through a draft, checked, reviewed, then
-published as a version. Each tool's own description, which your coding agent
-reads, has the arguments in full.
+These tools serve [managed agents](/build/managed-agents/): the agents
+Voqalize builds from a website you name and runs for you. A custom agent does
+not need them, and every tool here except `create_managed_agent` refuses one
+with `409 agent_not_managed`. What a managed agent knows is edited through a
+draft, checked, reviewed, then published as a knowledge version. Each tool's
+own description, which your coding agent reads, has the arguments in full.
 
-Every tool takes `organization` first and answers with an object. The pages under
-[The Site Agent](/build/site-agent/) explain each step, and who may take it.
+Every tool takes `organization` first and answers with an object. Read a
+managed agent with `get_agent` and list them with `list_agents`, above. The
+pages under [Managed agents](/build/managed-agents/) explain each step, and who
+may take it.
 
 | Tool | Signature | Does |
 |---|---|---|
-| `create_site` | `(organization, website, robots_acknowledgement_version="", languages=None, default_language="", name="")` | Create a site for a website and start its first study. Answers with the site, its live key's snippet (shown once) and the first study. `languages` defaults to `["english"]`. See [robots.txt](/build/site-agent/security/#robotstxt) and [If your site blocks automated visitors](/build/site-agent/security/#if-your-site-blocks-automated-visitors). |
-| `list_sites` | `(organization, limit=20, cursor="", include_archived=False)` | An organization's sites, with the published and latest versions and any study in progress. `limit` is capped at 100. |
-| `get_site` | `(organization, site_id, versions_cursor="")` | One site with its settings, its versions 10 to a page, and any study in progress. |
-| `get_site_version` | `(organization, site_id, version)` | One stored version: its review state, checks, conflicts and review flags. |
-| `update_site_settings` | `(organization, site_id, settings, expected_updated_at="")` | Change a site's settings with a JSON merge patch. See [Settings](/build/site-agent/settings/). |
-| `read_site_knowledge` | `(organization, site_id, part, version=None, cursor="", limit=None)` | Read one part of a version, a page at a time: 12,000 characters by default, 1,000 to 40,000. `version` defaults to the published one. |
-| `start_knowledge_edit` | `(organization, site_id, base_version=None)` | Open a draft from a stored version, the published one by default. See [Edit the knowledge](/build/site-agent/knowledge/). |
-| `edit_knowledge` | `(organization, site_id, ops, expected_revision)` | Apply up to 50 operations to the open draft, all or none, and return its checks. |
-| `check_knowledge_edit` | `(organization, site_id)` | Run the open draft's checks again. |
-| `get_draft_bundle` | `(organization, site_id)` | A link to the open draft as a `tar.gz`, valid for ten minutes. |
-| `submit_knowledge_edit` | `(organization, site_id, owner_tested=False)` | Turn the open draft into a new version, waiting for review. |
-| `discard_knowledge_edit` | `(organization, site_id)` | Throw the open draft away. |
-| `review_site_version` | `(organization, site_id, version, decision, resolutions=None, notes="", publish_anyway=None)` | Approve or reject a version. See [Review in full](/build/site-agent/refresh/#review-in-full). |
-| `publish_site_version` | `(organization, site_id, version, confirm=False, publish_anyway=None)` | Without `confirm`, show what publishing would change; with it, serve the version to every visitor. Publishing a `superseded` version rolls back. |
-| `start_self_study` | `(organization, site_id)` | Start a study that your own coding agent runs. See [Self studies](/build/site-agent/self-study/). |
-| `get_self_study` | `(organization, site_id, run_id)` | A self study as it stands, with its upload link. |
-| `submit_self_study` | `(organization, site_id, run_id, bundle_sha256, kit_version, grader=None, owner_tested=False)` | Check the uploaded bundle and store it as a version. |
-| `cancel_self_study` | `(organization, site_id, run_id)` | Cancel a self study, freeing the site for another. |
-| `create_site_invite` | `(organization, site_id, label, days=14, minutes=60)` | Invite someone outside your organization to try the site's preview: 1 to 90 days, 1 to 1000 voice minutes. See [Previews and invites](/build/site-agent/preview/). |
-| `list_site_invites` | `(organization, site_id)` | A site's preview invites, newest first, with their use. |
-| `revoke_site_invite` | `(organization, site_id, invite_id)` | Revoke a preview invite and every preview key made from it. |
+| `create_managed_agent` | `(organization, website_url, robots_acknowledgement_version="", languages=None, default_language="", name="", character="", about="")` | Create a managed agent for a website. Its free quick first read starts at once; the full study does not. Answers with `agent_id`, `website`, `live_key` with its snippet (shown once), `full_study`, what to do next, and `robots_acknowledgement_recorded`. `languages` are [locales](/build/managed-agents/settings/#languages-are-locales), English when left out. `character` is the avatar the person picked, one whose own voice speaks every language: a picked one is final (`character_unknown`, `character_language_unsupported`). Left empty, the agent starts with the first of Emily, Aditya, Javier and Ananya who speaks them all, else another who does, and the quick first read may pick a different character who speaks them. `about` is the person's own description of the website, optional: studies read it as context, never as a fact. One managed agent per website: a second is refused with `site_origin_exists`, whose `details.agent_id` names the agent that has it. See [robots.txt](/build/managed-agents/security/#robotstxt) and [If your website blocks automated visitors](/build/managed-agents/security/#if-your-website-blocks-automated-visitors). |
+| `pause_agent` | `(organization, agent_id)` | Pause the agent: its live key stops answering, so the installed button shows nothing, until `resume_agent`. Previews keep working and nothing stored changes. Pausing a paused agent changes nothing. See [Pause the assistant](/build/managed-agents/settings/#pause-the-assistant). |
+| `resume_agent` | `(organization, agent_id)` | Answer on the website again. Resuming an agent that is not paused changes nothing; `get_agent`'s `website.status` confirms it. |
+| `rotate_live_key` | `(organization, agent_id, grace_hours=24)` | A new live key with the same origins. Answers with `agent_id`, `live_key` (`shown_once`, `key_id`, `prefix` and `snippet`, the raw key only inside the snippet, shown once), `previous_key_id` and `previous_key_expires_at`. The old key works for `grace_hours`, 0 to 168; 0 stops it at once. See [Replace the key](/build/managed-agents/manage/#replace-the-key). |
+| `start_study` | `(organization, agent_id, kind="initial")` | Start a study Voqalize runs: `initial` is the full study, `refresh` studies the website again. Answers with the queued `run`. See [The full study](/build/managed-agents/#the-full-study) and [Refresh](/build/managed-agents/refresh/#refresh). |
+| `get_knowledge_version` | `(organization, agent_id, version)` | One stored knowledge version: its review state, checks, conflicts and review flags. |
+| `update_agent_settings` | `(organization, agent_id, settings, expected_updated_at="")` | Change a managed agent's settings with a JSON merge patch. See [Settings](/build/managed-agents/settings/). |
+| `read_knowledge` | `(organization, agent_id, part, version=None, cursor="", limit=None)` | Read one part of a version, a page at a time: 12,000 characters by default, 1,000 to 40,000. `version` defaults to the published one. |
+| `start_knowledge_edit` | `(organization, agent_id, base_version=None)` | Open a draft from a stored version, the published one by default. See [Edit the knowledge](/build/managed-agents/knowledge/). |
+| `edit_knowledge` | `(organization, agent_id, ops, expected_revision)` | Apply up to 50 operations to the open draft, all or none, and return its checks. |
+| `check_knowledge_edit` | `(organization, agent_id)` | Run the open draft's checks again. |
+| `get_draft_bundle` | `(organization, agent_id)` | A link to the open draft as a `tar.gz`, valid for ten minutes. |
+| `start_test_results_upload` | `(organization, agent_id, sha256)` | A one-time upload link for your kit's `checks/adapter-test.json`, to attach to the draft by its hash. |
+| `submit_knowledge_edit` | `(organization, agent_id, owner_tested=False)` | Turn the open draft into a new version, waiting for review. |
+| `discard_knowledge_edit` | `(organization, agent_id)` | Throw the open draft away. |
+| `review_knowledge_version` | `(organization, agent_id, version, decision=None, resolutions=None, notes="", publish_anyway=None)` | Approve or reject a version, or save its conflict choices; on the published version, saving them publishes a copy with them in. See [Review in full](/build/managed-agents/refresh/#review-in-full). |
+| `publish_knowledge_version` | `(organization, agent_id, version, confirm=False, publish_anyway=None)` | Without `confirm`, show what publishing would change; with it, serve the version to every visitor. Publishing a `superseded` version rolls back. |
+| `start_self_study` | `(organization, agent_id)` | Start a study that your own coding agent runs. See [Self studies](/build/managed-agents/self-study/). |
+| `get_self_study` | `(organization, agent_id, run_id)` | A self study as it stands, with its upload link; after a `kit_unsupported` refusal, also `kit`, a link to the current kit. |
+| `submit_self_study` | `(organization, agent_id, run_id, bundle_sha256, kit_version, grader=None, owner_tested=False)` | Check the uploaded bundle and store it as a version, in the background. An unknown or too old `kit_version`, or one sent when no kit is published, is not refused here: `get_self_study` reports it later as `kit_unsupported` in its `refusal`. |
+| `cancel_self_study` | `(organization, agent_id, run_id)` | Cancel a self study, freeing the agent for another. |
+| `create_preview_invite` | `(organization, agent_id, label, days=14, minutes=60)` | Invite someone outside your organization to try the agent's preview on its website: 1 to 90 days, 1 to 1000 voice minutes. See [Previews and invites](/build/managed-agents/preview/). |
+| `list_preview_invites` | `(organization, agent_id)` | An agent's preview invites, newest first, with their use. |
+| `revoke_preview_invite` | `(organization, agent_id, invite_id)` | Revoke a preview invite and every preview key made from it. |
 
 ## Read next
 
