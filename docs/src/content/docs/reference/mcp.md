@@ -30,9 +30,12 @@ setup for Claude Code and `.mcp.json`.
   fails with the tool error `Too many requests. Slow down and retry.`; back off
   for a few seconds and call again.
 
-A refused call comes back as a tool error with a message that says why: not a
-member of that organization, role too low, no such agent or session, or bad input.
-There is no separate code to switch on. Every tool otherwise returns JSON.
+A refused call comes back as a tool error that reads `<message> (code: <code>)`,
+followed by `details: {…}` as JSON when the refusal has any (the agent holding
+an origin, a draft's current revision, the checks' errors). The message says
+why in words; the code is the stable value to branch on, such as
+`agent_managed` or `agent_archive_use_pause` ([Error codes](/reference/errors/#managed-and-custom-agents)).
+Every tool otherwise returns JSON.
 
 In the signatures below, `organization` is always the slug string from
 `list_organizations`. An empty string for an optional argument means *leave it
@@ -84,7 +87,7 @@ Every agent-returning tool returns one record: `id`, `name`, `description`,
 | `get_agent` | `(organization, agent_id, versions_cursor="") -> agent` | One agent. For a managed agent the answer also carries `versions`, its knowledge versions 10 to a page, newest first, each with its `status`, `origin` and check counts; pass `versions_next_cursor` back as `versions_cursor` for older ones. `versions` is `null` on a custom agent. |
 | `list_agents` | `(organization, status=None, type=None, limit=20, cursor="") -> {agents, next_cursor}` | Agents of both types. Archived custom agents are included; a managed agent whose website is archived is left out, so a page can be short while `next_cursor` is set. `status` is `active` or `archived`; anything else is refused. `type` is `managed` or `custom`, to list one kind only; an agent stored before the field existed is listed only without it. `limit` is capped at 100; a null `next_cursor` is the last page. |
 | `update_agent` | `(organization, agent_id, name="", description="", brain_url="", mode="", recording=None) -> agent` | Owner or admin only. Rename, re-describe, set the `brain_url`, or set the [recording](/operate/recordings/) default (`recording=None` leaves it). A `brain_url` sets `mode="inbound"`; `mode="cortex"` drops the `brain_url`. You rarely pass `mode`. On a managed agent only `name`, `description` and `recording` change, and a new name renames its website too; a `brain_url` or `mode` is refused with `agent_brain_managed_by_voqalize`. |
-| `archive_agent` | `(organization, agent_id) -> agent` | Archive a custom agent: refuse new sessions with `agent_archived`, keeping the agent and its history. Sessions in progress continue. New credentials are refused while archived. A managed agent is refused with `agent_archive_use_pause`: pause it in the console instead. |
+| `archive_agent` | `(organization, agent_id) -> agent` | Archive a custom agent: refuse new sessions with `agent_archived`, keeping the agent and its history. Sessions in progress continue. New credentials are refused while archived. A managed agent is refused with `agent_archive_use_pause`: pause it with `pause_agent` instead. |
 | `unarchive_agent` | `(organization, agent_id) -> agent` | Admit new sessions again, with the existing credentials. |
 
 A `brain_url` must be `wss://` (`ws://` only for `localhost` and `127.0.0.1`).
@@ -192,6 +195,9 @@ may take it.
 | Tool | Signature | Does |
 |---|---|---|
 | `create_managed_agent` | `(organization, website_url, robots_acknowledgement_version="", languages=None, default_language="", name="", character="", about="")` | Create a managed agent for a website. Its free quick first read starts at once; the full study does not. Answers with `agent_id`, `website`, `live_key` with its snippet (shown once), `full_study`, what to do next, and `robots_acknowledgement_recorded`. `languages` are [locales](/build/managed-agents/settings/#languages-are-locales), English when left out. `character` is the avatar the person picked, one whose own voice speaks every language: a picked one is final (`character_unknown`, `character_language_unsupported`). Left empty, the agent starts with the first of Emily, Aditya, Javier and Ananya who speaks them all, else another who does, and the quick first read may pick a different character who speaks them. `about` is the person's own description of the website, optional: studies read it as context, never as a fact. One managed agent per website: a second is refused with `site_origin_exists`, whose `details.agent_id` names the agent that has it. See [robots.txt](/build/managed-agents/security/#robotstxt) and [If your website blocks automated visitors](/build/managed-agents/security/#if-your-website-blocks-automated-visitors). |
+| `pause_agent` | `(organization, agent_id)` | Pause the agent: its live key stops answering, so the installed button shows nothing, until `resume_agent`. Previews keep working and nothing stored changes. Pausing a paused agent changes nothing. See [Pause the assistant](/build/managed-agents/settings/#pause-the-assistant). |
+| `resume_agent` | `(organization, agent_id)` | Answer on the website again. Resuming an agent that is not paused changes nothing; `get_agent`'s `website.status` confirms it. |
+| `rotate_live_key` | `(organization, agent_id, grace_hours=24)` | A new live key with the same origins. Answers with `agent_id`, `live_key` (`shown_once`, `key_id`, `prefix` and `snippet`, the raw key only inside the snippet, shown once), `previous_key_id` and `previous_key_expires_at`. The old key works for `grace_hours`, 0 to 168; 0 stops it at once. See [Replace the key](/build/managed-agents/manage/#replace-the-key). |
 | `start_study` | `(organization, agent_id, kind="initial")` | Start a study Voqalize runs: `initial` is the full study, `refresh` studies the website again. Answers with the queued `run`. See [The full study](/build/managed-agents/#the-full-study) and [Refresh](/build/managed-agents/refresh/#refresh). |
 | `get_knowledge_version` | `(organization, agent_id, version)` | One stored knowledge version: its review state, checks, conflicts and review flags. |
 | `update_agent_settings` | `(organization, agent_id, settings, expected_updated_at="")` | Change a managed agent's settings with a JSON merge patch. See [Settings](/build/managed-agents/settings/). |

@@ -23,20 +23,27 @@ later.
 ## Replace the key
 
 The snippet's live key is shown once, when the agent is created; the console then
-lists only its prefix. If you lose it, **Rotate key** on the console's Install
-page makes a new key and a new snippet. The previous key keeps working for 24
-hours while you update your pages. Rotating is console-only.
+lists only its prefix. If you lose it, or it leaks, **Rotate key** on the
+console's Install page, or `rotate_live_key(organization, agent_id,
+grace_hours=24)` over MCP, makes a new key with the same origins and a new
+snippet. The snippet is shown once and is the only place the new key appears.
+The previous key keeps working for `grace_hours` (0 to 168, 24 by default; 0
+stops it at once), until the answer's `previous_key_expires_at`, while you
+update your pages.
 
 ## Pause, not archive
 
 A managed agent is paused, never archived: `archive_agent` on one is refused
-with `agent_archive_use_pause`. **Pause** in the console stops visitor calls
-and keeps the snippet, its versions and its settings
+with `agent_archive_use_pause`. Pausing, with `pause_agent` or **Pause** in the
+console, stops visitor calls and keeps the snippet, its versions and its
+settings; `resume_agent` or **Resume** puts it back
 ([Pause the assistant](/build/managed-agents/settings/#pause-the-assistant)).
 
 Its keys come with it, too. The live key and the preview keys behind
 [invites](/build/managed-agents/preview/) are the only keys a managed agent
-takes: `create_api_key` on one is refused with `agent_managed`.
+takes: `create_api_key` on one is refused with `agent_managed`. Replace the
+live key with `rotate_live_key`, and give someone a preview with
+`create_preview_invite`.
 
 ## Who may do what
 
@@ -54,14 +61,13 @@ owner or admin can agree to the robots notice for your website
 Every step in this section can be taken in the console. A coding agent
 connected to the [MCP server](/reference/mcp/#managed-agent-tools) can create
 a managed agent, rename it, start the full study or a refresh, read and edit
-knowledge, run a self study, review, publish, change settings and manage
-client invites. These are in the console only:
+knowledge, run a self study, review, publish, change settings, pause and resume
+it, rotate its live key and manage client invites. These are in the console
+only:
 
-- rotating the live key;
 - re-checking chosen website tools;
 - previewing in your own browser (a member invite);
 - notes that correct what the assistant knows;
 - the agent's goals;
 - turning the robots agreement off or on;
-- pausing and resuming the agent;
 - **Try it live**, running one proven website tool on your website.

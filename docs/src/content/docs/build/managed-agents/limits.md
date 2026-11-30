@@ -12,7 +12,7 @@ the feature is linked from each group.
 | Limit | Value | Past it |
 |---|---|---|
 | Managed agents per primary origin, per organization | One | `site_origin_exists`, naming the agent that has it. |
-| Previous live key after **Rotate key** | Works for 24 hours | Refused. |
+| Previous live key after **Rotate key** or `rotate_live_key` | Works for `grace_hours`: 0 to 168, 24 by default | Refused. |
 
 See [Roll back, roles and the console](/build/managed-agents/manage/#replace-the-key).
 

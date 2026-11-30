@@ -235,13 +235,13 @@ touches a session in progress.
 |---|---|---|
 | `agent_not_managed` | A call that needs a managed agent (knowledge, studies, previews, website settings) named a custom agent. | Name the managed agent, or create one with `create_managed_agent`. |
 | `agent_brain_managed_by_voqalize` | A change to a managed agent's brain: its `brain_url`, its connection mode, or Cortex credentials. | Change only its name, description or recording default. |
-| `agent_managed` | A key minted for a managed agent with `create_api_key`. Its live key and preview keys are the only ones it takes. | Use the snippet's key; rotate it in the console. Invite people with `create_preview_invite`. |
-| `agent_archive_use_pause` | `archive_agent` on a managed agent. | Pause it in the console instead ([Pause the assistant](/build/managed-agents/settings/#pause-the-assistant)). |
+| `agent_managed` | A key minted for a managed agent with `create_api_key`. Its live key and preview keys are the only ones it takes. | Use the snippet's key, and replace it with `rotate_live_key` or **Install** in the console. Give someone a preview with `create_preview_invite`. |
+| `agent_archive_use_pause` | `archive_agent` on a managed agent. | Pause it instead, with `pause_agent` or **Pause** in the console ([Pause the assistant](/build/managed-agents/settings/#pause-the-assistant)). |
 | `site_origin_exists` | Another managed agent in your organization already answers on that website. `details` names the agent. | Use that agent. |
 | `site_run_active` | A study of the agent's website is running, so a knowledge edit cannot be submitted and conflict choices on the published version cannot be saved. | Try again when the study ends. |
 | `site_changed` | The agent's website changed after the `expected_updated_at` you sent: any write to it moves that time, not only a settings save. Nothing was saved. | Read the agent again and send the patch again. |
 | `site_archived` | The agent's website is archived, so it takes no changes: settings, studies, notes, origins and its key. | |
-| `site_paused` | The agent is paused, so the full study cannot start and no preview invite can be made. A refresh still runs. | Resume it in the console. |
+| `site_paused` | The agent is paused, so the full study cannot start and no preview invite can be made. A refresh still runs. | Resume it with `resume_agent` or **Resume** in the console. |
 
 The codes beginning `site_` keep the names they shipped with, so code that
 matches on them keeps working. The study, draft and invite refusals are on the

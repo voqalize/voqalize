@@ -191,10 +191,13 @@ Your own `show_on` exclusions always win.
 
 ## Pause the assistant
 
-**Pause** in the console turns the agent's live key off: the button no longer
-shows on your pages and no visitor call starts, while the snippet stays where
-it is. [Previews](/build/managed-agents/preview/) still work, and studies still
-run. **Resume** turns it back on. There is no MCP tool for either.
+**Pause** in the console, or `pause_agent(organization, agent_id)` over MCP,
+turns the agent's live key off: the button no longer shows on your pages and
+no visitor call starts, while the snippet stays where it is. Nothing stored
+changes. [Previews](/build/managed-agents/preview/) still work and a refresh
+can still run; the full study cannot start and no new preview invite can be
+made. **Resume** or `resume_agent(organization, agent_id)` turns it back on.
+Pausing a paused agent, or resuming one that is not paused, changes nothing.
 
 ## In the console only
 
@@ -204,4 +207,3 @@ run. **Resume** turns it back on. There is no MCP tool for either.
   [Notes in the console](/build/managed-agents/knowledge/#notes-in-the-console).
 - **The robots agreement:** whether the reader may read pages `robots.txt`
   asks crawlers to skip ([robots.txt](/build/managed-agents/security/#robotstxt)).
-- **Pause and resume**, above.

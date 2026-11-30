@@ -70,8 +70,8 @@ The kit is also a Claude Code plugin, `voqalize-study`. Start Claude Code with
 `/study <organization> <agent_id>` for a self study or
 `/knowledge-edit <organization> <agent_id>` for a
 [knowledge edit](/build/managed-agents/knowledge/#knowledge-edits).
-`list_agents` lists the agent ids: a managed agent is one with a `website`. Other coding agents
-follow the kit's `AGENTS.md`.
+To find the agent id, call `list_agents` with no filter and take a row whose
+`type` is `managed`. Other coding agents follow the kit's `AGENTS.md`.
 
 When `start.json`'s `kit.version` is not the `VERSION` of the kit you have,
 download `kit.url` and use that kit instead. Kits from before 2026-11-30,
@@ -87,12 +87,17 @@ rather than the agent, are no longer accepted.
 - The URL takes one upload. A second `PUT` to it fails; a refused upload comes
   with a new URL.
 - `kit_version` must be a released kit no older than the oldest Voqalize still
-  accepts. An unknown or older kit's upload, or any upload while no kit is
-  published, is refused after submit with `kit_unsupported` in
-  `get_self_study`'s `refusal`, and that answer then carries `kit`, a signed
-  link to the current kit. Download and unpack it, use it in place of the old
-  one (in Claude Code, restart with `--plugin-dir` on the new directory), study
-  again with it and upload to the new URL.
+  accepts. An unknown or older kit's upload is refused after submit with
+  `kit_unsupported` in `get_self_study`'s `refusal`, and that answer then
+  carries `kit`, a signed link to the current kit. Download and unpack it, use
+  it in place of the old one (in Claude Code, restart with `--plugin-dir` on
+  the new directory) and study again with it. Then save `get_self_study`'s
+  latest answer as `target.json` and upload with the kit's `upload.py --target
+  target.json`: the upload URL in `start.json` took its one upload.
+- While no kit is published, there is no link. `start_self_study` is refused
+  with `kit_unavailable`, and a submit is refused with `kit_unsupported` saying
+  no kit can be checked. Try again later, or contact Voqalize support if it
+  lasts.
 
 ## What the checks refuse
 
