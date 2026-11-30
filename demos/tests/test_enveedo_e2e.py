@@ -428,7 +428,7 @@ async def test_a_call_started_on_the_spanish_site_opens_in_spanish() -> None:
         check_greeting(rig, opener)
         assert opener is not None and opener.text == greeting(FRAMEWORKS, "es", SITE)
         assert "marco" in opener.text
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _commands(rig, "language_changed") == [{"language": "es", "site": "stay"}]
         await rig.driver.user_says("¿Cómo funciona la plataforma?")
         context = _texts(llm.captured_inputs[-1])
@@ -442,10 +442,10 @@ async def test_spanish_chosen_on_the_toggle_before_the_call_holds() -> None:
     llm = _llm()
     async with demo("enveedo", llm) as rig:
         await rig.driver.start_session(init={"path": "/", "lang": "es"})
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         turn = await rig.driver.user_says("I am asking you in English now, okay?")
         assert "en español" in turn.text
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert "The visitor chose Spanish before the call" in _texts(llm.captured_inputs[-1])
 
 
@@ -470,7 +470,7 @@ async def test_spanish_heard_switches_both_legs_and_the_site_follows() -> None:
         await rig.driver.start_session(init={"path": "/"})
         turn = await rig.driver.user_says("¿Cómo funciona la plataforma?")
         check_turn(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         # site "follow": the page in front loads its Spanish twin.
         assert _commands(rig, "language_changed")[-1] == {"language": "es", "site": "follow"}
 
@@ -479,7 +479,7 @@ async def test_the_toggle_switches_both_legs_and_confirms() -> None:
     async with demo("enveedo", _llm()) as rig:
         await rig.driver.start_session(init={"path": "/"})
         await _event(rig, "language_requested", {"language": "es"})
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _idle_windows(rig)[-1] == _TALK_THROUGH_MS
         turn = await rig.driver.user_idle(level=1, idle_ms=_TALK_THROUGH_MS)
         check_turn(rig, turn)
@@ -491,7 +491,7 @@ async def test_asking_for_spanish_switches_and_opens_no_page() -> None:
         await rig.driver.start_session(init={"path": "/"})
         turn = await rig.driver.user_says("Can we speak Spanish?")
         check_turn(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _cues(rig) == []
 
 

@@ -248,7 +248,7 @@ async def test_he_greets_in_spanish_with_javier_on_both_legs() -> None:
     async with demo("uahurtado", ScriptedOpenAI()) as rig:
         turn = await rig.driver.start_session(init={"url": f"{ADM}/", "path": "/"})
         check_greeting(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert turn.text.startswith("Hola, soy Javier, tu guía de la Universidad Alberto Hurtado.")
         assert _idle_windows(rig)[0] == _IDLE_MS
 

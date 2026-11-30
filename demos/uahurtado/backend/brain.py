@@ -72,6 +72,7 @@ from voqalize_demos import (
     say_line,
 )
 from voqalize_demos.language_hold import HELD_NOTE, heard_language, holds_spanish, may_write_english
+from voqalize_demos.speech_locale import speech_locale
 
 from voqalize.sdk import (
     Action,
@@ -1191,8 +1192,8 @@ class UahurtadoBrain(OpenAIBrain):
         # again.
         await session.configure(
             Config(
-                stt=SttConfig(language=self.spoken, patience=UAH_PATIENCE),
-                tts=TtsConfig(voice=VOICE, language=self.spoken),
+                stt=SttConfig(language=speech_locale(self.spoken), patience=UAH_PATIENCE),
+                tts=TtsConfig(voice=VOICE, language=speech_locale(self.spoken)),
                 idle=IdleConfig(timeout_ms=_IDLE_MS),
             )
         )
@@ -1599,8 +1600,8 @@ class UahurtadoBrain(OpenAIBrain):
             self.session.dispatch(LanguageChanged(language=language))
         self.spoken = language
         return Config(
-            stt=SttConfig(language=language, patience=UAH_PATIENCE),
-            tts=TtsConfig(voice=VOICE, language=language),
+            stt=SttConfig(language=speech_locale(language), patience=UAH_PATIENCE),
+            tts=TtsConfig(voice=VOICE, language=speech_locale(language)),
         )
 
     # ─── Page → brain ───────────────────────────────────────────────────

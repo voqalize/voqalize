@@ -321,7 +321,7 @@ async def test_a_call_started_in_spanish_opens_and_listens_in_spanish() -> None:
             greeting("/pricing/", "site", "es")
         )
         assert opener.text.startswith("Hola, soy Javier")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
 
 
 def _language_changes(rig: object) -> list[object]:
@@ -342,7 +342,7 @@ async def test_a_chosen_language_holds_when_the_visitor_speaks_the_other() -> No
         turn = await rig.driver.user_says("I'm asking, can you show me a few features?")
         check_turn(rig, turn)
         assert "Potion ofrece herramientas" in turn.text
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _language_changes(rig) == [{"language": "es"}]
 
 
@@ -350,7 +350,7 @@ async def test_a_language_chosen_before_the_call_holds_too() -> None:
     async with demo("sendpotion", _llm()) as rig:
         await rig.driver.start_session(init={"site": "site", "path": "/", "lang": "es"})
         await rig.driver.user_says("How much is it?")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _language_changes(rig) == []
 
 
@@ -358,7 +358,7 @@ async def test_the_toggle_switches_both_legs_and_confirms_in_spanish() -> None:
     async with demo("sendpotion", _llm()) as rig:
         await rig.driver.start_session(init={"site": "site", "path": "/"})
         await _page(rig, "language_requested", {"language": "es"})
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         # The widget's toggle is told at once, not left to guess from his voice.
         assert rig.command("language_changed") == {"language": "es"}
         turn = await rig.driver.user_idle(level=1, idle_ms=_TALK_THROUGH_MS)
@@ -371,7 +371,7 @@ async def test_spanish_heard_switches_before_he_answers_and_english_switches_bac
         await rig.driver.start_session(init={"site": "site", "path": "/"})
         turn = await rig.driver.user_says("¿Cuánto cuesta Potion? Quiero ver los precios.")
         check_turn(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert rig.command("language_changed") == {"language": "es"}
         turn = await rig.driver.user_says("How much is it? I would like to know more, please.")
         check_turn(rig, turn)
@@ -385,7 +385,7 @@ async def test_his_spanish_reply_moves_the_voice_to_spanish() -> None:
         turn = await rig.driver.user_says("Hola.")
         check_turn(rig, turn)
         assert turn.text.strip().startswith("Claro, te lo enseño")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
 
 
 @pytest.mark.parametrize(
