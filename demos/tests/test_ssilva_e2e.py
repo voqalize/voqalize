@@ -464,7 +464,7 @@ async def test_greeting_opens_in_spanish_on_both_legs() -> None:
         check_greeting(rig, opener)
         assert opener is not None and opener.text == greeting("/", SITE, "es")
         assert opener.text.startswith("Hola, soy Javier")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _idle_windows(rig) == [_IDLE_MS]
 
 

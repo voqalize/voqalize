@@ -65,6 +65,7 @@ from voqalize_demos import (
     say_line,
 )
 from voqalize_demos.language_hold import HELD_NOTE, heard_language, holds_spanish, may_write_english
+from voqalize_demos.speech_locale import speech_locale
 
 from voqalize.sdk import (
     Action,
@@ -1493,8 +1494,8 @@ class EnveedoBrain(OpenAIBrain):
         self.spoken = "es" if chosen == "es" or (chosen is None and site_es) else OPENING
         await session.configure(
             Config(
-                stt=SttConfig(language=self.spoken, patience=ENVEEDO_PATIENCE),
-                tts=TtsConfig(voice=VOICE, language=self.spoken),
+                stt=SttConfig(language=speech_locale(self.spoken), patience=ENVEEDO_PATIENCE),
+                tts=TtsConfig(voice=VOICE, language=speech_locale(self.spoken)),
                 idle=IdleConfig(timeout_ms=_IDLE_MS),
             )
         )
@@ -1935,8 +1936,8 @@ class EnveedoBrain(OpenAIBrain):
             self.session.dispatch(LanguageChanged(language=language))
         self.spoken = language
         return Config(
-            stt=SttConfig(language=language, patience=ENVEEDO_PATIENCE),
-            tts=TtsConfig(voice=VOICE, language=language),
+            stt=SttConfig(language=speech_locale(language), patience=ENVEEDO_PATIENCE),
+            tts=TtsConfig(voice=VOICE, language=speech_locale(language)),
         )
 
     def _show_in(self, language: Lang) -> None:

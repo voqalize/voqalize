@@ -567,7 +567,7 @@ async def test_a_chosen_spanish_starts_in_spanish() -> None:
     async with _explora(_llm()) as rig:
         turn = await rig.driver.start_session(init={"site": "site", "path": "/", "lang": "es"})
         assert turn is not None and turn.text.startswith("Hola, soy Javier")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
 
 
 async def test_a_call_on_the_spanish_site_starts_in_spanish() -> None:
@@ -576,7 +576,7 @@ async def test_a_call_on_the_spanish_site_starts_in_spanish() -> None:
             init={"site": "site", "path": "/es/desierto-de-atacama/", "site_lang": "es"}
         )
         assert turn is not None and turn.text.startswith("Hola, soy Javier")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         # Prod call be1f5b9a: the tab was never told, and took the first
         # English page's language for the call's. Told at once, and the page
         # the visitor started on stays as it is.
@@ -1494,7 +1494,7 @@ async def test_spanish_heard_moves_both_legs_before_he_answers() -> None:
     async with _explora(_llm()) as rig:
         await rig.driver.start_session(init={"site": "site", "path": "/lodge/atacama-lodge/"})
         await rig.driver.user_says("¿Cuánto cuesta una noche en Atacama? Quiero ver los precios.")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert {"language": "es", "site": "follow"} in _commands(rig, "language_changed")
 
 
@@ -1502,7 +1502,7 @@ async def test_the_toggle_switches_and_confirms_in_the_new_language() -> None:
     async with _explora(_llm()) as rig:
         await rig.driver.start_session(init={"site": "site", "path": "/"})
         await _page(rig, "language_requested", {"language": "es"})
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         turn = await rig.driver.user_idle(level=1, idle_ms=_TALK_THROUGH_MS)
         assert turn.text == explora.TOGGLE_CONFIRM["es"]
 
