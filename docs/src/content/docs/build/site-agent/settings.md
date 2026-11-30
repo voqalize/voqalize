@@ -32,7 +32,7 @@ in the console or with `update_site_settings` over
 | `assistant_name` | `Assistant` | The name on the button and in the call; at most 40 characters. |
 | `greeting` | none | The assistant's first words; at most 160 characters. A page can override it ([tag options](#options-on-the-tag)). |
 | `avatar.enabled` | `true` | Whether the call shows an animated character. |
-| `avatar.character` | `tara` | Which character; the [catalog](/reference/catalog/) lists them. |
+| `avatar.character` | by language | Which character; the [catalog](/reference/catalog/) lists them. Left unset, it is `emily` on an English-only site, else `ananya`, or `meera` when the site speaks Tamil, Telugu, Kannada or Malayalam. |
 | `voice.languages` | `["english"]` | The languages the assistant speaks, as names, such as `hindi`, `spanish` or `portuguese` (Brazilian). |
 | `voice.default_language` | `english` | The one calls start in; one of `voice.languages`. |
 | `voice.instructions` | none | Per language, plain text the assistant follows when it speaks that language, such as the currency to say prices in: `{"hindi": "…"}`. Each key one of `voice.languages`; each text at most 500 characters. |
