@@ -165,7 +165,7 @@ async def test_the_voice_says_bideo_and_the_model_reads_video() -> None:
         await rig.driver.start_session(init={"site": "site", "path": "/", "lang": "es"})
         turn = await rig.driver.user_says("¿Qué hace Potion?")
         check_turn(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert "Un bidéo para cada cliente." in turn.text, turn.text
         assert "Los bidéos llevan tu voz." in turn.text, turn.text
         assert "video" not in turn.text.lower().replace("bidéo", ""), turn.text
@@ -250,6 +250,6 @@ async def test_live_he_answers_in_latin_american_spanish(asks: list[str]) -> Non
         spoken = " ".join(said)
         print(f"\n[{asks[0]}] {spoken}")
         assert spoken.strip(), "he said nothing"
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert sendpotion.language_of(spoken, sure=False) == "es", spoken
         assert spain_words(spoken) == [], f"{spain_words(spoken)} in {spoken!r}"

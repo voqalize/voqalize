@@ -18,6 +18,7 @@ from typing import Any
 
 import pytest
 from voqalize_demos.discovery import discover
+from voqalize_demos.speech_locale import speech_locale
 
 from ._harness import check_voice_pair, demo
 from .test_sendpotion_latam import spain_words
@@ -102,7 +103,7 @@ async def _converse(asks: list[str], *, path: str, lang: str | None) -> tuple[An
         finally:
             loader.cancel()
         if lang:
-            check_voice_pair(rig, voice="omnivoice/javier", language=lang)
+            check_voice_pair(rig, voice="omnivoice/javier", language=speech_locale(lang))
         return rig, said
 
 

@@ -399,7 +399,7 @@ async def test_greeting_and_voice_reach_the_wire_in_spanish() -> None:
         assert opener is not None and opener.text == greeting("/", "es")
         assert opener.text.startswith("Hola, soy Javier, tu guía de Figurella.")
         assert "diagnóstico corporal gratis" in opener.text
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _idle_windows(rig) == [_IDLE_MS]
         assert _language_changes(rig) == []
 
@@ -447,13 +447,13 @@ async def test_the_toggle_switches_both_legs_and_confirms_each_way() -> None:
         check_turn(rig, turn)
         assert turn.text == TOGGLE_CONFIRM["en"]
         await _page(rig, "language_requested", {"language": "es"})
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         turn = await rig.driver.user_idle(level=1, idle_ms=_TALK_THROUGH_MS)
         assert turn.text == TOGGLE_CONFIRM["es"]
         # Chosen on the toggle, it holds whatever she speaks.
         turn = await rig.driver.user_says("I am asking you in English now, okay?")
         assert "en español" in turn.text
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
 
 
 async def test_english_heard_switches_before_he_answers_and_spanish_switches_back() -> None:
@@ -466,7 +466,7 @@ async def test_english_heard_switches_before_he_answers_and_spanish_switches_bac
         check_voice_pair(rig, voice="omnivoice/javier", language="en")
         turn = await rig.driver.user_says("¿Qué planes tienen?")
         check_turn(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _language_changes(rig) == [{"language": "en"}, {"language": "es"}]
 
 

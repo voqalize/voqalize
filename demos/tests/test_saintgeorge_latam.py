@@ -146,7 +146,7 @@ async def test_the_voice_says_bideo_and_the_model_reads_video() -> None:
         await rig.driver.start_session(init={"path": "/"})
         turn = await rig.driver.user_says("¿Tienen algo de la historia?")
         check_turn(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert "Hay un bidéo que la cuenta." in turn.text, turn.text
         await rig.driver.user_says("¿Y desde cuándo existe?")
         context = input_texts(llm.captured_inputs[-1])

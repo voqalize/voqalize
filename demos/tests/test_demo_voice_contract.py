@@ -98,7 +98,7 @@ DEMOS: dict[str, Expected] = {
     # both legs for the toggle or for English heard — javier in both. Not a
     # gallery card (the page is Agroplanet's own store). Asserted in
     # test_agroplanet_e2e.py.
-    "agroplanet": Expected(voice="omnivoice/javier", language="es", provider="openai"),
+    "agroplanet": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
     # The avatar demo takes its face and locale from the connect request and
     # voices the face in its own voice, so a face and a voice are one choice.
     # This sweep sends no `init`, so what is checked here is the demo's default
@@ -114,18 +114,18 @@ DEMOS: dict[str, Expected] = {
     # legs for the toggle or for English heard — javier in both. Not a gallery
     # card (the page is Cannon Home's own store). Asserted in
     # test_cannonhome_e2e.py.
-    "cannonhome": Expected(voice="omnivoice/javier", language="es", provider="openai"),
+    "cannonhome": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
     # Javier, Clini's guide on www.clini.cl and its booking, opens in Spanish
     # (the site's language) unless the page's toggle said English, and moves
     # both legs for the toggle or for English heard — javier in both. Not a
     # gallery card (the page is Clini's own site), so it is not in manifest.json.
     # The switch is asserted in test_clini_e2e.py.
-    "clini": Expected(voice="omnivoice/javier", language="es", provider="openai"),
+    "clini": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
     # Javier again, as Colegio Everest's guide on colegioeverest.cl: the site
     # is Chilean, so he opens in Spanish unless the toggle said English, and
     # moves both legs for the toggle or for English heard — javier in both.
     # Asserted in test_colegioeverest_e2e.py.
-    "colegioeverest": Expected(voice="omnivoice/javier", language="es", provider="openai"),
+    "colegioeverest": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
     # Javier, Enveedo's guide on enveedo.com: the site is English first, so he
     # opens in English unless the toggle said Spanish or the call starts on an
     # /es/ page, and moves both legs for the toggle or for Spanish heard —
@@ -140,7 +140,7 @@ DEMOS: dict[str, Expected] = {
     # Chilean, so he opens in Spanish unless the toggle said English, and moves
     # both legs for the toggle or for English heard — javier in both. Asserted
     # in test_figurella_e2e.py.
-    "figurella": Expected(voice="omnivoice/javier", language="es", provider="openai"),
+    "figurella": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
     # Fernhollow's front of house (fernhollow/persona.json: Emily, the `emily`
     # avatar and her voice): English only, on every landing page. Asserted in
     # test_fernhollow_e2e.py, which reads the persona file.
@@ -176,7 +176,7 @@ DEMOS: dict[str, Expected] = {
     # both legs for the toggle or for English heard — javier in both. Not a
     # gallery card (the page is pcFactory's own store). Asserted in
     # test_pcfactory_e2e.py.
-    "pcfactory": Expected(voice="omnivoice/javier", language="es", provider="openai"),
+    "pcfactory": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
     "petwell": Expected(voice="omnivoice/rohan", language="en"),
     # Ananya, Qween's jewellery consultant, opens a shopper's call in English and
     # moves both legs to Hindi for Hindi or Hinglish — one woman in two
@@ -190,7 +190,7 @@ DEMOS: dict[str, Expected] = {
     # site is Chilean, so he opens in Spanish unless the toggle said English,
     # and moves both legs for the toggle or for English heard — javier in both.
     # Asserted in test_saintgeorge_e2e.py.
-    "saintgeorge": Expected(voice="omnivoice/javier", language="es", provider="openai"),
+    "saintgeorge": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
     # Javier, SendPotion's guide on sendpotion.com and its blog, opens in
     # English unless the page's toggle said Spanish, and moves both legs for the
     # toggle or for Spanish heard — javier in both. Asserted in
@@ -200,11 +200,11 @@ DEMOS: dict[str, Expected] = {
     # Chilean, so with no `lang` in the payload he opens in Spanish, and moves
     # both legs for the toggle or for English heard — javier in both. Asserted
     # in test_santanderarena_e2e.py.
-    "santanderarena": Expected(voice="omnivoice/javier", language="es", provider="openai"),
+    "santanderarena": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
     # Javier again, as Ssilva's guide on ssilva.cl: the site is Chilean, so he
     # opens in Spanish unless the toggle said English, and moves both legs for
     # the toggle or for English heard. Asserted in test_ssilva_e2e.py.
-    "ssilva": Expected(voice="omnivoice/javier", language="es", provider="openai"),
+    "ssilva": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
     "servicing": Expected(voice="omnivoice/emily", language="en"),
     "shopping": Expected(voice="omnivoice/aditya", language="en"),
     # The patient picks sugar's language on the page, before the call exists, so
@@ -216,13 +216,13 @@ DEMOS: dict[str, Expected] = {
     "sugar": Expected(at_connect=True),
     "support": Expected(voice="omnivoice/aditya", language="en"),
     "travel": Expected(voice="omnivoice/emily", language="en"),
-    "uahurtado": Expected(voice="omnivoice/javier", language="es", provider="openai"),
+    "uahurtado": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
     # Javier as Uno Salud Dental's guide on www.unosalud.cl and its booking: a
     # Chilean site, so he opens in Spanish unless the toggle said English, and
     # moves both legs for the toggle or for English heard — javier in both. Not
     # a gallery card (the page is Uno Salud's own site). Asserted in
     # test_unosalud_e2e.py.
-    "unosalud": Expected(voice="omnivoice/javier", language="es", provider="openai"),
+    "unosalud": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
     # Paynora's two demos read their character from demos/<name>/persona.json;
     # these rows name the voice outright, so a persona edit that changes it is
     # seen here (round 2, R4: the site's character became Aditya). Both open in

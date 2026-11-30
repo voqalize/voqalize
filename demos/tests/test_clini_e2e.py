@@ -381,7 +381,7 @@ async def test_the_greeting_is_spanish_and_the_voice_reaches_the_wire() -> None:
         assert opener is not None
         assert opener.text == clini.for_the_voice(greeting("/", "site", "es"))
         assert opener.text.startswith("Hola, soy Javier, tu guía de voz de Clini.")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _idle_windows(rig) == [_IDLE_MS]
 
 
@@ -418,7 +418,7 @@ async def test_a_chosen_language_holds_when_the_visitor_speaks_the_other() -> No
         await rig.driver.start_session(init={"site": "site", "path": "/", "lang": "es"})
         turn = await rig.driver.user_says("I'm asking, can you show me the MRI prices?")
         assert "Con Fonasa sale" in turn.text
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _language_changes(rig) == []
 
 
@@ -431,7 +431,7 @@ async def test_english_heard_moves_the_call_and_spanish_brings_it_back() -> None
         check_turn(rig, turn)
         check_voice_pair(rig, voice="omnivoice/javier", language="en")
         await rig.driver.user_says("Hola, ¿cómo estás?")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _language_changes(rig) == [{"language": "en"}, {"language": "es"}]
 
 

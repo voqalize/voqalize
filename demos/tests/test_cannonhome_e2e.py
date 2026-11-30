@@ -464,7 +464,7 @@ async def test_the_greeting_is_spanish_and_the_voice_reaches_the_wire() -> None:
         assert opener is not None
         assert opener.text == ch.for_the_voice(greeting("/", "es"))
         assert opener.text.startswith("Hola, soy Javier, tu guía de voz de Cannon Home.")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _idle_windows(rig) == [_IDLE_MS]
 
 
@@ -496,7 +496,7 @@ async def test_english_heard_moves_the_call_and_spanish_brings_it_back() -> None
         check_turn(rig, turn)
         check_voice_pair(rig, voice="omnivoice/javier", language="en")
         await rig.driver.user_says("Hola, ¿cómo estás?")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es")
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
         assert _commands(rig, "language_changed") == [{"language": "en"}, {"language": "es"}]
 
 
