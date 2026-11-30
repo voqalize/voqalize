@@ -1,10 +1,18 @@
-"""AvatarBrain — the demo that explains the avatar by being one.
+"""AvatarBrain — the brain behind both of the avatar's pages, one agent.
 
-A ``GeminiBrain`` whose whole subject is the face it is wearing. It is the live
-call on two pages: the avatar demo (``/demos/avatar``, ``avatar/frontend/``) and
-the avatar page of the documentation (``/build/avatar/`` on the docs site; the
-page script is ``docs/src/scripts/avatar-live.ts``). Both share this agent, and
-both carry the same section ids, so nothing here knows which one it is on. The visitor asks
+It is the live call on two pages, and the connect request's ``init.surface``
+says which:
+
+* **The demo** (``/demos/avatar``, ``avatar/frontend/``): a casual Harry Potter
+  chat with whichever of our thirty characters the visitor picked, in whichever
+  locale that character's voice speaks. Everything the chat is — the cast, the
+  prompt, the per-locale style rows, the fixed opener and close — is in
+  ``potter.py``. It has no tools: it talks.
+* **The documentation** (``/build/avatar/`` on the docs site, ``surface:
+  "avatar-docs"``; the page script is ``docs/src/scripts/avatar-live.ts``): the
+  avatar explaining itself, which is the rest of this docstring.
+
+In the docs mode the visitor asks
 how the avatar works; the brain scrolls the page to that section of the
 documentation, answers against it, and — because the same wire it is
 describing is open the whole time — demonstrates the thing it just said. It waves as the greeting starts, before it
@@ -71,6 +79,7 @@ from voqalize_demos import (
 
 from voqalize.sdk import (
     Action,
+    RequestRejected,
     RTVIMessage,
     RTVIType,
     Session,
@@ -83,6 +92,7 @@ from voqalize.sdk import (
 )
 from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig, Voice
 
+from . import potter
 from .app_events import AVATAR_EVENTS, Ready
 from .content import (
     BACKGROUND,
@@ -107,6 +117,15 @@ from .content import (
 _LIMIT_S = 120.0
 _NUDGE_S = 90.0
 _BACKSTOP_S = 150.0
+
+# The demo's Potter chat runs longer: a trivia round or a riddle takes a few
+# exchanges to play out, and two minutes ended most of them mid-question.
+_CHAT_LIMIT_S = 180.0
+_CHAT_NUDGE_S = 150.0
+_CHAT_BACKSTOP_S = 210.0
+
+#: The ``init.surface`` the documentation page sends. Anything else is the demo.
+DOCS_SURFACE = "avatar-docs"
 
 # How long a visitor is quiet before the brain gets a tick. The only thing it is
 # for is the graceful close: the cap is checked on a turn boundary, and a visitor
@@ -405,6 +424,9 @@ class AvatarBrain(GeminiBrain):
         self._waved = False
         self._fallback = FallbackLine()
         self._backstop: asyncio.Task[None] | None = None
+        # The demo's chat, or ``None`` on the documentation page. Settled from
+        # `init` in `on_session_start`, before the opener.
+        self._chat: potter.Chat | None = None
 
     # ─── The gesture ────────────────────────────────────────────────────
     #
@@ -422,8 +444,11 @@ class AvatarBrain(GeminiBrain):
     def _elapsed(self) -> float:
         return 0.0 if self._started is None else time.monotonic() - self._started
 
+    def _limit(self) -> float:
+        return _CHAT_LIMIT_S if self._chat is not None else _LIMIT_S
+
     def _out_of_time(self) -> bool:
-        return self._elapsed() >= _LIMIT_S
+        return self._elapsed() >= self._limit()
 
     def _note(self, text: str) -> None:
         """One line of context, taking no floor."""
@@ -436,7 +461,7 @@ class AvatarBrain(GeminiBrain):
         it lets a sentence finish. But a visitor who talks continuously past
         two minutes produces no boundary, and a demo that can be held open by
         talking is not capped at all. This is that case and only that case."""
-        await asyncio.sleep(_BACKSTOP_S)
+        await asyncio.sleep(_CHAT_BACKSTOP_S if self._chat is not None else _BACKSTOP_S)
         if self._signed_off:
             return
         logger.info("avatar: backstop hang-up at {:.0f}s", self._elapsed())
@@ -464,7 +489,7 @@ class AvatarBrain(GeminiBrain):
         self._signed_off = True
         self._act("GESTURE_GOODBYE")
         yield SpeechStart()
-        yield SpeechChunk(_SIGN_OFF)
+        yield SpeechChunk(potter.sign_off(self._chat) if self._chat is not None else _SIGN_OFF)
         yield SpeechEnd()
         session.dispatch(ShowEndCard(reason="time_limit"))
         session.end("time_limit")
@@ -479,7 +504,9 @@ class AvatarBrain(GeminiBrain):
 
     @property
     def tools(self) -> list[Any]:
-        """What it may call."""
+        """What it may call. The demo's chat calls nothing: it talks."""
+        if self._chat is not None:
+            return []
         return [
             self.show_section,
             self.perform,
@@ -530,6 +557,10 @@ class AvatarBrain(GeminiBrain):
         it is wearing one face while the visitor is looking at another will say
         so out loud, confidently, in the first sentence."""
         self._started = time.monotonic()
+        if (session.init or {}).get("surface") != DOCS_SURFACE:
+            await self._start_chat(session)
+            self._backstop = asyncio.create_task(self._backstop_hangup(session))
+            return
         self._wearing = wearing = _resolve_avatar(session.init)
         logger.info("avatar: wearing {} (voice {})", wearing.avatar, wearing.voice.value)
         self.system_instruction = _system_instruction(wearing.avatar)
@@ -545,6 +576,50 @@ class AvatarBrain(GeminiBrain):
             )
         )
         self._backstop = asyncio.create_task(self._backstop_hangup(session))
+
+    async def _start_chat(self, session: Session) -> None:
+        """The demo: the picked character, in the picked locale, on both legs.
+
+        The voice is the face's own (``potter.CAST``), never the browser's word
+        for it. The locale goes to both legs as the tag it is; a recognizer that
+        knows the language but not the region tag is asked again with the bare
+        language, and a voice that refuses the locale outright leaves the call in
+        English, with the prompt saying so: a working call in the wrong language
+        beats a silent one."""
+        self._chat = chat = potter.resolve(session.init)
+        voice = chat.character.voice
+        logger.info("avatar: chat as {} ({}) in {}", chat.character.face, voice, chat.locale)
+        attempts = (
+            (chat.locale, chat.locale),
+            (chat.locale, potter.language_of(chat.locale)),
+        )
+        for spoken, heard in attempts:
+            try:
+                await session.configure(
+                    Config(
+                        tts=TtsConfig(voice=voice, language=spoken),
+                        stt=SttConfig(language=heard, patience=PATIENCE),
+                        idle=IdleConfig(timeout_ms=_IDLE_MS),
+                    )
+                )
+                break
+            except RequestRejected as rejected:
+                logger.warning("avatar: {} / {} refused: {}", spoken, heard, rejected)
+        else:
+            fallback = potter.DEFAULT_LOCALE
+            self._chat = chat = potter.Chat(
+                character=chat.character,
+                locale=fallback,
+                language_name=potter.language_name(fallback),
+            )
+            await session.configure(
+                Config(
+                    tts=TtsConfig(voice=voice, language=fallback),
+                    stt=SttConfig(language=fallback, patience=PATIENCE),
+                    idle=IdleConfig(timeout_ms=_IDLE_MS),
+                )
+            )
+        self.system_instruction = potter.system_instruction(chat)
 
     async def on_session_end(self, session: Session) -> None:
         if self._backstop is not None:
@@ -562,6 +637,8 @@ class AvatarBrain(GeminiBrain):
         Audio does not have that problem, because the transport queues it. So
         the wave waits for the page to say it is listening (`on_rtvi`), which
         lands within a few hundred milliseconds of this line being spoken."""
+        if self._chat is not None:
+            return potter.greeting(self._chat)
         return _GREETING
 
     def on_user_message(self, session: Session, msg: UserMessage) -> AsyncGenerator[Speech, None]:
@@ -569,11 +646,15 @@ class AvatarBrain(GeminiBrain):
         one and it is not the model's."""
         if self._out_of_time():
             return self._closed_off(session)
-        if not self._nudged and self._elapsed() >= _NUDGE_S:
+        nudge = _CHAT_NUDGE_S if self._chat is not None else _NUDGE_S
+        if not self._nudged and self._elapsed() >= nudge:
             self._nudged = True
             self._note(
                 "SYSTEM: about thirty seconds left in this demo. Finish the thought you are on "
                 "and start closing — do not start a new topic."
+                if self._chat is None
+                else "SYSTEM: about thirty seconds left on this call. Finish the question or game "
+                "you are on warmly, and do not start a new one."
             )
         return super().on_user_message(session, msg)
 

@@ -1,4 +1,9 @@
-"""The avatar demo, end to end over the wire — no network, no LLM key.
+"""The avatar's brain, end to end over the wire — no network, no LLM key.
+
+One agent serves two pages. ``init.surface == "avatar-docs"`` is the
+documentation page, where the avatar explains itself: most of this file. Anything
+else is the demo at ``/demos/avatar``, a Harry Potter chat with the picked
+character in the picked locale: the ``chat`` tests at the end.
 
 The real ``AvatarBrain`` — the shipping ``demos/avatar/backend/brain.py``, its
 real prompt, its real tools, its real section index — hosted on a real
@@ -41,8 +46,12 @@ from ._harness import DemoRig, check_greeting, check_turn, check_voice_pair, dem
 discover()
 
 from voqalize_demos._loaded.avatar import brain as brain_module  # noqa: E402
+from voqalize_demos._loaded.avatar import potter  # noqa: E402
 from voqalize_demos._loaded.avatar.brain import _GREETING, _SIGN_OFF  # noqa: E402
 from voqalize_demos._loaded.avatar.content import SECTIONS  # noqa: E402
+
+#: What the documentation page sends; everything else is the demo's chat.
+DOCS: dict[str, str] = {"surface": "avatar-docs"}
 
 # The default avatar is `emily`, and `emily` is female — so a call that names no
 # face opens on her voice, which is not the voice the agent is provisioned with
@@ -140,7 +149,7 @@ async def test_it_greets_with_a_wave_and_its_voice_reaches_the_wire() -> None:
     The female English pair lands on both legs before the greeting audio,
     because the call opens on ``emily``."""
     async with demo("avatar", _llm()) as rig:
-        greeting = await rig.driver.start_session()
+        greeting = await rig.driver.start_session(init=DOCS)
         check_greeting(rig, greeting)
         assert greeting is not None and greeting.text == _GREETING
         check_voice_pair(rig, voice=VOICE, language=LANGUAGE)
@@ -171,7 +180,7 @@ async def test_a_question_scrolls_the_page_to_the_section_it_is_answered_from() 
     answer is made from."""
     llm = _llm()
     async with demo("avatar", llm) as rig:
-        await rig.driver.start_session()
+        await rig.driver.start_session(init=DOCS)
         before = len(llm.captured_contents)
         turn = await rig.driver.user_says("How does the lipsync stay in step?")
         check_turn(rig, turn, units=2)
@@ -191,7 +200,7 @@ async def test_the_video_avatar_question_scrolls_to_the_comparison() -> None:
     """ "How is this different from HeyGen?" is the first question people ask, so
     it has its own section and the brain can scroll to it by id."""
     async with demo("avatar", _llm()) as rig:
-        await rig.driver.start_session()
+        await rig.driver.start_session(init=DOCS)
         turn = await rig.driver.user_says("How are you different from HeyGen?")
         check_turn(rig, turn, units=2)
         section = rig.command("show_section")
@@ -227,7 +236,7 @@ async def test_the_face_picked_before_the_call_is_the_voice_the_opener_uses() ->
     and this is the assertion that catches it."""
     async with demo("avatar", _llm()) as rig:
         greeting = await rig.driver.start_session(
-            init={"surface": "avatar-web", "avatar": "tushar", "voice": "omnivoice/gaurav"}
+            init={"surface": "avatar-docs", "avatar": "tushar", "voice": "omnivoice/gaurav"}
         )
         assert greeting is not None and greeting.text == _GREETING
         check_voice_pair(rig, voice="omnivoice/gaurav", language="en")
@@ -251,7 +260,7 @@ async def test_the_voice_the_page_sends_is_the_voice_spoken() -> None:
     check, so this pins that the sent voice is used."""
     async with demo("avatar", _llm()) as rig:
         await rig.driver.start_session(
-            init={"surface": "avatar-web", "avatar": "tess", "voice": "omnivoice/madison"}
+            init={"surface": "avatar-docs", "avatar": "tess", "voice": "omnivoice/madison"}
         )
         check_voice_pair(rig, voice="omnivoice/madison", language="en")
 
@@ -263,7 +272,7 @@ async def test_a_retired_kokoro_suggestion_is_worn_as_its_successor() -> None:
     that fell back to the default would pass."""
     async with demo("avatar", _llm()) as rig:
         await rig.driver.start_session(
-            init={"surface": "avatar-web", "avatar": "tanya", "voice": "kokoro/ava"}
+            init={"surface": "avatar-docs", "avatar": "tanya", "voice": "kokoro/ava"}
         )
         check_voice_pair(rig, voice="omnivoice/madison", language="en")
 
@@ -271,10 +280,12 @@ async def test_a_retired_kokoro_suggestion_is_worn_as_its_successor() -> None:
 @pytest.mark.parametrize(
     "init",
     [
-        pytest.param({"avatar": "not-a-face", "voice": "omnivoice/gaurav"}, id="malformed-name"),
-        pytest.param({"avatar": "tushar"}, id="face-without-voice"),
-        pytest.param({"avatar": "tushar", "voice": "nobody/here"}, id="voice-not-served"),
-        pytest.param({"voice": "omnivoice/gaurav"}, id="voice-without-face"),
+        pytest.param(
+            {**DOCS, "avatar": "not-a-face", "voice": "omnivoice/gaurav"}, id="malformed-name"
+        ),
+        pytest.param({**DOCS, "avatar": "tushar"}, id="face-without-voice"),
+        pytest.param({**DOCS, "avatar": "tushar", "voice": "nobody/here"}, id="voice-not-served"),
+        pytest.param({**DOCS, "voice": "omnivoice/gaurav"}, id="voice-without-face"),
     ],
 )
 async def test_an_unusable_pick_wears_the_default_in_its_own_voice(init: dict[str, str]) -> None:
@@ -295,7 +306,7 @@ async def test_a_gesture_is_one_action_on_the_wire_and_holds_no_state() -> None:
     go out in one response, and the model is not asked again after it."""
     llm = _llm()
     async with demo("avatar", llm) as rig:
-        await rig.driver.start_session()
+        await rig.driver.start_session(init=DOCS)
         before = len(llm.captured_contents)
         turn = await rig.driver.user_says("Wave at me.")
         check_turn(rig, turn, units=1)
@@ -316,7 +327,7 @@ async def test_the_strip_cannot_move_the_voice_once_the_call_is_up() -> None:
     of the call; this is the brain half, so a page that ships the old behaviour
     by accident cannot resurrect it on its own."""
     async with demo("avatar", _llm()) as rig:
-        await rig.driver.start_session()
+        await rig.driver.start_session(init=DOCS)
         before = len([r for r in rig.driver.requests if isinstance(r, ConfigureFrame)])
 
         await rig.driver.send_ui_event("pick_avatar", {"key": "tushar"})
@@ -341,7 +352,7 @@ async def test_the_call_is_capped_and_ends_on_a_wave(monkeypatch: pytest.MonkeyP
     seconds as at a hundred and twenty."""
     monkeypatch.setattr(brain_module, "_LIMIT_S", 0.0)
     async with demo("avatar", _llm()) as rig:
-        await rig.driver.start_session()
+        await rig.driver.start_session(init=DOCS)
         turn = await rig.driver.user_says("Anything at all.")
 
         assert turn is not None and turn.units[0].text == _SIGN_OFF
@@ -367,7 +378,7 @@ async def test_the_demo_says_goodbye_exactly_once(monkeypatch: pytest.MonkeyPatc
     brain had already ended."""
     monkeypatch.setattr(brain_module, "_LIMIT_S", 0.0)
     async with demo("avatar", _llm()) as rig:
-        await rig.driver.start_session()
+        await rig.driver.start_session(init=DOCS)
         first = await rig.driver.user_says("Anything at all.")
         assert first is not None and first.units[0].text == _SIGN_OFF
 
@@ -390,7 +401,7 @@ async def test_a_gesture_made_in_silence_is_still_said() -> None:
         }
     )
     async with demo("avatar", llm) as rig:
-        await rig.driver.start_session()
+        await rig.driver.start_session(init=DOCS)
         turn = await rig.driver.user_says("Can you nod?")
         check_turn(rig, turn, units=1)
         assert [u.text for u in turn.units] in (["Like this."], ["Sure."])
@@ -421,7 +432,7 @@ async def test_a_stage_direction_is_made_and_never_spoken() -> None:
         }
     )
     async with demo("avatar", llm) as rig:
-        await rig.driver.start_session()
+        await rig.driver.start_session(init=DOCS)
         turn = await rig.driver.user_says("Tell me a poem.")
         check_turn(rig, turn, units=1)
         spoken = " ".join(u.text for u in turn.units)
@@ -440,3 +451,113 @@ def test_a_stage_direction_split_across_chunks_is_still_lifted() -> None:
     out += stage.feed(" * a bullet") + stage.flush()
     assert out == "Sure. See you. a bullet", out
     assert acted == ["GESTURE_GOODBYE"], acted
+
+
+# ─── The demo: a Harry Potter chat ────────────────────────────────────────────
+
+
+def _chat_init(avatar: str, locale: str, **extra: str) -> dict[str, str]:
+    return {"surface": "avatar-chat", "avatar": avatar, "locale": locale, **extra}
+
+
+def _configs(rig: DemoRig) -> list[Any]:
+    return [r.config for r in rig.driver.requests if isinstance(r, ConfigureFrame)]
+
+
+async def test_chat_speaks_the_picked_locale_in_the_faces_own_voice() -> None:
+    """The visitor picks a face and a locale; both legs carry the locale, the
+    voice is the face's own, and the opener is in that language. Javier in
+    Mexican Spanish: a locale whose bare language would read as es-ES."""
+    llm = ScriptedGemini(
+        {"¿Me haces una pregunta?": reply("¡Claro! ¿Cómo se llama la lechuza de Harry?")}
+    )
+    async with demo("avatar", llm) as rig:
+        greeting = await rig.driver.start_session(init=_chat_init("javier", "es-MX"))
+        check_voice_pair(rig, voice="omnivoice/javier", language="es-MX")
+        assert greeting is not None and greeting.text.startswith("¡Hola, soy Javier"), greeting
+        (only,) = _configs(rig)
+        assert only.stt is not None and only.stt.language == "es-MX"
+        assert only.stt.patience == PATIENCE
+
+        turn = await rig.driver.user_says("¿Me haces una pregunta?")
+        check_turn(rig, turn, units=1)
+        prompt = llm.captured_system_instructions[-1]
+        assert "Spanish (Mexico) (es-MX)" in prompt
+        assert "usted" in prompt, "the es-MX style row did not reach the prompt"
+        assert "Harry Potter" in prompt
+
+
+async def test_chat_voice_comes_from_the_face_not_the_browser() -> None:
+    """A browser that names another voice does not get it: oliver is voiced by
+    oliverbennett, whatever the request says."""
+    async with demo("avatar", ScriptedGemini({})) as rig:
+        await rig.driver.start_session(init=_chat_init("oliver", "en-GB", voice="omnivoice/emily"))
+        check_voice_pair(rig, voice="omnivoice/oliverbennett", language="en-GB")
+
+
+@pytest.mark.parametrize(
+    "init",
+    [
+        pytest.param({}, id="no-init"),
+        pytest.param({"avatar": "tanya", "locale": "en-US"}, id="retired-face"),
+        pytest.param({"avatar": "../etc", "locale": "not a tag"}, id="malformed"),
+    ],
+)
+async def test_chat_falls_back_to_the_default_pair(init: dict[str, str]) -> None:
+    """The payload is browser-supplied: anything the demo does not offer is
+    Emily in American English, never a failed call."""
+    async with demo("avatar", ScriptedGemini({})) as rig:
+        greeting = await rig.driver.start_session(init=init)
+        check_voice_pair(rig, voice="omnivoice/emily", language="en-US")
+        assert greeting is not None and "Emily" in greeting.text
+
+
+async def test_chat_waves_hello_and_answers_in_hindi() -> None:
+    """The opening wave answers the page's ready, as on the docs page, and the
+    Hindi call carries production's hi-IN row, which asks for the speaker's own
+    grammatical gender."""
+    llm = ScriptedGemini({"नमस्ते": reply("नमस्ते! एक पहेली सुनेंगे?")})
+    async with demo("avatar", llm) as rig:
+        greeting = await rig.driver.start_session(init=_chat_init("priya", "hi-IN"))
+        assert greeting is not None and "हैरी पॉटर" in greeting.text and "Priya" not in greeting.text
+        await rig.driver.send_ui_event("ready", {})
+        await _settle()
+        assert _actions(rig) == ["GESTURE_GREET"], _avatar_messages(rig)
+        turn = await rig.driver.user_says("नमस्ते")
+        check_turn(rig, turn, units=1)
+        prompt = llm.captured_system_instructions[-1]
+        assert "Priya, a woman" in prompt and "Devanagari" in prompt
+
+
+async def test_chat_signs_off_in_its_own_language(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(brain_module, "_CHAT_LIMIT_S", 0.0)
+    async with demo("avatar", ScriptedGemini({})) as rig:
+        await rig.driver.start_session(init=_chat_init("lukas", "de-DE"))
+        turn = await rig.driver.user_says("Noch eine Frage!")
+        assert turn is not None and turn.units[0].text == potter.sign_off(
+            potter.resolve(_chat_init("lukas", "de-DE"))
+        )
+        assert "Harry-Potter" in turn.units[0].text
+        assert rig.command("show_end_card")["reason"] == "time_limit"
+
+
+def test_every_offered_locale_has_a_style_row_and_every_language_its_lines() -> None:
+    """Production's style rows cover every locale on the page today, and the
+    fixed opener and close cover every language those locales are in."""
+    languages = {potter.language_of(loc) for loc in potter.STYLES}
+    assert languages <= potter.languages_with_lines(), languages - potter.languages_with_lines()
+    assert len(potter.CAST) == 30
+    retired = {
+        "tara",
+        "tanya",
+        "tanvi",
+        "trisha",
+        "tushar",
+        "tess",
+        "gaurav",
+        "gauri",
+        "gautam",
+        "gayatri",
+        "saanvi",
+    }
+    assert not retired & set(potter.CAST)
