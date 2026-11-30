@@ -1,7 +1,7 @@
 /**
- * Tanvi, at the top of the glass.
+ * Ananya, at the top of the glass.
  *
- * She is the `tanvi` character from `@voqalize/avatar`, named rather than
+ * She is the `ananya` character from `@voqalize/avatar`, named rather than
  * imported, driven entirely by the `avatar` messages Voqalize already sends over
  * the data channel the transcript rides. There is no video track and nothing to
  * configure: the face only renders, the server owns the intent.
@@ -12,11 +12,11 @@
  *
  * The package fetches the avatar runtime and her character when the tile mounts,
  * and the pre-call gate covers the wait. Before there is a client to embody at
- * all, the tile wears {@link TanviPlate} instead.
+ * all, the tile wears {@link AnanyaPlate} instead.
  *
  * **Captions are not optional furniture here.** A branch has ambient noise, a
  * kiosk speaker is small, and a customer may be standing beside someone else's
- * conversation — so the sentence Tanvi is speaking is printed under her face as
+ * conversation — so the sentence Ananya is speaking is printed under her face as
  * she says it, one or two lines, and the demo works with the audio off.
  */
 
@@ -28,7 +28,7 @@ import type { AmbientPresenceActivity } from '@voqalize/demo-kit';
 import { COLOR } from './brand';
 import { fontFor, strings, type Language } from './language';
 
-export interface TanviTileProps {
+export interface AnanyaTileProps {
   /** The live client. `null` in the moment before the host has built one. */
   client: PipecatClient | null;
   /** What the call is doing, from the same events the ambient ring reads. */
@@ -36,7 +36,7 @@ export interface TanviTileProps {
   language: Language;
 }
 
-export function TanviTile({ client, activity, language }: TanviTileProps) {
+export function AnanyaTile({ client, activity, language }: AnanyaTileProps) {
   const copy = strings(language);
 
   return (
@@ -44,12 +44,12 @@ export function TanviTile({ client, activity, language }: TanviTileProps) {
     // variables and utilities apply inside this element and nowhere else. The
     // styles stay outside it — that stylesheet displays a `<style>` it contains.
     <>
-      <div className={`vkui-root kiosk-tanvi is-${activity}`}>
-        <div className="kiosk-tanvi-stage">
-          <Avatar client={client} character="tanvi" aria-label={copy.assistant} />
+      <div className={`vkui-root kiosk-ananya is-${activity}`}>
+        <div className="kiosk-ananya-stage">
+          <Avatar client={client} character="ananya" aria-label={copy.assistant} />
         </div>
       </div>
-      <TanviStyles />
+      <AnanyaStyles />
     </>
   );
 }
@@ -59,46 +59,46 @@ export function TanviTile({ client, activity, language }: TanviTileProps) {
  * photograph of a face that is about to start moving is an odd promise to make
  * on a totem, and one more binary to keep in step with the package.
  */
-export function TanviPlate({ language }: { language: Language }) {
+export function AnanyaPlate({ language }: { language: Language }) {
   const copy = strings(language);
   return (
-    <div className="kiosk-tanvi is-offline" role="img" aria-label={copy.assistant}>
-      <div className="kiosk-tanvi-plate">
-        <span className="kiosk-tanvi-mark" style={{ fontFamily: fontFor('en') }}>
+    <div className="kiosk-ananya is-offline" role="img" aria-label={copy.assistant}>
+      <div className="kiosk-ananya-plate">
+        <span className="kiosk-ananya-mark" style={{ fontFamily: fontFor('en') }}>
           T
         </span>
-        <span className="kiosk-tanvi-name">{copy.assistant}</span>
+        <span className="kiosk-ananya-name">{copy.assistant}</span>
       </div>
-      <TanviStyles />
+      <AnanyaStyles />
     </div>
   );
 }
 
-/** The sentence Tanvi is speaking, under her face. */
-export function TanviCaptions() {
+/** The sentence Ananya is speaking, under her face. */
+export function AnanyaCaptions() {
   return (
     <>
-      <div className="vkui-root kiosk-tanvi-captions">
+      <div className="vkui-root kiosk-ananya-captions">
         <TranscriptOverlay participant="remote" size="sm" />
       </div>
-      <TanviStyles />
+      <AnanyaStyles />
     </>
   );
 }
 
-function TanviStyles() {
+function AnanyaStyles() {
   return (
     <style>{`
       /* No tile of her own: she stands on the glass's own light, not in a frame. */
-      .kiosk-tanvi {
+      .kiosk-ananya {
         position: relative;
         width: 100%;
         height: 100%;
       }
-      .kiosk-tanvi-stage { position: absolute; inset: 0; }
-      .kiosk-tanvi-stage > :not(style) { width: 100%; height: 100%; }
+      .kiosk-ananya-stage { position: absolute; inset: 0; }
+      .kiosk-ananya-stage > :not(style) { width: 100%; height: 100%; }
 
-      .kiosk-tanvi-plate {
+      .kiosk-ananya-plate {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -106,7 +106,7 @@ function TanviStyles() {
         gap: 12px;
         height: 100%;
       }
-      .kiosk-tanvi-mark {
+      .kiosk-ananya-mark {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -118,10 +118,10 @@ function TanviStyles() {
         font-size: 30px;
         font-weight: 700;
       }
-      .kiosk-tanvi-name { font-size: 16px; font-weight: 600; color: ${COLOR.brand}; }
+      .kiosk-ananya-name { font-size: 16px; font-weight: 600; color: ${COLOR.brand}; }
 
-      .kiosk-tanvi-captions { display: flex; width: 100%; }
-      .kiosk-tanvi-captions > :not(style) {
+      .kiosk-ananya-captions { display: flex; width: 100%; }
+      .kiosk-ananya-captions > :not(style) {
         max-width: 100%;
         padding: 0;
         background: transparent !important;
@@ -134,7 +134,7 @@ function TanviStyles() {
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
-      .kiosk-tanvi-captions * { background: transparent !important; color: inherit !important; }
+      .kiosk-ananya-captions * { background: transparent !important; color: inherit !important; }
 
     `}</style>
   );
