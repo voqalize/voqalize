@@ -865,7 +865,7 @@ class KdemBrain(GeminiBrain):
     async def on_session_start(self, session: Session) -> None:
         # Aria's voice — not the page's to choose, so it is settled here rather
         # than sent with the connect request. Both legs move together; the voice
-        # is gauri in English and Kannada alike. This lands before the greeting.
+        # is meera in English and Kannada alike. This lands before the greeting.
         # The one thing the page may ask for is the language the visitor picked
         # on the toggle before the call: "kn" opens in Kannada, anything else in
         # English.

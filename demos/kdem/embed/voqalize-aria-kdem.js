@@ -21,7 +21,7 @@
   const VQ = {
     agentId: tag?.dataset.agent || "",
     publishableKey: tag?.dataset.key || "", // a pk_ key; Voqalize accepts it only from the site's own addresses
-    character: "tara",                      // female avatar; voice (Gauri) is set by Voqalize
+    character: "meera",                     // female avatar; voice (Meera) is set by Voqalize
     api: "https://signal.dev.voqalize.com/api/v1/sessions.connect", // dev hosting for the pilot
   };
   if (!VQ.agentId || !VQ.publishableKey) {
@@ -33,7 +33,7 @@
   const LIBS = {
     client: "https://cdn.jsdelivr.net/npm/@pipecat-ai/client-js@1.13.1/+esm",
     transport: "https://cdn.jsdelivr.net/npm/@voqalize/client-transport@0.3.1/+esm",
-    avatar: "https://cdn.jsdelivr.net/npm/@voqalize/avatar@0.5.6/+esm",
+    avatar: "https://cdn.jsdelivr.net/npm/@voqalize/avatar@0.6.3/+esm",
   };
   // Where @voqalize/client-transport keeps a live call for the next page.
   const SAVED_CALL = "voqalize-client-transport:call";

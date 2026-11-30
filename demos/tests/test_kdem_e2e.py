@@ -71,7 +71,7 @@ from voqalize_demos._loaded.kdem.knowledge import (  # noqa: E402
     StoredPage,
 )
 
-VOICE = "omnivoice/gauri"
+VOICE = "omnivoice/meera"
 
 SEED_FUND = f"{SITE}/beyond-bengaluru-cluster-seed-fund/"
 RESOURCES = f"{SITE}/resource/"
@@ -390,7 +390,7 @@ def _llm() -> ScriptedGemini:
 
 async def test_greeting_and_voice_reach_the_wire() -> None:
     """Aria opens with the written line from the plan — no model call on the start
-    path — and gauri in English lands on **both** legs before that audio."""
+    path — and meera in English lands on **both** legs before that audio."""
     async with demo("kdem", _llm()) as rig:
         greeting = await rig.driver.start_session(
             init={"surface": "kdem-web", "page": "/", "lang": "en-US"}
@@ -675,7 +675,7 @@ async def test_an_empty_knowledge_base_answers_with_the_fixed_line() -> None:
 
 async def test_switching_to_kannada_moves_both_legs_and_keeps_the_voice() -> None:
     """Aria is one woman in two languages: both legs move to Kannada in one
-    request, and the voice stays gauri. The only thing said is the written
+    request, and the voice stays meera. The only thing said is the written
     Kannada line, after the switch: nothing in English names the language.
     Asked to go back, the same: the written English line, in the English voice."""
     async with demo("kdem", _llm()) as rig:
