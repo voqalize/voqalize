@@ -5,11 +5,11 @@ Two halves, because two different things can go wrong.
 * **The mechanics — always run, no model.** A scripted model makes the calls,
   and these assert what the brain does with them: both legs move together in
   every direction and back again, a spoken answer puts the next question up by
-  itself instead of leaving Tess to wait, and a settled answer never paints a
+  itself instead of leaving Ananya to wait, and a settled answer never paints a
   confirm screen. These are the parts a live Kannada session got wrong: the
-  customer answered, Tess acknowledged, and nothing moved until they spoke again.
+  customer answered, Ananya acknowledged, and nothing moved until they spoke again.
 
-* **The judgement — opt-in, real model.** Whether Tess *notices* a language
+* **The judgement — opt-in, real model.** Whether Ananya *notices* a language
   change is a property of the prompt and the model, and only a model can test
   it. Each scenario hands the real brain a turn exactly as the recognizer writes
   it — English spoken to the Kannada recognizer arrives as English words spelled
@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import os
 import re
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 from voqalize_demos import PATIENCE
@@ -32,8 +32,10 @@ from voqalize_demos.testing import ScriptedGemini, call, reply, reply_and_call
 from ._harness import DemoRig, _configs, _last, demo
 from .test_kiosk_e2e import (
     _BY_HAND,
+    MEERA,
     SYSTEM_INSTRUCTION,
     VOICE,
+    VOICE_FOR,
     _by_hand,
     _legs,
     _one_more_turn,
@@ -65,6 +67,20 @@ def _states(rig: DemoRig) -> list[str]:
 # ─── The mechanics ────────────────────────────────────────────────────────────
 
 
+def test_every_language_configures_the_voice_that_speaks_it() -> None:
+    """Every row of the language table, through the one function every switch
+    builds its request with: ananya for English, Hindi, Bengali, Gujarati,
+    Marathi, Odia and Punjabi and for every language answered in Hindi, meera for
+    Kannada, Malayalam, Tamil and Telugu, which ananya does not speak."""
+    # Loaded by discover(), which the import of test_kiosk_e2e has run.
+    from voqalize_demos._loaded.kiosk.brain import LanguageName, _config
+
+    for name in get_args(LanguageName):
+        tts = _config(name).tts
+        assert tts is not None, name
+        assert tts.voice == VOICE_FOR[str(tts.language)], (name, tts.voice, tts.language)
+
+
 async def test_every_direction_moves_both_legs_and_comes_back() -> None:
     """English → Kannada → English → Hindi → Tamil → English, each by a spoken
     request. Every hop moves the voice's language and the recognizer's together,
@@ -85,7 +101,7 @@ async def test_every_direction_moves_both_legs_and_comes_back() -> None:
         for line, name in zip(said, hops, strict=True):
             await rig.driver.user_says(line)
             code = _CODE[name]
-            assert _legs(rig) == (VOICE, code, code), (name, _legs(rig))
+            assert _legs(rig) == (VOICE_FOR[code], code, code), (name, _legs(rig))
             assert rig.brain.language == name
             changed = rig.driver.ui_commands[-1]
             assert changed["command"] == "language_changed", changed
@@ -153,7 +169,7 @@ async def test_an_answer_before_any_question_moves_on_and_is_not_asked_again() -
 
 
 async def test_a_confirmed_mobile_stays_on_the_glass_as_confirmed() -> None:
-    """A read-back that settles keeps its panel, marked confirmed, so Tess reading
+    """A read-back that settles keeps its panel, marked confirmed, so Ananya reading
     the screen sees what the customer sees — not a confirm screen with nothing on
     it."""
     llm = ScriptedGemini(
@@ -193,17 +209,17 @@ async def test_the_picker_and_the_voice_can_hand_the_language_back_and_forth() -
     async with demo("kiosk", llm) as rig:
         await rig.driver.start_session()
         await _by_hand(rig, "language_picked", {"language": "Kannada"})
-        assert _legs(rig) == (VOICE, "kn", "kn")
+        assert _legs(rig) == (MEERA, "kn", "kn")
         await rig.driver.user_says("I want to speak in English.")
         assert _legs(rig) == (VOICE, "en", "en")
         await _by_hand(rig, "language_picked", {"language": "Kannada"})
-        assert _legs(rig) == (VOICE, "kn", "kn")
+        assert _legs(rig) == (MEERA, "kn", "kn")
         assert rig.brain.language == "Kannada"
 
 
 async def test_a_spoken_answer_in_kannada_puts_the_next_question_up_itself() -> None:
     """The bug from the Kannada session: an answer was recorded, the screen asked
-    for a confirmation nobody needed, and Tess waited. Now the answer settles, the
+    for a confirmation nobody needed, and Ananya waited. Now the answer settles, the
     next question is on the glass in the same breath, and she asks it in the same
     response that records the answer — so the turn cannot end in silence."""
     llm = ScriptedGemini(
@@ -360,7 +376,7 @@ async def test_english_in_kannada_script_moves_both_legs_before_the_model_speaks
     async with demo("kiosk", llm) as rig:
         await rig.driver.start_session()
         await _by_hand(rig, "language_picked", {"language": "Kannada"})
-        assert _legs(rig) == (VOICE, "kn", "kn")
+        assert _legs(rig) == (MEERA, "kn", "kn")
         await rig.driver.user_says(heard)
         assert rig.brain.language == "English"
         assert _legs(rig) == (VOICE, "en", "en")
@@ -380,7 +396,7 @@ async def test_kannada_with_loan_words_stays_in_kannada() -> None:
         await _by_hand(rig, "language_picked", {"language": "Kannada"})
         await rig.driver.user_says("ನಾನು ಸ್ಯಾಲರೀಡ್ ಎಂಪ್ಲಾಯಿ")
         assert rig.brain.language == "Kannada"
-        assert _legs(rig) == (VOICE, "kn", "kn")
+        assert _legs(rig) == (MEERA, "kn", "kn")
 
 
 def test_the_prompt_teaches_both_directions_and_the_unsure_middle() -> None:
@@ -482,7 +498,7 @@ async def test_live_mangled_kannada_moves_english_to_kannada() -> None:
             "Naanu salary kelsa maadtini, private company alli.", timeout=_TURN
         )
         assert rig.brain.language == "Kannada", rig.brain.language
-        assert _legs(rig) == (VOICE, "kn", "kn")
+        assert _legs(rig) == (MEERA, "kn", "kn")
 
 
 #: "I want to apply for a credit card" in Odia, as dev's English recognizer wrote
@@ -532,7 +548,7 @@ async def test_live_mangled_odia_moves_english_to_odia_and_answers_in_odia(heard
 async def test_live_a_kannada_answer_is_captured_and_the_next_question_asked() -> None:
     """The second report: in Kannada the right option was chosen and then nothing
     happened. The answer must be recorded, the next question must be on the glass,
-    and Tess must have said something in Kannada — not gone quiet."""
+    and Ananya must have said something in Kannada — not gone quiet."""
     async with demo("kiosk", _client()) as rig:
         await _live(rig, start_in="Kannada")
         before = len(_spoken(rig))
@@ -541,7 +557,7 @@ async def test_live_a_kannada_answer_is_captured_and_the_next_question_asked() -
         assert rig.brain.answers.get("employment") == "salaried", rig.brain.answers
         assert _asked(rig)[-1] == "income_band", _asked(rig)
         said = " ".join(_spoken(rig)[before:])
-        assert said.strip(), "Tess went quiet after the answer"
+        assert said.strip(), "Ananya went quiet after the answer"
         assert _KANNADA.search(said), f"answered outside Kannada: {said!r}"
         assert rig.brain.language == "Kannada"
 
@@ -558,14 +574,14 @@ async def test_live_a_borrowed_word_is_not_a_switch() -> None:
 
 @live
 async def test_live_an_unclear_turn_asks_in_both_languages_instead_of_guessing() -> None:
-    """Half Hindi, half English, too short to be sure: Tess neither switches nor
+    """Half Hindi, half English, too short to be sure: Ananya neither switches nor
     goes quiet, and asks — in both languages — whether to change."""
     async with demo("kiosk", _client()) as rig:
         await _live(rig)
         before = len(_spoken(rig))
         await rig.driver.user_says("Haan theek hai, okay.", timeout=_TURN)
         said = " ".join(_spoken(rig)[before:])
-        assert said.strip(), "Tess went quiet"
+        assert said.strip(), "Ananya went quiet"
         if rig.brain.language == "English":
             assert _DEVANAGARI.search(said) and re.search(r"[A-Za-z]{3}", said), (
                 f"stayed in English without offering Hindi: {said!r}"

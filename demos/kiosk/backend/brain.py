@@ -1,4 +1,4 @@
-"""KioskBrain — Tanvi, the Vantage Bank branch-kiosk assistant.
+"""KioskBrain — Ananya, the Vantage Bank branch-kiosk assistant.
 
 A :class:`voqalize_demos.GeminiBrain`. A walk-in customer stands at a totem in a
 private cubicle, answers four questions out loud, sees three cards ranked for
@@ -16,12 +16,12 @@ Four things carry this demo:
   income to a threshold, because the times it gets that wrong are a bank telling
   a customer the wrong thing in a branch.
 
-* **Two strings per figure.** Every tool whose result Tanvi speaks from in the
+* **Two strings per figure.** Every tool whose result Ananya speaks from in the
   same turn returns a ``SAY:`` line already in words, and the prompt tells her to
   speak it as written. The display form —
   ``₹1,50,000``, ``5%``, ``2x`` — goes to the screen and never to the voice.
 
-* **The screen is read, never remembered.** Tanvi keeps one mirror of the totem,
+* **The screen is read, never remembered.** Ananya keeps one mirror of the totem,
   patched by :meth:`_show` on her own commands and by :meth:`apply_event` on the
   customer's taps. It is never appended to the context: what goes in is one line
   naming what they *did*, and the screen itself is read back through
@@ -29,10 +29,10 @@ Four things carry this demo:
   aimed at a card the customer has moved past refuses and says to read first.
 
 * **The hand drives the same journey as the voice.** A customer may ignore
-  Tanvi completely and tap their way from the attract loop to the QR code. Every
+  Ananya completely and tap their way from the attract loop to the QR code. Every
   gesture arrives as a typed event and the brain answers it by dispatching the
   next row of :meth:`KioskBrain._advance` — in Python, with no model call and no
-  speech, because an action holds no floor. Tanvi greets once and then says
+  speech, because an action holds no floor. Ananya greets once and then says
   nothing until she is spoken to; every gesture still leaves its one-line note, so
   the turn she finally takes has the whole visit behind it.
 
@@ -107,7 +107,7 @@ from .values import (
 )
 
 # How long the customer has to be quiet before Voqalize reports an idle tick.
-# Tanvi never answers one — ``on_user_idle`` is silence, always — so this clock
+# Ananya never answers one — ``on_user_idle`` is silence, always — so this clock
 # decides nothing about when she speaks; she speaks when she is spoken to. The
 # first tick after the greeting is what puts the first question's answers up for
 # a customer who did not give their name.
@@ -141,9 +141,25 @@ LanguageName = Literal[
     "Urdu",
 ]
 
-#: Tanvi's voice, in every language. One person throughout — only the language
-#: moves, never the voice, so her face and her voice cannot come apart mid-call.
-_VOICE = Voice.OMNIVOICE_GAYATRI
+#: Ananya's voice, per language. No single female voice speaks all eleven
+#: Indian languages here: ananya covers English, Hindi, Bengali, Gujarati,
+#: Marathi, Odia and Punjabi (and everything answered in Hindi), and has no
+#: Kannada, Malayalam, Tamil or Telugu, which meera speaks. So the voice moves
+#: with the language for those four only, and the face stays Ananya's
+#: throughout. Every switch reads its voice from here, through ``_config``.
+_VOICE_FOR: dict[Language, Voice] = {
+    Language.EN: Voice.OMNIVOICE_ANANYA,
+    Language.HI: Voice.OMNIVOICE_ANANYA,
+    Language.BN: Voice.OMNIVOICE_ANANYA,
+    Language.GU: Voice.OMNIVOICE_ANANYA,
+    Language.MR: Voice.OMNIVOICE_ANANYA,
+    Language.OR: Voice.OMNIVOICE_ANANYA,
+    Language.PA: Voice.OMNIVOICE_ANANYA,
+    Language.KN: Voice.OMNIVOICE_MEERA,
+    Language.ML: Voice.OMNIVOICE_MEERA,
+    Language.TA: Voice.OMNIVOICE_MEERA,
+    Language.TE: Voice.OMNIVOICE_MEERA,
+}
 
 
 @dataclass(frozen=True)
@@ -155,6 +171,11 @@ class _Speech:
     #: The voice clip that answers. Where no clip exists for a language the
     #: recognizer understands, this is Hindi's, and the customer is told so.
     spoken: Language
+
+    @property
+    def voice(self) -> Voice:
+        """The voice that speaks ``spoken`` (see ``_VOICE_FOR``)."""
+        return _VOICE_FOR[self.spoken]
 
 
 def _clip(heard: Language) -> _Speech:
@@ -198,7 +219,9 @@ _SPEECH: dict[LanguageName, _Speech] = {
 # A name in LanguageName with no row here is a tool call that raises mid-call, so
 # the two are held to each other at import rather than discovered on a customer.
 assert set(get_args(LanguageName)) == set(_SPEECH), "LanguageName and _SPEECH disagree"
-# The prompt names the languages answered with the Hindi voice, so Tanvi can say
+# Every language a clip speaks has a voice, so no switch can pick a missing one.
+assert {s.spoken for s in _SPEECH.values()} == set(_VOICE_FOR), "_VOICE_FOR and _SPEECH disagree"
+# The prompt names the languages answered with the Hindi voice, so Ananya can say
 # so in the line she switches with, and the ones she speaks herself, so she does
 # not guess; both are held to this table the same way.
 assert set(HINDI_VOICED) == {name for name, s in _SPEECH.items() if s.spoken != s.heard}, (
@@ -230,7 +253,7 @@ def _config(language_name: LanguageName, patience: int = _PATIENCE_QUICK) -> Con
         # The step's patience, carried by every switch so a language change never
         # drops it back to the deployment's 7 (see ``_PATIENCE_QUICK``).
         stt=SttConfig(language=speech.heard, patience=patience),
-        tts=TtsConfig(voice=_VOICE, language=speech.spoken),
+        tts=TtsConfig(voice=speech.voice, language=speech.spoken),
         idle=IdleConfig(timeout_ms=_IDLE_MS),
     )
 
@@ -358,7 +381,7 @@ class LanguageChanged(Action):
     screen_language: Literal["en", "hi"]
 
 
-#: Everything Tanvi can put on the totem. Exhaustive, so a new action that
+#: Everything Ananya can put on the totem. Exhaustive, so a new action that
 #: :meth:`KioskBrain._mirror` forgets is a type error rather than a mirror that
 #: quietly falls a command behind.
 ScreenMove = (
@@ -373,7 +396,7 @@ ScreenMove = (
     | ShowQr
 )
 
-#: What Tanvi says for a screen that landed, when the model's turn said nothing —
+#: What Ananya says for a screen that landed, when the model's turn said nothing —
 #: see :mod:`voqalize_demos.silent_turn`. A phrase, not a line, because the line is
 #: said in the language her voice is speaking. A move that puts a question to the
 #: customer hands them the turn (``over_to_you``); the rest put something up to
@@ -393,7 +416,7 @@ _PHRASE: dict[type[ScreenMove], Phrase] = {
 # mid-call, so each is held to the table it indexes here.
 assert set(_PHRASE) == set(get_args(ScreenMove)), "_PHRASE and ScreenMove disagree"
 assert {s.spoken for s in _SPEECH.values()} <= set(PHRASES), (
-    "a language Tanvi speaks has no PHRASES row"
+    "a language Ananya speaks has no PHRASES row"
 )
 
 
@@ -588,7 +611,7 @@ class SwitchLanguage(BaseModel):
     language: LanguageName = Field(description="The language to continue in.")
 
 
-# ─── Tanvi's mirror of the totem ───────────────────────────────────────────────
+# ─── Ananya's mirror of the totem ───────────────────────────────────────────────
 # The one copy of what is on screen. The keys reach the model verbatim through
 # ``screen_prose``, so they are written the way a person would say them.
 
@@ -617,13 +640,13 @@ def _trim(view: dict[str, Any]) -> dict[str, Any]:
 
 
 async def _silence() -> AsyncGenerator[Any, None]:
-    """Yields nothing: an idle tick Tanvi has no reason to answer."""
+    """Yields nothing: an idle tick Ananya has no reason to answer."""
     for _ in ():
         yield
 
 
 class KioskBrain(GeminiBrain):
-    """One per session. Tanvi: the prompt, the tools, and this session's
+    """One per session. Ananya: the prompt, the tools, and this session's
     language, answers and screen."""
 
     def __init__(self, *, client: genai.Client, model: str = DEFAULT_MODEL) -> None:
@@ -656,7 +679,7 @@ class KioskBrain(GeminiBrain):
 
     @property
     def tools(self) -> list[Callable[..., Any]]:
-        """The tools Tanvi may call, in the order the call uses them."""
+        """The tools Ananya may call, in the order the call uses them."""
         return [
             self.start_over,
             self.ask_profile,
@@ -690,13 +713,13 @@ class KioskBrain(GeminiBrain):
         logger.info("kiosk: session start (language={})", self.language)
 
     async def greet(self, session: Session) -> str:
-        """The opener, written not generated. It is the line that discloses Tanvi
+        """The opener, written not generated. It is the line that discloses Ananya
         is an AI, and a customer standing at a totem should not wait on a first
         token to hear it."""
         return GREETING[self.language]
 
     async def respond(self, session: Session) -> AsyncGenerator[Speech, None]:
-        """The model's turn, and a line of Tanvi's own if it acted and said nothing.
+        """The model's turn, and a line of Ananya's own if it acted and said nothing.
 
         The prompt has the model speak and call in the same response, and on a
         dialled call it sometimes called alone, leaving the customer in silence
@@ -707,7 +730,7 @@ class KioskBrain(GeminiBrain):
     def on_user_idle(self, session: Session, idle: UserIdle) -> AsyncGenerator[Speech, None]:
         """Silence, always — but the first quiet moment starts the journey.
 
-        Tanvi greets once and then speaks when she is spoken to, and at no other
+        Ananya greets once and then speaks when she is spoken to, and at no other
         time. A customer filling the kiosk in with their hands is not a customer
         to be prompted, commented at or nagged — the screen is answering them,
         and it is faster than she is. Every gesture still leaves its note, so the
@@ -717,7 +740,7 @@ class KioskBrain(GeminiBrain):
         asks for a name, and a customer who does not give one is not left
         looking at a screen with nothing to press: the first question's answers
         come up by themselves, with no speech and no model call. A customer who
-        does answer never sees this — Tanvi has put the question up herself.
+        does answer never sees this — Ananya has put the question up herself.
         """
         if self.view["screen"] == "attract":
             self._show(self._question(_PROFILE_ORDER[0]))
@@ -769,7 +792,7 @@ class KioskBrain(GeminiBrain):
 
     def apply_event(self, event: KioskEvent) -> str:
         """Fold one gesture in, move the screen on, and return the line that
-        tells Tanvi.
+        tells Ananya.
 
         Both halves run for every gesture and they are not the same thing.
         :meth:`_fold` records what the customer did and writes the note;
@@ -850,7 +873,7 @@ class KioskBrain(GeminiBrain):
         for in the same breath.
 
         A hand and a voice reach the same transitions. The tools below still
-        dispatch every one of these actions when Tanvi is the one driving;
+        dispatch every one of these actions when Ananya is the one driving;
         neither path is a special case of the other.
         """
         table: dict[type[KioskEvent], Callable[[Any], tuple[ScreenMove, ...]]] = {
@@ -1065,7 +1088,7 @@ class KioskBrain(GeminiBrain):
         """Put something on the totem: patch the mirror, then dispatch.
 
         Both, in that order, and only here — a dispatch that skipped the mirror
-        would leave Tanvi reading a screen one command behind her own last word.
+        would leave Ananya reading a screen one command behind her own last word.
         The browser never echoes this back: her own dispatch is not an event.
         """
         self._mirror(action)
@@ -1093,10 +1116,10 @@ class KioskBrain(GeminiBrain):
         task.add_done_callback(self._pending.discard)
 
     def _mirror(self, action: ScreenMove) -> None:
-        """Apply one of Tanvi's own commands to her picture of the totem.
+        """Apply one of Ananya's own commands to her picture of the totem.
 
         The totem shows one thing at a time, so each arm also clears what that
-        move takes off the glass. A key left behind is a panel Tanvi believes is
+        move takes off the glass. A key left behind is a panel Ananya believes is
         still in front of the customer, and she will talk about it.
         """
         view = self.view
@@ -1132,7 +1155,7 @@ class KioskBrain(GeminiBrain):
                 }
             case ConfirmValue():
                 # A chip answer, settled as it was heard: the screen does not stop
-                # to ask. It used to paint a confirm screen here, and Tanvi,
+                # to ask. It used to paint a confirm screen here, and Ananya,
                 # reading it, waited for a yes nobody was going to say.
                 view["the value being confirmed"] = None
             case ShowEligibility():
@@ -1164,7 +1187,7 @@ class KioskBrain(GeminiBrain):
                 view["the qr code"] = action.caption
 
     # ─── Tools ──────────────────────────────────────────────────────────
-    # A result reaches Tanvi with the customer's next message, unless the tool is
+    # A result reaches Ananya with the customer's next message, unless the tool is
     # marked ``@needs_result_now``. The marked ones read what she has to say from
     # this session's memory — the rules' verdict, the ranking, a card's perk, a
     # yes decided in Python, the screen — and hand it back as a SAY line. Every
@@ -1261,7 +1284,7 @@ class KioskBrain(GeminiBrain):
         answered again while a different, unanswered one is on screen, or any
         answer once the questions are behind them.
 
-        What comes back is read on the customer's next message, after Tanvi has
+        What comes back is read on the customer's next message, after Ananya has
         already asked the next question in the line she called this with — so it
         is a record of where the screen went, never a direction to ask.
         """
@@ -1583,12 +1606,12 @@ def _consent_bullets(card: Card) -> list[str]:
 
 
 def _pick_line(ranked: Shortlist) -> str:
-    """The one line Tanvi may say about a shortlist of three."""
+    """The one line Ananya may say about a shortlist of three."""
     pick = card_by_id(ranked.recommended_id)
     name = pick.name if pick else "the first one"
     return (
         f"On screen. SAY: the {name} is your best fit, because {ranked.why_spoken}. "
-        # No em-dash: everything after SAY: is text Tanvi may read as written, and
+        # No em-dash: everything after SAY: is text Ananya may read as written, and
         # an em-dash read aloud is a stumble at best. Two sentences instead.
         "One line. Do not read the fees or the rates aloud. They are on screen."
     )

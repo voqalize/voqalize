@@ -152,13 +152,16 @@ DEMOS: dict[str, Expected] = {
     # voice stays meera. Not a gallery card (the page is KDEM's own site), so it
     # is not in manifest.json. The switch is asserted in test_kdem_e2e.py.
     "kdem": Expected(voice="omnivoice/meera", language="en"),
-    # Tanvi greets a walk-in at a branch totem in English, and moves both legs to
-    # Hindi the moment they ask — one woman in two languages, so the voice does not
-    # move with the language. The totem's own toggle can settle it before the call
-    # exists, but it sends only the *name*: the brain resolves it, because the
-    # same choice also picks which hand-written greeting is spoken. That switch,
-    # and the page's choice, are asserted in test_kiosk_e2e.py.
-    "kiosk": Expected(voice="omnivoice/gayatri", language="en"),
+    # Ananya greets a walk-in at a branch totem in English, and moves both legs
+    # when the customer asks for another language. No single female voice speaks
+    # all eleven Indian languages, so the voice follows the language: ananya for
+    # en/hi/bn/gu/mr/or/pa (and everything answered in Hindi), meera for
+    # kn/ml/ta/te; the face stays Ananya's. The totem's own toggle can settle the
+    # language before the call exists, but it sends only the *name*: the brain
+    # resolves it, because the same choice also picks which hand-written greeting
+    # is spoken. Those switches, and the voice for each, are asserted in
+    # test_kiosk_e2e.py and test_kiosk_language.py.
+    "kiosk": Expected(voice="omnivoice/ananya", language="en"),
     # Docket speaks with an American English voice and wears Tanya's face, in
     # the dock: a Delaware-law MSA read in US commercial-contract
     # register, where a cloned Indian-English persona was the accent of nobody in
