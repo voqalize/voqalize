@@ -38,7 +38,7 @@ agent; a managed agent takes no other change there
 | `assistant_name` | `Assistant` | The name on the button and in the call; at most 40 characters. |
 | `greeting` | none | The assistant's first words; at most 160 characters. A page can override it ([tag options](#options-on-the-tag)). |
 | `avatar.enabled` | `true` | Whether the call shows an animated character. |
-| `avatar.character` | by language | Which character; the [catalog](/reference/catalog/) lists them. Left empty when the agent is created, the agent starts with the first of `emily`, `aditya`, `javier` and `ananya` who speaks every one of its languages, else another who does, and the quick first read may pick a different character who speaks them. A character picked when the agent is created is final. |
+| `avatar.character` | none: required | Which character; the [catalog](/reference/catalog/) lists them. Every agent stores one: creating an agent without a character is refused (`character_required`), and there is no default face or voice. The console preselects one, but the choice is saved explicitly. A character picked when the agent is created is final. |
 | `voice.languages` | English | The languages the assistant speaks, each a [locale](#languages-are-locales), such as `en-IN`, `hi-IN`, `es-MX` or `es-419`. |
 | `voice.default_language` | the first language chosen when the agent is created | The one calls start in; one of `voice.languages`. |
 | `voice.instructions` | none | Per language, plain text the assistant follows when it speaks that language, such as the currency to say prices in: `{"hi-IN": "…"}`. Each key one of `voice.languages`, spelled as it is stored there; each text at most 500 characters. |
@@ -66,9 +66,15 @@ set from `avatar.character`, whatever the patch says. With the avatar off the
 agent keeps the voice it had. A character none of whose voices speaks every
 one of the agent's languages is refused.
 
-So an agent created without a character starts with one who speaks all its
-languages: Emily for `en-US` with `es-MX` or `pt-BR`, Aditya for `en-IN` with
-`hi-IN`, Javier for `es-ES`.
+Pick a character who speaks all the agent's languages: Emily for `en-US` with
+`es-MX` or `pt-BR`, Aditya for `en-IN` with `hi-IN`, Javier for `es-ES`.
+
+### Retired characters and voices
+
+Some faces and voices are retired: they are no longer offered, and naming one
+is refused (`character_retired`). An agent that stored one before it was
+retired is served with a replacement of the same gender, which speaks every one
+of its languages, and its voice follows the new character.
 
 ### Languages are locales
 
@@ -139,6 +145,8 @@ Nothing is saved when a patch is refused:
 |---|---|
 | `language_unsupported` | A value that is not a locale, code or name of a language Voqalize knows. |
 | `character_language_unsupported` | No voice of that character speaks every one of the agent's languages. |
+| `character_required` | The agent is created without a character. Every agent stores one; there is no default. |
+| `character_retired` | That character is retired and no longer offered. |
 | `accent_low_contrast` | The accent colour is hidden by the background; the message names one to use. |
 | `site_archived` | The agent's website is archived, and takes no changes. |
 | `site_changed` | The agent's website changed since `expected_updated_at`. |
