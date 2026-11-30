@@ -15,13 +15,16 @@ A **refresh** is a study run again on a site that already has a studied
 version. Voqalize runs it on its servers, as it ran the first, and stores a
 new version.
 
-- **Start one with Refresh** in the console. There is no MCP tool that starts a
-  study Voqalize runs; over MCP, your coding agent runs a
+- **Start one with Refresh** in the console, or with
+  `start_discovery(organization, site_id, kind="refresh")` over
+  [MCP](/reference/mcp/#site-agent-tools). It starts from the published
+  version, else the newest stored one; when that is a quick first read it is
+  refused with `no_version_to_refresh`. Your coding agent can also run a
   [self study](/build/site-agent/self-study/) instead.
 - **Re-check** on chosen site tools in the console is a shorter refresh that
   proves just those again, in about 10 minutes.
-- **A site may run 4 such studies a calendar month**, refreshes and re-checks
-  included. Past that a start is refused with `run_limit_reached`.
+- **A site may run 4 such studies a calendar month**, the full study,
+  refreshes and re-checks included. The quick first read does not count. Past that a start is refused with `run_limit_reached`.
 - **One study of a site runs at a time**, whoever runs it. Another start is
   refused with `run_in_progress`.
 

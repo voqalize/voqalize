@@ -18,7 +18,7 @@ start at [How Voqalize works](/build/session/) instead.
   ───                              ────────                           ─────────
   add the site ──────────────────▶ quick first read
                                      └─▶ starter version, published ─▶ "still learning"
-                                   full study
+  start the full study ──────────▶ full study
                                      └─▶ new version, published ────▶ the assistant
   paste site.js on your pages ──────────────────────────────────────▶ clicks, talks
   review later versions, publish ▶ each one published ──────────────▶ kept current
@@ -33,9 +33,11 @@ left it, and adds what comes after the first call.
 An organization owner or admin adds the site in the console's **Add a site**, or a
 coding agent does it with `create_site` over [MCP](/reference/mcp/#site-agent-tools).
 Both take the site's home page, an `https://` address on one public host, and
-the languages the assistant speaks; English when you choose none. The origin of
-that address is the site's **primary origin**, and an organization has one site per
-primary origin.
+the languages the assistant speaks; English when you choose none. Both may
+also take the character the assistant shows, which no study then changes, and
+a few words about the site that studies read as context, never as fact. The
+origin of that address is the site's **primary origin**, and an organization
+has one site per primary origin.
 
 The answer carries the **snippet**: the script tag for your pages, with the
 site's live key in it. It is shown once. Keep it; you paste it in a later step.
@@ -64,8 +66,25 @@ is never published again.
 
 ## The full study
 
-At the same time Voqalize starts the site's first **study**: it reads the site
-in depth and writes a new version from it. A study writes:
+The quick first read is free. The site's first **study**, the full study, does
+not start on its own: an owner or admin starts it once the quick first read is
+done (`get_site` shows `stage` `quick_ready`), with **Run full study** in the
+console or `start_discovery` with `kind` `initial` over MCP. It reads the site
+in depth, can take up to three hours, and writes a new version from it.
+
+A start is refused with:
+
+| Code | When |
+|---|---|
+| `quick_study_running` | The quick first read is not done yet. |
+| `full_study_running` | A full study of the site is already running. |
+| `full_study_in_review` | A full study's version waits for review; publish or reject it first. |
+| `site_paused` | The site is paused. |
+| `robots_review_required` | A study's version waits for its robots review. |
+| `run_in_progress` | Another study of the site is running. |
+| `run_limit_reached` | The site has used its studies for the month ([Limits](/build/site-agent/limits/)). |
+
+A study writes:
 
 - what the assistant always knows, in every call;
 - the deeper topics it reads when a question needs one;

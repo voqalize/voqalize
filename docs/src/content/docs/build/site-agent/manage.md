@@ -42,12 +42,12 @@ owner or admin can agree to the robots notice for your site
 
 Every step in this section can be taken in the console. A coding agent
 connected to the [MCP server](/reference/mcp/#site-agent-tools) can add a site,
-read and edit knowledge, run a self study, review, publish, change settings
-and manage client invites. These are in the console only:
+start the full study or a refresh, read and edit knowledge, run a self study,
+review, publish, change settings and manage client invites. These are in the
+console only:
 
 - rotating the live key;
-- starting a study Voqalize runs (**Refresh**) or re-checking chosen site
-  tools;
+- re-checking chosen site tools;
 - previewing in your own browser (a member invite);
 - notes that correct what the assistant knows;
 - the site's goals;

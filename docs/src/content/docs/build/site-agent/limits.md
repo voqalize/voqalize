@@ -21,7 +21,7 @@ See [Roll back, roles and the console](/build/site-agent/manage/#replace-the-key
 | Limit | Value | Past it |
 |---|---|---|
 | Studies running at once, per site | One, managed or self | `run_in_progress` |
-| Managed studies per site per calendar month | 4, refreshes and re-checks included | `run_limit_reached` |
+| Managed studies per site per calendar month | 4, the full study, refreshes and re-checks included; the quick first read is not counted | `run_limit_reached` |
 | Quick first read | The home page and up to 10 key pages, within minutes | |
 | Self study lifetime | 24 hours from its start | `canceled`, `detail` `expired` |
 | Upload size | 50 MiB | Refused |

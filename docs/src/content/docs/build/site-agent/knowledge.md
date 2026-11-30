@@ -66,8 +66,9 @@ default, `limit` from 1,000 to 40,000, and `cursor` for the next page.
 ### The draft lifecycle
 
 - **`start_knowledge_edit(organization, site_id, base_version=None)`** opens a draft
-  from a stored version, the published one by default. A `starter` version
-  cannot be edited: run a study first. A site has one open draft; a second is
+  from a stored version, the published one by default. A quick first read
+  (`origin` `quick_study` or `starter`) cannot be edited: it is refused with
+  `starter_base`; run a study first. A site has one open draft; a second is
   refused with `draft_exists`, naming it. The answer has the `draft` (its
   `revision` starts at 0), its first `check`, and `kit`, a signed link to the
   study kit.
