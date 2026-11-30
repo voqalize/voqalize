@@ -99,12 +99,12 @@ DEMOS: dict[str, Expected] = {
     # gallery card (the page is Agroplanet's own store). Asserted in
     # test_agroplanet_e2e.py.
     "agroplanet": Expected(voice="omnivoice/javier", language="es", provider="openai"),
-    # The avatar demo takes its voice from the connect request: the page sends
-    # the face the visitor picked with that face's suggested voice, so a face
-    # and a voice are one choice. This sweep sends no `init`, so what is checked
-    # here is the default pair: `emily`, in her own voice. The picked case is
-    # asserted in test_avatar_e2e.py.
-    "avatar": Expected(voice="omnivoice/emily", language="en"),
+    # The avatar demo takes its face and locale from the connect request and
+    # voices the face in its own voice, so a face and a voice are one choice.
+    # This sweep sends no `init`, so what is checked here is the demo's default
+    # pair: `emily`, in American English. The picked case, and the docs page's
+    # surface, are asserted in test_avatar_e2e.py.
+    "avatar": Expected(voice="omnivoice/emily", language="en-US"),
     # Aria takes the language from the connect request's ``init`` and configures
     # both legs from it, so the brain still owns the answer — nothing in the
     # payload ⇒ English. The per-user case is asserted below.
