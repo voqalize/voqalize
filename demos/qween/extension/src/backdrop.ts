@@ -1,5 +1,5 @@
 /**
- * What stands behind Trisha: a softly out-of-focus Qween salon in their teal,
+ * What stands behind Ananya: a softly out-of-focus Qween salon in their teal,
  * a lit arch behind her head and brass shelves at the edges. The avatar draws
  * her on a transparent canvas, so this layer is all that shows around her.
  *

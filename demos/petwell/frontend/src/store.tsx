@@ -1,14 +1,14 @@
 /**
  * SiteStore — the single source of truth for the Petwell website.
  *
- * Both the visitor (clicking) and Tushar (via `ui-command` RTVI events) call the
+ * Both the visitor (clicking) and Rohan (via `ui-command` RTVI events) call the
  * SAME actions, so the page stays consistent no matter who is driving. The site
  * is one page app with plain state for its pages — never a router — so the
  * `PipecatClient` mounted alongside never unmounts and the call stays live.
  *
  * Three layers of state: the **page** being read (home, services, locations,
  * health hub or an article, at home), the **booking panel** over it with its six
- * steps, and the **language** — set only by Tushar's `language_changed`, never
+ * steps, and the **language** — set only by Rohan's `language_changed`, never
  * picked: he hears which language the visitor speaks and the page follows.
  *
  * Everything the visitor does is *told* to the brain as a typed `AppEvent`
@@ -58,7 +58,7 @@ export interface Emergency {
 
 interface State {
   lang: Lang;
-  /** The language Tushar is speaking — the page follows it into Hindi only. */
+  /** The language Rohan is speaking — the page follows it into Hindi only. */
   voiceLanguage: VoiceLanguage;
   page: Page;
   articleId: string | null;

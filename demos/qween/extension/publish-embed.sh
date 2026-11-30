@@ -31,7 +31,7 @@ out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 (cd "$here" && pnpm exec tsc --noEmit && AVATAR_RUNTIME="$RUNTIME" VOQALIZE_ENV_FILE="$ENV_FILE" VOQALIZE_OUT_DIR="$out" node build.mjs)
 
-file="$out/embed/qween-trisha.js"
+file="$out/embed/qween-ananya.js"
 hash=$(shasum -a 256 "$file" | cut -c1-10)
 gcs() { gcloud --account="$ACCOUNT" storage cp "$file" "$@" --content-type=text/javascript; }
 gcs "$BUCKET/sites/$SITE/$hash.js" --no-clobber --cache-control="public, max-age=31536000, immutable"

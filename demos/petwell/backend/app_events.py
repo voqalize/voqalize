@@ -1,7 +1,7 @@
 """What the visitor did on their own — the browser→brain half of the contract.
 
 The Petwell site is a website first: people browse pages, read articles, open
-the booking panel and fill it in with their own hands while Tushar is on the
+the booking panel and fill it in with their own hands while Rohan is on the
 call. Every one of those is a typed :class:`~voqalize.sdk.AppEvent`, small and
 specific — a field typed, a day picked, a step reopened — so the desk always
 knows what the visitor has done and carries on from where the screen now is.

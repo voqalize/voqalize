@@ -1,4 +1,4 @@
-"""The Petwell website demo — Tushar at its front desk — end to end over the wire,
+"""The Petwell website demo — Rohan at its front desk — end to end over the wire,
 no network, no LLM key.
 
 The real ``PetwellBrain`` — the shipping ``demos/petwell/backend/brain.py``, its
@@ -50,7 +50,7 @@ from voqalize_demos._loaded.petwell.brain import (  # noqa: E402
 from voqalize_demos._loaded.petwell.catalog import slots_for  # noqa: E402
 from voqalize_demos._loaded.petwell.language import GREETING, SWITCH_LINE  # noqa: E402
 
-VOICE = "omnivoice/gaurav"
+VOICE = "omnivoice/rohan"
 LANGUAGE = "en"
 
 # Always a bookable day that is not today, so "past times today" never trims it.
@@ -419,7 +419,7 @@ async def test_the_review_waits_for_every_required_field_including_the_message()
 
 
 async def test_the_page_can_open_the_call_in_hindi() -> None:
-    """The page's language rides the connect request: Tushar greets in Hindi and
+    """The page's language rides the connect request: Rohan greets in Hindi and
     both legs are Hindi before his first word."""
     async with demo("petwell", ScriptedGemini({})) as rig:
         greeting = await rig.driver.start_session(init={"language": "Hindi"})

@@ -108,7 +108,7 @@ DEMOS: dict[str, Expected] = {
     # Aria takes the language from the connect request's ``init`` and configures
     # both legs from it, so the brain still owns the answer — nothing in the
     # payload ⇒ English. The per-user case is asserted below.
-    "aura": Expected(voice="omnivoice/gauri", language="en"),
+    "aura": Expected(voice="omnivoice/ananya", language="en"),
     # Javier, Cannon Home's guide on cannonhome.cl, opens in Spanish (the
     # store's language) unless the page's toggle said English, and moves both
     # legs for the toggle or for English heard — javier in both. Not a gallery
@@ -174,11 +174,11 @@ DEMOS: dict[str, Expected] = {
     # gallery card (the page is pcFactory's own store). Asserted in
     # test_pcfactory_e2e.py.
     "pcfactory": Expected(voice="omnivoice/javier", language="es", provider="openai"),
-    "petwell": Expected(voice="omnivoice/gaurav", language="en"),
-    # Trisha, Qween's jewellery consultant, opens a shopper's call in English and
+    "petwell": Expected(voice="omnivoice/rohan", language="en"),
+    # Ananya, Qween's jewellery consultant, opens a shopper's call in English and
     # moves both legs to Hindi for Hindi or Hinglish — one woman in two
-    # languages, so the voice stays gayatri. Asserted in test_qween_e2e.py.
-    "qween": Expected(voice="omnivoice/gayatri", language="en"),
+    # languages, so the voice stays ananya. Asserted in test_qween_e2e.py.
+    "qween": Expected(voice="omnivoice/ananya", language="en"),
     # Sunny, Saatvik's solar advisor, opens in English unless the page's toggle
     # said Hindi, and moves both legs for the toggle or for Hindi heard — ananya
     # in both. Asserted in test_saatvik_e2e.py.
@@ -339,7 +339,7 @@ async def test_aura_answers_in_the_language_the_page_offered() -> None:
     """
     async with demo("aura", ScriptedGemini()) as rig:
         await rig.driver.start_session(init={"language": "Tamil"})
-        check_voice_pair(rig, voice="omnivoice/gauri", language="ta")
+        check_voice_pair(rig, voice="omnivoice/meera", language="ta")
 
 
 async def test_an_unknown_language_falls_back_rather_than_refusing() -> None:
@@ -351,7 +351,7 @@ async def test_an_unknown_language_falls_back_rather_than_refusing() -> None:
     """
     async with demo("aura", ScriptedGemini()) as rig:
         await rig.driver.start_session(init={"language": "Klingon"})
-        check_voice_pair(rig, voice="omnivoice/gauri", language="en")
+        check_voice_pair(rig, voice="omnivoice/ananya", language="en")
 
 
 async def test_the_check_fails_when_a_half_is_wrong() -> None:

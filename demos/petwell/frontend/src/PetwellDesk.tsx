@@ -1,9 +1,9 @@
 /**
- * The Petwell site's voice layer — a glow around the viewport and Tushar's dock.
+ * The Petwell site's voice layer — a glow around the viewport and Rohan's dock.
  *
  * The website is the star. The call shows itself two ways: a glow around the
  * whole viewport ({@link AmbientPresence}) whose hue and motion carry its state,
- * and Tushar's dock at the bottom right (`DeskDock.tsx`), which holds every
+ * and Rohan's dock at the bottom right (`DeskDock.tsx`), which holds every
  * control the call has — the button that starts it, his face, mute and end.
  *
  * Everything here is stock pipecat: `PipecatAppBase` does the two-step connect
@@ -40,7 +40,7 @@ import { connectRequest, withRealHeaders } from "./config";
 import { DeskInvite, DeskLive } from "./DeskDock";
 import { useSite } from "./store";
 
-/** The page, handed the one thing the call contributes: Tushar's dock — the call
+/** The page, handed the one thing the call contributes: Rohan's dock — the call
  * button, his face, and the mute and end controls, bottom right. */
 type RenderDesk = (dock: ReactNode) => ReactNode;
 
@@ -83,7 +83,7 @@ export function PetwellDesk({
         <DemoGate
           open={!joined}
           title="Petwell Appointment Desk"
-          blurb="Talk to Tushar, the hospital's AI front desk, in English, Hindi or eight more Indian languages — he finds a branch, answers from the Health Hub and books the visit on screen as you speak."
+          blurb="Talk to Rohan, the hospital's AI front desk, in English, Hindi or eight more Indian languages — he finds a branch, answers from the Health Hub and books the visit on screen as you speak."
           accent={PRESENCE.listening}
           onJoin={begin}
         />
@@ -106,7 +106,7 @@ export function PetwellDesk({
  * control plane, then `connect` the transport it returns) and mounts
  * `PipecatClientProvider` as soon as the client exists. The media is ours —
  * `@voqalize/client-transport` through `useVoqalizeMedia` — so the base is told
- * `noAudioOutput`, or Tushar would play twice.
+ * `noAudioOutput`, or Rohan would play twice.
  */
 function CallSession({
   children,
@@ -121,7 +121,7 @@ function CallSession({
   // Memoized: this is a dependency of PipecatAppBase's connect-on-mount effect,
   // so an unmemoized object literal would re-fire that effect (and re-start the
   // call) on every render.
-  // No language rides the request: every call opens in English, and Tushar
+  // No language rides the request: every call opens in English, and Rohan
   // switches by himself the moment he hears another language.
   const params = useMemo(() => connectRequest({ surface: "petwell-web" }), []);
   const media = useVoqalizeMedia();
@@ -203,7 +203,7 @@ function CallBridge({
   };
 
   const connecting = !isLive && !error && transportState !== "error";
-  // Tushar's face mounts as soon as there is a client, hidden while the call
+  // Rohan's face mounts as soon as there is a client, hidden while the call
   // connects: its first frame — a new GPU context and every shader compiled —
   // then lands behind the connecting bar rather than on his greeting.
   const dock = (

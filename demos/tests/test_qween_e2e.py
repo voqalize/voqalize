@@ -1,4 +1,4 @@
-"""Trisha, the Qween jewellery consultant, end to end over the wire — no network,
+"""Ananya, the Qween jewellery consultant, end to end over the wire — no network,
 no LLM key.
 
 The real ``QweenBrain`` on a real ``brain_server`` socket, driven by the
@@ -18,7 +18,7 @@ from the dialog the page sent back — never from anywhere else, and never from 
 index older than a day.
 
 **The page is someone else's and the shopper clicks too.** The mirror is patched
-from events; a route change of Trisha's own lands with the cards it produced, a
+from events; a route change of Ananya's own lands with the cards it produced, a
 shopper's own is named and read through ``get_screen``.
 
 Run: ``cd demos && uv run pytest tests/test_qween_e2e.py``
@@ -274,12 +274,12 @@ async def _page(rig: object, event: str, payload: dict[str, object]) -> None:
 
 
 async def test_greeting_and_voice_reach_the_wire() -> None:
-    """A written opener, and gayatri in English on both legs before it."""
+    """A written opener, and ananya in English on both legs before it."""
     async with demo("qween", _llm()) as rig:
         greeting = await rig.driver.start_session()
         check_greeting(rig, greeting)
         assert greeting is not None and greeting.text == _GREETING
-        check_voice_pair(rig, voice="omnivoice/gayatri", language="en")
+        check_voice_pair(rig, voice="omnivoice/ananya", language="en")
 
 
 async def test_a_rejoin_after_a_reload_says_so() -> None:
@@ -289,7 +289,7 @@ async def test_a_rejoin_after_a_reload_says_so() -> None:
         greeting = await rig.driver.start_session(init={"rejoin": True, "path": "/catalog"})
         check_greeting(rig, greeting)
         assert greeting is not None and "reloaded" in greeting.text
-        check_voice_pair(rig, voice="omnivoice/gayatri", language="en")
+        check_voice_pair(rig, voice="omnivoice/ananya", language="en")
 
 
 async def test_find_resolves_names_to_the_grids_codes() -> None:
@@ -709,7 +709,7 @@ async def test_switching_to_hindi_moves_both_legs() -> None:
         await rig.driver.start_session()
         turn = await rig.driver.user_says("मुझे हिंदी में बात करनी है")
         check_turn(rig, turn, units=1)
-        check_voice_pair(rig, voice="omnivoice/gayatri", language="hi")
+        check_voice_pair(rig, voice="omnivoice/ananya", language="hi")
 
 
 async def test_hinglish_is_answered_in_hindi_from_the_first_word() -> None:
@@ -719,7 +719,7 @@ async def test_hinglish_is_answered_in_hindi_from_the_first_word() -> None:
     async with demo("qween", _llm()) as rig:
         await rig.driver.start_session()
         await rig.driver.user_says("Hindi mein baat karo, mujhe rings dikhao.")
-        check_voice_pair(rig, voice="omnivoice/gayatri", language="hi")
+        check_voice_pair(rig, voice="omnivoice/ananya", language="hi")
         assert rig.command("open_catalog")["params"]["cat"] == ["Rings"]
 
 
@@ -732,7 +732,7 @@ async def test_a_reply_written_in_hindi_opens_in_the_hindi_voice() -> None:
         assert not _sounds_hindi("Apindimene bolti?")
         turn = await rig.driver.user_says("Apindimene bolti?")
         check_turn(rig, turn, units=1)
-        check_voice_pair(rig, voice="omnivoice/gayatri", language="hi")
+        check_voice_pair(rig, voice="omnivoice/ananya", language="hi")
         frames = [r.frame for r in rig.driver.log]
         switch = max(
             i
