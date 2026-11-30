@@ -134,11 +134,16 @@ img { display: block; }
 }
 .pt-back:disabled { opacity: 0.4; cursor: default; }
 
-.pt-stage-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; align-items: start; }
+.pt-stage-grid { display: grid; grid-template-columns: var(--face-w) minmax(0, 460px); gap: 56px; align-items: start; justify-content: center; }
 .pt-stage-main { min-width: 0; }
 
+/* The face is drawn at the homepage Emily's size (marketing-website global.css
+   .read-hero__emily: 320px wide, 14:15). The runtime fits the mesh, crown to
+   upper chest, to the HEIGHT of the mount, with the bust on its bottom edge,
+   so this one box sets the face size and nothing floats or gets cut off. */
+:root { --face-w: 320px; }
 .pt-frame {
-  position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden;
+  position: relative; width: var(--face-w); max-width: 100%; aspect-ratio: 14 / 15; border-radius: 20px; overflow: hidden;
   background: var(--stage); isolation: isolate;
 }
 .pt-frame::after {
@@ -149,9 +154,13 @@ img { display: block; }
   opacity: 0; transition: opacity 0.4s ease;
 }
 .pt-frame.is-live::after { opacity: 1; }
+/* The still (a square, tighter crop of the same photo: 84% of the mesh's
+   height) sits top-aligned and centred so it lines up with the live face that
+   replaces it; its lower edge fades instead of ending in a hard line. */
 .pt-still {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: contain; object-position: center bottom; transition: opacity 0.3s ease; z-index: 1;
+  position: absolute; top: 0; left: 50%; height: 84%; width: auto; aspect-ratio: 1; transform: translateX(-50%);
+  object-fit: cover; transition: opacity 0.3s ease; z-index: 1;
+  -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent);
 }
 .pt-still.is-gone { opacity: 0; pointer-events: none; }
 .pt-mount { position: absolute; inset: 0; z-index: 0; }
@@ -180,7 +189,7 @@ img { display: block; }
 .pt-ended .pt-btn:not(.pt-btn-primary) { background: #fff; color: #111; border-color: #ddd5ca; }
 
 .pt-captions { margin-top: 14px; min-height: 88px; }
-.pt-cap-bot { margin: 0; font-size: 19px; line-height: 1.5; }
+.pt-cap-bot { margin: 0; font-size: 16px; line-height: 1.5; }
 .pt-cap-user { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
 .pt-cap-who {
   font-size: 12px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted);
@@ -233,7 +242,10 @@ img { display: block; }
 
 /* ── narrow screens ─────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  .pt-stage-grid { grid-template-columns: 1fr; gap: 20px; }
+  .pt-stage-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; justify-content: stretch; }
+  .pt-stage-main { display: grid; justify-items: center; }
+  .pt-stage-main .pt-captions { justify-self: stretch; }
+  :root { --face-w: min(320px, 72vw); }
   .pt-who h1 { font-size: 30px; }
 }
 @media (max-width: 640px) {
