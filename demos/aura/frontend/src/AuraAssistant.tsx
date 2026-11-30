@@ -306,7 +306,7 @@ function readFlags(): { avatar: boolean; chat: boolean; face: AuraFace } {
   const q = new URLSearchParams(window.location.search);
   const off = (v: string | null) => v === '0' || v === 'false';
   const on = (v: string | null) => v === '' || v === '1' || v === 'true';
-  // `?avatar=tushar` is on, and names the character (`./persona`).
+  // `?avatar=rohan` is on, and names the character (`./persona`).
   return { avatar: !off(q.get('avatar')), chat: q.has('chat') && on(q.get('chat')), face: PAGE_FACE };
 }
 

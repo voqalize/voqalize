@@ -1,17 +1,17 @@
 /**
- * Tushar's dock — the one call surface on the site, bottom right, the way a
+ * Rohan's dock — the one call surface on the site, bottom right, the way a
  * site's live assistant sits in its corner. It holds everything about the call:
  * the button that starts it, his face while it runs, what he is saying, and the
  * mute and end-call controls.
  *
  * Before a call it is a compact bar — a monogram, one line about who he is, and
  * the call button — so nothing has to squeeze into a tile. While the call runs
- * it opens into a card with the `tushar` character from `@voqalize/avatar`,
+ * it opens into a card with the `rohan` character from `@voqalize/avatar`,
  * driven entirely by the `avatar` messages Voqalize sends on the call's data
  * channel; the face downloads only then. On a tablet or phone the card is a
  * slim bar along the bottom of the screen instead.
  *
- * The brain speaks with `omnivoice/gaurav`, the first voice the runtime suggests
+ * The brain speaks with `omnivoice/rohan`, the first voice the runtime suggests
  * for him and the one that speaks all ten of his languages, so the face and the
  * voice are one person in every one.
  */
@@ -26,7 +26,7 @@ import { Languages, Loader2, Mic, MicOff, Phone, PhoneOff, RotateCcw } from 'luc
 import { NATIVE_NAME, strings } from './i18n';
 import { useSite } from './store';
 
-export const DESK_NAME = 'Tushar';
+export const DESK_NAME = 'Rohan';
 
 /** Not live: the call can be started, is starting, or failed to start. */
 export function DeskInvite({
@@ -75,7 +75,7 @@ export function DeskInvite({
   );
 }
 
-/** Live: Tushar's face, what he is saying, and the call's controls. Mounted
+/** Live: Rohan's face, what he is saying, and the call's controls. Mounted
  * inside the call's provider, which the mic control needs. */
 export function DeskLive({
   client,
@@ -100,7 +100,7 @@ export function DeskLive({
       aria-hidden={!live}
     >
       <div className="pw-dock-stage">
-        <Avatar client={client} character="tushar" aria-label={`${DESK_NAME}, Petwell front desk`} />
+        <Avatar client={client} character="rohan" aria-label={`${DESK_NAME}, Petwell front desk`} />
         <span className="pw-dock-pill">
           <i />
           {state}

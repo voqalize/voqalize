@@ -33,7 +33,7 @@ from ._harness import check_greeting, check_turn, check_voice_pair, demo
 
 discover()
 
-VOICE = "omnivoice/gauri"
+VOICE = "omnivoice/emily"
 LANGUAGE = "en"
 
 # Section order is the brain's, not the payload's: introduction first, closing

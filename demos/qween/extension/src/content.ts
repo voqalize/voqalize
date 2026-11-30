@@ -1,5 +1,5 @@
 /**
- * Trisha on Qween's site — the whole browser half of the call.
+ * Ananya on Qween's site — the whole browser half of the call.
  *
  * Qween's page is theirs and we change nothing in it. This script is injected
  * into the page's own JavaScript world (the manifest's `"world": "MAIN"`)
@@ -15,7 +15,7 @@
  *   - the call: stock pipecat on `@voqalize/client-transport`'s media, one
  *     `sessions.connect`, and the avatar.
  *
- * Nothing here decides what Trisha says or shows. The prompt, the tools and the
+ * Nothing here decides what Ananya says or shows. The prompt, the tools and the
  * catalogue live in the brain, `demos/qween/backend/`.
  *
  * One store and one agent have one call, in every tab (`tabs.ts`). The tab it
@@ -53,7 +53,7 @@ import ananyaSmiling from "./assets/ananya-smiling.webp";
 
 declare const __VOQALIZE__: { apiBase: string; agentId: string; publishableKey: string };
 
-// The face is Ananya's; the consultant is still Trisha by name (owner, 2026-11-02).
+// The face and the voice are Ananya's, and so is the name (2026-11-30).
 const CHARACTER = "ananya";
 /** The call is one per store and agent: the channel and the lock are named
  *  for the agent. */
@@ -90,6 +90,8 @@ function withRealHeaders(response: unknown) {
 
 /** Set once the widget is up, so the extension and Qween's own embed of this
  *  bundle, both on one page, put up one widget between them. */
+// The name predates the rename to Ananya and stays: Qween's own embed of an
+// older build checks this same key, and a new name would put up two widgets.
 const MOUNTED = "__voqalizeTrisha";
 
 /** The card's state through one call, kept across this tab's page loads. Per

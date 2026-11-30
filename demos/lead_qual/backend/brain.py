@@ -54,8 +54,8 @@ from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig, Voice
 
 # ─── Language tables ───────────────────────────────────────────────────────────
 
-# Auric Gold Finance is Indic-only: STT stays on vql-stt, TTS on OmniVoice
-# (omnivoice/gauri) for the whole session — switching only moves the language,
+# Auric Gold Finance is Indic-only: STT stays on vql-stt, TTS on OmniVoice for
+# the whole session — switching moves the language (and with it the voice, below),
 # never the STT model or TTS engine, and the two legs never diverge here.
 _LANG_BY_NAME: dict[str, Language] = {
     "Hindi": Language.HI,
@@ -67,6 +67,21 @@ _LANG_BY_NAME: dict[str, Language] = {
     "Gujarati": Language.GU,
     "Bengali": Language.BN,
 }
+
+# Priya's voice, per language. No one female voice speaks all eight: ananya
+# covers hi/mr/gu/bn but not the Dravidian four, meera covers kn/ml/ta/te but not
+# bn/gu. So the voice follows the language, and Priya is one character in both.
+_VOICE_BY_LANGUAGE: dict[Language, Voice] = {
+    Language.HI: Voice.OMNIVOICE_ANANYA,
+    Language.MR: Voice.OMNIVOICE_ANANYA,
+    Language.GU: Voice.OMNIVOICE_ANANYA,
+    Language.BN: Voice.OMNIVOICE_ANANYA,
+    Language.TE: Voice.OMNIVOICE_MEERA,
+    Language.TA: Voice.OMNIVOICE_MEERA,
+    Language.KN: Voice.OMNIVOICE_MEERA,
+    Language.ML: Voice.OMNIVOICE_MEERA,
+}
+assert set(_LANG_BY_NAME.values()) <= set(_VOICE_BY_LANGUAGE), "a language has no voice"
 
 LanguageName = Literal[
     "Hindi", "Telugu", "Tamil", "Kannada", "Malayalam", "Marathi", "Gujarati", "Bengali"
@@ -91,11 +106,11 @@ _DEFAULT_LANGUAGE: LanguageName = "Hindi"
 
 
 def _config(language_name: LanguageName) -> Config:
-    """Both legs, same language, same voice — one request, for the opener and
-    for ``switch_language``."""
+    """Both legs, same language, and that language's voice — one request, for
+    the opener and for ``switch_language``."""
     language = _LANG_BY_NAME[language_name]
     return Config(
-        tts=TtsConfig(language=language, voice=Voice.OMNIVOICE_GAURI),
+        tts=TtsConfig(language=language, voice=_VOICE_BY_LANGUAGE[language]),
         stt=SttConfig(language=language, patience=PATIENCE),
     )
 

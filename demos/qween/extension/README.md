@@ -1,6 +1,6 @@
-# Trisha for Qween — the extension
+# Ananya for Qween — the extension
 
-A Chrome extension that puts Trisha, a voice jewellery consultant, on
+A Chrome extension that puts Ananya, a voice jewellery consultant, on
 [www.qween.com](https://www.qween.com) and on Qween's staging shop,
 [shop.qweendom.in](https://shop.qweendom.in). She finds pieces, opens them, switches
 metals, and opens Qween's own price breakup, details and FAQs while she talks
@@ -22,7 +22,7 @@ own shop before anything goes on it; it is not how a merchant would ship it.
   with `pnpm gen`. Regenerate after changing either.
 - `src/widget.ts` — the corner widget, in a shadow root, in Qween's own
   typefaces and palette. Qween opens its drawers on the right edge, so while
-  one is open — opened by the shopper or by Trisha — the widget glides to the
+  one is open — opened by the shopper or by Ananya — the widget glides to the
   left of it, or to a free corner, or shrinks to her face alone when there is no
   room. The shopper can drag it anywhere (the spot is remembered as the new
   home) and minimise it to that face with the call still live: the audio and
@@ -61,7 +61,7 @@ bundle at build time and are never committed.
 
 ## The embed: one script on Qween's own pages
 
-`pnpm build` also writes `dist/embed/qween-trisha.js`: the same bundle as the
+`pnpm build` also writes `dist/embed/qween-ananya.js`: the same bundle as the
 extension's content script, built for every shopper's browser rather than
 desktop Chrome alone. Qween adds it to their pages just before `</body>`:
 
@@ -103,5 +103,5 @@ A call is a WebRTC session in the page, so a full page load ends it. Qween's
 navigation is client-side almost everywhere, which keeps the call, and the
 adapter reroutes the "You may also like" cards, which otherwise reload. For
 anything else, the widget remembers for the tab that a call was live and dials
-again on the next page; Trisha's opener says the page reloaded, because the new
+again on the next page; Ananya's opener says the page reloaded, because the new
 session does not have the old one's conversation.

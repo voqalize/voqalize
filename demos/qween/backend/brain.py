@@ -1,11 +1,11 @@
-"""QweenBrain — Trisha, a jewellery consultant on www.qween.com.
+"""QweenBrain — Ananya, a jewellery consultant on www.qween.com.
 
 The shop is Qween's, not ours. Their site is a React SPA we do not control, and a
 browser extension injects the widget and a small site adapter into it; the
 adapter turns each :class:`~voqalize.sdk.Action` below into a move on Qween's own
 page — a filtered grid, a product page, a swatch, a dialog — and reports every
 route change and dialog back as a typed event. Nothing is drawn but a thin ring
-around what Trisha points at: Qween is brand-first and wants no UI of ours.
+around what Ananya points at: Qween is brand-first and wants no UI of ours.
 
 Three things shape every decision here.
 
@@ -24,7 +24,7 @@ resolves them to Qween's facet codes and product slugs, so the model never sees
 a URL and cannot invent one.
 
 A shopper who wants a person gets one: :meth:`QweenBrain.connect_to_person`
-opens Qween's own concierge, video consultation or store locator. Trisha is
+opens Qween's own concierge, video consultation or store locator. Ananya is
 meant to be good enough that this is a choice, not an escape.
 """
 
@@ -103,7 +103,7 @@ from .catalog import (
     upper_snake,
 )
 
-AGENT_NAME = "Trisha"
+AGENT_NAME = "Ananya"
 
 # A quiet call is someone looking at a ring, and a consultant beside them says
 # something after a while rather than standing mute: Qween asked for exactly
@@ -125,12 +125,12 @@ class Speaking:
 
 
 SPEECH: dict[LanguageName, Speaking] = {
-    "english": Speaking(Language.EN, Language.EN, Voice.OMNIVOICE_GAYATRI),
-    "hindi": Speaking(Language.HI, Language.HI, Voice.OMNIVOICE_GAYATRI),
+    "english": Speaking(Language.EN, Language.EN, Voice.OMNIVOICE_ANANYA),
+    "hindi": Speaking(Language.HI, Language.HI, Voice.OMNIVOICE_ANANYA),
 }
 OPENING: LanguageName = "english"
 
-# Trisha's own line for a silent turn is said in the language her voice speaks.
+# Ananya's own line for a silent turn is said in the language her voice speaks.
 assert {s.spoken for s in SPEECH.values()} <= set(PHRASES), "a spoken language has no PHRASES row"
 
 #: How long after the agent moves the page a route change is taken to be hers.
@@ -218,7 +218,7 @@ def _golds() -> str:
 # ─── System prompt ─────────────────────────────────────────────────────────────
 #
 # The tools are not restated here: each carries its own description on the method
-# that takes it, and every field on its model. What is left is who Trisha is, how
+# that takes it, and every field on its model. What is left is who Ananya is, how
 # she speaks, and what she knows about Qween.
 
 _SYSTEM_INSTRUCTION = f"""You are {AGENT_NAME}, the jewellery consultant on Qween's website, www.qween.com. A shopper is browsing the site right now and has called you from the corner of the page. You can see and move their screen: you open the listings, pieces, sections and dialogs Qween's own site has, and you point at things with a thin gold ring. You are the consultant who stands beside them in the boutique — warm, unhurried, knowledgeable, never pushy.
@@ -711,7 +711,7 @@ def _three_d_line(page: PageChanged) -> str | None:
 
 
 class QweenBrain(GeminiBrain):
-    """One per session. Trisha: Qween's catalogue, Qween's pages, and a mirror of
+    """One per session. Ananya: Qween's catalogue, Qween's pages, and a mirror of
     what this shopper's screen shows.
 
     The mirror is patched from the adapter's events, which fire for the agent's
@@ -728,7 +728,7 @@ class QweenBrain(GeminiBrain):
         self.dialog: DialogOpened | None = None
         #: The store's open tabs; the page above is the one in front.
         self.tabs: TabsChanged | None = None
-        #: When Trisha last moved the page, so the route change that follows is
+        #: When Ananya last moved the page, so the route change that follows is
         #: known to be hers.
         self._moved_at = 0.0
         self.spoken: Language = SPEECH[OPENING].spoken
@@ -819,7 +819,7 @@ class QweenBrain(GeminiBrain):
         return self.respond(session)
 
     async def respond(self, session: Session) -> AsyncGenerator[Speech, None]:
-        """The model's turn, and a line of Trisha's own if it acted and said
+        """The model's turn, and a line of Ananya's own if it acted and said
         nothing. See :mod:`voqalize_demos.silent_turn`.
 
         A unit is opened only once its first words are known, so the voice
@@ -921,7 +921,7 @@ class QweenBrain(GeminiBrain):
                 return f"the page {page.path}"
 
     def _landed_note(self, page: PageChanged) -> str | None:
-        """What Trisha's own move produced, when it produced something to point at.
+        """What Ananya's own move produced, when it produced something to point at.
 
         The cards are the page's answer to her search, in the page's order, and
         nobody but the browser knows that order — so this carries them, where a
@@ -978,8 +978,8 @@ class QweenBrain(GeminiBrain):
     # in-memory state the model needs to answer. So do show_piece and
     # find_jewellery, the moves whose result she talks about: a piece opened or a
     # listing shown with only a line said is one nobody sold, so what it holds
-    # comes back this turn and Trisha talks about it. Every other move's result
-    # waits for the shopper's next turn — the prompt has Trisha speak before she
+    # comes back this turn and Ananya talks about it. Every other move's result
+    # waits for the shopper's next turn — the prompt has Ananya speak before she
     # calls, because nothing is said after.
 
     @property

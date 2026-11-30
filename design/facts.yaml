@@ -222,6 +222,7 @@ facts:
       opt-out. Breaking in the package API, not on the wire — a changed default
       takes the minor under 1.0. 0.6.0 was bumped on 2026-09-24, for the gautam and gayatri voices: Voice
       gains OMNIVOICE_GAUTAM and OMNIVOICE_GAYATRI, appended so no value moves.
+      Both voices were retired on 2026-11-30; the members stay on Voice.
       An added roster takes the minor under 1.0, as 0.4.0's did.
       0.5.0 (2026-09-21) was stt.patience: SttConfig gains the
       field and frames.proto gains `optional uint32 patience = 2`. The surface
@@ -266,13 +267,14 @@ facts:
       Published 2026-09-24 by the `python-sdk-v0.6.0` tag, and level with
       sdk.python.version.tree again. 0.6.0 puts the gautam and gayatri voices
       on the wire — OMNIVOICE_GAUTAM and OMNIVOICE_GAYATRI on Voice, appended,
-      so a brain on 0.5.0 is understood unchanged. 0.5.0 put stt.patience on the wire — a
+      so a brain on 0.5.0 is understood unchanged (both voices retired on
+      2026-11-30; the members stay). 0.5.0 put stt.patience on the wire — a
       bounded 0..10 scale on SttConfig, additive on both halves, so a brain on
       0.4.0 sends none and is served the calibration its deployment already
       runs. 0.4.0 put the kokoro voices on the wire — the KOKORO_* members of
       Voice and the voice_id enum-value option the serializer builds its tables
       from — additively, so a brain on 0.3.0 keeps sending
-      VOICE_OMNIVOICE_GAURAV and is understood unchanged. 0.3.0 added
+      its OMNIVOICE_* member and is understood unchanged. 0.3.0 added
       AppEvent, AppEvents and SpeechChunk and started warning on an app event
       carried by client-message; 0.2.0 retired FinalizeReason and gave Finalize
       its third field; 0.1.0 was the first published version of the Brain,
@@ -579,7 +581,7 @@ facts:
       The latest release on npm. The owner's rule (2026-11-24) is that a demo
       uses the latest avatar runtime: the demos from fernhollow on (fernhollow,
       payroll_site, payroll_app, bank, insurance, dental, university, holidays,
-      property, belmonte) depend on ^0.7.5, which loads from cdn.voqalize.com. The older
+      property, belmonte) and the avatar demo depend on ^0.7.5, which loads from cdn.voqalize.com. The older
       demos, on hold by the owner's decision, still depend on ^0.6.3, which
       stays below 0.7 and loads from avatar.voqalize.com; the docs site pins
       0.7.0. A different repo, so no derive rule reaches it; the package README

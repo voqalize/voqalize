@@ -25,7 +25,7 @@ Content-Type: application/json
 {
   "agent_id": "06a2…",
   "config": {
-    "tts": { "voice": "omnivoice/gauri", "language": "ta" },
+    "tts": { "voice": "omnivoice/aditya", "language": "ta" },
     "stt": { "language": "ta" },
     "record": false
   },

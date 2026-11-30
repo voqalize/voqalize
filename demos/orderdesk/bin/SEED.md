@@ -62,18 +62,19 @@ prod `06a71907-1d6a-7bab-8000-9812748d2673`. They differ, as they must: the
 
 `create_agent`/`update_agent` expose no STT/TTS fields, so an agent seeded over
 MCP is created with platform defaults — **English** STT (`stt.language_hint`
-unset ⇒ Parakeet) and the English `omnivoice/gaurav` voice. That is survivable:
-this demo sets its pipeline **per session** from the browser
-(`frontend/src/config.ts` → `pipeline`), which the voice runtime layers over the record
-field by field.
+unset ⇒ Parakeet) and the platform's default English voice. That is survivable:
+this demo's brain sets both legs **per session** with `session.configure`
+(`backend/brain.py`), which the voice runtime layers over the record field by
+field.
 
 The **console UI does expose them**, though — an agent's Configuration panel has
 Brain URL, STT model/language/language hint, and TTS model/voice/language. Both
-the dev and prod OrderDesk records were seeded through it, so both carry
-`stt.language = hi`, `stt.language_hint = hi`, `tts.voice = omnivoice/gauri`,
-`tts.language = hi` on the record as well as in the per-session override. Prefer
-that: agreeing config is harmless (the override is field-level) and it means a
-session that forgets to send a pipeline still opens in Hindi.
+the dev and prod OrderDesk records were seeded through it with Hindi on both legs;
+set them to `stt.language = hi`, `stt.language_hint = hi`,
+`tts.voice = omnivoice/ananya`, `tts.language = hi`, the same pair the brain
+configures per session. Prefer that: agreeing config is harmless (the override
+is field-level) and it means a session that never configures still opens in
+Hindi.
 
 A freshly created agent shows `draft` until a brain first connects; the demo
 works from `draft`, so don't chase it.
@@ -84,7 +85,7 @@ bad recognition rather than bad config:
 - `stt.language_hint: "hi"` — the voice runtime reads `language_hint`, **not** `language`,
   when choosing the recognition engine. Sending only `language: "hi"` silently
   transcribes Hindi with an English model.
-- `tts.voice: "omnivoice/gauri"` + `tts.language: "hi"` — both read from the
+- `tts.voice: "omnivoice/ananya"` + `tts.language: "hi"` — both read from the
   override, so the record's English defaults never surface.
 
 ## 3. Mint the browser key

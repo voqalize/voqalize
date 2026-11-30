@@ -508,7 +508,7 @@ message Config {
 message TtsConfig {
   optional Voice    voice        = 1 [deprecated = true];
   optional Language language     = 2 [deprecated = true];
-  optional string   voice_id     = 3;  // "omnivoice/gauri"
+  optional string   voice_id     = 3;  // "omnivoice/aditya"
   optional string   language_tag = 4;  // BCP-47, "ta"
 }
 message SttConfig {

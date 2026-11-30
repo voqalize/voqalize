@@ -159,8 +159,11 @@ documentation page, `/build/avatar/` on the docs site. The docs page's live sess
 `docs/src/components/Head.astro` on that page only, with the agent's wiring passed to the
 docs step of `cloudbuild.web.yaml` (`_AVATAR_AGENT` and `_AVATAR_PK`, read as
 `PUBLIC_AVATAR_AGENT_ID` and `PUBLIC_AVATAR_PK`); the demo reads the same pair as
-`VITE_AVATAR_*`. Both pages use the same section ids, so the brain need not know which
-one it is on. `bin/regen-actions.sh` regenerates both pages' `actions.gen.ts` from it.
+`VITE_AVATAR_*`. The connect request's `init.surface` tells the brain which page it is
+on: the docs page sends `avatar-docs` and gets the avatar explaining itself; anything
+else is the demo, a Harry Potter chat with any of thirty characters in any locale its
+voice speaks (`avatar/backend/potter.py`). `bin/regen-actions.sh` regenerates both
+pages' `actions.gen.ts` from it.
 
 ## Running it
 

@@ -75,7 +75,7 @@ mid-session. See [Voice and language](/build/voice-and-language/).
 
 | Demo | What it shows | Links |
 |---|---|---|
-| **The Avatar** | An animated character that explains itself, scrolling the page to the answer and gesturing from the brain. Face and voice are chosen before the session. The same brain also runs the live session on the [avatar page](/build/avatar/). | [Live](https://voqalize.com/demos/avatar/) · [Source](https://github.com/voqalize/voqalize/tree/main/demos/avatar) |
+| **The Avatar** | Pick any of thirty animated characters and any language or accent its voice speaks, then chat about Harry Potter: trivia, fan theories and riddles. Face, voice and language are chosen before the session. The same brain runs the live session on the [avatar page](/build/avatar/), where the character explains itself. | [Live](https://voqalize.com/demos/avatar/) · [Source](https://github.com/voqalize/voqalize/tree/main/demos/avatar) |
 
 ## Read next
 
