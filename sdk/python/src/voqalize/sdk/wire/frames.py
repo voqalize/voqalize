@@ -276,13 +276,19 @@ class Voice(StrEnum):
     :class:`ResponseFrame` — never from a stale copy of the roster kept here.
     """
 
-    #: Female, Indian English and the Indic languages.
+    #: Retired 2026-11-30, kept for old brains: the speech tier serves it as
+    #: emily in English, ananya in hi, bn, gu, mr, or and pa, meera in ta, te,
+    #: kn and ml. Name one of those instead.
     OMNIVOICE_GAURI = "omnivoice/gauri"
-    #: Male, Indian English and the Indic languages.
+    #: Retired 2026-11-30, kept for old brains: the speech tier serves it as
+    #: aditya, and rohan in ml and or. Name one of those instead.
     OMNIVOICE_GAURAV = "omnivoice/gaurav"
-    #: Male, Indian English and the Indic languages.
+    #: Retired 2026-11-30, kept for old brains: the speech tier serves it as
+    #: aditya, and rohan in ml and or. Name one of those instead.
     OMNIVOICE_GAUTAM = "omnivoice/gautam"
-    #: Female, Indian English and the Indic languages.
+    #: Retired 2026-11-30, kept for old brains: the speech tier serves it as
+    #: emily in English, ananya in hi, bn, gu, mr, or and pa, meera in ta, te,
+    #: kn and ml. Name one of those instead.
     OMNIVOICE_GAYATRI = "omnivoice/gayatri"
     #: Female, American English. The voice of the character Emily Carter.
     OMNIVOICE_EMILY = "omnivoice/emily"
