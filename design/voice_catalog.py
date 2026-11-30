@@ -183,7 +183,10 @@ def cmd_check(args: argparse.Namespace) -> int:
         if alias is None:
             problems.append(f"`Voice` claims {voice_id} and {args.host} does not serve it")
             continue
-        targets = {str(alias["voice"]), *(str(v) for v in dict(alias.get("languages") or {}).values())}  # type: ignore[arg-type]
+        targets = {
+            str(alias["voice"]),
+            *(str(v) for v in dict(alias.get("languages") or {}).values()),
+        }  # type: ignore[arg-type]
         print(f"  · {voice_id} is retired; {args.host} serves it as {', '.join(sorted(targets))}")
         for target in sorted(targets - served):
             problems.append(f"{voice_id} is an alias of {target}, which {args.host} does not serve")
