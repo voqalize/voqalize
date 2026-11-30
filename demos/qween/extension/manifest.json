@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Trisha for Qween — Voqalize preview",
+  "name": "Ananya for Qween — Voqalize preview",
   "version": "0.0.0",
   "description": "A voice jewellery consultant on www.qween.com and Qween's staging shop, who finds, shows and explains pieces on Qween's own pages. A Voqalize design-partner preview.",
   "content_scripts": [

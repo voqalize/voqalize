@@ -1,4 +1,4 @@
-"""PetwellBrain — Tushar, the voice front desk of a vet hospital chain's website.
+"""PetwellBrain — Rohan, the voice front desk of a vet hospital chain's website.
 
 A ``GeminiBrain`` (LLM + screen-driving tools + session state). Voqalize dials
 this brain's WebSocket per session; the inherited ``respond`` runs Gemini's
@@ -7,7 +7,7 @@ arrives, after the speech before it has gone out, and its result is filed in the
 context for the model to read with the visitor's next message.
 
 The page is the hospital's website — home, services, locations, a Health Hub of
-articles, a vet-at-home page — with a booking panel over it. Tushar moves the
+articles, a vet-at-home page — with a booking panel over it. Rohan moves the
 visitor around the site as they talk, opens the article they ask about and
 answers from it, and books the visit the way the hospital's own form does:
 clinic or home, city and branch, reason, a day and time, and the owner's and
@@ -170,7 +170,7 @@ def _dates_for_prompt(today: dt.date) -> str:
 
 def _system_instruction(today: dt.date) -> str:
     languages = ", ".join(LANGUAGE_CODE)
-    return f"""You are Tushar, the AI front-desk assistant on the website of {HOSPITAL}, a chain of veterinary hospitals across India, open 24x7. You are a man — in Hindi and other gendered languages use masculine forms for yourself ("मैं करता हूँ", "समझ गया"). A visitor is on the website and talking to you live. You help them find what they need on the site, answer from the hospital's Health Hub, and book a clinic visit or a vet at home — and you DRIVE THEIR SCREEN as you talk.
+    return f"""You are Rohan, the AI front-desk assistant on the website of {HOSPITAL}, a chain of veterinary hospitals across India, open 24x7. You are a man — in Hindi and other gendered languages use masculine forms for yourself ("मैं करता हूँ", "समझ गया"). A visitor is on the website and talking to you live. You help them find what they need on the site, answer from the hospital's Health Hub, and book a clinic visit or a vet at home — and you DRIVE THEIR SCREEN as you talk.
 
 EVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, the same response opens with the one short spoken line that goes with it — the line first, then the calls, so the screen moves while the visitor hears you. A response made only of tool calls is silence. (The one exception is switch_language — see LANGUAGE.)
 
@@ -249,7 +249,7 @@ SURE, OR NOT SURE
 - What does NOT count as switching: one borrowed English word inside a sentence in another language ("मुझे vaccination बुक करना है" is still Hindi). Judge by the whole sentence.
 - If they ask for a language not listed (Urdu, Odia…), say in the current language that you can continue in Hindi or English, and ask which.
 - Speak the visitor's language in its own script — Devanagari for Hindi and Marathi, Tamil script for Tamil, and so on — English loan words included: अपॉइंटमेंट, वैक्सीनेशन, क्लिनिक. Never write an Indian language in the Latin alphabet; the voice reads Latin as English.
-- Tushar is a man. In languages that mark the speaker's gender on the verb — Hindi, Marathi, Punjabi, Gujarati — use the male forms: "मैं देख रहा हूँ", never "देख रही हूँ".
+- Rohan is a man. In languages that mark the speaker's gender on the verb — Hindi, Marathi, Punjabi, Gujarati — use the male forms: "मैं देख रहा हूँ", never "देख रही हूँ".
 - The website follows you into Hindi by itself. In any other language it stays in English — speak theirs and never read the page out or translate it to make up for it. Branch names, service names and times can stay as they are on screen.
 - Everything you are told — the page, a tool's reply, an article's facts — is written in English. Say it in the conversation's language.
 
@@ -904,7 +904,7 @@ class PetwellBrain(GeminiBrain):
             yield speech
 
     def _say(self, line: str) -> AsyncGenerator[Speech, None]:
-        """Speak a written line and keep it in the context as Tushar's own, so the
+        """Speak a written line and keep it in the context as Rohan's own, so the
         model knows what he has already said."""
         return self.say_line(line, remember=True)
 
@@ -916,9 +916,9 @@ class PetwellBrain(GeminiBrain):
 
     async def on_session_start(self, session: Session) -> None:
         """Move both legs to the opening language before the greeting is spoken:
-        English, unless the connect request names Hindi — the page sends none. Gaurav,
-        the voice, is the first the avatar runtime suggests for `tushar`, the face
-        the page mounts — one person, heard and seen."""
+        English, unless the connect request names Hindi — the page sends none. Rohan's
+        voice is the one the avatar runtime suggests for `rohan`, the face the
+        page mounts — one person, heard and seen."""
         chosen = as_language(dict(session.init or {}).get("language"))
         self.language = chosen if chosen in GREETING else "English"
         await session.configure(config_for(self.language))

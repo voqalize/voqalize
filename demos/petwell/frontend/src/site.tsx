@@ -1,5 +1,5 @@
 /**
- * The Petwell website — a vet hospital chain's site, with Tushar at its front
+ * The Petwell website — a vet hospital chain's site, with Rohan at its front
  * desk.
  *
  * Pages: home, treatments & services, locations, the Health Hub (and its
@@ -7,7 +7,7 @@
  * is open (`booking.tsx`), and the emergency sheet over that. Navigation is
  * plain state (see store.tsx), so the live call is never interrupted.
  *
- * Copy is English or Hindi (`i18n.ts`), following the language Tushar is
+ * Copy is English or Hindi (`i18n.ts`), following the language Rohan is
  * speaking; the Health Hub articles are in English in both.
  */
 
@@ -160,7 +160,7 @@ function Header() {
   );
 }
 
-/** Which language Tushar is speaking. Read-only: nobody picks one — he hears it
+/** Which language Rohan is speaking. Read-only: nobody picks one — he hears it
  * and switches, and this changes with him. */
 function LanguageBadge() {
   const s = useSite();
@@ -898,7 +898,7 @@ const SITE_CSS = `
 .pw-drawer-body { flex: 1; overflow-y: auto; padding: 20px 22px 28px; }
 .pw-icon-btn { background: none; border: 0; cursor: pointer; color: var(--muted) !important; padding: 4px; }
 
-/* Tushar's dock — the call's only surface, bottom right. Beside the booking
+/* Rohan's dock — the call's only surface, bottom right. Beside the booking
    drawer when it is open, never over its Send Request button. */
 .pw-dock { position: fixed; right: 20px; bottom: 20px; z-index: 40; max-width: calc(100vw - 40px);
   transition: right .25s ease; }

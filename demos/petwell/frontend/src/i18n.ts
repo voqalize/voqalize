@@ -1,7 +1,7 @@
 /**
  * The website's two languages — English and Hindi.
  *
- * Nobody picks a language: Tushar hears which one the visitor speaks, switches
+ * Nobody picks a language: Rohan hears which one the visitor speaks, switches
  * to it, and the page follows him into Hindi; in any other language it stays English (the brain's `language_changed` says which
  * with `screen_language`). Branch names and addresses stay as written, and the
  * Health Hub articles are in English in both.
@@ -11,7 +11,7 @@ import type { Service } from './catalog';
 
 export type Lang = 'en' | 'hi';
 
-/** Each language Tushar speaks, in its own script — for the header's badge. */
+/** Each language Rohan speaks, in its own script — for the header's badge. */
 export const NATIVE_NAME: Record<string, string> = {
   English: 'English',
   Hindi: 'हिन्दी',
@@ -40,14 +40,14 @@ const EN = {
   navAtHome: 'Petwell@Home',
   emergency: '24x7 Emergency',
   book: 'Book an Appointment',
-  talk: 'Talk to Tushar',
+  talk: 'Talk to Rohan',
   hospitals: 'Veterinary Hospitals',
   // home
   heroKicker: 'Primary care · Specialty care · 24x7 emergency',
   heroTitle: 'Expert vets, modern hospitals — and care that never closes',
   heroLead:
     'From vaccinations to advanced surgery, Petwell looks after dogs, cats and exotic pets in 15 hospitals across India.',
-  heroVoice: 'Prefer to talk? Tap Talk at the bottom right and just speak — Tushar switches to your language by himself.',
+  heroVoice: 'Prefer to talk? Tap Talk at the bottom right and just speak — Rohan switches to your language by himself.',
   speaking: 'Speaking',
   statVets: 'Qualified vets',
   statBranches: 'Branches',
@@ -180,13 +180,13 @@ const HI: Strings = {
   navAtHome: 'पेटवेल@होम',
   emergency: '24x7 इमरजेंसी',
   book: 'अपॉइंटमेंट बुक करें',
-  talk: 'तुषार से बात करें',
+  talk: 'रोहन से बात करें',
   hospitals: 'वेटरनरी हॉस्पिटल्स',
   heroKicker: 'प्राइमरी केयर · स्पेशलिटी केयर · 24x7 इमरजेंसी',
   heroTitle: 'अनुभवी डॉक्टर, आधुनिक हॉस्पिटल — और देखभाल जो कभी बंद नहीं होती',
   heroLead:
     'टीकाकरण से लेकर एडवांस सर्जरी तक, पेटवेल पूरे भारत में 15 हॉस्पिटलों में कुत्तों, बिल्लियों और एक्ज़ॉटिक पेट्स की देखभाल करता है।',
-  heroVoice: 'बोलकर बुक करना है? नीचे दाईं ओर ‘बात करें’ दबाइए और बोलिए — तुषार अपने आप आपकी भाषा में बात करेंगे।',
+  heroVoice: 'बोलकर बुक करना है? नीचे दाईं ओर ‘बात करें’ दबाइए और बोलिए — रोहन अपने आप आपकी भाषा में बात करेंगे।',
   speaking: 'भाषा',
   statVets: 'योग्य डॉक्टर',
   statBranches: 'ब्रांच',

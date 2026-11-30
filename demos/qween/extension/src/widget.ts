@@ -1,6 +1,6 @@
 /**
  * The corner of Qween's page that is ours: the button that starts a call and
- * the card that holds Trisha's face while it runs.
+ * the card that holds Ananya's face while it runs.
  *
  * It lives in a shadow root so that neither side's styles reach the other, and
  * it is set in Qween's own typefaces, which their page has already loaded: the
@@ -229,10 +229,10 @@ export function mountWidget(): Widget {
   shadow.innerHTML = `
     <style>${STYLES}</style>
     <div class="root" data-status="idle">
-      <button class="invite" type="button" aria-label="Talk to Trisha, Qween's jewellery consultant">
+      <button class="invite" type="button" aria-label="Talk to Ananya, Qween's jewellery consultant">
         <span class="still"></span>
         <span class="invite-text">
-          <span class="invite-name">Talk to Trisha</span>
+          <span class="invite-name">Talk to Ananya</span>
           <span class="invite-role caps">Jewellery consultant · voice</span>
         </span>
       </button>
@@ -246,7 +246,7 @@ export function mountWidget(): Widget {
         </div>
         <div class="body">
           <div class="head">
-            <span class="name">Trisha</span>
+            <span class="name">Ananya</span>
             <span class="status caps"><span class="dot"></span><span class="status-text"></span></span>
           </div>
           <div class="buttons">

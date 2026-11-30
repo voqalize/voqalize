@@ -1,6 +1,6 @@
 """The languages the Petwell desk speaks, and the one way to move between them.
 
-Tushar's voice, ``omnivoice/gaurav``, speaks English and nine Indic languages
+Rohan's voice, ``omnivoice/rohan``, speaks English and nine Indic languages
 natively — the languages of the cities Petwell is in — so every language here is
 heard and spoken in its own right. The voice never changes; only the language
 does, and both legs always move in one request (:func:`config_for`), which is
@@ -43,9 +43,9 @@ LanguageName = Literal[
     "Telugu",
 ]
 
-#: The voice the page's avatar (``tushar``) is matched to. It speaks every
+#: The voice the page's avatar (``rohan``) is matched to. It speaks every
 #: language below, so a switch never changes who the caller hears.
-VOICE = Voice.OMNIVOICE_GAURAV
+VOICE = Voice.OMNIVOICE_ROHAN
 
 LANGUAGE_CODE: dict[LanguageName, Language] = {
     "English": Language.EN,
@@ -94,12 +94,12 @@ _HOSPITAL = "Petwell Veterinary Hospitals"
 #: spoken the instant the session connects, with no model call.
 GREETING: dict[LanguageName, str] = {
     "English": (
-        f"{hello_for('english')} I'm Tushar, the AI assistant at {_HOSPITAL}. I can book "
+        f"{hello_for('english')} I'm Rohan, the AI assistant at {_HOSPITAL}. I can book "
         "a clinic visit or a vet at home, find a branch, or walk you through our health "
         "hub — how can I help your pet today?"
     ),
     "Hindi": (
-        f"{hello_for('hindi')} मैं तुषार हूँ, पेटवेल वेटरनरी हॉस्पिटल्स का ए आई असिस्टेंट। "
+        f"{hello_for('hindi')} मैं रोहन हूँ, पेटवेल वेटरनरी हॉस्पिटल्स का ए आई असिस्टेंट। "
         "मैं क्लिनिक विज़िट या घर पर डॉक्टर की बुकिंग कर सकता हूँ, नज़दीकी ब्रांच बता सकता "
         "हूँ — बताइए, आपके पेट के लिए क्या करूँ?"
     ),
