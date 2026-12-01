@@ -271,6 +271,11 @@ DEMOS: dict[str, Expected] = {
     # belmonte/persona.json): English only, Kasia's voice, whatever the page
     # asks. Asserted in test_belmonte_e2e.py.
     "belmonte": Expected(voice="omnivoice/kasia", language="en", provider="openai"),
+    # Sutrava's Speak-Up helpline agent (character, name and voices in
+    # demos/ethics/persona.json): opens in English unless `init.lang` says Hindi,
+    # and moves both legs for the toggle, set_language or Hindi heard — the same
+    # voice in both. Asserted in test_ethics_e2e.py.
+    "ethics": Expected(voice="omnivoice/priya", language="en", provider="openai"),
 }
 
 

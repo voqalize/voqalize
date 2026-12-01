@@ -1,0 +1,516 @@
+/* The agent widget (Paynora's, X6): idle dock, call tile and its room (stage) mode, debug console, on Sutrava's tokens. */
+/* Idle: a pill at the bottom right with the still face, name, the job on this
+   page, EN / हिंदी and Talk. In a call the pill fades out and the face (one
+   fixed `.call-tile` for the page's life) becomes a floating call card. No
+   transcript anywhere. */
+.dock {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px;
+  background: var(--room-deep);
+  color: #fff;
+  border-radius: 999px;
+  box-shadow: 0 18px 40px -16px rgba(20, 28, 40, 0.6);
+  max-width: calc(100vw - 32px);
+  transition: opacity 0.25s ease, translate 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* A primary action (Add to bag, Checkout, Place order) under the pill's place: bottom left. */
+.dock.is-left {
+  right: auto;
+  left: 20px;
+}
+.dock.is-hidden,
+.dock.is-calling {
+  opacity: 0;
+  translate: 0 24px;
+  pointer-events: none;
+}
+/* A sheet or dialog is open: the pill moves to a top corner, above it. */
+.dock.is-raised {
+  top: 14px;
+  bottom: auto;
+  z-index: 82;
+}
+.dock.is-raised-tl {
+  left: 16px;
+  right: auto;
+}
+.dock.is-raised-tr {
+  right: 16px;
+  left: auto;
+}
+.dock-face {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: none;
+}
+.dock-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 200px;
+  line-height: 1.25;
+}
+.dock-name {
+  font-weight: 700;
+  font-size: 13.5px;
+}
+.dock-status {
+  font-size: 12px;
+  color: var(--room-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dock.is-error .dock-status {
+  color: #f3b7b3;
+  white-space: normal;
+}
+.lang {
+  display: flex;
+  flex: none;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.lang-btn {
+  border: 0;
+  background: none;
+  color: var(--room-ink-2);
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lang-btn.is-on {
+  background: #fff;
+  color: var(--ink);
+}
+.dock-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--calm);
+  color: #fff;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+}
+.dock-cta:hover {
+  background: var(--calm-deep);
+}
+.dock-cta:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* The face: one element, docked on the pill's slot, a tile in a call, or a bubble. */
+.call-tile {
+  position: fixed;
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--room-deep);
+  transition:
+    left 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    top 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.25s ease;
+  touch-action: none;
+  outline: none;
+}
+.call-tile.is-docked {
+  pointer-events: none;
+}
+.call-tile.is-parked {
+  opacity: 0;
+}
+.call-tile.is-snap {
+  transition: none;
+}
+/* Raised above an open sheet (the phone's filter sheet is z-index 80); the
+   still face rides on the raised pill. */
+.call-tile.is-raised,
+body:has(.dock.is-raised) .call-tile.is-docked {
+  z-index: 83;
+}
+.call-tile.is-tile {
+  border-radius: 14px;
+  background: var(--room-deep);
+  color: #fff;
+  box-shadow:
+    0 0 0 4px var(--room-deep),
+    0 0 0 5px rgba(255, 255, 255, 0.16),
+    0 26px 50px -18px rgba(20, 28, 40, 0.65);
+  cursor: grab;
+}
+.call-tile.is-speaking.is-tile {
+  box-shadow:
+    0 0 0 4px var(--room-deep),
+    0 0 0 6px var(--calm),
+    0 26px 50px -18px rgba(20, 28, 40, 0.65);
+}
+.call-tile.is-mini {
+  border-radius: 50%;
+  cursor: grab;
+  box-shadow: 0 16px 34px -12px rgba(20, 28, 40, 0.5), 0 0 0 2px #fff, 0 0 0 4px var(--calm);
+}
+.call-tile.is-dragging {
+  cursor: grabbing;
+  transition: width 0.45s, height 0.45s, border-radius 0.45s;
+}
+.call-tile:focus-visible {
+  outline: 2px solid var(--calm);
+  outline-offset: 3px;
+}
+.call-face {
+  position: relative;
+  flex: none;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #2c3a4c 0%, #1b2531 100%);
+  transition: height 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.call-tile.is-tile .call-face {
+  border-radius: 10px;
+}
+.call-tile.is-docked .call-face,
+.call-tile.is-mini .call-face {
+  height: 100% !important;
+}
+.call-face > .dock-avatar,
+.call-face > .face-placeholder,
+.call-face > .face-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dock-avatar {
+  display: block;
+}
+/* The idle face: the character's still photo; the live avatar replaces it only when a call is up. */
+.call-face > .face-still {
+  display: block;
+  object-fit: cover;
+  object-position: 50% 30%;
+  user-select: none;
+}
+.face-placeholder {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 36%, #3b4a5e 0%, #263243 60%, #18202b 100%);
+}
+.face-placeholder span {
+  font-family: var(--serif);
+  color: var(--calm-soft);
+  line-height: 1;
+  font-size: 20px;
+}
+.call-tile.is-tile .face-placeholder span {
+  font-size: 64px;
+}
+.call-tile.is-mini .face-placeholder span {
+  font-size: 26px;
+}
+.call-tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(20, 28, 40, 0.72);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.call-state {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.call-state::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.call-state.is-listening::before {
+  background: #3fa37a;
+  animation: dock-blink 1.4s ease-in-out infinite;
+}
+.call-state.is-speaking::before {
+  background: var(--calm);
+  animation: dock-blink 0.7s ease-in-out infinite;
+}
+.call-state.is-muted::before {
+  background: var(--critical);
+}
+@keyframes dock-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+.call-bar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 4px 4px;
+  min-height: 0;
+}
+.call-controls {
+  display: flex;
+  gap: 8px;
+}
+.call-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  cursor: pointer;
+}
+.call-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+.call-btn[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+}
+.call-end,
+.call-end:hover {
+  background: var(--critical);
+}
+.call-expand {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 6px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  opacity: 0;
+  cursor: pointer;
+}
+.call-tile.is-mini:hover .call-expand,
+.call-expand:focus-visible {
+  opacity: 1;
+}
+
+/* debug console */
+.debug-fake {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.debug {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 70;
+  width: 340px;
+  background: #18202b;
+  color: #e3e7ee;
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.debug-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.debug-head button,
+.debug-fab {
+  background: none;
+  border: 1px solid #384353;
+  color: inherit;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 8px;
+}
+.debug-fab {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 70;
+  background: #18202b;
+  color: #fff;
+  padding: 6px 10px;
+}
+.debug select,
+.debug textarea {
+  background: #212a36;
+  color: #eef1f5;
+  border-color: #384353;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.debug-run {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px;
+  background: var(--calm);
+  color: #fff;
+  font-weight: 600;
+}
+.debug-err {
+  color: #ff9b8a;
+}
+.debug-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 160px;
+  overflow: auto;
+  display: grid;
+  gap: 4px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+.debug-log li {
+  border-left: 2px solid #384353;
+  padding-left: 6px;
+  word-break: break-word;
+}
+.debug-log li.is-result {
+  border-color: var(--calm-soft);
+}
+
+@media (max-width: 899px) {
+  .debug {
+    width: auto;
+    right: 12px;
+    bottom: 92px;
+  }
+}
+
+/* phone: the pill is the bar's full width; the tile is smaller */
+@media (max-width: 640px) {
+  .dock {
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    gap: 8px;
+    padding: 5px;
+    max-width: none;
+  }
+  .dock.is-left {
+    left: 12px;
+  }
+  .dock-text {
+    flex: 1;
+    max-width: none;
+  }
+  .dock-face {
+    width: 40px;
+    height: 40px;
+  }
+  .dock-cta {
+    height: 40px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .lang-btn {
+    padding: 4px 7px;
+  }
+  .call-controls {
+    gap: 6px;
+  }
+  .call-btn {
+    width: 28px;
+    height: 28px;
+  }
+  .call-tile.is-tile .face-placeholder span {
+    font-size: 48px;
+  }
+}
+
+/* The room (stage mode): the face follows `.room-face-slot` exactly, every
+   frame (CallTile.tsx); its size, place and radius come from the slot, so no
+   transition here except when it arrives from the dock. */
+.call-tile.is-stage {
+  z-index: 25;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  background: #263243;
+}
+.call-tile.is-stage.is-arriving {
+  transition:
+    left var(--room-shift) var(--ease-out),
+    top var(--room-shift) var(--ease-out),
+    width var(--room-shift) var(--ease-out),
+    height var(--room-shift) var(--ease-out),
+    border-radius var(--room-shift) var(--ease-out);
+}
+.call-tile.is-stage .call-face {
+  height: 100%;
+  border-radius: inherit;
+}
+.call-tile.is-stage .face-still {
+  object-position: 50% 28%;
+}
+.call-tile.is-stage .face-placeholder span {
+  font-size: 72px;
+}
+.call-tile.is-off {
+  opacity: 0;
+  pointer-events: none;
+}
+.lang.is-light {
+  background: var(--paper-2);
+}
+.lang.is-light .lang-btn {
+  color: var(--ink-2);
+}
+.lang.is-light .lang-btn.is-on {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+.lang-btn[lang="hi"] {
+  font-family: var(--deva);
+  font-weight: 600;
+}

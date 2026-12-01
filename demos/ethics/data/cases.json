@@ -1,0 +1,3498 @@
+{
+ "_about": "40 seeded past contacts (CONTRACT.md, 'Dates in seeds'): fictional people only. received is {days_ago, time}; {{d-N}} and {{m-N}} render against today in IST (frontend/src/data/cases.ts). priority, priority_reasons, routing, routing_note and allegations follow the Rules in CONTRACT.md.",
+ "cases": [
+  {
+   "ref": "CC-61315",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 1,
+    "time": "21:45"
+   },
+   "status": "new",
+   "assigned_team": "customer_care",
+   "title": "Order not delivered, courier unreachable",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer's order shows out for delivery for two days and the courier's number does not answer. Wants it delivered.",
+   "answers": {
+    "service_kind": "not_delivered",
+    "order_ref": "SUT-4457760"
+   },
+   "service": {
+    "need": "The order delivered",
+    "order_ref": "SUT-4457760"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 98,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "not-delivered"
+   ],
+   "activity": [
+    {
+     "when": "{{d-1}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    }
+   ]
+  },
+  {
+   "ref": "SPK-24113",
+   "kind": "ethics",
+   "track": "ethics",
+   "received": {
+    "days_ago": 2,
+    "time": "19:36"
+   },
+   "status": "new",
+   "assigned_team": "ethics_committee",
+   "title": "Transfer and stopped incentive after an earlier report about stock write-offs",
+   "category": "retaliation",
+   "issue_types": [
+    "retaliation"
+   ],
+   "priority": "high",
+   "priority_reasons": [
+    "Retaliation concerns are high by default"
+   ],
+   "unit_code": "ST-CHE-05",
+   "location": {
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "pin": "600017"
+   },
+   "reporter": {
+    "relationship": "employee_store",
+    "anonymity": "named",
+    "name": "Lakshmi Narayanan",
+    "email": "lakshmi.n.tnagar@gmail.com",
+    "phone": "+91 94440 81926"
+   },
+   "summary": "A senior sales associate at the T. Nagar store in Chennai reports that after she raised a concern about fake damage write-offs at the store through this helpline about five months ago, she was transferred to the Anna Nagar store at short notice, her monthly sales incentive has not been paid for two months, and the area manager has called her 'the complainant' in front of colleagues. She has the transfer letter, which gives no reason, and payslips. She says the earlier case was acknowledged but she does not know its outcome.",
+   "allegations": [
+    {
+     "text": "Retaliation — actions taken against a store employee after an earlier Speak-Up report",
+     "category": "retaliation",
+     "policy": "Whistleblower Policy (Vigil Mechanism), protection against victimisation"
+    }
+   ],
+   "timeline": [
+    {
+     "when": "{{m-5}}",
+     "what": "She reports fake damage write-offs at the T. Nagar store to the Speak-Up line (earlier reference SPK-23964)."
+    },
+    {
+     "when": "{{m-3}}",
+     "what": "The area manager refers to her as 'the complainant' in a store meeting, she says."
+    },
+    {
+     "when": "{{m-2}}",
+     "what": "Transfer letter to the Anna Nagar store, effective in four days, with no reason given."
+    },
+    {
+     "when": "{{m-1}}",
+     "what": "Monthly sales incentive not paid for the second month running."
+    },
+    {
+     "when": "{{d-2}}",
+     "what": "Report made to the Speak-Up line."
+    }
+   ],
+   "people": [
+    {
+     "kind": "subject",
+     "role": "Area Manager, Chennai",
+     "name": "Prakash Rajan"
+    },
+    {
+     "kind": "affected",
+     "role": "Senior sales associate (the reporter)",
+     "unit_code": "ST-CHE-05"
+    },
+    {
+     "kind": "witness",
+     "role": "Sales associates at the store meeting",
+     "unit_code": "ST-CHE-05",
+     "note": "Heard the 'complainant' remark."
+    }
+   ],
+   "evidence": [
+    {
+     "name": "Transfer_letter.pdf",
+     "size": 158220,
+     "type": "application/pdf",
+     "note": "Transfer at four days' notice, no reason given."
+    },
+    {
+     "name": "Payslip_1.pdf",
+     "size": 97412,
+     "type": "application/pdf",
+     "note": "Incentive line blank."
+    },
+    {
+     "name": "Payslip_2.pdf",
+     "size": 98105,
+     "type": "application/pdf",
+     "note": "Incentive line blank."
+    }
+   ],
+   "triage": [
+    "The earlier report is on record, so the protected disclosure can be confirmed.",
+    "The transfer letter and payslips are documents that show the actions and their timing after the report.",
+    "The remark about 'the complainant' suggests her identity became known to the area manager, which is itself a confidentiality question."
+   ],
+   "routing": [
+    "ethics_committee",
+    "audit_committee"
+   ],
+   "next_steps": [
+    "Ethics Committee to link this case to SPK-23964 and review how the reporter's identity may have become known.",
+    "Hold any further transfer or adverse action affecting the reporter pending review.",
+    "HR to check the incentive calculation for the two months and the reason recorded for the transfer.",
+    "Report the case to the Audit Committee Chair, as retaliation under the vigil mechanism.",
+    "Tell the reporter the outcome of the earlier case as far as policy allows."
+   ],
+   "questions": [
+    "Who decided the transfer, and what reason was recorded?",
+    "Why was the incentive not paid, and is the calculation consistent with others at the store?",
+    "Who had access to the identity of the reporter in SPK-23964?",
+    "Did the area manager know about the earlier report, and how?"
+   ],
+   "statements": [
+    "\"After I spoke up, I was moved in four days and my incentive stopped. In the meeting he called me 'the complainant'.\"",
+    "\"I don't want anything special. I want my incentive and I want this to stop.\""
+   ],
+   "answers": {
+    "description": "Five months ago I reported fake damage write-offs at T. Nagar store on this line. Since then I was transferred to Anna Nagar at four days' notice, my incentive stopped for two months, and the area manager called me 'the complainant' in front of everyone.",
+    "category": "retaliation",
+    "relationship": "employee_store",
+    "anonymity": "named",
+    "ret_earlier": "Reported fake damage write-offs at the T. Nagar store to this helpline about five months ago; reference SPK-23964.",
+    "ret_action": [
+     "transfer",
+     "pay",
+     "isolation"
+    ],
+    "when": {
+     "kind": "period",
+     "start": "{{m-3}}",
+     "end": "{{m-1}}"
+    },
+    "where": {
+     "unit_code": "ST-CHE-05"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Area Manager, Chennai",
+      "name": "Prakash Rajan"
+     },
+     {
+      "kind": "witness",
+      "role": "Sales associates at the store meeting",
+      "unit_code": "ST-CHE-05"
+     }
+    ],
+    "how_known": "happened_to_me",
+    "reported_before": "helpline",
+    "reported_outcome": "The earlier case was acknowledged; I haven't heard the outcome.",
+    "evidence": [
+     "Transfer_letter.pdf",
+     "Payslip_1.pdf",
+     "Payslip_2.pdf"
+    ],
+    "outcome": "My incentive paid and the treatment to stop."
+   },
+   "when": {
+    "kind": "period",
+    "start": "{{m-3}}",
+    "end": "{{m-1}}"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 589,
+    "channel": "voice"
+   },
+   "tags": [
+    "retaliation",
+    "linked-case",
+    "documents-attached"
+   ],
+   "activity": [
+    {
+     "when": "{{d-2}}",
+     "who": "Ethics Office",
+     "what": "Received; named reporter. Linked to SPK-23964."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61312",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 4,
+    "time": "20:21"
+   },
+   "status": "triaged",
+   "assigned_team": "customer_care",
+   "title": "Exchange at a different city's store",
+   "unit_code": "ST-AMD-01",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer bought a shirt online and wants to exchange it at the CG Road store in Ahmedabad. Asked if stores accept online orders for exchange.",
+   "answers": {
+    "service_kind": "exchange",
+    "order_ref": "SUT-4456093",
+    "store": {
+     "unit_code": "ST-AMD-01"
+    }
+   },
+   "service": {
+    "need": "Exchange an online order at the CG Road store",
+    "order_ref": "SUT-4456093",
+    "store_code": "ST-AMD-01"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 81,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "exchange"
+   ],
+   "activity": [
+    {
+     "when": "{{d-4}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61306",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 7,
+    "time": "19:08"
+   },
+   "status": "triaged",
+   "assigned_team": "customer_care",
+   "title": "Colour ran on first wash",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "named",
+    "name": "Abhishek Das",
+    "phone": "+91 96794 24671"
+   },
+   "summary": "Customer says a new kurta's colour ran on the first wash, following the care label. Wants a replacement or refund.",
+   "answers": {
+    "service_kind": "damaged",
+    "order_ref": "SUT-4454408"
+   },
+   "service": {
+    "need": "A replacement or refund for the kurta",
+    "order_ref": "SUT-4454408"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 152,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "damaged"
+   ],
+   "activity": [
+    {
+     "when": "{{d-7}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    }
+   ]
+  },
+  {
+   "ref": "SPK-24110",
+   "kind": "ethics",
+   "track": "ethics",
+   "received": {
+    "days_ago": 9,
+    "time": "07:15"
+   },
+   "status": "investigating",
+   "assigned_team": "supplier_compliance",
+   "title": "Children reported working night shifts at a knit job-work unit",
+   "category": "labour",
+   "issue_types": [
+    "child_labour",
+    "excessive_hours"
+   ],
+   "priority": "critical",
+   "priority_reasons": [
+    "Child or forced labour alleged"
+   ],
+   "unit_code": "JW-TUP-03",
+   "location": {
+    "city": "Tiruppur",
+    "state": "Tamil Nadu",
+    "pin": "641607",
+    "note": "Cutting and packing floor, Kangeyam Road"
+   },
+   "reporter": {
+    "relationship": "jobwork_worker",
+    "anonymity": "anonymous"
+   },
+   "summary": "A worker at Selvanayaki Knit Processors, a job-work unit that finishes, cuts and packs knits for Sutrava's Tiruppur factory, reports that about nine children who appear to be 13 to 15 years old work on the cutting and packing floor, mostly on night shifts of 12 hours. The reporter says they were brought from Jharkhand by a labour contractor and live in a room behind the unit. The reporter sent photos of young workers at the packing tables, with Sutrava polo shirts and cartons visible, and a short video. Sutrava's Supplier Code of Conduct prohibits child labour; this needs immediate action that puts the children's safety first.",
+   "allegations": [
+    {
+     "text": "Child labour — workers under 18 at Selvanayaki Knit Processors, Tiruppur",
+     "category": "labour",
+     "policy": "Human Rights and Fair Labour Policy; Supplier Code of Conduct"
+    },
+    {
+     "text": "Excessive working hours — workers under 18 at Selvanayaki Knit Processors, Tiruppur",
+     "category": "labour",
+     "policy": "Human Rights and Fair Labour Policy; Supplier Code of Conduct"
+    }
+   ],
+   "timeline": [
+    {
+     "when": "{{m-2}}",
+     "what": "A group of young workers arrives from Jharkhand with a labour contractor, the reporter says."
+    },
+    {
+     "when": "{{d-30}}",
+     "what": "Sutrava's festive polo orders are being packed at the unit on night shifts."
+    },
+    {
+     "when": "{{d-10}}",
+     "what": "The reporter takes photos and a short video on the night shift."
+    },
+    {
+     "when": "{{d-9}}",
+     "what": "Report made to the Speak-Up line, in Hindi, early morning after the shift."
+    },
+    {
+     "when": "{{d-8}}",
+     "what": "Supplier Compliance and HR visit the unit unannounced."
+    }
+   ],
+   "people": [
+    {
+     "kind": "subject",
+     "role": "Owner, Selvanayaki Knit Processors",
+     "unit_code": "JW-TUP-03"
+    },
+    {
+     "kind": "subject",
+     "role": "Labour contractor",
+     "note": "Brought the workers from Jharkhand; not named."
+    },
+    {
+     "kind": "affected",
+     "role": "Children, about 9, aged about 13 to 15",
+     "unit_code": "JW-TUP-03"
+    },
+    {
+     "kind": "witness",
+     "role": "Night shift supervisor at the unit",
+     "unit_code": "JW-TUP-03"
+    }
+   ],
+   "evidence": [
+    {
+     "name": "IMG-WA0107.jpg",
+     "size": 1902255,
+     "type": "image/jpeg",
+     "note": "Young workers at the packing table; Sutrava polo cartons visible."
+    },
+    {
+     "name": "IMG-WA0108.jpg",
+     "size": 1766431,
+     "type": "image/jpeg",
+     "note": "Cutting floor at night."
+    },
+    {
+     "name": "IMG-WA0110.jpg",
+     "size": 1655902,
+     "type": "image/jpeg",
+     "note": "Room behind the unit where the reporter says they live."
+    },
+    {
+     "name": "VID-WA0012.mp4",
+     "size": 9823114,
+     "type": "video/mp4",
+     "note": "22-second video of the packing floor."
+    }
+   ],
+   "triage": [
+    "Photos and video show young workers with Sutrava products, which ties the unit to Sutrava's supply chain.",
+    "Specific unit, shift, number of children, apparent ages and origin; checkable on an unannounced visit.",
+    "Child labour is critical by rule: action within 24 hours, with the children's welfare first and no step that simply sends them away unprotected.",
+    "The reporter is a worker at the unit and anonymous; any visit must not reveal that a worker reported it."
+   ],
+   "routing": [
+    "supplier_compliance",
+    "hr_head",
+    "ehs"
+   ],
+   "next_steps": [
+    "Supplier Compliance and HR to make an unannounced visit within 24 hours, with an NGO partner experienced in child rescue.",
+    "Coordinate with the District Child Protection Unit for the children's safety, schooling and return as appropriate.",
+    "Stop new Sutrava work orders to the unit pending remediation; keep paying for work done so wages reach adult workers.",
+    "EHS to assess the night-shift conditions and living quarters.",
+    "Review all Tiruppur job-work units' age verification records."
+   ],
+   "questions": [
+    "What age documents does the unit hold for its workers, and who verified them?",
+    "Which labour contractor supplied the workers, and does the contractor supply other units?",
+    "How did the unit pass Sutrava's last supplier audit, and when was it?",
+    "What share of the unit's work is Sutrava's?"
+   ],
+   "statements": [
+    "\"रात की शिफ्ट में नौ बच्चे काम करते हैं, तेरह-चौदह साल के लगते हैं। बारह घंटे पैकिंग पर।\"",
+    "\"Jharkhand se thekedaar laaya hai. Unit ke peeche ek kamre mein rehte hain.\""
+   ],
+   "answers": {
+    "description": "सेल्वनायकी निट यूनिट में रात की शिफ्ट में करीब नौ बच्चे बारह घंटे कटिंग और पैकिंग पर काम करते हैं। झारखंड से ठेकेदार लाया है, पीछे के कमरे में रहते हैं।",
+    "category": "labour",
+    "relationship": "jobwork_worker",
+    "anonymity": "anonymous",
+    "labour_kind": [
+     "child",
+     "hours",
+     "living"
+    ],
+    "labour_workers": 9,
+    "labour_ages": "About 13 to 15 years",
+    "when": {
+     "kind": "ongoing",
+     "start": "{{m-2}}"
+    },
+    "where": {
+     "unit_code": "JW-TUP-03",
+     "note": "Cutting and packing floor, night shift"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Owner, Selvanayaki Knit Processors",
+      "unit_code": "JW-TUP-03"
+     },
+     {
+      "kind": "subject",
+      "role": "Labour contractor"
+     },
+     {
+      "kind": "witness",
+      "role": "Night shift supervisor at the unit",
+      "unit_code": "JW-TUP-03"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "evidence": [
+     "IMG-WA0107.jpg",
+     "IMG-WA0108.jpg",
+     "IMG-WA0110.jpg",
+     "VID-WA0012.mp4"
+    ],
+    "retaliation_fear": "yes",
+    "outcome": "बच्चों से काम न करवाया जाए, उन्हें घर या स्कूल भेजा जाए।"
+   },
+   "when": {
+    "kind": "ongoing",
+    "start": "{{m-2}}",
+    "note": "Since the group arrived, about two months"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 776,
+    "channel": "voice"
+   },
+   "tags": [
+    "child-labour",
+    "supply-chain",
+    "tiruppur",
+    "photos",
+    "video"
+   ],
+   "activity": [
+    {
+     "when": "{{d-9}}",
+     "who": "Ethics Office",
+     "what": "Received; critical. Routed to Supplier Compliance, Head of HR and EHS within the hour."
+    },
+    {
+     "when": "{{d-8}}",
+     "who": "Supplier Compliance",
+     "what": "Unannounced visit with an NGO partner; District Child Protection Unit informed."
+    },
+    {
+     "when": "{{d-7}}",
+     "who": "Supplier Compliance",
+     "what": "New Sutrava work orders to the unit put on hold; remediation plan requested."
+    },
+    {
+     "when": "{{d-3}}",
+     "who": "Head of HR",
+     "what": "Age-verification review of all Tiruppur job-work units started."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61302",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 11,
+    "time": "18:33"
+   },
+   "status": "triaged",
+   "assigned_team": "customer_care",
+   "title": "Loyalty points not credited",
+   "unit_code": "ST-PUN-04",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer's loyalty points from a purchase at the FC Road store have not appeared in the app. Wants them credited.",
+   "answers": {
+    "service_kind": "pricing",
+    "store": {
+     "unit_code": "ST-PUN-04"
+    }
+   },
+   "service": {
+    "need": "Loyalty points credited",
+    "store_code": "ST-PUN-04"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 90,
+    "channel": "web"
+   },
+   "tags": [
+    "service",
+    "pricing"
+   ],
+   "activity": [
+    {
+     "when": "{{d-11}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    }
+   ]
+  },
+  {
+   "ref": "HRG-13061",
+   "kind": "hr",
+   "track": "hr",
+   "received": {
+    "days_ago": 12,
+    "time": "13:50"
+   },
+   "status": "triaged",
+   "assigned_team": "hr_ops",
+   "title": "Request for transfer to a store closer to family",
+   "unit_code": "ST-BLR-07",
+   "reporter": {
+    "relationship": "employee_store",
+    "anonymity": "named",
+    "name": "Divya Shetty",
+    "phone": "+91 99459 20367"
+   },
+   "summary": "A sales associate at the Indiranagar store asks to be transferred to the Mysuru store to care for her parents. Wants to know the process.",
+   "answers": {
+    "hr_kind": "transfer",
+    "hr_unit": {
+     "unit_code": "ST-BLR-07"
+    }
+   },
+   "hr": {
+    "topic": "A transfer to the Mysuru store",
+    "unit_code": "ST-BLR-07"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 128,
+    "channel": "voice"
+   },
+   "tags": [
+    "hr",
+    "transfer"
+   ],
+   "activity": [
+    {
+     "when": "{{d-12}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to HR Operations."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61295",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 13,
+    "time": "17:12"
+   },
+   "status": "triaged",
+   "assigned_team": "customer_care",
+   "title": "Festive order delayed",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer ordered ethnic wear for Diwali gifting and it is three days late. Wants it before the weekend.",
+   "answers": {
+    "service_kind": "delayed",
+    "order_ref": "SUT-4451127"
+   },
+   "service": {
+    "need": "Delivery before the weekend",
+    "order_ref": "SUT-4451127"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 119,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "delayed"
+   ],
+   "activity": [
+    {
+     "when": "{{d-13}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61293",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 15,
+    "time": "16:40"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Store credit instead of a refund",
+   "unit_code": "ST-KOL-02",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "named",
+    "name": "Fatima Shaikh",
+    "phone": "+91 95663 87540"
+   },
+   "summary": "Customer returned a shirt at the Park Street store and was given store credit; she wanted the money back to her card. Asked for a refund.",
+   "answers": {
+    "service_kind": "refund",
+    "store": {
+     "unit_code": "ST-KOL-02"
+    }
+   },
+   "service": {
+    "need": "A refund to the card instead of store credit",
+    "store_code": "ST-KOL-02"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 127,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "refund"
+   ],
+   "activity": [
+    {
+     "when": "{{d-15}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-12}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61288",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 17,
+    "time": "15:27"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Partial delivery of a two-item order",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "named",
+    "name": "Sandeep Yadav",
+    "phone": "+91 95286 75163"
+   },
+   "summary": "Only one of two items arrived; the invoice shows both. Customer wants the missing trousers sent.",
+   "answers": {
+    "service_kind": "not_delivered",
+    "order_ref": "SUT-4448852"
+   },
+   "service": {
+    "need": "The missing trousers delivered",
+    "order_ref": "SUT-4448852"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 108,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "not-delivered"
+   ],
+   "activity": [
+    {
+     "when": "{{d-17}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-14}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "SPK-24105",
+   "kind": "ethics",
+   "track": "ethics",
+   "received": {
+    "days_ago": 19,
+    "time": "16:09"
+   },
+   "status": "triaged",
+   "assigned_team": "grievance_officer",
+   "title": "Customer contact list allegedly copied from store billing and sold",
+   "category": "data",
+   "issue_types": [
+    "confidentiality_breach"
+   ],
+   "priority": "high",
+   "priority_reasons": [
+    "Personal data of 1,000 or more people"
+   ],
+   "unit_code": "ST-DEL-11",
+   "location": {
+    "city": "New Delhi",
+    "state": "Delhi",
+    "pin": "110027"
+   },
+   "reporter": {
+    "relationship": "employee_store",
+    "anonymity": "confidential",
+    "name": "Simran Kaur",
+    "email": "simran.k.store@gmail.com",
+    "phone": "+91 98102 55317"
+   },
+   "summary": "A sales associate at the Rajouri Garden store reports that the assistant store manager exported the store's customer list from the billing system, about 4,000 customers with names, mobile numbers and purchase history, and sold it to a local boutique and a tailoring business. She says customers have started telling staff they get calls and WhatsApp offers from these businesses mentioning their Sutrava purchases. She saw a pen drive being plugged into the billing PC after closing and overheard a price being agreed on the phone. The matter may require a personal data breach assessment under the DPDP Act 2023.",
+   "allegations": [
+    {
+     "text": "Confidentiality or data breach — customer names, phone numbers and purchase history from the Rajouri Garden store",
+     "category": "data",
+     "policy": "Privacy Policy and DPDP Act 2023; Code of Conduct for Prevention of Insider Trading"
+    }
+   ],
+   "timeline": [
+    {
+     "when": "{{d-30}}",
+     "what": "After closing, the reporter sees the assistant store manager copying a file from the billing PC to a pen drive."
+    },
+    {
+     "when": "{{d-28}}",
+     "what": "She overhears a phone call agreeing ₹40,000 'for the list'."
+    },
+    {
+     "when": "{{d-24}}",
+     "what": "First customers tell staff they received calls from a boutique mentioning their Sutrava purchases."
+    },
+    {
+     "when": "{{d-20}}",
+     "what": "A customer shows a staff member a WhatsApp message that quotes her last purchase."
+    },
+    {
+     "when": "{{d-19}}",
+     "what": "Report made to the Speak-Up line."
+    }
+   ],
+   "people": [
+    {
+     "kind": "subject",
+     "role": "Assistant Store Manager, Rajouri Garden store",
+     "name": "Gaurav Khanna",
+     "unit_code": "ST-DEL-11"
+    },
+    {
+     "kind": "witness",
+     "role": "Cashier, Rajouri Garden store",
+     "unit_code": "ST-DEL-11",
+     "note": "Was told by two customers about the calls."
+    },
+    {
+     "kind": "affected",
+     "role": "Store customers, about 4,000"
+    }
+   ],
+   "evidence": [
+    {
+     "name": "Customer_WhatsApp_forward.jpg",
+     "size": 734120,
+     "type": "image/jpeg",
+     "note": "A customer's forwarded message from a boutique quoting her Sutrava purchase."
+    }
+   ],
+   "evidence_described": "The billing system's export log should show the export after closing. The reporter did not see what else was on the pen drive.",
+   "triage": [
+    "The export after closing can be confirmed or ruled out from the billing system's audit log.",
+    "Customer complaints that quote Sutrava purchases are independent of the reporter and point to a real leak.",
+    "About 4,000 customers' personal data is involved, which makes it high priority and may need a breach notification assessment.",
+    "The amount overheard is second-hand from a phone call and needs corroboration."
+   ],
+   "routing": [
+    "grievance_officer",
+    "legal"
+   ],
+   "routing_note": "Personal data grievance under the DPDP Act 2023.",
+   "next_steps": [
+    "Grievance Officer to assess whether this is a personal data breach and whether notification is needed under the DPDP Act 2023.",
+    "IT to pull the billing system's export and USB logs for the Rajouri Garden store for the last 60 days.",
+    "Disable bulk export at store level pending review.",
+    "Legal to advise on approaching the boutique and the tailoring business.",
+    "Prepare a customer care script for customers who call about unwanted messages."
+   ],
+   "questions": [
+    "Does the billing system log show a customer export from this store after hours, and by which login?",
+    "How many customer records were in the export?",
+    "Which businesses have contacted customers, and what do their messages contain?",
+    "Do other store staff share the assistant manager's billing login?"
+   ],
+   "statements": [
+    "\"Closing ke baad billing PC mein pen drive laga ke file copy ki. Do din baad phone pe bola, 'list ke chalees hazaar'.\"",
+    "\"Customers khud bata rahe hain ki unko boutique se call aa raha hai, unki Sutrava ki shopping bata ke.\""
+   ],
+   "answers": {
+    "description": "Our assistant store manager copied the customer list from billing on a pen drive and sold it to a boutique and a tailor. Customers are now getting calls that mention what they bought at Sutrava.",
+    "category": "data",
+    "relationship": "employee_store",
+    "anonymity": "confidential",
+    "data_whose": "customers",
+    "data_what": [
+     "contact",
+     "orders"
+    ],
+    "data_how": "Exported from the store billing PC to a pen drive after closing and sold to a local boutique and a tailoring business.",
+    "data_count": 4000,
+    "when": {
+     "kind": "period",
+     "start": "{{d-30}}",
+     "end": "{{d-20}}"
+    },
+    "where": {
+     "unit_code": "ST-DEL-11"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Assistant Store Manager, Rajouri Garden store",
+      "name": "Gaurav Khanna",
+      "unit_code": "ST-DEL-11"
+     },
+     {
+      "kind": "witness",
+      "role": "Cashier, Rajouri Garden store",
+      "unit_code": "ST-DEL-11"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "evidence": [
+     "Customer_WhatsApp_forward.jpg"
+    ],
+    "retaliation_fear": "yes",
+    "outcome": "Customers' data should be protected and this should stop."
+   },
+   "when": {
+    "kind": "period",
+    "start": "{{d-30}}",
+    "end": "{{d-20}}"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 668,
+    "channel": "voice"
+   },
+   "tags": [
+    "dpdp",
+    "customer-data",
+    "store-billing"
+   ],
+   "activity": [
+    {
+     "when": "{{d-19}}",
+     "who": "Ethics Office",
+     "what": "Received; confidential reporter."
+    },
+    {
+     "when": "{{d-18}}",
+     "who": "Ethics Office",
+     "what": "Triaged as high (about 4,000 people's data); routed to the Grievance Officer and Legal."
+    },
+    {
+     "when": "{{d-16}}",
+     "who": "Grievance Officer",
+     "what": "Breach assessment opened; billing export logs requested from IT."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61285",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 21,
+    "time": "14:56"
+   },
+   "status": "triaged",
+   "assigned_team": "customer_care",
+   "title": "Staff unhelpful at a store billing counter",
+   "unit_code": "ST-DEL-11",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer says the billing counter at the Rajouri Garden store had one cashier on a festive weekend and the queue took forty minutes. Wants it passed on.",
+   "answers": {
+    "service_kind": "store",
+    "store": {
+     "unit_code": "ST-DEL-11"
+    }
+   },
+   "service": {
+    "need": "Feedback on billing queues passed to the store",
+    "store_code": "ST-DEL-11"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 112,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "store"
+   ],
+   "activity": [
+    {
+     "when": "{{d-21}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61279",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 23,
+    "time": "13:18"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Button missing on a new blazer",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "A blazer bought online arrived with a button missing. Customer wants a spare button or an exchange.",
+   "answers": {
+    "service_kind": "damaged",
+    "order_ref": "SUT-4445306"
+   },
+   "service": {
+    "need": "A spare button or an exchange",
+    "order_ref": "SUT-4445306"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 87,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "damaged"
+   ],
+   "activity": [
+    {
+     "when": "{{d-23}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-20}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61275",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 25,
+    "time": "12:31"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Return pickup not arranged",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer requested a return of jeans that do not fit; no pickup has come in five days. Wants a pickup booked.",
+   "answers": {
+    "service_kind": "exchange",
+    "order_ref": "SUT-4444019"
+   },
+   "service": {
+    "need": "A return pickup for the jeans",
+    "order_ref": "SUT-4444019"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 95,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "exchange"
+   ],
+   "activity": [
+    {
+     "when": "{{d-25}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-22}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "SPK-24102",
+   "kind": "ethics",
+   "track": "ethics",
+   "received": {
+    "days_ago": 27,
+    "time": "14:42"
+   },
+   "status": "closed",
+   "assigned_team": "ehs",
+   "title": "Fire exits locked during the night shift at the central warehouse",
+   "category": "safety",
+   "issue_types": [
+    "workplace_safety"
+   ],
+   "priority": "high",
+   "priority_reasons": [
+    "The hazard is present now"
+   ],
+   "unit_code": "WH-BHW",
+   "location": {
+    "city": "Bhiwandi",
+    "state": "Maharashtra",
+    "pin": "421302",
+    "note": "Gala 9 and 10, rear fire exits"
+   },
+   "reporter": {
+    "relationship": "contract_worker",
+    "anonymity": "anonymous"
+   },
+   "summary": "A contract worker at the Bhiwandi warehouse reports that the two rear fire exits of the main picking hall are padlocked from the inside during the night shift, apparently to prevent stock leaving the building, and that the aisle to one exit is blocked by cartons for the festive season. About 180 workers are on the night shift. The reporter says workers raised it with the shift supervisor twice and were told the keys are with security. No one has been hurt. The reporter sent photos of the padlocks and the blocked aisle taken that night.",
+   "allegations": [
+    {
+     "text": "Workplace safety — locked fire exits and blocked aisles at the Bhiwandi warehouse",
+     "category": "safety",
+     "policy": "Environment, Health and Safety Policy; Factories Act 1948"
+    }
+   ],
+   "timeline": [
+    {
+     "when": "{{d-40}}",
+     "what": "Festive stock build-up begins; cartons stacked in the aisle to the rear exit."
+    },
+    {
+     "when": "{{d-34}}",
+     "what": "Workers ask the night shift supervisor about the padlocked exits; told the keys are with security."
+    },
+    {
+     "when": "{{d-29}}",
+     "what": "Raised again with the supervisor; no change."
+    },
+    {
+     "when": "{{d-28}}",
+     "what": "Photos taken during the night shift."
+    },
+    {
+     "when": "{{d-27}}",
+     "what": "Report made to the Speak-Up line, in Hindi."
+    },
+    {
+     "when": "{{d-27}}",
+     "what": "EHS calls the warehouse the same afternoon; exits unlocked and the aisle cleared before the night shift."
+    }
+   ],
+   "people": [
+    {
+     "kind": "subject",
+     "role": "Night shift supervisor",
+     "unit_code": "WH-BHW"
+    },
+    {
+     "kind": "subject",
+     "role": "Security contractor staff",
+     "unit_code": "SC-02",
+     "note": "Said to hold the keys."
+    },
+    {
+     "kind": "affected",
+     "role": "Night shift workers, about 180",
+     "unit_code": "WH-BHW"
+    }
+   ],
+   "evidence": [
+    {
+     "name": "IMG-WA0031.jpg",
+     "size": 2214370,
+     "type": "image/jpeg",
+     "note": "Padlock on the rear fire exit, inside."
+    },
+    {
+     "name": "IMG-WA0032.jpg",
+     "size": 2381045,
+     "type": "image/jpeg",
+     "note": "Second rear exit, padlocked."
+    },
+    {
+     "name": "IMG-WA0035.jpg",
+     "size": 2652980,
+     "type": "image/jpeg",
+     "note": "Cartons stacked across the aisle to the exit."
+    }
+   ],
+   "triage": [
+    "Photos show the padlocks and the blocked aisle; the condition was confirmed by EHS within hours.",
+    "A large number of people exposed every night; the hazard was present at the time of the report.",
+    "Raised twice with the supervisor without action, which points to a process gap beyond one person."
+   ],
+   "routing": [
+    "ehs"
+   ],
+   "routing_note": "Immediate site action.",
+   "next_steps": [
+    "EHS to have the exits unlocked and the aisle cleared before the next night shift.",
+    "Replace padlocks with push-bar exits and alarmed doors to address the stock-loss concern.",
+    "Run a fire drill on the night shift and retrain supervisors and security staff.",
+    "Check the other galas and the Peenya and Tiruppur factories for the same practice."
+   ],
+   "questions": [
+    "Who instructed that the exits be locked, and since when?",
+    "Was the concern recorded when workers raised it with the supervisor?",
+    "Are the warehouse's fire safety audits recording exits as open?"
+   ],
+   "statements": [
+    "\"रात की शिफ्ट में पीछे के दोनों फायर एग्ज़िट पर अंदर से ताला लगा रहता है। सुपरवाइज़र बोलते हैं चाबी सिक्योरिटी के पास है।\"",
+    "\"Hum 180 log hain raat ko. Aag lagi toh kahan se niklenge?\""
+   ],
+   "answers": {
+    "description": "भिवंडी वेयरहाउस में रात की शिफ्ट में पीछे के दोनों फायर एग्ज़िट पर ताला लगा रहता है और एक रास्ते में कार्टन रखे हैं। सुपरवाइज़र को दो बार बताया, कुछ नहीं हुआ।",
+    "category": "safety",
+    "relationship": "contract_worker",
+    "anonymity": "anonymous",
+    "safety_now": "yes",
+    "safety_hazard": [
+     "exits",
+     "fire"
+    ],
+    "safety_injury": "none",
+    "safety_exposed": 180,
+    "safety_raised": "ignored",
+    "when": {
+     "kind": "ongoing",
+     "start": "{{d-40}}"
+    },
+    "where": {
+     "unit_code": "WH-BHW",
+     "note": "Rear fire exits of the main picking hall"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Night shift supervisor",
+      "unit_code": "WH-BHW"
+     },
+     {
+      "kind": "subject",
+      "role": "Security contractor staff",
+      "unit_code": "SC-02"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "manager",
+    "reported_outcome": "Supervisor said the keys are with security; nothing changed.",
+    "evidence": [
+     "IMG-WA0031.jpg",
+     "IMG-WA0032.jpg",
+     "IMG-WA0035.jpg"
+    ],
+    "retaliation_fear": "some",
+    "outcome": "दरवाज़े खुले रहें।"
+   },
+   "when": {
+    "kind": "ongoing",
+    "start": "{{d-40}}",
+    "note": "Night shifts since the festive stock build-up"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 402,
+    "channel": "voice"
+   },
+   "tags": [
+    "fire-safety",
+    "night-shift",
+    "contract-workers",
+    "photos"
+   ],
+   "activity": [
+    {
+     "when": "{{d-27}}",
+     "who": "Ethics Office",
+     "what": "Received; routed to EHS for immediate site action."
+    },
+    {
+     "when": "{{d-27}}",
+     "who": "EHS",
+     "what": "Warehouse called; exits unlocked and aisle cleared before the night shift."
+    },
+    {
+     "when": "{{d-22}}",
+     "who": "EHS",
+     "what": "Site visit; push-bar exits ordered, night-shift fire drill held."
+    },
+    {
+     "when": "{{d-15}}",
+     "who": "Ethics Office",
+     "what": "Closed; EHS to report the factory checks to the Ethics Committee."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61268",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 29,
+    "time": "11:05"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Order stuck at the warehouse",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer's order has shown 'packed' for six days. Wants to know when it will ship.",
+   "answers": {
+    "service_kind": "delayed",
+    "order_ref": "SUT-4442771"
+   },
+   "service": {
+    "need": "A dispatch date",
+    "order_ref": "SUT-4442771"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 73,
+    "channel": "web"
+   },
+   "tags": [
+    "service",
+    "delayed"
+   ],
+   "activity": [
+    {
+     "when": "{{d-29}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-26}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "HRG-13056",
+   "kind": "hr",
+   "track": "hr",
+   "received": {
+    "days_ago": 31,
+    "time": "20:05"
+   },
+   "status": "closed",
+   "assigned_team": "hr_ops",
+   "title": "PF transfer from the previous employer pending",
+   "unit_code": "WH-BHW",
+   "reporter": {
+    "relationship": "employee_warehouse",
+    "anonymity": "named",
+    "name": "Santosh Pawar",
+    "phone": "+91 90226 74813"
+   },
+   "summary": "A picker at the Bhiwandi warehouse says his PF from the previous employer has not been transferred to his Sutrava account after four months. Wants it followed up.",
+   "answers": {
+    "hr_kind": "retirals",
+    "hr_unit": {
+     "unit_code": "WH-BHW"
+    }
+   },
+   "hr": {
+    "topic": "PF transfer from the previous employer completed",
+    "unit_code": "WH-BHW"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 164,
+    "channel": "voice"
+   },
+   "tags": [
+    "hr",
+    "retirals"
+   ],
+   "activity": [
+    {
+     "when": "{{d-31}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to HR Operations."
+    },
+    {
+     "when": "{{d-25}}",
+     "who": "HR Operations",
+     "what": "Employee contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61266",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 33,
+    "time": "10:42"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Different price in store and on the app",
+   "unit_code": "ST-GGN-02",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "named",
+    "name": "Sneha Kulkarni",
+    "phone": "+91 93401 13278"
+   },
+   "summary": "Customer saw a shirt at ₹1,799 on the app but was billed ₹2,199 at the Gurugram store the same day. Wants the difference refunded.",
+   "answers": {
+    "service_kind": "pricing",
+    "store": {
+     "unit_code": "ST-GGN-02"
+    }
+   },
+   "service": {
+    "need": "The price difference refunded",
+    "store_code": "ST-GGN-02"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 138,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "pricing"
+   ],
+   "activity": [
+    {
+     "when": "{{d-33}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-30}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "SPK-24098",
+   "kind": "ethics",
+   "track": "ethics",
+   "received": {
+    "days_ago": 35,
+    "time": "23:58"
+   },
+   "status": "investigating",
+   "assigned_team": "internal_audit",
+   "title": "Cash paid to a pollution control inspector during an effluent plant inspection",
+   "category": "bribery",
+   "issue_types": [
+    "facilitation_payments",
+    "bribery"
+   ],
+   "priority": "high",
+   "priority_reasons": [
+    "A government official is involved"
+   ],
+   "unit_code": "FAC-TUP",
+   "location": {
+    "city": "Tiruppur",
+    "state": "Tamil Nadu",
+    "pin": "641604",
+    "note": "Effluent treatment plant and admin block"
+   },
+   "reporter": {
+    "relationship": "employee_factory",
+    "anonymity": "anonymous"
+   },
+   "summary": "An employee at the Tiruppur factory reports that during an inspection of the effluent treatment plant by an inspector from the state pollution control board, the factory's admin manager handed the inspector an envelope of about ₹75,000 in cash so that a reading above the discharge limit would not be recorded. The reporter says the cash was drawn as 'ETP spares' from petty cash the day before. The reporter saw the envelope passed in the admin block and later saw the petty cash entry. Because a government official is involved, this carries legal exposure for the company beyond the individuals.",
+   "allegations": [
+    {
+     "text": "Facilitation payments — a cash payment to a pollution control board inspector at the Tiruppur factory",
+     "category": "bribery",
+     "policy": "Anti-Bribery and Anti-Corruption Policy; Gifts and Hospitality Policy"
+    },
+    {
+     "text": "Bribery — a cash payment to a pollution control board inspector at the Tiruppur factory",
+     "category": "bribery",
+     "policy": "Anti-Bribery and Anti-Corruption Policy; Gifts and Hospitality Policy"
+    }
+   ],
+   "timeline": [
+    {
+     "when": "{{d-38}}",
+     "what": "Effluent readings at the plant are reported above the discharge limit after a dyeing batch."
+    },
+    {
+     "when": "{{d-37}}",
+     "what": "₹75,000 drawn from petty cash and booked as 'ETP spares', the reporter says."
+    },
+    {
+     "when": "{{d-36}}",
+     "what": "Inspection by the state pollution control board inspector; the reporter sees an envelope handed over in the admin block."
+    },
+    {
+     "when": "{{d-35}}",
+     "what": "Report made to the Speak-Up line, late at night."
+    }
+   ],
+   "people": [
+    {
+     "kind": "subject",
+     "role": "Admin Manager, Tiruppur factory",
+     "name": "Karthikeyan Subramaniam",
+     "unit_code": "FAC-TUP"
+    },
+    {
+     "kind": "subject",
+     "role": "Inspector, state pollution control board",
+     "note": "Government official; not named by the reporter."
+    },
+    {
+     "kind": "witness",
+     "role": "ETP operator",
+     "unit_code": "FAC-TUP",
+     "note": "Was present during the inspection."
+    }
+   ],
+   "evidence": [],
+   "evidence_described": "The petty cash book entry dated the day before the inspection ('ETP spares, ₹75,000') and the ETP's daily reading log for the week of the inspection. The reporter did not photograph them for fear of being seen.",
+   "triage": [
+    "Eyewitness account with a specific date, place, amount and the method of drawing the cash.",
+    "The petty cash entry and the effluent reading log are company records that can confirm or rule out the account quickly.",
+    "A payment to a government official carries legal risk under the Prevention of Corruption Act for the company itself; Legal is added by rule.",
+    "The reporter is anonymous and fears being identified in a small admin team; questions should go through the case PIN."
+   ],
+   "routing": [
+    "internal_audit",
+    "audit_committee",
+    "legal"
+   ],
+   "next_steps": [
+    "Legal to advise on privilege and on how the review is run, before records are requested.",
+    "Internal Audit to secure the factory's petty cash book, vouchers and the ETP reading log without alerting the admin team.",
+    "EHS to check independently whether the effluent readings were above limits and what corrective action is needed.",
+    "Brief the Audit Committee Chair, given the official involved.",
+    "Ask the reporter, through the case PIN, whether anyone else saw the envelope."
+   ],
+   "questions": [
+    "What supports the 'ETP spares' petty cash entry: a purchase, a vendor, a receipt?",
+    "What did the ETP log record during the inspection week, and does it match the board's inspection record?",
+    "Have similar petty cash entries been made around earlier inspections?",
+    "Who authorised the petty cash withdrawal?"
+   ],
+   "statements": [
+    "\"Inspection ke din admin manager ne unko ek envelope diya. Ek din pehle petty cash se pachattar hazaar nikle the, 'ETP spares' likh ke.\"",
+    "\"मुझे डर है कि छोटे से ऑफिस में पता चल जाएगा किसने बताया।\""
+   ],
+   "answers": {
+    "description": "प्रदूषण बोर्ड के इंस्पेक्टर को ETP निरीक्षण के दिन एडमिन मैनेजर ने करीब ₹75,000 नकद लिफाफे में दिए ताकि ज़्यादा रीडिंग दर्ज न हो। पैसे एक दिन पहले पेटी कैश से 'ETP spares' लिखकर निकाले गए।",
+    "category": "bribery",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "brib_direction": "employee_paid_official",
+    "brib_official": "yes",
+    "brib_form": [
+     "cash"
+    ],
+    "brib_amount": 75000,
+    "brib_frequency": "once",
+    "brib_linked": "Pollution control board inspection of the effluent treatment plant; petty cash entry 'ETP spares'.",
+    "when": {
+     "kind": "date",
+     "start": "{{d-36}}"
+    },
+    "where": {
+     "unit_code": "FAC-TUP",
+     "note": "Admin block, during the ETP inspection"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Admin Manager, Tiruppur factory",
+      "name": "Karthikeyan Subramaniam",
+      "unit_code": "FAC-TUP"
+     },
+     {
+      "kind": "subject",
+      "role": "Inspector, state pollution control board"
+     },
+     {
+      "kind": "witness",
+      "role": "ETP operator",
+      "unit_code": "FAC-TUP"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "evidence": [],
+    "retaliation_fear": "yes",
+    "outcome": "ये बंद हो और प्लांट ठीक से चले।"
+   },
+   "when": {
+    "kind": "date",
+    "start": "{{d-36}}",
+    "note": "Day of the inspection"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 731,
+    "channel": "voice"
+   },
+   "tags": [
+    "government-official",
+    "facilitation-payment",
+    "effluent",
+    "no-files"
+   ],
+   "activity": [
+    {
+     "when": "{{d-35}}",
+     "who": "Ethics Office",
+     "what": "Received; anonymous reporter."
+    },
+    {
+     "when": "{{d-34}}",
+     "who": "Ethics Office",
+     "what": "Triaged as high (government official involved); routed to Internal Audit, the Audit Committee Chair and Legal."
+    },
+    {
+     "when": "{{d-32}}",
+     "who": "Legal",
+     "what": "Review to be run under legal privilege."
+    },
+    {
+     "when": "{{d-27}}",
+     "who": "Internal Audit",
+     "what": "Petty cash book and ETP log secured."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61261",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 37,
+    "time": "09:14"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Refund for a cancelled order",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer cancelled an order before dispatch eight days ago; the refund to the card has not arrived. Wants the status.",
+   "answers": {
+    "service_kind": "refund",
+    "order_ref": "SUT-4439013"
+   },
+   "service": {
+    "need": "The refund for the cancelled order",
+    "order_ref": "SUT-4439013"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 101,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "refund"
+   ],
+   "activity": [
+    {
+     "when": "{{d-37}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-34}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61258",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 38,
+    "time": "21:45"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Courier says address not found",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "named",
+    "name": "Ritu Agarwal",
+    "phone": "+91 92647 88524"
+   },
+   "summary": "The courier returned the order saying the address could not be found, though it is correct. Customer wants it re-delivered.",
+   "answers": {
+    "service_kind": "not_delivered",
+    "order_ref": "SUT-4438420"
+   },
+   "service": {
+    "need": "Re-delivery to the same address",
+    "order_ref": "SUT-4438420"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 149,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "not-delivered"
+   ],
+   "activity": [
+    {
+     "when": "{{d-38}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-35}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61252",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 40,
+    "time": "20:21"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Trial room closed during a weekend visit",
+   "unit_code": "ST-BLR-09",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer says the trial rooms at the Koramangala store were closed for cleaning on a busy Saturday afternoon and he left without buying. Wants it passed on.",
+   "answers": {
+    "service_kind": "store",
+    "store": {
+     "unit_code": "ST-BLR-09"
+    }
+   },
+   "service": {
+    "need": "Feedback passed to the store",
+    "store_code": "ST-BLR-09"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 84,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "store"
+   ],
+   "activity": [
+    {
+     "when": "{{d-40}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-37}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "SPK-24095",
+   "kind": "ethics",
+   "track": "ethics",
+   "received": {
+    "days_ago": 43,
+    "time": "20:31"
+   },
+   "status": "investigating",
+   "assigned_team": "internal_audit",
+   "title": "Alleged kickbacks from a denim mill to a fabric purchase executive",
+   "category": "bribery",
+   "issue_types": [
+    "kickbacks",
+    "gifts"
+   ],
+   "priority": "high",
+   "priority_reasons": [
+    "Value of ₹10 lakh or more"
+   ],
+   "unit_code": "CORP-BLR",
+   "location": {
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "pin": "560017",
+    "note": "Fabric sourcing team, corporate office"
+   },
+   "reporter": {
+    "relationship": "employee_corporate",
+    "anonymity": "confidential",
+    "name": "Neha Bhatia",
+    "email": "nehab.speakup@proton.me",
+    "phone": "+91 99860 47120"
+   },
+   "summary": "A member of the fabric sourcing team reports that a senior purchase executive is receiving a commission from Tanvika Denim Mills of about ₹12 per metre on denim orders, paid by UPI to a relative's account, plus a family trip to Goa paid by the mill. The reporter estimates the payments at about ₹14 lakh over the spring-summer season. She says Tanvika's prices were accepted above two other mills' quotes for three orders, and that rejected lots from Tanvika were later passed after the executive overruled the fabric quality check. She saw a payment screenshot on the executive's phone and has the quote comparison sheet.",
+   "allegations": [
+    {
+     "text": "Kickbacks — denim fabric purchases from Tanvika Denim Mills",
+     "category": "bribery",
+     "policy": "Anti-Bribery and Anti-Corruption Policy; Gifts and Hospitality Policy"
+    },
+    {
+     "text": "Gifts and hospitality — denim fabric purchases from Tanvika Denim Mills",
+     "category": "bribery",
+     "policy": "Anti-Bribery and Anti-Corruption Policy; Gifts and Hospitality Policy"
+    }
+   ],
+   "timeline": [
+    {
+     "when": "{{m-6}}",
+     "what": "Tanvika Denim Mills is added for spring-summer denim; its quotes are higher than two other approved mills."
+    },
+    {
+     "when": "{{m-5}}",
+     "what": "Three purchase orders placed with Tanvika at the higher price; the executive signs the comparison note."
+    },
+    {
+     "when": "{{m-4}}",
+     "what": "Two Tanvika lots fail the fabric check for shrinkage; the executive overrules and passes them."
+    },
+    {
+     "when": "{{d-60}}",
+     "what": "The executive's family trip to Goa, which the reporter says the mill paid for."
+    },
+    {
+     "when": "{{d-45}}",
+     "what": "The reporter sees a UPI payment screenshot from the mill's accountant on the executive's phone."
+    },
+    {
+     "when": "{{d-43}}",
+     "what": "Report made to the Speak-Up line."
+    }
+   ],
+   "people": [
+    {
+     "kind": "subject",
+     "role": "Senior purchase executive, fabric sourcing",
+     "name": "Deepak Malhotra",
+     "unit_code": "CORP-BLR"
+    },
+    {
+     "kind": "subject",
+     "role": "Accountant, Tanvika Denim Mills",
+     "unit_code": "VN-02"
+    },
+    {
+     "kind": "witness",
+     "role": "Fabric quality lab in-charge, Tiruppur factory",
+     "unit_code": "FAC-TUP",
+     "note": "Recorded the failed shrinkage tests that were overruled."
+    }
+   ],
+   "evidence": [
+    {
+     "name": "Denim_quote_comparison_SS.xlsx",
+     "size": 36902,
+     "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "note": "Three mills' quotes per metre; Tanvika accepted at the highest price."
+    },
+    {
+     "name": "Lab_override_note.pdf",
+     "size": 192774,
+     "type": "application/pdf",
+     "note": "Fabric lab report with the override."
+    }
+   ],
+   "evidence_described": "The reporter saw, but did not capture, a UPI payment screenshot from the mill's accountant on the executive's phone. She says the Goa trip photos are on the executive's social media.",
+   "triage": [
+    "Specific vendor, product, rate per metre, orders and season; the price comparison and lab overrides are Sutrava records Internal Audit can verify.",
+    "Two independent signals point the same way: price accepted above lower quotes, and quality failures overruled by the same person.",
+    "The payment itself rests on what the reporter saw on a phone; it needs corroboration through records rather than the reporter's account alone.",
+    "The value alleged is above ₹10 lakh, which raises the priority under the Anti-Bribery policy."
+   ],
+   "routing": [
+    "internal_audit",
+    "audit_committee"
+   ],
+   "next_steps": [
+    "Internal Audit to review all Tanvika purchase orders, comparison notes and approvals for the last two seasons.",
+    "Pull the fabric lab's override log and identify who approved each override.",
+    "Check the executive's gifts and hospitality declarations and conflict-of-interest declaration.",
+    "Consider a vendor audit right under the supplier agreement, timed so that records are not altered.",
+    "Brief the Audit Committee Chair, given the value alleged."
+   ],
+   "questions": [
+    "Why was Tanvika chosen over lower quotes, and who approved the comparison note?",
+    "Who authorised each fabric-lab override, and on what grounds?",
+    "Has the executive declared any gift or hospitality from Tanvika?",
+    "Are there payments from Tanvika to any account linked to Sutrava employees?",
+    "Did any other buyer place orders with Tanvika?"
+   ],
+   "statements": [
+    "\"Twelve rupees a metre. I heard him say it on the phone, and two days later I saw the UPI screenshot on his phone.\"",
+    "\"Their price was the highest of three. The lab failed two lots and he passed them anyway.\""
+   ],
+   "answers": {
+    "description": "A senior purchase executive in fabric sourcing takes a commission from Tanvika Denim Mills, about ₹12 a metre by UPI to a relative, and a Goa trip. Tanvika's prices were accepted above two lower quotes and failed lots were passed.",
+    "category": "bribery",
+    "relationship": "employee_corporate",
+    "anonymity": "confidential",
+    "brib_direction": "employee_received",
+    "brib_official": "no",
+    "brib_form": [
+     "upi",
+     "trips"
+    ],
+    "brib_amount": 1400000,
+    "brib_frequency": "regular",
+    "brib_linked": "Three spring-summer denim purchase orders with Tanvika Denim Mills; fabric lab overrides on two lots.",
+    "when": {
+     "kind": "period",
+     "start": "{{m-6}}",
+     "end": "{{d-45}}"
+    },
+    "where": {
+     "unit_code": "CORP-BLR",
+     "note": "Fabric sourcing team"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Senior purchase executive, fabric sourcing",
+      "name": "Deepak Malhotra",
+      "unit_code": "CORP-BLR"
+     },
+     {
+      "kind": "subject",
+      "role": "Accountant, Tanvika Denim Mills",
+      "unit_code": "VN-02"
+     },
+     {
+      "kind": "witness",
+      "role": "Fabric quality lab in-charge, Tiruppur factory",
+      "unit_code": "FAC-TUP"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "evidence": [
+     "Denim_quote_comparison_SS.xlsx",
+     "Lab_override_note.pdf"
+    ],
+    "retaliation_fear": "yes",
+    "outcome": "An independent check of the Tanvika orders."
+   },
+   "when": {
+    "kind": "period",
+    "start": "{{m-6}}",
+    "end": "{{d-45}}"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 1012,
+    "channel": "voice"
+   },
+   "tags": [
+    "kickbacks",
+    "vendor",
+    "fabric-sourcing",
+    "above-10-lakh"
+   ],
+   "activity": [
+    {
+     "when": "{{d-43}}",
+     "who": "Ethics Office",
+     "what": "Received; confidential reporter."
+    },
+    {
+     "when": "{{d-42}}",
+     "who": "Ethics Office",
+     "what": "Triaged as high (value above ₹10 lakh); routed to Internal Audit and the Audit Committee Chair."
+    },
+    {
+     "when": "{{d-38}}",
+     "who": "Audit Committee Chair",
+     "what": "Briefed; asked for a status update in four weeks."
+    },
+    {
+     "when": "{{d-30}}",
+     "who": "Internal Audit",
+     "what": "Purchase and lab records secured; vendor audit being planned."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61248",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 45,
+    "time": "19:08"
+   },
+   "status": "triaged",
+   "assigned_team": "customer_care",
+   "title": "Wrong colour delivered",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer ordered a navy polo and received a maroon one. Wants the right colour sent.",
+   "answers": {
+    "service_kind": "damaged",
+    "order_ref": "SUT-4435871"
+   },
+   "service": {
+    "need": "The navy polo sent in place of the maroon one",
+    "order_ref": "SUT-4435871"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 79,
+    "channel": "web"
+   },
+   "tags": [
+    "service",
+    "damaged"
+   ],
+   "activity": [
+    {
+     "when": "{{d-45}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    }
+   ]
+  },
+  {
+   "ref": "HRG-13047",
+   "kind": "hr",
+   "track": "hr",
+   "received": {
+    "days_ago": 47,
+    "time": "13:50"
+   },
+   "status": "closed",
+   "assigned_team": "hr_ops",
+   "title": "Leave encashment missing from full and final settlement",
+   "unit_code": "ST-KOL-02",
+   "reporter": {
+    "relationship": "ex_employee",
+    "anonymity": "named",
+    "name": "Priyanka Ghosh",
+    "phone": "+91 98300 61458"
+   },
+   "summary": "A former sales associate at the Park Street store says her full and final settlement left out 18 days of earned leave. Wants it encashed.",
+   "answers": {
+    "hr_kind": "leave",
+    "hr_unit": {
+     "unit_code": "ST-KOL-02"
+    }
+   },
+   "hr": {
+    "topic": "Encashment of 18 days' earned leave in the full and final settlement",
+    "unit_code": "ST-KOL-02"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 142,
+    "channel": "voice"
+   },
+   "tags": [
+    "hr",
+    "leave"
+   ],
+   "activity": [
+    {
+     "when": "{{d-47}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to HR Operations."
+    },
+    {
+     "when": "{{d-41}}",
+     "who": "HR Operations",
+     "what": "Employee contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61241",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 48,
+    "time": "18:33"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Exchange of a gift kurta without a bill",
+   "unit_code": "ST-CHE-05",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer received a kurta as a gift and wants to exchange it for another size at the T. Nagar store, but has no bill. Asked whether that is possible.",
+   "answers": {
+    "service_kind": "exchange",
+    "store": {
+     "unit_code": "ST-CHE-05"
+    }
+   },
+   "service": {
+    "need": "Exchange a gifted kurta without the bill",
+    "store_code": "ST-CHE-05"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 92,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "exchange"
+   ],
+   "activity": [
+    {
+     "when": "{{d-48}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-45}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "SPK-24090",
+   "kind": "ethics",
+   "track": "ethics",
+   "received": {
+    "days_ago": 50,
+    "time": "18:05"
+   },
+   "status": "closed",
+   "assigned_team": "quality",
+   "title": "Shirts with Sutrava labels of doubtful origin sold at a franchise store",
+   "category": "product",
+   "issue_types": [
+    "counterfeit"
+   ],
+   "priority": "medium",
+   "priority_reasons": [
+    "Product integrity concerns are medium by default"
+   ],
+   "unit_code": "FR-LKO-01",
+   "location": {
+    "city": "Lucknow",
+    "state": "Uttar Pradesh",
+    "pin": "226018"
+   },
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "named",
+    "name": "Arvind Srivastava",
+    "email": "arvind.sri71@gmail.com",
+    "phone": "+91 94150 66213"
+   },
+   "summary": "A customer reports buying two formal shirts with Sutrava labels at the Aminabad franchise store in Lucknow for ₹899 each, well below the ₹2,199 MRP, sold as a festive offer. On washing, he noticed the woven label stitching, the button engraving and the fabric differ from his other Sutrava shirts, and the barcode on the tag does not scan in the Sutrava app. He has the bill, the shirts and photos. He says the store has a rack of about 40 such shirts.",
+   "allegations": [
+    {
+     "text": "Counterfeit product — Sutrava-labelled shirts sold at the Aminabad franchise store, Lucknow",
+     "category": "product",
+     "policy": "Product Quality and Integrity Policy"
+    }
+   ],
+   "timeline": [
+    {
+     "when": "{{d-55}}",
+     "what": "Customer buys two shirts at ₹899 each at the Aminabad franchise store; bill issued."
+    },
+    {
+     "when": "{{d-52}}",
+     "what": "After the first wash, he notices the label, buttons and fabric differ from his other Sutrava shirts."
+    },
+    {
+     "when": "{{d-51}}",
+     "what": "He returns to the store; staff say the stock is 'company surplus'. The rack still has about 40 shirts."
+    },
+    {
+     "when": "{{d-50}}",
+     "what": "Report made to the Speak-Up line, in Hindi."
+    },
+    {
+     "when": "{{d-41}}",
+     "what": "Quality team's test purchase at the store."
+    }
+   ],
+   "people": [
+    {
+     "kind": "subject",
+     "role": "Franchise store staff, Aminabad",
+     "unit_code": "FR-LKO-01",
+     "note": "Said the shirts were company surplus."
+    },
+    {
+     "kind": "affected",
+     "role": "Customer (the reporter)"
+    }
+   ],
+   "evidence": [
+    {
+     "name": "Bill_Aminabad.jpg",
+     "size": 902334,
+     "type": "image/jpeg",
+     "note": "Store bill for two shirts at ₹899."
+    },
+    {
+     "name": "Label_compare.jpg",
+     "size": 2410876,
+     "type": "image/jpeg",
+     "note": "The woven label beside a label from a shirt bought at the Hazratganj store."
+    },
+    {
+     "name": "Buttons_closeup.jpg",
+     "size": 1987205,
+     "type": "image/jpeg",
+     "note": "Button engraving differs."
+    },
+    {
+     "name": "Barcode_scan.mp4",
+     "size": 6540118,
+     "type": "video/mp4",
+     "note": "The tag barcode not found in the Sutrava app."
+    }
+   ],
+   "triage": [
+    "The customer has the bill, the product and side-by-side photos; the claim can be tested with a test purchase.",
+    "Price, label and barcode differences are concrete and checkable by the Quality team against the style master.",
+    "The customer is not seeking a refund only; he asks for the stock to be checked, which supports good faith."
+   ],
+   "routing": [
+    "quality",
+    "legal"
+   ],
+   "next_steps": [
+    "Quality team to examine the customer's shirts against the style master and the label supplier's specimen.",
+    "Make a discreet test purchase at the franchise store.",
+    "Legal to review the franchise agreement's sourcing clause and next steps if goods are not genuine.",
+    "Replace the customer's shirts with genuine stock through customer care."
+   ],
+   "questions": [
+    "Do the barcodes on the rack's stock appear in Sutrava's SKU master?",
+    "Which supplier invoices does the franchise hold for this stock?",
+    "Has the franchise received any surplus or seconds stock from the Bhiwandi warehouse recently?",
+    "Are other franchise stores in the region selling at similar prices?"
+   ],
+   "statements": [
+    "\"बिल मेरे पास है, शर्ट मेरे पास है। लेबल की सिलाई अलग है, बटन अलग है, और ऐप में बारकोड नहीं आता।\"",
+    "\"Unhone bola company ka surplus maal hai. Wahan chalees-pachaas shirt aur rakhi hain.\""
+   ],
+   "answers": {
+    "description": "अमीनाबाद फ्रेंचाइज़ी स्टोर से ₹899 में दो सूत्रवा शर्ट लीं। धोने के बाद लेबल, बटन और कपड़ा अलग निकले, ऐप में बारकोड स्कैन नहीं होता। स्टोर में करीब 40 और रखी हैं।",
+    "category": "product",
+    "relationship": "customer",
+    "anonymity": "named",
+    "prod_kind": "counterfeit",
+    "prod_item": "Formal shirt, white and blue check, Sutrava label, sold at ₹899 (MRP ₹2,199); barcode not found in the app.",
+    "when": {
+     "kind": "date",
+     "start": "{{d-55}}"
+    },
+    "where": {
+     "unit_code": "FR-LKO-01"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Franchise store staff, Aminabad",
+      "unit_code": "FR-LKO-01"
+     }
+    ],
+    "how_known": "happened_to_me",
+    "reported_before": "other",
+    "reported_outcome": "Went back to the store; staff said it was company surplus stock.",
+    "evidence": [
+     "Bill_Aminabad.jpg",
+     "Label_compare.jpg",
+     "Buttons_closeup.jpg",
+     "Barcode_scan.mp4"
+    ],
+    "retaliation_fear": "no",
+    "outcome": "Stock ki jaanch ho aur mujhe asli shirt mile."
+   },
+   "when": {
+    "kind": "date",
+    "start": "{{d-55}}",
+    "note": "Date of purchase"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 498,
+    "channel": "voice"
+   },
+   "tags": [
+    "counterfeit",
+    "franchise",
+    "customer-report",
+    "photos"
+   ],
+   "activity": [
+    {
+     "when": "{{d-50}}",
+     "who": "Ethics Office",
+     "what": "Received; routed to Quality Assurance and Legal."
+    },
+    {
+     "when": "{{d-41}}",
+     "who": "Quality Assurance",
+     "what": "Test purchase made; labels and fabric did not match the style master."
+    },
+    {
+     "when": "{{d-36}}",
+     "who": "Legal",
+     "what": "Notice issued to the franchisee under the franchise agreement; stock withdrawn."
+    },
+    {
+     "when": "{{d-33}}",
+     "who": "Ethics Office",
+     "what": "Closed; customer's shirts replaced through customer care."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61239",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 52,
+    "time": "17:12"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Double charge on a UPI payment",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "named",
+    "name": "Fatima Shaikh",
+    "phone": "+91 91139 39016"
+   },
+   "summary": "Customer was charged twice by UPI for one order; the bank shows both debits. Wants the extra amount refunded.",
+   "answers": {
+    "service_kind": "refund",
+    "order_ref": "SUT-4432006"
+   },
+   "service": {
+    "need": "The duplicate UPI charge refunded",
+    "order_ref": "SUT-4432006"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 117,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "refund"
+   ],
+   "activity": [
+    {
+     "when": "{{d-52}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-49}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61234",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 53,
+    "time": "16:40"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Suit order delayed for a wedding",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "named",
+    "name": "Sandeep Yadav",
+    "phone": "+91 90762 26639"
+   },
+   "summary": "A three-piece suit ordered online for a family wedding is delayed in transit. Customer needs it within six days.",
+   "answers": {
+    "service_kind": "delayed",
+    "order_ref": "SUT-4431190"
+   },
+   "service": {
+    "need": "Delivery within six days for a wedding",
+    "order_ref": "SUT-4431190"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 176,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "delayed"
+   ],
+   "activity": [
+    {
+     "when": "{{d-53}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-50}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61231",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 55,
+    "time": "15:27"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Long wait for alterations at a store",
+   "unit_code": "ST-MUM-03",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer says trouser alterations promised in two days at the Bandra store took a week, and staff could not give updates. Wants the delay acknowledged.",
+   "answers": {
+    "service_kind": "store",
+    "store": {
+     "unit_code": "ST-MUM-03"
+    }
+   },
+   "service": {
+    "need": "An apology and quicker alteration updates",
+    "store_code": "ST-MUM-03"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 133,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "store"
+   ],
+   "activity": [
+    {
+     "when": "{{d-55}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-52}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "SPK-24088",
+   "kind": "ethics",
+   "track": "ethics",
+   "received": {
+    "days_ago": 58,
+    "time": "11:20"
+   },
+   "status": "investigating",
+   "assigned_team": "ethics_committee",
+   "title": "Festive-season CMT order awarded to a unit linked to a production planner's family",
+   "category": "coi",
+   "issue_types": [
+    "conflict_of_interest",
+    "unfair_vendor_selection"
+   ],
+   "priority": "medium",
+   "priority_reasons": [
+    "Conflict of interest concerns are medium by default"
+   ],
+   "unit_code": "FAC-PNY",
+   "location": {
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "pin": "560058"
+   },
+   "reporter": {
+    "relationship": "vendor",
+    "anonymity": "named",
+    "name": "Suresh Gowda",
+    "email": "suresh@sreerangastitch.in",
+    "phone": "+91 99001 38265"
+   },
+   "summary": "The owner of a CMT unit on Sutrava's approved list reports that the festive-season shirt order from the Peenya factory, about 18,000 pieces worth roughly ₹8.5 lakh in stitching charges, went to Hosakere Stitching Works without the usual three-quote round. He states that Hosakere is run by the brother-in-law of the factory's Production Planning Manager, which he says is widely known in Peenya. Two approved units that had quoted lower in the previous round were not asked to quote. The reporter is a competitor, which the investigation should weigh, but the quote records he points to are Sutrava's own.",
+   "allegations": [
+    {
+     "text": "Conflict of interest — award of the festive shirt CMT order at the Peenya factory",
+     "category": "coi",
+     "policy": "Conflict of Interest Policy; Vendor Selection Procedure"
+    },
+    {
+     "text": "Unfair supplier or vendor selection — award of the festive shirt CMT order at the Peenya factory",
+     "category": "coi",
+     "policy": "Conflict of Interest Policy; Vendor Selection Procedure"
+    }
+   ],
+   "timeline": [
+    {
+     "when": "{{m-4}}",
+     "what": "Previous CMT round: three approved units quote; the reporter's unit wins part of the order."
+    },
+    {
+     "when": "{{d-70}}",
+     "what": "Festive order of about 18,000 shirts planned at the Peenya factory."
+    },
+    {
+     "when": "{{d-64}}",
+     "what": "Order released to Hosakere Stitching Works; the reporter says no request for quotes reached approved units."
+    },
+    {
+     "when": "{{d-60}}",
+     "what": "The reporter asks the purchase team why no quote was sought; he is told the order was urgent."
+    },
+    {
+     "when": "{{d-58}}",
+     "what": "Report made to the Speak-Up line."
+    }
+   ],
+   "people": [
+    {
+     "kind": "subject",
+     "role": "Production Planning Manager, Peenya factory",
+     "name": "Manjunath Hegde",
+     "unit_code": "FAC-PNY"
+    },
+    {
+     "kind": "subject",
+     "role": "Owner, Hosakere Stitching Works",
+     "unit_code": "JW-BLR-02",
+     "note": "Said to be the planning manager's brother-in-law."
+    },
+    {
+     "kind": "witness",
+     "role": "Purchase executive, Peenya factory",
+     "unit_code": "FAC-PNY",
+     "note": "Told the reporter the order was urgent."
+    }
+   ],
+   "evidence": [
+    {
+     "name": "Previous_round_quote_email.pdf",
+     "size": 284511,
+     "type": "application/pdf",
+     "note": "Sutrava's earlier request for quotes to three approved units."
+    },
+    {
+     "name": "WhatsApp_purchase_team.jpg",
+     "size": 655019,
+     "type": "image/jpeg",
+     "note": "Purchase team's reply that the festive order was urgent."
+    }
+   ],
+   "triage": [
+    "Specific decision, order size and value, and a named relationship that the vendor master and conflict declarations can confirm or rule out.",
+    "The quote records for both rounds are Sutrava's own and are independent of the reporter.",
+    "The reporter is a competing unit with a commercial interest; his account needs testing against records, not taking at face value.",
+    "He reported under his own name and offered to share his earlier quotes, which supports good faith."
+   ],
+   "routing": [
+    "ethics_committee",
+    "internal_audit",
+    "supplier_compliance"
+   ],
+   "next_steps": [
+    "Ethics Committee to check the planning manager's annual conflict-of-interest declaration.",
+    "Internal Audit to pull the purchase order, approvals and any request-for-quote trail for the festive order.",
+    "Check Hosakere's ownership and directors against the vendor master and public filings.",
+    "Compare the agreed stitching rate with the previous round's quotes.",
+    "Thank the reporter and confirm the concern is being looked into, without sharing findings."
+   ],
+   "questions": [
+    "Was the urgent exception documented and approved by someone other than the planning manager?",
+    "Has the planning manager declared any relationship with Hosakere Stitching Works?",
+    "How does Hosakere's rate compare with the approved units' last quotes?",
+    "How much business has Hosakere received from Peenya over the last two years?"
+   ],
+   "statements": [
+    "\"Everyone in Peenya knows Hosakere is his brother-in-law's unit. Last time we all quoted. This time nobody was asked.\"",
+    "\"I am a competitor, I know that. Check your own quote emails, that's all I am asking.\""
+   ],
+   "answers": {
+    "description": "The festive shirt CMT order from Peenya, about 18,000 pieces, went to Hosakere Stitching Works without quotes. Hosakere is run by the production planning manager's brother-in-law.",
+    "category": "coi",
+    "relationship": "vendor",
+    "anonymity": "named",
+    "coi_relationship": "The owner of Hosakere Stitching Works is the Production Planning Manager's brother-in-law.",
+    "coi_decision": "contract",
+    "coi_beneficiary": "Hosakere Stitching Works (JW-BLR-02)",
+    "coi_value": 850000,
+    "when": {
+     "kind": "date",
+     "start": "{{d-64}}"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Production Planning Manager, Peenya factory",
+      "name": "Manjunath Hegde",
+      "unit_code": "FAC-PNY"
+     },
+     {
+      "kind": "subject",
+      "role": "Owner, Hosakere Stitching Works",
+      "unit_code": "JW-BLR-02"
+     },
+     {
+      "kind": "witness",
+      "role": "Purchase executive, Peenya factory",
+      "unit_code": "FAC-PNY"
+     }
+    ],
+    "how_known": "told",
+    "reported_before": "other",
+    "reported_outcome": "Asked the purchase team; they said the order was urgent.",
+    "evidence": [
+     "Previous_round_quote_email.pdf",
+     "WhatsApp_purchase_team.jpg"
+    ],
+    "retaliation_fear": "some",
+    "outcome": "A fair quote process for CMT orders."
+   },
+   "when": {
+    "kind": "date",
+    "start": "{{d-64}}",
+    "note": "Order released"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 547,
+    "channel": "voice"
+   },
+   "tags": [
+    "cmt",
+    "vendor-selection",
+    "competitor-report"
+   ],
+   "activity": [
+    {
+     "when": "{{d-58}}",
+     "who": "Ethics Office",
+     "what": "Received; named reporter (approved vendor)."
+    },
+    {
+     "when": "{{d-56}}",
+     "who": "Ethics Office",
+     "what": "Triaged as medium; routed to the Ethics Committee, Internal Audit and Supplier Compliance."
+    },
+    {
+     "when": "{{d-49}}",
+     "who": "Internal Audit",
+     "what": "Purchase order and quote trail requested from the Peenya factory."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61225",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 60,
+    "time": "14:56"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Coupon not applied at checkout",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer's welcome coupon showed as valid but the discount did not apply on the app at checkout. Wants the discount honoured.",
+   "answers": {
+    "service_kind": "pricing"
+   },
+   "service": {
+    "need": "The welcome coupon discount applied"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 88,
+    "channel": "web"
+   },
+   "tags": [
+    "service",
+    "pricing"
+   ],
+   "activity": [
+    {
+     "when": "{{d-60}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-57}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61221",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 61,
+    "time": "13:18"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Order marked delivered but not received",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "named",
+    "name": "Anjali Menon",
+    "phone": "+91 99631 89508"
+   },
+   "summary": "The app shows the order as delivered but the customer did not receive it, and no one at home signed. Wants it traced.",
+   "answers": {
+    "service_kind": "not_delivered",
+    "order_ref": "SUT-4426102"
+   },
+   "service": {
+    "need": "The parcel traced or the order re-sent",
+    "order_ref": "SUT-4426102"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 158,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "not-delivered"
+   ],
+   "activity": [
+    {
+     "when": "{{d-61}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-58}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61214",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 64,
+    "time": "12:31"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Shirt delivered with a torn seam",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "named",
+    "name": "Harpreet Singh",
+    "phone": "+91 99254 77131"
+   },
+   "summary": "Customer's new linen shirt arrived with a torn side seam. Wants a replacement before a wedding next week.",
+   "answers": {
+    "service_kind": "damaged",
+    "order_ref": "SUT-4425530"
+   },
+   "service": {
+    "need": "A replacement linen shirt before next week",
+    "order_ref": "SUT-4425530"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 141,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "damaged"
+   ],
+   "activity": [
+    {
+     "when": "{{d-64}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-61}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "SPK-24084",
+   "kind": "ethics",
+   "track": "ethics",
+   "received": {
+    "days_ago": 66,
+    "time": "22:47"
+   },
+   "status": "investigating",
+   "assigned_team": "ic",
+   "title": "Repeated unwelcome comments and late-night messages to a sales associate",
+   "category": "posh",
+   "issue_types": [
+    "sexual_harassment"
+   ],
+   "priority": "high",
+   "priority_reasons": [
+    "Sexual harassment concerns are high by default"
+   ],
+   "unit_code": "ST-HYD-02",
+   "location": {
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "pin": "500034"
+   },
+   "reporter": {
+    "relationship": "employee_store",
+    "anonymity": "anonymous"
+   },
+   "summary": "A sales associate at the Banjara Hills store reports repeated unwelcome remarks about her appearance from the store manager, and personal messages and calls late at night that she has asked him to stop. She reports that roster changes followed when she did not respond, which she experiences as a hostile environment. She says she is safe and has told one colleague. She chose to stay fully anonymous and asks not to be rostered on the same shifts as the store manager while this is looked into.",
+   "allegations": [
+    {
+     "text": "Sexual harassment — conduct of a store manager towards a sales associate",
+     "category": "posh",
+     "policy": "Prevention of Sexual Harassment Policy; POSH Act 2013"
+    }
+   ],
+   "timeline": [
+    {
+     "when": "{{m-4}}",
+     "what": "The remarks about her clothes and appearance begin, on the shop floor and in the stockroom."
+    },
+    {
+     "when": "{{d-90}}",
+     "what": "Personal WhatsApp messages and calls after 11 pm begin; she asks him to stop."
+    },
+    {
+     "when": "{{d-75}}",
+     "what": "Her shifts are moved to closing shifts with the store manager, she reports, after she stopped replying."
+    },
+    {
+     "when": "{{d-67}}",
+     "what": "A colleague sees one of the messages and suggests the Speak-Up line."
+    },
+    {
+     "when": "{{d-66}}",
+     "what": "Report made to the Speak-Up line, in Hindi."
+    }
+   ],
+   "people": [
+    {
+     "kind": "subject",
+     "role": "Store Manager, Banjara Hills store",
+     "unit_code": "ST-HYD-02"
+    },
+    {
+     "kind": "affected",
+     "role": "Sales associate (the reporter)",
+     "unit_code": "ST-HYD-02"
+    },
+    {
+     "kind": "witness",
+     "role": "Sales associate, colleague",
+     "unit_code": "ST-HYD-02",
+     "note": "Has seen at least one message; she was told about the remarks at the time."
+    }
+   ],
+   "evidence": [
+    {
+     "name": "Screenshot_chat_1.png",
+     "size": 412880,
+     "type": "image/png",
+     "note": "WhatsApp messages after 11 pm."
+    },
+    {
+     "name": "Screenshot_chat_2.png",
+     "size": 398117,
+     "type": "image/png",
+     "note": "Her message asking him to stop, and the reply."
+    },
+    {
+     "name": "Screenshot_calls.png",
+     "size": 221904,
+     "type": "image/png",
+     "note": "Call log showing late-night missed calls."
+    },
+    {
+     "name": "Roster_photo.jpg",
+     "size": 1873442,
+     "type": "image/jpeg",
+     "note": "Photo of the store roster showing her moved to closing shifts."
+    }
+   ],
+   "triage": [
+    "Detailed, consistent account of repeated conduct over about three months, with dates she can place against the roster.",
+    "Screenshots of messages and call logs are attached; the roster change can be checked in the store's rostering system.",
+    "A colleague is named by role as having seen a message, which gives the Internal Committee a corroborating witness.",
+    "The affected person asked for interim relief rather than any outcome against the person, which reads as a genuine request for safety at work."
+   ],
+   "routing": [
+    "ic"
+   ],
+   "routing_note": "Inquiry under the POSH Act, which sets time limits for the inquiry and its report.",
+   "next_steps": [
+    "Place before the Internal Committee as a complaint under the POSH Act; the IC follows its statutory timelines.",
+    "Ask the Regional HR partner, without naming the reporter, to arrange interim relief: no shared closing shifts with the store manager.",
+    "Preserve the store rosters and change history for the last four months.",
+    "Offer the reporter, through her case reference, access to the counselling helpline.",
+    "Brief the IC that the complainant is anonymous; any statement is taken only if she chooses to come forward."
+   ],
+   "questions": [
+    "Would the affected person be willing to speak to the Internal Committee confidentially?",
+    "Who changed the roster, and what reason was recorded?",
+    "Has the colleague seen or heard similar conduct towards anyone else at the store?",
+    "Are there earlier concerns about this store manager at this or a previous store?"
+   ],
+   "statements": [
+    "\"वो रात को ग्यारह बजे के बाद मैसेज करते हैं, कॉल करते हैं। मैंने मना किया तो मेरी शिफ्ट बदल दी।\"",
+    "\"Main bas itna chahti hoon ki meri shift unke saath na ho.\"",
+    "\"मुझे अभी डर नहीं लग रहा, लेकिन स्टोर में अकेले रहना अच्छा नहीं लगता।\""
+   ],
+   "answers": {
+    "description": "स्टोर मैनेजर मेरे कपड़ों और दिखने पर बार-बार कमेंट करते हैं, रात को मैसेज और कॉल करते हैं। मना करने के बाद मेरी शिफ्ट क्लोज़िंग में उनके साथ कर दी।",
+    "category": "posh",
+    "relationship": "employee_store",
+    "anonymity": "anonymous",
+    "posh_role": "affected",
+    "posh_relation": "manager",
+    "posh_nature": [
+     "verbal",
+     "online",
+     "hostile"
+    ],
+    "posh_frequency": "ongoing",
+    "safe_now": "yes",
+    "interim_relief": [
+     "separate",
+     "shift"
+    ],
+    "when": {
+     "kind": "ongoing",
+     "start": "{{m-4}}"
+    },
+    "where": {
+     "unit_code": "ST-HYD-02"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Store Manager, Banjara Hills store",
+      "unit_code": "ST-HYD-02"
+     },
+     {
+      "kind": "witness",
+      "role": "Sales associate, colleague",
+      "unit_code": "ST-HYD-02"
+     }
+    ],
+    "reported_before": "no",
+    "evidence": [
+     "Screenshot_chat_1.png",
+     "Screenshot_chat_2.png",
+     "Screenshot_calls.png",
+     "Roster_photo.jpg"
+    ],
+    "retaliation_fear": "yes",
+    "outcome": "मेरी शिफ्ट उनके साथ न हो, और यह बंद हो।"
+   },
+   "when": {
+    "kind": "ongoing",
+    "start": "{{m-4}}",
+    "note": "Started about three months before the report"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 884,
+    "channel": "voice"
+   },
+   "tags": [
+    "posh",
+    "interim-relief",
+    "screenshots"
+   ],
+   "activity": [
+    {
+     "when": "{{d-66}}",
+     "who": "Ethics Office",
+     "what": "Received; anonymous reporter, follow-up by reference and PIN."
+    },
+    {
+     "when": "{{d-65}}",
+     "who": "Ethics Office",
+     "what": "Referred to the Internal Committee (POSH)."
+    },
+    {
+     "when": "{{d-63}}",
+     "who": "Internal Committee",
+     "what": "Interim relief arranged through Regional HR: shifts separated."
+    },
+    {
+     "when": "{{d-52}}",
+     "who": "Internal Committee",
+     "what": "Inquiry under way; reporter replied through the case PIN and agreed to a confidential statement."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61212",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 68,
+    "time": "11:05"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Size exchange for trousers bought in store",
+   "unit_code": "ST-BLR-07",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer bought trousers at the Indiranagar store a week ago and needs a size up; the store said the size is out of stock. Wants the exchange arranged.",
+   "answers": {
+    "service_kind": "exchange",
+    "store": {
+     "unit_code": "ST-BLR-07"
+    }
+   },
+   "service": {
+    "need": "Exchange the trousers for a size 34",
+    "store_code": "ST-BLR-07"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 96,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "exchange"
+   ],
+   "activity": [
+    {
+     "when": "{{d-68}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-65}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "HRG-13041",
+   "kind": "hr",
+   "track": "hr",
+   "received": {
+    "days_ago": 69,
+    "time": "20:05"
+   },
+   "status": "closed",
+   "assigned_team": "hr_ops",
+   "title": "Revised wage arrears not paid after the annual increment",
+   "unit_code": "FAC-PNY",
+   "reporter": {
+    "relationship": "employee_factory",
+    "anonymity": "named",
+    "name": "Ramesh Kumar",
+    "phone": "+91 97405 33120"
+   },
+   "summary": "A machine operator at the Peenya factory says the revised wage from the annual increment has been paid since last month, but the arrears for the four months before it have not. Wants the arrears paid.",
+   "answers": {
+    "hr_kind": "salary",
+    "hr_unit": {
+     "unit_code": "FAC-PNY"
+    }
+   },
+   "hr": {
+    "topic": "Arrears of revised wages for four months",
+    "unit_code": "FAC-PNY"
+   },
+   "intake": {
+    "language": "hi",
+    "duration_s": 186,
+    "channel": "voice"
+   },
+   "tags": [
+    "hr",
+    "salary"
+   ],
+   "activity": [
+    {
+     "when": "{{d-69}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to HR Operations."
+    },
+    {
+     "when": "{{d-63}}",
+     "who": "HR Operations",
+     "what": "Employee contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61207",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 71,
+    "time": "10:42"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Refund not received after a returned blazer",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "named",
+    "name": "Mohammed Irfan",
+    "phone": "+91 98500 52377"
+   },
+   "summary": "Customer returned a blazer through pickup twelve days ago and the refund has not reached her card. Wants the refund status.",
+   "answers": {
+    "service_kind": "refund",
+    "order_ref": "SUT-4420917"
+   },
+   "service": {
+    "need": "The refund for the returned blazer",
+    "order_ref": "SUT-4420917"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 122,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "refund"
+   ],
+   "activity": [
+    {
+     "when": "{{d-71}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-68}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  },
+  {
+   "ref": "SPK-24081",
+   "kind": "ethics",
+   "track": "ethics",
+   "received": {
+    "days_ago": 73,
+    "time": "21:12"
+   },
+   "status": "closed",
+   "assigned_team": "internal_audit",
+   "title": "Travel and store-visit expense claims for visits that may not have taken place",
+   "category": "fraud",
+   "issue_types": [
+    "false_expense_claims"
+   ],
+   "priority": "medium",
+   "priority_reasons": [
+    "Fraud concerns are medium by default"
+   ],
+   "unit_code": "ST-MUM-03",
+   "location": {
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "pin": "400050",
+    "note": "Retail West regional office, the floor above the Bandra store"
+   },
+   "reporter": {
+    "relationship": "employee_corporate",
+    "anonymity": "confidential",
+    "name": "Rohan Pillai",
+    "email": "rohan.p.reports@gmail.com",
+    "phone": "+91 98451 20774"
+   },
+   "summary": "A finance analyst who checks store-visit expenses reports that the Regional Manager, Retail West, has claimed travel, hotel and local conveyance for store visits on days when the stores' own visit registers and CCTV-linked attendance show no visit. The reporter matched 23 claims between {{m-6}} and {{m-4}} against the visit registers of six stores in Pune, Nashik and Nagpur. The claimed amount is about ₹3.4 lakh. Several hotel bills appear to come from the same Nashik hotel with consecutive invoice numbers weeks apart. The reporter has not raised it with anyone because the claims are approved by the regional manager's own reporting line.",
+   "allegations": [
+    {
+     "text": "False expense claims — a regional manager's travel and store-visit claims, Retail West",
+     "category": "fraud",
+     "policy": "Code of Conduct, Fraud Prevention; Expense Policy"
+    }
+   ],
+   "timeline": [
+    {
+     "when": "{{m-6}}",
+     "what": "First claim the reporter flagged: a two-night Pune and Nashik visit with no entry in either store's visit register."
+    },
+    {
+     "when": "{{m-5}}",
+     "what": "Claims continue at about two a week; hotel bills from one Nashik hotel carry invoice numbers in sequence across different weeks."
+    },
+    {
+     "when": "{{m-4}}",
+     "what": "The reporter reconciles 23 claims against store visit registers during the quarterly expense sample."
+    },
+    {
+     "when": "{{d-73}}",
+     "what": "Report made to the Speak-Up line."
+    },
+    {
+     "when": "{{d-40}}",
+     "what": "Internal Audit completes its review of the claims and the registers."
+    }
+   ],
+   "people": [
+    {
+     "kind": "subject",
+     "role": "Regional Manager, Retail West",
+     "name": "Vikram Sehgal",
+     "unit_code": "ST-MUM-03"
+    },
+    {
+     "kind": "witness",
+     "role": "Store Manager, FC Road store",
+     "unit_code": "ST-PUN-04",
+     "note": "Keeps the store's visit register; can confirm which days the regional manager was in the store."
+    },
+    {
+     "kind": "witness",
+     "role": "Travel desk coordinator",
+     "unit_code": "CORP-BLR",
+     "note": "Books hotels for regional staff; may know whether these stays were booked through the desk."
+    }
+   ],
+   "evidence": [
+    {
+     "name": "Claims_vs_visit_registers.xlsx",
+     "size": 48213,
+     "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "note": "23 claims matched against six stores' visit registers, by date."
+    },
+    {
+     "name": "Nashik_hotel_invoices.pdf",
+     "size": 1184322,
+     "type": "application/pdf",
+     "note": "Five hotel invoices with consecutive numbers on different dates."
+    }
+   ],
+   "triage": [
+    "Specific and checkable: 23 named claims with dates, stores and amounts, matched against the company's own visit registers.",
+    "The reporter works in expense checking and saw the records directly; the spreadsheet can be re-run by Internal Audit from the expense tool.",
+    "The sequential hotel invoice numbers are an independent signal that does not depend on the reporter's account.",
+    "No sign of a personal dispute; the reporter asked only that the approval chain not be told who raised it."
+   ],
+   "routing": [
+    "internal_audit",
+    "audit_committee"
+   ],
+   "next_steps": [
+    "Internal Audit to pull all claims by this approver's team for the last 12 months from the expense tool.",
+    "Request store visit registers and door-access logs for the claimed dates from the six stores.",
+    "Verify the Nashik hotel invoices directly with the hotel.",
+    "Keep the review confidential from the Retail West reporting line until findings are ready.",
+    "Report findings to the Audit Committee as part of the quarterly vigil-mechanism summary."
+   ],
+   "questions": [
+    "Were any of the claimed visits made on days the registers were not kept?",
+    "Who approved these claims, and did the approver check visit evidence?",
+    "Does the Nashik hotel confirm the stays and the invoice numbers?",
+    "Are similar patterns present in other regional managers' claims?"
+   ],
+   "statements": [
+    "\"I'm not saying he never visits. I'm saying 23 of these visits are not in any register, and the hotel bills are numbered one after the other weeks apart.\"",
+    "\"His own manager approves the claims, so I didn't know who else to go to.\""
+   ],
+   "answers": {
+    "description": "Regional Manager, Retail West has been claiming store-visit travel and hotels for visits that the stores' registers don't show. I matched 23 claims from the last three months, about 3.4 lakh. Nashik hotel bills have serial numbers in sequence weeks apart.",
+    "category": "fraud",
+    "relationship": "employee_corporate",
+    "anonymity": "confidential",
+    "fraud_kind": [
+     "expenses"
+    ],
+    "fraud_amount": 340000,
+    "fraud_systems": "Expense tool claims; store visit registers at FC Road, Koregaon Park, Nashik and Nagpur stores; hotel invoices attached to the claims.",
+    "when": {
+     "kind": "period",
+     "start": "{{m-6}}",
+     "end": "{{m-4}}"
+    },
+    "where": {
+     "unit_code": "ST-MUM-03",
+     "note": "Retail West regional office"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Regional Manager, Retail West",
+      "name": "Vikram Sehgal",
+      "unit_code": "ST-MUM-03"
+     },
+     {
+      "kind": "witness",
+      "role": "Store Manager, FC Road store",
+      "unit_code": "ST-PUN-04"
+     },
+     {
+      "kind": "witness",
+      "role": "Travel desk coordinator",
+      "unit_code": "CORP-BLR"
+     }
+    ],
+    "how_known": "documents",
+    "reported_before": "no",
+    "evidence": [
+     "Claims_vs_visit_registers.xlsx",
+     "Nashik_hotel_invoices.pdf"
+    ],
+    "retaliation_fear": "some",
+    "outcome": "That the claims are checked properly and the approval process is fixed."
+   },
+   "when": {
+    "kind": "period",
+    "start": "{{m-6}}",
+    "end": "{{m-4}}"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 612,
+    "channel": "voice"
+   },
+   "tags": [
+    "expenses",
+    "retail-west",
+    "documents-attached"
+   ],
+   "activity": [
+    {
+     "when": "{{d-73}}",
+     "who": "Ethics Office",
+     "what": "Received and acknowledged; reporter's identity held by the Ethics Office only."
+    },
+    {
+     "when": "{{d-71}}",
+     "who": "Ethics Office",
+     "what": "Triaged as medium; assigned to Internal Audit."
+    },
+    {
+     "when": "{{d-68}}",
+     "who": "Internal Audit",
+     "what": "Investigation opened; expense tool extract requested."
+    },
+    {
+     "when": "{{d-40}}",
+     "who": "Internal Audit",
+     "what": "Review complete; findings shared with the Ethics Committee."
+    },
+    {
+     "when": "{{d-31}}",
+     "who": "Ethics Office",
+     "what": "Closed after action taken; outcome noted for the Audit Committee summary."
+    }
+   ]
+  },
+  {
+   "ref": "CC-61204",
+   "kind": "service",
+   "track": "service",
+   "received": {
+    "days_ago": 75,
+    "time": "09:14"
+   },
+   "status": "closed",
+   "assigned_team": "customer_care",
+   "title": "Online order past its promised delivery date",
+   "unit_code": "ECOM",
+   "reporter": {
+    "relationship": "customer",
+    "anonymity": "anonymous"
+   },
+   "summary": "Customer's order of two formal shirts was promised in five days and has not arrived after nine. Wants a delivery date or a refund.",
+   "answers": {
+    "service_kind": "delayed",
+    "order_ref": "SUT-4418273"
+   },
+   "service": {
+    "need": "A firm delivery date, or a refund if it cannot arrive this week",
+    "order_ref": "SUT-4418273"
+   },
+   "intake": {
+    "language": "en",
+    "duration_s": 104,
+    "channel": "voice"
+   },
+   "tags": [
+    "service",
+    "delayed"
+   ],
+   "activity": [
+    {
+     "when": "{{d-75}}",
+     "who": "Speak-Up line",
+     "what": "Noted and passed to Customer Care."
+    },
+    {
+     "when": "{{d-72}}",
+     "who": "Customer Care",
+     "what": "Customer contacted; resolved."
+    }
+   ]
+  }
+ ]
+}
