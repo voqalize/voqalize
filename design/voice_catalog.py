@@ -120,6 +120,11 @@ def aliases(document: dict[str, object]) -> dict[str, dict[str, object]]:
     return {str(a["id"]): a for a in served}
 
 
+def _name(voice_id: str) -> str:
+    """A voice id without its model prefix: ``aurivox-1/emily`` → ``emily``."""
+    return voice_id.partition("/")[2] or voice_id
+
+
 def proto_voices() -> dict[str, str]:
     """``voice_id`` → enum value name, read out of the descriptor."""
     from voqalize.sdk.wire import _frames_pb2 as pb
@@ -167,8 +172,12 @@ def cmd_check(args: argparse.Namespace) -> int:
                 f"{address} and {first} serve different rosters — one of them missed a deploy"
             )
 
-    served = {str(v["id"]) for v in rosters[first]}
-    declared = set(proto_voices())
+    # Compared by the voice's own name, the part after the slash: the enum
+    # names each voice twice (`omnivoice/x` and its `aurivox-1/x` alias), and
+    # the tier may list either prefix while the rename rolls out.
+    served = {_name(str(v["id"])) for v in rosters[first]}
+    declared = {_name(voice_id) for voice_id in proto_voices()}
+    aliased = {_name(voice_id): alias for voice_id, alias in aliased.items()}
     # The `Voice` enum is frozen and a voice is selected by its `voice_id`
     # string, the way a language past the `Language` enum is (below). A voice
     # added to the speech tier since is reachable without a proto release, so
@@ -184,8 +193,8 @@ def cmd_check(args: argparse.Namespace) -> int:
             problems.append(f"`Voice` claims {voice_id} and {args.host} does not serve it")
             continue
         targets = {
-            str(alias["voice"]),
-            *(str(v) for v in dict(alias.get("languages") or {}).values()),
+            _name(str(alias["voice"])),
+            *(_name(str(v)) for v in dict(alias.get("languages") or {}).values()),
         }  # type: ignore[arg-type]
         print(f"  · {voice_id} is retired; {args.host} serves it as {', '.join(sorted(targets))}")
         for target in sorted(targets - served):
