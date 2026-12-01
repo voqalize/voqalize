@@ -125,6 +125,11 @@
       "name": "belmonte",
       "title": "Hotel Belmonte Concierge",
       "tagline": "A resort's guest app where the concierge checks you in, orders food and drinks to your room, books the spa, activities and meeting rooms, approves visitors and answers house rules, driving the screen while the guest presses the final button."
+    },
+    {
+      "name": "ethics",
+      "title": "Sutrava Speak-Up Helpline",
+      "tagline": "A menswear company's ethics and whistleblower helpline where the agent quietly closes the customer-service calls, and for a real concern (harassment, bribery, fraud, safety, labour) asks the right follow-up questions step by step, takes evidence and files a case report the investigating officer can work from, in English or Hindi."
     }
   ]
 }

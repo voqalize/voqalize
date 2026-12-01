@@ -1,0 +1,1779 @@
+{
+ "_about": "Written by backend/intake.py write_cases() (test_ethics_e2e.py keeps it current). Each case is a track and the intake answers; steps, missing, next, ready, priority, priority_reasons, routing and routing_note are what the rules in CONTRACT.md give. frontend/src/intake/rules.ts must give the same.",
+ "cases": [
+  {
+   "name": "nothing yet, ethics",
+   "track": "ethics",
+   "answers": {},
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before"
+   ],
+   "next": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": false,
+   "priority": null,
+   "priority_reasons": [],
+   "routing": [],
+   "routing_note": null
+  },
+  {
+   "name": "ethics, no category yet",
+   "track": "ethics",
+   "answers": {
+    "description": "x",
+    "relationship": "customer"
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [
+    "category",
+    "anonymity",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before"
+   ],
+   "next": [
+    "category",
+    "anonymity",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": false,
+   "priority": null,
+   "priority_reasons": [],
+   "routing": [],
+   "routing_note": null
+  },
+  {
+   "name": "posh, complete, affected person (how_known hidden)",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "posh",
+    "issue_types": [
+     "sexual_harassment"
+    ],
+    "posh_role": "affected",
+    "posh_relation": "manager",
+    "posh_nature": [
+     "verbal",
+     "online"
+    ],
+    "safe_now": "yes"
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "posh_role",
+    "posh_relation",
+    "posh_nature",
+    "posh_frequency",
+    "safe_now",
+    "interim_relief",
+    "when",
+    "where",
+    "people",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "posh_frequency",
+    "interim_relief",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "high",
+   "priority_reasons": [
+    "Sexual harassment concerns are high by default"
+   ],
+   "routing": [
+    "ic"
+   ],
+   "routing_note": "Inquiry under the POSH Act, which sets time limits for the inquiry and its report."
+  },
+  {
+   "name": "posh, physical contact is high",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "posh",
+    "issue_types": [
+     "sexual_harassment"
+    ],
+    "posh_role": "affected",
+    "posh_relation": "manager",
+    "posh_nature": [
+     "physical"
+    ],
+    "safe_now": "yes"
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "posh_role",
+    "posh_relation",
+    "posh_nature",
+    "posh_frequency",
+    "safe_now",
+    "interim_relief",
+    "when",
+    "where",
+    "people",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "posh_frequency",
+    "interim_relief",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "high",
+   "priority_reasons": [
+    "Physical contact or a quid pro quo alleged"
+   ],
+   "routing": [
+    "ic"
+   ],
+   "routing_note": "Inquiry under the POSH Act, which sets time limits for the inquiry and its report."
+  },
+  {
+   "name": "posh, not safe now is critical",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "posh",
+    "issue_types": [
+     "sexual_harassment"
+    ],
+    "posh_role": "affected",
+    "posh_relation": "manager",
+    "posh_nature": [
+     "verbal",
+     "online"
+    ],
+    "safe_now": "no"
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "posh_role",
+    "posh_relation",
+    "posh_nature",
+    "posh_frequency",
+    "safe_now",
+    "interim_relief",
+    "when",
+    "where",
+    "people",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "posh_frequency",
+    "interim_relief",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "critical",
+   "priority_reasons": [
+    "The affected person says they are not safe now"
+   ],
+   "routing": [
+    "ic"
+   ],
+   "routing_note": "Inquiry under the POSH Act, which sets time limits for the inquiry and its report."
+  },
+  {
+   "name": "posh, witness, customer reporter (how_known shown, hr_head added)",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "customer",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "reported_before": "no",
+    "category": "posh",
+    "issue_types": [
+     "sexual_harassment"
+    ],
+    "posh_role": "witness",
+    "posh_relation": "manager",
+    "posh_nature": [
+     "verbal",
+     "online"
+    ],
+    "safe_now": "yes"
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "posh_role",
+    "posh_relation",
+    "posh_nature",
+    "posh_frequency",
+    "safe_now",
+    "interim_relief",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [
+    "how_known"
+   ],
+   "next": [
+    "posh_frequency",
+    "interim_relief",
+    "how_known",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": false,
+   "priority": "high",
+   "priority_reasons": [
+    "Sexual harassment concerns are high by default"
+   ],
+   "routing": [
+    "ic",
+    "hr_head"
+   ],
+   "routing_note": "Inquiry under the POSH Act, which sets time limits for the inquiry and its report."
+  },
+  {
+   "name": "posh, missing nature",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "posh",
+    "issue_types": [
+     "sexual_harassment"
+    ],
+    "posh_role": "affected",
+    "posh_relation": "manager",
+    "safe_now": "yes"
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "posh_role",
+    "posh_relation",
+    "posh_nature",
+    "posh_frequency",
+    "safe_now",
+    "interim_relief",
+    "when",
+    "where",
+    "people",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [
+    "posh_nature"
+   ],
+   "next": [
+    "posh_nature",
+    "posh_frequency",
+    "interim_relief",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": false,
+   "priority": "high",
+   "priority_reasons": [
+    "Sexual harassment concerns are high by default"
+   ],
+   "routing": [
+    "ic"
+   ],
+   "routing_note": "Inquiry under the POSH Act, which sets time limits for the inquiry and its report."
+  },
+  {
+   "name": "bribery, medium by default",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "bribery",
+    "issue_types": [
+     "kickbacks"
+    ],
+    "brib_direction": "employee_received",
+    "brib_official": "no",
+    "brib_form": [
+     "cash"
+    ],
+    "brib_amount": 150000
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "brib_direction",
+    "brib_official",
+    "brib_form",
+    "brib_amount",
+    "brib_frequency",
+    "brib_linked",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "brib_frequency",
+    "brib_linked",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "medium",
+   "priority_reasons": [
+    "Bribery concerns are medium by default"
+   ],
+   "routing": [
+    "internal_audit",
+    "audit_committee"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "bribery, government official: high, legal added",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "bribery",
+    "issue_types": [
+     "kickbacks"
+    ],
+    "brib_direction": "employee_received",
+    "brib_official": "yes",
+    "brib_form": [
+     "cash"
+    ],
+    "brib_amount": 150000
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "brib_direction",
+    "brib_official",
+    "brib_form",
+    "brib_amount",
+    "brib_frequency",
+    "brib_linked",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "brib_frequency",
+    "brib_linked",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "high",
+   "priority_reasons": [
+    "A government official is involved"
+   ],
+   "routing": [
+    "internal_audit",
+    "audit_committee",
+    "legal"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "bribery, 12 lakh: high by value",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "bribery",
+    "issue_types": [
+     "kickbacks"
+    ],
+    "brib_direction": "employee_received",
+    "brib_official": "no",
+    "brib_form": [
+     "cash"
+    ],
+    "brib_amount": 1200000
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "brib_direction",
+    "brib_official",
+    "brib_form",
+    "brib_amount",
+    "brib_frequency",
+    "brib_linked",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "brib_frequency",
+    "brib_linked",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "high",
+   "priority_reasons": [
+    "Value of ₹10 lakh or more"
+   ],
+   "routing": [
+    "internal_audit",
+    "audit_committee"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "bribery, vendor reporter: supplier compliance added",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "vendor",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "bribery",
+    "issue_types": [
+     "kickbacks"
+    ],
+    "brib_direction": "employee_received",
+    "brib_official": "no",
+    "brib_form": [
+     "cash"
+    ],
+    "brib_amount": 150000
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "brib_direction",
+    "brib_official",
+    "brib_form",
+    "brib_amount",
+    "brib_frequency",
+    "brib_linked",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "brib_frequency",
+    "brib_linked",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "medium",
+   "priority_reasons": [
+    "Bribery concerns are medium by default"
+   ],
+   "routing": [
+    "internal_audit",
+    "audit_committee",
+    "supplier_compliance"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "fraud, 25 lakh expenses",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "fraud",
+    "issue_types": [
+     "false_expense_claims"
+    ],
+    "fraud_kind": [
+     "expenses"
+    ],
+    "fraud_amount": 2500000
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "fraud_kind",
+    "fraud_amount",
+    "fraud_systems",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "fraud_systems",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "high",
+   "priority_reasons": [
+    "Value of ₹10 lakh or more"
+   ],
+   "routing": [
+    "internal_audit",
+    "audit_committee"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "coi, vendor selection",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "coi",
+    "coi_relationship": "Brother-in-law owns the mill",
+    "coi_decision": "vendor"
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "coi_relationship",
+    "coi_decision",
+    "coi_beneficiary",
+    "coi_value",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "coi_beneficiary",
+    "coi_value",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "medium",
+   "priority_reasons": [
+    "Conflict of interest concerns are medium by default"
+   ],
+   "routing": [
+    "ethics_committee",
+    "internal_audit"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "safety now with a serious injury: critical, hr_head added",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "safety",
+    "safety_now": "yes",
+    "safety_hazard": [
+     "machine"
+    ],
+    "safety_injury": "serious"
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "safety_now",
+    "safety_hazard",
+    "safety_injury",
+    "safety_exposed",
+    "safety_raised",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "safety_exposed",
+    "safety_raised",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "critical",
+   "priority_reasons": [
+    "Hazard happening now with a serious injury"
+   ],
+   "routing": [
+    "ehs",
+    "hr_head"
+   ],
+   "routing_note": "Immediate site action."
+  },
+  {
+   "name": "safety now, nobody hurt: high",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "safety",
+    "safety_now": "yes",
+    "safety_hazard": [
+     "exits"
+    ],
+    "safety_injury": "none"
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "safety_now",
+    "safety_hazard",
+    "safety_injury",
+    "safety_exposed",
+    "safety_raised",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "safety_exposed",
+    "safety_raised",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "high",
+   "priority_reasons": [
+    "The hazard is present now"
+   ],
+   "routing": [
+    "ehs"
+   ],
+   "routing_note": "Immediate site action."
+  },
+  {
+   "name": "danger track: critical, ehs added",
+   "track": "danger",
+   "answers": {
+    "description": "Fire on the cutting floor",
+    "category": "safety",
+    "safety_now": "yes",
+    "safety_hazard": [
+     "fire"
+    ]
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "safety_now",
+    "safety_hazard",
+    "safety_injury",
+    "safety_exposed",
+    "safety_raised",
+    "when",
+    "where",
+    "people",
+    "evidence",
+    "review"
+   ],
+   "missing": [
+    "relationship",
+    "anonymity",
+    "safety_injury",
+    "when",
+    "where",
+    "people"
+   ],
+   "next": [
+    "relationship",
+    "anonymity",
+    "safety_injury",
+    "safety_exposed",
+    "safety_raised",
+    "when",
+    "where",
+    "people",
+    "evidence"
+   ],
+   "ready": false,
+   "priority": "critical",
+   "priority_reasons": [
+    "Reported as an immediate danger to someone"
+   ],
+   "routing": [
+    "ehs"
+   ],
+   "routing_note": "Immediate site action."
+  },
+  {
+   "name": "danger track, no category yet",
+   "track": "danger",
+   "answers": {
+    "description": "Someone is hurt"
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "when",
+    "where",
+    "people",
+    "evidence",
+    "review"
+   ],
+   "missing": [
+    "category",
+    "relationship",
+    "anonymity",
+    "when",
+    "where",
+    "people"
+   ],
+   "next": [
+    "category",
+    "relationship",
+    "anonymity",
+    "when",
+    "where",
+    "people",
+    "evidence"
+   ],
+   "ready": false,
+   "priority": "critical",
+   "priority_reasons": [
+    "Reported as an immediate danger to someone"
+   ],
+   "routing": [
+    "ehs"
+   ],
+   "routing_note": "Immediate site action."
+  },
+  {
+   "name": "labour, child labour: critical, ages asked",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "labour",
+    "labour_kind": [
+     "child",
+     "hours"
+    ]
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "labour_kind",
+    "labour_workers",
+    "labour_ages",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [
+    "labour_ages"
+   ],
+   "next": [
+    "labour_workers",
+    "labour_ages",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": false,
+   "priority": "critical",
+   "priority_reasons": [
+    "Child or forced labour alleged"
+   ],
+   "routing": [
+    "supplier_compliance",
+    "hr_head",
+    "ehs"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "labour, wages only: ages hidden",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "labour",
+    "labour_kind": [
+     "wages"
+    ],
+    "labour_workers": 40
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "labour_kind",
+    "labour_workers",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "high",
+   "priority_reasons": [
+    "Labour rights concerns are high by default"
+   ],
+   "routing": [
+    "supplier_compliance",
+    "hr_head",
+    "ehs"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "harassment, discrimination asks the ground",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "harassment",
+    "har_kind": [
+     "discrimination"
+    ]
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "har_kind",
+    "har_ground",
+    "har_pattern",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [
+    "har_ground"
+   ],
+   "next": [
+    "har_ground",
+    "har_pattern",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": false,
+   "priority": "medium",
+   "priority_reasons": [
+    "Harassment concerns are medium by default"
+   ],
+   "routing": [
+    "hr_head",
+    "ethics_committee"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "harassment, assault: high",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "harassment",
+    "har_kind": [
+     "assault"
+    ]
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "har_kind",
+    "har_pattern",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "har_pattern",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "high",
+   "priority_reasons": [
+    "Physical assault alleged"
+   ],
+   "routing": [
+    "hr_head",
+    "ethics_committee"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "data, employees' records, 1,200 people: high, hr_head added",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "data",
+    "data_whose": "employees",
+    "data_what": [
+     "hr"
+    ],
+    "data_how": "Emailed to a personal address",
+    "data_count": 1200
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "data_whose",
+    "data_what",
+    "data_how",
+    "data_count",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "high",
+   "priority_reasons": [
+    "Personal data of 1,000 or more people"
+   ],
+   "routing": [
+    "grievance_officer",
+    "legal",
+    "hr_head"
+   ],
+   "routing_note": "Personal data grievance under the DPDP Act 2023."
+  },
+  {
+   "name": "data, UPSI: high, compliance officer added, count hidden",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "data",
+    "data_whose": "company",
+    "data_what": [
+     "upsi"
+    ],
+    "data_how": "Shared in a chat group"
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "data_whose",
+    "data_what",
+    "data_how",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "high",
+   "priority_reasons": [
+    "Unpublished price-sensitive information"
+   ],
+   "routing": [
+    "grievance_officer",
+    "legal",
+    "compliance_officer"
+   ],
+   "routing_note": "Personal data grievance under the DPDP Act 2023."
+  },
+  {
+   "name": "retaliation: high, retaliation_fear hidden",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "retaliation",
+    "ret_earlier": "Reported in August",
+    "ret_action": [
+     "transfer"
+    ]
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "ret_earlier",
+    "ret_action",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "evidence",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "high",
+   "priority_reasons": [
+    "Retaliation concerns are high by default"
+   ],
+   "routing": [
+    "ethics_committee",
+    "audit_committee"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "reported before to HR: the outcome is asked inline",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "period",
+     "start": "2026-09",
+     "end": "2026-11"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [
+     {
+      "kind": "subject",
+      "role": "Line supervisor"
+     }
+    ],
+    "how_known": "saw",
+    "reported_before": "hr",
+    "category": "product",
+    "prod_kind": "tampered"
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "prod_kind",
+    "prod_item",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "prod_item",
+    "reported_outcome",
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "medium",
+   "priority_reasons": [
+    "Product integrity concerns are medium by default"
+   ],
+   "routing": [
+    "quality",
+    "legal"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "conduct, no one else involved, date unsure",
+   "track": "ethics",
+   "answers": {
+    "description": "What happened, in the reporter's words.",
+    "relationship": "employee_factory",
+    "anonymity": "anonymous",
+    "when": {
+     "kind": "unsure"
+    },
+    "where": {
+     "unit_code": "FAC-PNY"
+    },
+    "people": [],
+    "how_known": "saw",
+    "reported_before": "no",
+    "category": "conduct",
+    "conduct_kind": [
+     "substance"
+    ],
+    "people_none": true
+   },
+   "steps": [
+    "description",
+    "category",
+    "relationship",
+    "anonymity",
+    "conduct_kind",
+    "when",
+    "where",
+    "people",
+    "how_known",
+    "reported_before",
+    "evidence",
+    "retaliation_fear",
+    "outcome",
+    "review"
+   ],
+   "missing": [],
+   "next": [
+    "evidence",
+    "retaliation_fear",
+    "outcome"
+   ],
+   "ready": true,
+   "priority": "low",
+   "priority_reasons": [
+    "Code of conduct concerns are low by default"
+   ],
+   "routing": [
+    "ethics_committee"
+   ],
+   "routing_note": null
+  },
+  {
+   "name": "service, delayed order",
+   "track": "service",
+   "answers": {
+    "service_kind": "delayed"
+   },
+   "steps": [
+    "service_kind",
+    "order_ref",
+    "noted"
+   ],
+   "missing": [],
+   "next": [
+    "order_ref"
+   ],
+   "ready": false,
+   "priority": null,
+   "priority_reasons": [],
+   "routing": [],
+   "routing_note": null
+  },
+  {
+   "name": "service, store exchange asks the store",
+   "track": "service",
+   "answers": {
+    "service_kind": "exchange"
+   },
+   "steps": [
+    "service_kind",
+    "order_ref",
+    "store",
+    "noted"
+   ],
+   "missing": [],
+   "next": [
+    "order_ref",
+    "store"
+   ],
+   "ready": false,
+   "priority": null,
+   "priority_reasons": [],
+   "routing": [],
+   "routing_note": null
+  },
+  {
+   "name": "hr, salary",
+   "track": "hr",
+   "answers": {
+    "hr_kind": "salary",
+    "hr_unit": {
+     "unit_code": "ST-BLR-07"
+    }
+   },
+   "steps": [
+    "hr_kind",
+    "hr_unit",
+    "noted"
+   ],
+   "missing": [],
+   "next": [],
+   "ready": false,
+   "priority": null,
+   "priority_reasons": [],
+   "routing": [],
+   "routing_note": null
+  }
+ ]
+}
