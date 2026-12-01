@@ -11,3 +11,7 @@ lint:
     - COMMENTS
   except:
     - PACKAGE_VERSION_SUFFIX
+    # `enum Voice` names each voice twice under one number (owner, 2026-12-01):
+    # the deprecated VOICE_OMNIVOICE_<NAME> first, then its VOICE_AURIVOX_<NAME>
+    # alias, so the rename moves no wire number.
+    - ENUM_NO_ALLOW_ALIAS

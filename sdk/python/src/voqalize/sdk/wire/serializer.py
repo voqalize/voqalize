@@ -116,11 +116,14 @@ _PB_TO_LANG: dict[int, Language] = {
 _LANG_TO_PB: dict[Language, int] = {v: k for k, v in _PB_TO_LANG.items()}
 
 _VOICE_ID = pb.DESCRIPTOR.extensions_by_name["voice_id"]
-_PB_TO_VOICE: dict[int, Voice] = {
-    value.number: Voice(value.GetOptions().Extensions[_VOICE_ID])
-    for value in pb.Voice.DESCRIPTOR.values
-    if value.number != 0
-}
+# The enum lists every voice twice under one number (VOICE_OMNIVOICE_<NAME>,
+# then its VOICE_AURIVOX_<NAME> alias), and the SDK still speaks the first one
+# declared. Taken in declaration order, because `values_by_number` does not
+# promise which alias it keeps.
+_PB_TO_VOICE: dict[int, Voice] = {}
+for _value in pb.Voice.DESCRIPTOR.values:
+    if _value.number != 0 and _value.number not in _PB_TO_VOICE:
+        _PB_TO_VOICE[_value.number] = Voice(_value.GetOptions().Extensions[_VOICE_ID])
 _VOICE_TO_PB: dict[Voice, int] = {v: k for k, v in _PB_TO_VOICE.items()}
 
 
