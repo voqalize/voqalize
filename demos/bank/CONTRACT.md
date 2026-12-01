@@ -3,7 +3,7 @@
 Global Bank is a **fictional** Indian retail bank and a Voqalize voice demo: a public website and a
 complete signed-in banking app. One brain (`backend/brain.py`, `OpenAIBrain`) plays the bank's
 assistant, whose character, voice and languages live in **`persona.json`** only (today: Arjun,
-voice `omnivoice/arjun`, English and Hindi). It has four jobs, one per landing page:
+voice `aurivox-1/arjun`, English and Hindi). It has four jobs, one per landing page:
 
 | landing | mode | job |
 |---|---|---|

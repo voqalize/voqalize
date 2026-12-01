@@ -56,7 +56,7 @@ The one place the character lives, read by the brain (`backend/persona.py`) and 
 (`frontend/src/persona.ts`).
 
 - **The planner is Kasia** (H2, 25 Nov): avatar character `kasia` (in the runtime the latest
-  `@voqalize/avatar` pins), voice `omnivoice/kasia`, **English only**. Her idle still
+  `@voqalize/avatar` pins), voice `aurivox-1/kasia`, **English only**. Her idle still
   (`frontend/src/characters/kasia.webp`) is the runtime's own still for her (`listCharacters()`), as
   the cast folder has none.
 - **To change the character**, edit `character` (an avatar character id), `name`, and each language's

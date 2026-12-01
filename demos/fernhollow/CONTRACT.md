@@ -1,7 +1,7 @@
 # Fernhollow — UI ↔ brain contract (v0)
 
 Fernhollow is a fictional home & furniture store and a Voqalize voice demo. Its agent (today Emily, the
-design adviser: voice `omnivoice/emily`, avatar character `emily`, English only — all of it in
+design adviser: voice `aurivox-1/emily`, avatar character `emily`, English only — all of it in
 `persona.json`, see v5) talks and drives the store's screen. "Emily" below means whoever `persona.json`
 names. Design doc: https://claude.ai/artifact/Venfo8c5tvd8u3iG5Jm3zA
 

@@ -35,7 +35,7 @@ The character lives in **`persona.json`** and nowhere else (avatar character, di
 the Hindi verb forms, the role label per page). **To change the character**, edit `avatar_character`,
 `display_name`, `voices` and `hindi_forms` there and put the still photo at
 `frontend/src/characters/<avatar_character>.webp` (256 px). For example, Rohan: `rohan`, `Rohan`,
-`omnivoice/rohan` for both languages, `masculine`. **To add a language**, add it to `languages` and `voices`
+`aurivox-1/rohan` for both languages, `masculine`. **To add a language**, add it to `languages` and `voices`
 (the voice must speak it: `GET /api/v1/catalog.get`) and give the brain its written lines in `backend/lines.py`.
 
 English and Hindi today; the visitor picks on the toggle before or during the call, and the brain sets both legs.

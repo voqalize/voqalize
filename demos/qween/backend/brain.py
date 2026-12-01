@@ -63,7 +63,7 @@ from voqalize.sdk import (
     UserIdle,
     UserMessage,
 )
-from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig
 
 from .app_events import (
     QWEEN_EVENTS,
@@ -121,12 +121,12 @@ LanguageName = Literal["english", "hindi"]
 class Speaking:
     heard: Language
     spoken: Language
-    voice: Voice
+    voice: str
 
 
 SPEECH: dict[LanguageName, Speaking] = {
-    "english": Speaking(Language.EN, Language.EN, Voice.OMNIVOICE_ANANYA),
-    "hindi": Speaking(Language.HI, Language.HI, Voice.OMNIVOICE_ANANYA),
+    "english": Speaking(Language.EN, Language.EN, "aurivox-1/ananya"),
+    "hindi": Speaking(Language.HI, Language.HI, "aurivox-1/ananya"),
 }
 OPENING: LanguageName = "english"
 

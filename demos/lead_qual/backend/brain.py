@@ -50,11 +50,11 @@ from voqalize_demos import (
 )
 
 from voqalize.sdk import Action, Session, Speech
-from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig
 
 # ─── Language tables ───────────────────────────────────────────────────────────
 
-# Auric Gold Finance is Indic-only: STT stays on vql-stt, TTS on OmniVoice for
+# Auric Gold Finance is Indic-only: STT stays on vql-stt, TTS on Aurivox for
 # the whole session — switching moves the language (and with it the voice, below),
 # never the STT model or TTS engine, and the two legs never diverge here.
 _LANG_BY_NAME: dict[str, Language] = {
@@ -71,15 +71,15 @@ _LANG_BY_NAME: dict[str, Language] = {
 # Priya's voice, per language. No one female voice speaks all eight: ananya
 # covers hi/mr/gu/bn but not the Dravidian four, meera covers kn/ml/ta/te but not
 # bn/gu. So the voice follows the language, and Priya is one character in both.
-_VOICE_BY_LANGUAGE: dict[Language, Voice] = {
-    Language.HI: Voice.OMNIVOICE_ANANYA,
-    Language.MR: Voice.OMNIVOICE_ANANYA,
-    Language.GU: Voice.OMNIVOICE_ANANYA,
-    Language.BN: Voice.OMNIVOICE_ANANYA,
-    Language.TE: Voice.OMNIVOICE_MEERA,
-    Language.TA: Voice.OMNIVOICE_MEERA,
-    Language.KN: Voice.OMNIVOICE_MEERA,
-    Language.ML: Voice.OMNIVOICE_MEERA,
+_VOICE_BY_LANGUAGE: dict[Language, str] = {
+    Language.HI: "aurivox-1/ananya",
+    Language.MR: "aurivox-1/ananya",
+    Language.GU: "aurivox-1/ananya",
+    Language.BN: "aurivox-1/ananya",
+    Language.TE: "aurivox-1/meera",
+    Language.TA: "aurivox-1/meera",
+    Language.KN: "aurivox-1/meera",
+    Language.ML: "aurivox-1/meera",
 }
 assert set(_LANG_BY_NAME.values()) <= set(_VOICE_BY_LANGUAGE), "a language has no voice"
 

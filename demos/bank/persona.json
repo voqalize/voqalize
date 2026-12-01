@@ -14,8 +14,8 @@
     "banking": "Your banking"
   },
   "voices": {
-    "en": "omnivoice/arjun",
-    "hi": "omnivoice/arjun"
+    "en": "aurivox-1/arjun",
+    "hi": "aurivox-1/arjun"
   },
   "languages": [
     "en",

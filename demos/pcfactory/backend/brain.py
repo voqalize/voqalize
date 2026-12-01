@@ -119,7 +119,7 @@ from voqalize.sdk.stage import (
     landed_ask,
 )
 from voqalize.sdk.voice import ToolChoice
-from voqalize.sdk.wire import Config, IdleConfig, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, IdleConfig, SttConfig, TtsConfig
 
 from . import knowledge as kb
 from .app_events import (
@@ -194,7 +194,7 @@ TIMEZONE = ZoneInfo("America/Santiago")
 # ─── Voice and timing ──────────────────────────────────────────────────────────
 
 #: Javier's voice: one man, recorded once in English and once in Spanish.
-VOICE = Voice.OMNIVOICE_JAVIER
+VOICE = "aurivox-1/javier"
 
 _IDLE_MS = 20_000
 _IDLE_NUDGES = 2

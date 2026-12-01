@@ -448,7 +448,7 @@ B→V  SpeechStart{speech_id: 12, turn_id: 10}
 B→V  SpeechChunk{speech_id: 12, text: "ज़रूर, अब हिंदी में बात करते हैं।"}
 B→V  SpeechEnd{speech_id: 12}
 …
-B→V  Request{request_id: 2, configure: {tts: {voice_id: "omnivoice/nobody"}}}
+B→V  Request{request_id: 2, configure: {tts: {voice_id: "aurivox-1/nobody"}}}
 V→B  Response{request_id: 2, status: STATUS_REJECTED, code: ERROR_CODE_UNSUPPORTED_VOICE, detail: "…"}
 ```
 
@@ -508,7 +508,7 @@ message Config {
 message TtsConfig {
   optional Voice    voice        = 1 [deprecated = true];
   optional Language language     = 2 [deprecated = true];
-  optional string   voice_id     = 3;  // "omnivoice/aditya"
+  optional string   voice_id     = 3;  // "aurivox-1/aditya"
   optional string   language_tag = 4;  // BCP-47, "ta"
 }
 message SttConfig {
@@ -685,14 +685,17 @@ The Python SDK raises `ConfigError` before either, when you build the
 
 ### The catalog
 
-A voice is a `voice_id` string, the id Voqalize serves it under, and its
-prefix picks the engine. A language is a BCP-47 `language_tag`. Neither is a
+A voice is a `voice_id` string, the id Voqalize serves it under, such as
+`aurivox-1/aditya`; its prefix names the speech model and its version. A language is a BCP-47 `language_tag`. Neither is a
 list fixed in the proto, so a voice or language Voqalize adds needs no
 wire release; one it does not serve is refused.
 
 The deprecated `Voice` and `Language` enums are frozen. Each `Voice` value
 carries its id as the `voice_id` option, and each `Language` value carries its
-tag as the `iso_code` option:
+tag as the `iso_code` option. `Voice` names each voice twice under one number:
+`VOICE_OMNIVOICE_<NAME>`, deprecated, and its alias `VOICE_AURIVOX_<NAME>`,
+whose id is `aurivox-1/<name>`. A lookup by number returns the older name, so
+send the id in `voice_id` instead:
 
 ```proto
 extend google.protobuf.EnumValueOptions {

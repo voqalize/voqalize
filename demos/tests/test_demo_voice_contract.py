@@ -98,60 +98,60 @@ DEMOS: dict[str, Expected] = {
     # both legs for the toggle or for English heard — javier in both. Not a
     # gallery card (the page is Agroplanet's own store). Asserted in
     # test_agroplanet_e2e.py.
-    "agroplanet": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
+    "agroplanet": Expected(voice="aurivox-1/javier", language="es-419", provider="openai"),
     # The avatar demo takes its face and locale from the connect request and
     # voices the face in its own voice, so a face and a voice are one choice.
     # This sweep sends no `init`, so what is checked here is the demo's default
     # pair: `emily`, in American English. The picked case, and the docs page's
     # surface, are asserted in test_avatar_e2e.py.
-    "avatar": Expected(voice="omnivoice/emily", language="en-US"),
+    "avatar": Expected(voice="aurivox-1/emily", language="en-US"),
     # Aria takes the language from the connect request's ``init`` and configures
     # both legs from it, so the brain still owns the answer — nothing in the
     # payload ⇒ English. The per-user case is asserted below.
-    "aura": Expected(voice="omnivoice/ananya", language="en"),
+    "aura": Expected(voice="aurivox-1/ananya", language="en"),
     # Javier, Cannon Home's guide on cannonhome.cl, opens in Spanish (the
     # store's language) unless the page's toggle said English, and moves both
     # legs for the toggle or for English heard — javier in both. Not a gallery
     # card (the page is Cannon Home's own store). Asserted in
     # test_cannonhome_e2e.py.
-    "cannonhome": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
+    "cannonhome": Expected(voice="aurivox-1/javier", language="es-419", provider="openai"),
     # Javier, Clini's guide on www.clini.cl and its booking, opens in Spanish
     # (the site's language) unless the page's toggle said English, and moves
     # both legs for the toggle or for English heard — javier in both. Not a
     # gallery card (the page is Clini's own site), so it is not in manifest.json.
     # The switch is asserted in test_clini_e2e.py.
-    "clini": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
+    "clini": Expected(voice="aurivox-1/javier", language="es-419", provider="openai"),
     # Javier again, as Colegio Everest's guide on colegioeverest.cl: the site
     # is Chilean, so he opens in Spanish unless the toggle said English, and
     # moves both legs for the toggle or for English heard — javier in both.
     # Asserted in test_colegioeverest_e2e.py.
-    "colegioeverest": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
+    "colegioeverest": Expected(voice="aurivox-1/javier", language="es-419", provider="openai"),
     # Javier, Enveedo's guide on enveedo.com: the site is English first, so he
     # opens in English unless the toggle said Spanish or the call starts on an
     # /es/ page, and moves both legs for the toggle or for Spanish heard —
     # javier in both. Asserted in test_enveedo_e2e.py.
-    "enveedo": Expected(voice="omnivoice/javier", language="en", provider="openai"),
+    "enveedo": Expected(voice="aurivox-1/javier", language="en", provider="openai"),
     # Javier, Explora's guide on explora.com and its booking site — SendPotion's
     # Javier — opens in English unless the page's toggle said Spanish, and moves
     # both legs for the toggle or for Spanish heard. Asserted in
     # test_explora_e2e.py.
-    "explora": Expected(voice="omnivoice/javier", language="en", provider="openai"),
+    "explora": Expected(voice="aurivox-1/javier", language="en", provider="openai"),
     # Javier again, as Figurella Chile's guide on figurella.cl: the site is
     # Chilean, so he opens in Spanish unless the toggle said English, and moves
     # both legs for the toggle or for English heard — javier in both. Asserted
     # in test_figurella_e2e.py.
-    "figurella": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
+    "figurella": Expected(voice="aurivox-1/javier", language="es-419", provider="openai"),
     # Fernhollow's front of house (fernhollow/persona.json: Emily, the `emily`
     # avatar and her voice): English only, on every landing page. Asserted in
     # test_fernhollow_e2e.py, which reads the persona file.
-    "fernhollow": Expected(voice="omnivoice/emily", language="en"),
-    "forge": Expected(voice="omnivoice/emily", language="en"),
-    "interview_bot": Expected(voice="omnivoice/emily", language="en"),
+    "fernhollow": Expected(voice="aurivox-1/emily", language="en"),
+    "forge": Expected(voice="aurivox-1/emily", language="en"),
+    "interview_bot": Expected(voice="aurivox-1/emily", language="en"),
     # Aria on karnatakadigital.in opens in English and moves both legs to Kannada
     # when the visitor asks or speaks it — one woman in two languages, so the
     # voice stays meera. Not a gallery card (the page is KDEM's own site), so it
     # is not in manifest.json. The switch is asserted in test_kdem_e2e.py.
-    "kdem": Expected(voice="omnivoice/meera", language="en"),
+    "kdem": Expected(voice="aurivox-1/meera", language="en"),
     # Ananya greets a walk-in at a branch totem in English, and moves both legs
     # when the customer asks for another language. No single female voice speaks
     # all eleven Indian languages, so the voice follows the language: ananya for
@@ -161,52 +161,52 @@ DEMOS: dict[str, Expected] = {
     # resolves it, because the same choice also picks which hand-written greeting
     # is spoken. Those switches, and the voice for each, are asserted in
     # test_kiosk_e2e.py and test_kiosk_language.py.
-    "kiosk": Expected(voice="omnivoice/ananya", language="en"),
+    "kiosk": Expected(voice="aurivox-1/ananya", language="en"),
     # Docket speaks with Emily's American English voice and wears her face, in
     # the dock: a Delaware-law MSA read in US commercial-contract
     # register, where a cloned Indian-English persona was the accent of nobody in
     # the scene. English only, the language this desk is in.
-    "legal": Expected(voice="omnivoice/emily", language="en"),
+    "legal": Expected(voice="aurivox-1/emily", language="en"),
     # Auric opens in the language of the enquiry form's state; nothing in the
     # payload ⇒ the Hindi default.
-    "lead_qual": Expected(voice="omnivoice/ananya", language="hi"),
-    "orderdesk": Expected(voice="omnivoice/ananya", language="hi"),
+    "lead_qual": Expected(voice="aurivox-1/ananya", language="hi"),
+    "orderdesk": Expected(voice="aurivox-1/ananya", language="hi"),
     # Javier, PC Factory's tech advisor on www.pcfactory.cl: the store is
     # Chilean, so he opens in Spanish unless the toggle said English, and moves
     # both legs for the toggle or for English heard — javier in both. Not a
     # gallery card (the page is pcFactory's own store). Asserted in
     # test_pcfactory_e2e.py.
-    "pcfactory": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
-    "petwell": Expected(voice="omnivoice/rohan", language="en"),
+    "pcfactory": Expected(voice="aurivox-1/javier", language="es-419", provider="openai"),
+    "petwell": Expected(voice="aurivox-1/rohan", language="en"),
     # Ananya, Qween's jewellery consultant, opens a shopper's call in English and
     # moves both legs to Hindi for Hindi or Hinglish — one woman in two
     # languages, so the voice stays ananya. Asserted in test_qween_e2e.py.
-    "qween": Expected(voice="omnivoice/ananya", language="en"),
+    "qween": Expected(voice="aurivox-1/ananya", language="en"),
     # Sunny, Saatvik's solar advisor, opens in English unless the page's toggle
     # said Hindi, and moves both legs for the toggle or for Hindi heard — ananya
     # in both. Asserted in test_saatvik_e2e.py.
-    "saatvik": Expected(voice="omnivoice/ananya", language="en", provider="openai"),
+    "saatvik": Expected(voice="aurivox-1/ananya", language="en", provider="openai"),
     # Javier again, as Saint George's College's guide on saintgeorge.cl: the
     # site is Chilean, so he opens in Spanish unless the toggle said English,
     # and moves both legs for the toggle or for English heard — javier in both.
     # Asserted in test_saintgeorge_e2e.py.
-    "saintgeorge": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
+    "saintgeorge": Expected(voice="aurivox-1/javier", language="es-419", provider="openai"),
     # Javier, SendPotion's guide on sendpotion.com and its blog, opens in
     # English unless the page's toggle said Spanish, and moves both legs for the
     # toggle or for Spanish heard — javier in both. Asserted in
     # test_sendpotion_e2e.py.
-    "sendpotion": Expected(voice="omnivoice/javier", language="en", provider="openai"),
+    "sendpotion": Expected(voice="aurivox-1/javier", language="en", provider="openai"),
     # Javier again, as Santander Arena's guide on santanderarena.cl: the site is
     # Chilean, so with no `lang` in the payload he opens in Spanish, and moves
     # both legs for the toggle or for English heard — javier in both. Asserted
     # in test_santanderarena_e2e.py.
-    "santanderarena": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
+    "santanderarena": Expected(voice="aurivox-1/javier", language="es-419", provider="openai"),
     # Javier again, as Ssilva's guide on ssilva.cl: the site is Chilean, so he
     # opens in Spanish unless the toggle said English, and moves both legs for
     # the toggle or for English heard. Asserted in test_ssilva_e2e.py.
-    "ssilva": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
-    "servicing": Expected(voice="omnivoice/emily", language="en"),
-    "shopping": Expected(voice="omnivoice/aditya", language="en"),
+    "ssilva": Expected(voice="aurivox-1/javier", language="es-419", provider="openai"),
+    "servicing": Expected(voice="aurivox-1/emily", language="en"),
+    "shopping": Expected(voice="aurivox-1/aditya", language="en"),
     # The patient picks sugar's language on the page, before the call exists, so
     # it rides the connect request and this brain configures nothing. What the
     # page sends is checked where it is built
@@ -214,68 +214,68 @@ DEMOS: dict[str, Expected] = {
     # toggle); what is checkable from here is that no brain-side default has
     # grown back beside it.
     "sugar": Expected(at_connect=True),
-    "support": Expected(voice="omnivoice/aditya", language="en"),
-    "travel": Expected(voice="omnivoice/emily", language="en"),
-    "uahurtado": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
+    "support": Expected(voice="aurivox-1/aditya", language="en"),
+    "travel": Expected(voice="aurivox-1/emily", language="en"),
+    "uahurtado": Expected(voice="aurivox-1/javier", language="es-419", provider="openai"),
     # Javier as Uno Salud Dental's guide on www.unosalud.cl and its booking: a
     # Chilean site, so he opens in Spanish unless the toggle said English, and
     # moves both legs for the toggle or for English heard — javier in both. Not
     # a gallery card (the page is Uno Salud's own site). Asserted in
     # test_unosalud_e2e.py.
-    "unosalud": Expected(voice="omnivoice/javier", language="es-419", provider="openai"),
+    "unosalud": Expected(voice="aurivox-1/javier", language="es-419", provider="openai"),
     # Paynora's two demos read their character from demos/<name>/persona.json;
     # these rows name the voice outright, so a persona edit that changes it is
     # seen here (round 2, R4: the site's character became Aditya). Both open in
     # English, the default, and speak en and hi; the Hindi toggle is asserted in
     # test_payroll_site_e2e.py / test_payroll_app_e2e.py.
-    "payroll_site": Expected(voice="omnivoice/aditya", language="en", provider="openai"),
-    "payroll_app": Expected(voice="omnivoice/priya", language="en", provider="openai"),
+    "payroll_site": Expected(voice="aurivox-1/aditya", language="en", provider="openai"),
+    "payroll_app": Expected(voice="aurivox-1/priya", language="en", provider="openai"),
     # Arjun, Global Bank's assistant (a fictional bank): the visitor picks English
     # or Hindi on the page's toggle and it rides `init`; with none, English. Both
     # legs move together on the toggle or set_language. The character and his
     # voice live in demos/bank/persona.json. Asserted in test_bank_e2e.py.
-    "bank": Expected(voice="omnivoice/arjun", language="en", provider="openai"),
+    "bank": Expected(voice="aurivox-1/arjun", language="en", provider="openai"),
     # Ananya, Chhatri Insurance's guide (persona.json): opens in English unless
     # the page's toggle said Hindi, and moves both legs for the toggle, for
     # set_language or for Hindi heard — ananya in both. Asserted in
     # test_insurance_e2e.py.
-    "insurance": Expected(voice="omnivoice/ananya", language="en", provider="openai"),
+    "insurance": Expected(voice="aurivox-1/ananya", language="en", provider="openai"),
     # Meera, Dantika Dental's front desk (demos/dental/persona.json): the page's
     # EN / Hindi toggle rides `init.lang` and the brain configures both legs from
     # it; nothing in the payload means English. Hindi, and the toggle mid-call,
     # are asserted in test_dental_e2e.py.
-    "dental": Expected(voice="omnivoice/meera", language="en", provider="openai"),
+    "dental": Expected(voice="aurivox-1/meera", language="en", provider="openai"),
     # Varenya University's course advisor and admissions counsellor: the
     # voice per language lives in demos/university/persona.json. With no `lang`
     # in the payload it opens in English, and moves both legs to Hindi for the
     # toggle, for Hindi heard or when asked — the same voice in both. Asserted in
     # test_university_e2e.py.
-    "university": Expected(voice="omnivoice/aditya", language="en", provider="openai"),
+    "university": Expected(voice="aurivox-1/aditya", language="en", provider="openai"),
     # Wanderloom's trip planner (character, name and voice in
     # holidays/persona.json): English only, Kasia's voice, whatever the page
     # asks. Asserted in test_holidays_e2e.py.
-    "holidays": Expected(voice="omnivoice/kasia", language="en", provider="openai"),
+    "holidays": Expected(voice="aurivox-1/kasia", language="en", provider="openai"),
     # Karthik, Kosha Homes' property guide and visit booker: the persona file
     # (demos/property/persona.json) names his voice and languages; with no `lang`
     # in the payload he opens in its default, English, and the toggle or the
     # visitor's Hindi moves both legs — karthik in both. Asserted in
     # test_property_e2e.py.
-    "property": Expected(voice="omnivoice/karthik", language="en", provider="openai"),
+    "property": Expected(voice="aurivox-1/karthik", language="en", provider="openai"),
     # Fashio's one agent (today Riya) across its six jobs: the persona file
     # (demos/fashio/persona.json) names the voice and languages; with no `lang`
     # in the payload it opens in its default, English, and the toggle or the
     # shopper's Hindi moves both legs — the same voice in both. Asserted in
     # test_fashio_e2e.py.
-    "fashio": Expected(voice="omnivoice/riya", language="en", provider="openai"),
+    "fashio": Expected(voice="aurivox-1/riya", language="en", provider="openai"),
     # Hotel Belmonte's concierge (character, name and voice in
     # belmonte/persona.json): English only, Kasia's voice, whatever the page
     # asks. Asserted in test_belmonte_e2e.py.
-    "belmonte": Expected(voice="omnivoice/kasia", language="en", provider="openai"),
+    "belmonte": Expected(voice="aurivox-1/kasia", language="en", provider="openai"),
     # Sutrava's Speak-Up helpline agent (character, name and voices in
     # demos/ethics/persona.json): opens in English unless `init.lang` says Hindi,
     # and moves both legs for the toggle, set_language or Hindi heard — the same
     # voice in both. Asserted in test_ethics_e2e.py.
-    "ethics": Expected(voice="omnivoice/priya", language="en", provider="openai"),
+    "ethics": Expected(voice="aurivox-1/priya", language="en", provider="openai"),
 }
 
 
@@ -332,7 +332,7 @@ async def test_a_per_caller_language_follows_the_enquiry_state() -> None:
     agent, nine languages, which no single agent-record field could hold."""
     async with demo("lead_qual", ScriptedGemini()) as rig:
         await rig.driver.start_session(init={"name": "Meera", "state": "Tamil Nadu"})
-        check_voice_pair(rig, voice="omnivoice/meera", language="ta")
+        check_voice_pair(rig, voice="aurivox-1/meera", language="ta")
 
 
 async def test_aura_answers_in_the_language_the_page_offered() -> None:
@@ -347,7 +347,7 @@ async def test_aura_answers_in_the_language_the_page_offered() -> None:
     """
     async with demo("aura", ScriptedGemini()) as rig:
         await rig.driver.start_session(init={"language": "Tamil"})
-        check_voice_pair(rig, voice="omnivoice/meera", language="ta")
+        check_voice_pair(rig, voice="aurivox-1/meera", language="ta")
 
 
 async def test_an_unknown_language_falls_back_rather_than_refusing() -> None:
@@ -359,7 +359,7 @@ async def test_an_unknown_language_falls_back_rather_than_refusing() -> None:
     """
     async with demo("aura", ScriptedGemini()) as rig:
         await rig.driver.start_session(init={"language": "Klingon"})
-        check_voice_pair(rig, voice="omnivoice/ananya", language="en")
+        check_voice_pair(rig, voice="aurivox-1/ananya", language="en")
 
 
 async def test_the_check_fails_when_a_half_is_wrong() -> None:
@@ -371,10 +371,10 @@ async def test_the_check_fails_when_a_half_is_wrong() -> None:
     expectation is rejected, on each half independently."""
     async with demo("legal", ScriptedGemini()) as rig:
         await rig.driver.start_session()
-        # The session really is en/`omnivoice/emily` — so each of these must raise, and
+        # The session really is en/`aurivox-1/emily` — so each of these must raise, and
         # each is wrong in exactly one half, or a passing assertion would not say
         # which half the probe can see.
         with pytest.raises(ConformanceError, match="TTS language"):
-            check_voice_pair(rig, voice="omnivoice/emily", language="hi")
+            check_voice_pair(rig, voice="aurivox-1/emily", language="hi")
         with pytest.raises(ConformanceError, match="TTS voice"):
-            check_voice_pair(rig, voice="omnivoice/madison", language="en")
+            check_voice_pair(rig, voice="aurivox-1/madison", language="en")

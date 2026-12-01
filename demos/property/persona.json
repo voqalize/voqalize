@@ -8,8 +8,8 @@
     "booker": "Site visits"
   },
   "voices": {
-    "en": "omnivoice/karthik",
-    "hi": "omnivoice/karthik"
+    "en": "aurivox-1/karthik",
+    "hi": "aurivox-1/karthik"
   },
   "languages": [
     { "tag": "en", "label": "EN", "name": "English" },

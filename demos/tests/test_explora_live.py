@@ -103,7 +103,7 @@ async def _converse(asks: list[str], *, path: str, lang: str | None) -> tuple[An
         finally:
             loader.cancel()
         if lang:
-            check_voice_pair(rig, voice="omnivoice/javier", language=speech_locale(lang))
+            check_voice_pair(rig, voice="aurivox-1/javier", language=speech_locale(lang))
         return rig, said
 
 

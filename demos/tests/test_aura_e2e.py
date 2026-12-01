@@ -37,8 +37,8 @@ from voqalize_demos._loaded.aura.brain import _GREETING, _GREETING_ROHAN, _IDLE_
 
 #: Aria's voice wherever it has the language; Kannada, Malayalam, Tamil and
 #: Telugu are read by meera, the woman's voice that has them.
-VOICE = "omnivoice/ananya"
-SOUTH_VOICE = "omnivoice/meera"
+VOICE = "aurivox-1/ananya"
+SOUTH_VOICE = "aurivox-1/meera"
 LANGUAGE = "en"
 
 #: A sign-in handle in the line of context that hands one over. Matching the
@@ -189,11 +189,11 @@ async def test_the_man_on_the_page_is_rohan_in_every_language() -> None:
         greeting = await rig.driver.start_session(init={"avatar": "rohan", "language": "Hindi"})
         check_greeting(rig, greeting)
         assert greeting is not None and greeting.text == _GREETING_ROHAN["Hindi"]
-        check_voice_pair(rig, voice="omnivoice/rohan", language="hi")
+        check_voice_pair(rig, voice="aurivox-1/rohan", language="hi")
     async with demo("aura", _llm()) as rig:
         greeting = await rig.driver.start_session(init={"avatar": "rohan", "language": "Tamil"})
         assert greeting is not None and greeting.text == _GREETING_ROHAN["Tamil"]
-        check_voice_pair(rig, voice="omnivoice/rohan", language="ta")
+        check_voice_pair(rig, voice="aurivox-1/rohan", language="ta")
 
 
 async def test_a_page_cached_with_the_mans_old_face_gets_rohan() -> None:
@@ -202,7 +202,7 @@ async def test_a_page_cached_with_the_mans_old_face_gets_rohan() -> None:
     async with demo("aura", _llm()) as rig:
         greeting = await rig.driver.start_session(init={"avatar": "tushar"})
         assert greeting is not None and greeting.text == _GREETING_ROHAN["English"]
-        check_voice_pair(rig, voice="omnivoice/rohan", language=LANGUAGE)
+        check_voice_pair(rig, voice="aurivox-1/rohan", language=LANGUAGE)
 
 
 async def test_narrating_a_help_video_drives_the_screen() -> None:

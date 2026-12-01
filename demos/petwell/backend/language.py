@@ -1,6 +1,6 @@
 """The languages the Petwell desk speaks, and the one way to move between them.
 
-Rohan's voice, ``omnivoice/rohan``, speaks English and nine Indic languages
+Rohan's voice, ``aurivox-1/rohan``, speaks English and nine Indic languages
 natively — the languages of the cities Petwell is in — so every language here is
 heard and spoken in its own right. The voice never changes; only the language
 does, and both legs always move in one request (:func:`config_for`), which is
@@ -16,7 +16,7 @@ from typing import Literal
 
 from voqalize_demos import PATIENCE, PHRASES, hello_for
 
-from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig
 
 __all__ = [
     "GREETING",
@@ -45,7 +45,7 @@ LanguageName = Literal[
 
 #: The voice the page's avatar (``rohan``) is matched to. It speaks every
 #: language below, so a switch never changes who the caller hears.
-VOICE = Voice.OMNIVOICE_ROHAN
+VOICE = "aurivox-1/rohan"
 
 LANGUAGE_CODE: dict[LanguageName, Language] = {
     "English": Language.EN,

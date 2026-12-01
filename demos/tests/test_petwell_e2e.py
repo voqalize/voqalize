@@ -50,7 +50,7 @@ from voqalize_demos._loaded.petwell.brain import (  # noqa: E402
 from voqalize_demos._loaded.petwell.catalog import slots_for  # noqa: E402
 from voqalize_demos._loaded.petwell.language import GREETING, SWITCH_LINE  # noqa: E402
 
-VOICE = "omnivoice/rohan"
+VOICE = "aurivox-1/rohan"
 LANGUAGE = "en"
 
 # Always a bookable day that is not today, so "past times today" never trims it.

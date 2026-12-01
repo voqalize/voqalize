@@ -40,7 +40,7 @@ from voqalize_demos._loaded.travel.brain_gemini import (  # noqa: E402
     TravelBrain,
 )
 
-VOICE = "omnivoice/emily"
+VOICE = "aurivox-1/emily"
 LANGUAGE = "en"
 
 

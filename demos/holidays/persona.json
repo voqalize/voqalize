@@ -14,7 +14,7 @@
     "en": {
       "label": "EN",
       "name": "English",
-      "voice": "omnivoice/kasia",
+      "voice": "aurivox-1/kasia",
       "greeting_home": "Hi, I'm {name}, your trip planner at Wanderloom. Tell me where you'd like to go, when, and who's travelling, and I'll build the whole holiday on screen.",
       "greeting_plan": "Hi, I'm {name}. Tell me where from, where to, when and who's travelling, and I'll put a priced holiday together right here.",
       "switched": "Sure, let's continue in English."

@@ -43,7 +43,7 @@ def test_the_legs_may_differ_as_long_as_both_are_stated() -> None:
 def test_changing_only_the_voice_touches_no_language() -> None:
     # Which of two personas reads the text is not a language change, so the rule
     # does not apply and must not fire.
-    assert Config(tts=TtsConfig(voice=Voice.OMNIVOICE_GAURAV)).stt is None
+    assert Config(tts=TtsConfig(voice=Voice.AURIVOX_GAURAV)).stt is None
 
 
 def test_a_config_that_names_no_language_at_all_is_fine() -> None:

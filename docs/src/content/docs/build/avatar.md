@@ -191,7 +191,7 @@ for (const c of await listCharacters()) {
 
 The words in `gender`, `ethnicity` and `tags` come from closed lists, so a filter
 you build from one call matches the next. `suggestedVoices` lists Voqalize voice
-ids that suit the face, best first, such as `omnivoice/ananya`, and `languages`
+ids that suit the face, best first, such as `aurivox-1/ananya`, and `languages`
 the languages the first of them speaks, default first. Both are advice: the
 avatar never speaks. Set the voice and the language of the session yourself, on
 both legs; see [Voice and language](/build/voice-and-language/). The session on

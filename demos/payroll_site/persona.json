@@ -6,7 +6,7 @@
   "role": "Paynora's sales specialist",
   "roles": { "sdr": "Sales specialist", "pricing": "Pricing specialist", "booker": "Demo booking" },
   "avatar_character": "aditya",
-  "voices": { "en": "omnivoice/aditya", "hi": "omnivoice/aditya" },
+  "voices": { "en": "aurivox-1/aditya", "hi": "aurivox-1/aditya" },
   "languages": [
     { "code": "en", "label": "English", "toggle": "EN" },
     { "code": "hi", "label": "Hindi", "toggle": "हिंदी" }

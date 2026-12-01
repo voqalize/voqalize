@@ -23,7 +23,7 @@
  *
  * **The face is Emily**, from `@voqalize/avatar` — the same animated character the
  * homepage agent wears. Face and voice are one character: Docket speaks with
- * `omnivoice/emily`, Emily's own American English voice.
+ * `aurivox-1/emily`, Emily's own American English voice.
  *
  * She takes the live `PipecatClient` and the character name `"emily"`, and
  * drives herself off the `avatar` messages Voqalize already sends down the same

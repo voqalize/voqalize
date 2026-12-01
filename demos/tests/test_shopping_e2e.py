@@ -22,7 +22,7 @@ discover()
 
 from voqalize_demos._loaded.shopping.brain import _GREETING, ShoppingBrain  # noqa: E402
 
-VOICE = "omnivoice/aditya"
+VOICE = "aurivox-1/aditya"
 LANGUAGE = "en"
 
 

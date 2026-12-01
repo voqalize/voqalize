@@ -91,7 +91,7 @@ class TwiceBrain(TuningBrain):
 
     async def on_session_start(self, session) -> None:
         await session.configure(
-            Config(tts=TtsConfig(voice=Voice.OMNIVOICE_GAURAV), idle=IdleConfig(timeout_ms=0))
+            Config(tts=TtsConfig(voice=Voice.AURIVOX_GAURAV), idle=IdleConfig(timeout_ms=0))
         )
 
 
@@ -249,7 +249,7 @@ async def test_the_three_sections_travel_as_one_request() -> None:
         await server.aclose()
 
     assert driver.requests[0].config == Config(
-        tts=TtsConfig(voice=Voice.OMNIVOICE_GAURAV), idle=IdleConfig(timeout_ms=0)
+        tts=TtsConfig(voice=Voice.AURIVOX_GAURAV), idle=IdleConfig(timeout_ms=0)
     )
     assert driver.requests[1].config == Config(
         stt=SttConfig(language=Language.TA), tts=TtsConfig(language=Language.TA)

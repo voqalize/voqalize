@@ -248,7 +248,7 @@ async def test_he_greets_in_spanish_with_javier_on_both_legs() -> None:
     async with demo("uahurtado", ScriptedOpenAI()) as rig:
         turn = await rig.driver.start_session(init={"url": f"{ADM}/", "path": "/"})
         check_greeting(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="es-419")
         assert turn.text.startswith("Hola, soy Javier, tu guía de la Universidad Alberto Hurtado.")
         assert _idle_windows(rig)[0] == _IDLE_MS
 
@@ -265,10 +265,10 @@ async def test_a_chosen_english_holds_from_the_start() -> None:
     llm = ScriptedOpenAI({"Hola, ¿qué carreras hay?": reply("There are many careers.")})
     async with demo("uahurtado", llm) as rig:
         turn = await rig.driver.start_session(init={"url": f"{ADM}/", "lang": "en"})
-        check_voice_pair(rig, voice="omnivoice/javier", language="en")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="en")
         assert turn.text.startswith("Hi, I'm Javier")
         await rig.driver.user_says("Hola, ¿qué carreras hay?")
-        check_voice_pair(rig, voice="omnivoice/javier", language="en")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="en")
         assert "[The visitor chose English before the call." in _texts(llm.captured_inputs[-1])
 
 
@@ -276,7 +276,7 @@ async def test_the_toggle_switches_both_legs_and_confirms() -> None:
     async with demo("uahurtado", ScriptedOpenAI()) as rig:
         await rig.driver.start_session(init={"url": f"{ADM}/"})
         await _page(rig, "language_requested", {"language": "en"})
-        check_voice_pair(rig, voice="omnivoice/javier", language="en")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="en")
         assert _idle_windows(rig)[-1] == _TALK_THROUGH_MS
         turn = await rig.driver.user_idle(level=1, idle_ms=_TALK_THROUGH_MS)
         assert turn.text == TOGGLE_CONFIRM["en"]
@@ -293,7 +293,7 @@ async def test_english_heard_moves_both_legs_before_he_answers() -> None:
             "What careers do you have in engineering? I would like to know more, please."
         )
         check_turn(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="en")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="en")
 
 
 def test_a_career_taught_in_english_is_not_a_request_about_the_call() -> None:

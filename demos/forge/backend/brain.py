@@ -61,7 +61,7 @@ from voqalize_demos import (
 )
 
 from voqalize.sdk import Action, RTVIMessage, Session, Speech
-from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig
 
 from .app_events import (
     FORGE_EVENTS,
@@ -517,7 +517,7 @@ class ForgeBrain(GeminiBrain):
         await session.configure(
             Config(
                 stt=SttConfig(language=Language.EN, patience=PATIENCE),
-                tts=TtsConfig(voice=Voice.OMNIVOICE_EMILY, language=Language.EN),
+                tts=TtsConfig(voice="aurivox-1/emily", language=Language.EN),
             )
         )
         logger.info("forge: session start — admin={!r}", self.admin_name)

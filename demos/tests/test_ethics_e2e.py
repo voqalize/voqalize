@@ -126,7 +126,7 @@ async def test_a_hindi_session_configures_both_legs_and_greets_in_hindi() -> Non
         greeting = await rig.driver.start_session(init={**_INIT, "lang": "hi"})
         check_greeting(rig, greeting)
         check_voice_pair(rig, voice=PERSONA.voices["hi"], language="hi")
-        assert PERSONA.voices["hi"] == "omnivoice/priya"
+        assert PERSONA.voices["hi"] == "aurivox-1/priya"
         assert greeting is not None and "नमस्ते" in greeting.text
         assert PERSONA.name in greeting.text and "confidential" in greeting.text
         assert _brain(rig).lang == "hi"

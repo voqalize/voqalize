@@ -72,7 +72,7 @@ The one place the character lives, read by the brain (`backend/persona.py`) and 
 (`frontend/src/persona.ts`).
 
 - **The concierge is Kasia** (the holidays demo's character, by the owner's choice): avatar character
-  `kasia`, voice `omnivoice/kasia`, **English only**. Her idle still is
+  `kasia`, voice `aurivox-1/kasia`, **English only**. Her idle still is
   `frontend/src/characters/kasia.webp`.
 - **To change the character**, edit `character`, `name` and each language's `voice` in `persona.json`, and
   add the still as `frontend/src/characters/<character>.webp`. Nothing else names her. `roles` is the widget's

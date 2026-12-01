@@ -90,7 +90,7 @@ from voqalize_demos import (
 from voqalize_demos.silent_turn import Phrase
 
 from voqalize.sdk import Action, RTVIMessage, Session, Speech, UserIdle, UserMessage
-from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig
 
 from .app_events import (
     AURA_EVENTS,
@@ -137,22 +137,22 @@ AGENT_NAME = "Aria"
 # Kannada, Malayalam, Tamil or Telugu, and `meera` has no Bengali, Gujarati or
 # Punjabi, so Aria speaks with ananya's voice (her own face) wherever it has the
 # language and with meera's for the four southern languages it lacks.
-_ARIA_VOICES: dict[str, Voice] = {
-    "English": Voice.OMNIVOICE_ANANYA,
-    "Hindi": Voice.OMNIVOICE_ANANYA,
-    "Bengali": Voice.OMNIVOICE_ANANYA,
-    "Gujarati": Voice.OMNIVOICE_ANANYA,
-    "Marathi": Voice.OMNIVOICE_ANANYA,
-    "Odia": Voice.OMNIVOICE_ANANYA,
-    "Punjabi": Voice.OMNIVOICE_ANANYA,
-    "Kannada": Voice.OMNIVOICE_MEERA,
-    "Malayalam": Voice.OMNIVOICE_MEERA,
-    "Tamil": Voice.OMNIVOICE_MEERA,
-    "Telugu": Voice.OMNIVOICE_MEERA,
+_ARIA_VOICES: dict[str, str] = {
+    "English": "aurivox-1/ananya",
+    "Hindi": "aurivox-1/ananya",
+    "Bengali": "aurivox-1/ananya",
+    "Gujarati": "aurivox-1/ananya",
+    "Marathi": "aurivox-1/ananya",
+    "Odia": "aurivox-1/ananya",
+    "Punjabi": "aurivox-1/ananya",
+    "Kannada": "aurivox-1/meera",
+    "Malayalam": "aurivox-1/meera",
+    "Tamil": "aurivox-1/meera",
+    "Telugu": "aurivox-1/meera",
 }
-_ROHAN_VOICES: dict[str, Voice] = dict.fromkeys(_ARIA_VOICES, Voice.OMNIVOICE_ROHAN)
+_ROHAN_VOICES: dict[str, str] = dict.fromkeys(_ARIA_VOICES, "aurivox-1/rohan")
 
-_PERSONAS: dict[str, tuple[str, dict[str, Voice], str]] = {
+_PERSONAS: dict[str, tuple[str, dict[str, str], str]] = {
     "ananya": (AGENT_NAME, _ARIA_VOICES, "woman"),
     "rohan": ("Rohan", _ROHAN_VOICES, "man"),
 }
@@ -323,7 +323,7 @@ def _trim(row: Any) -> Any:
 # queue on an IVR, and moving it mid-sentence would change the voice in the
 # customer's ear halfway through an answer.
 #
-# The catalogue is exactly the languages OmniVoice has reference clips for —
+# The catalogue is exactly the languages Aurivox has reference clips for —
 # no more, because naming a language TTS cannot speak is refused at the call site
 # rather than silently substituted, and no fewer, because a bank that serves a
 # state should answer in that state's language.
@@ -447,7 +447,7 @@ _GREETING_ROHAN: dict[LanguageName, str] = {
 _GREETINGS: dict[str, dict[LanguageName, str]] = {"ananya": _GREETING, "rohan": _GREETING_ROHAN}
 
 
-def _config(language_name: LanguageName, voice: Voice | None = None) -> Config:
+def _config(language_name: LanguageName, voice: str | None = None) -> Config:
     """Both legs on the same language, and the idle timeout that makes a tap an answer.
 
     The voice defaults to Aria's for the language (``_ARIA_VOICES``); the page's

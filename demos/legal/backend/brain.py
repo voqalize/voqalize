@@ -45,7 +45,7 @@ from voqalize_demos import (
 from voqalize_demos.screen import ScreenState
 
 from voqalize.sdk import Action, RTVIMessage, Session, Speech
-from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig
 
 from .app_events import LEGAL_EVENTS, ClauseFocused, LegalEvent
 from .content import (
@@ -362,7 +362,7 @@ class LegalBrain(GeminiBrain):
         # both legs at once: the recognizer's hint, and the TTS reference clip,
         # which is the accent. This lands before the greeting.
         #
-        # `omnivoice/emily` speaks English and only English, which is what this
+        # `aurivox-1/emily` speaks English and only English, which is what this
         # desk is: a Delaware-law MSA, read in US commercial-contract register, with no
         # rupee amount anywhere in `content.py` for the Indic voices to render. The
         # pairing rule is satisfied the same way it always was — both legs named,
@@ -383,7 +383,7 @@ class LegalBrain(GeminiBrain):
         await session.configure(
             Config(
                 stt=SttConfig(language=Language.EN, patience=PATIENCE),
-                tts=TtsConfig(voice=Voice.OMNIVOICE_EMILY, language=Language.EN),
+                tts=TtsConfig(voice="aurivox-1/emily", language=Language.EN),
             )
         )
         logger.info("legal: session start")

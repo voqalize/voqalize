@@ -78,8 +78,8 @@ from voqalize_demos._loaded.kiosk.prompts import GREETING, SYSTEM_INSTRUCTION  #
 #: all eleven Indian languages: ananya has no Kannada, Malayalam, Tamil or Telugu,
 #: so meera speaks those four. Every switch must send the voice for the language
 #: it lands on. ``VOICE`` is the opening (English) voice.
-ANANYA = "omnivoice/ananya"
-MEERA = "omnivoice/meera"
+ANANYA = "aurivox-1/ananya"
+MEERA = "aurivox-1/meera"
 VOICE_FOR = {
     **dict.fromkeys(["en", "hi", "bn", "gu", "mr", "or", "pa"], ANANYA),
     **dict.fromkeys(["kn", "ml", "ta", "te"], MEERA),

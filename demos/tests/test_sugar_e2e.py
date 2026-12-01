@@ -44,7 +44,7 @@ from ._harness import (
 
 discover()
 
-VOICE = "omnivoice/ananya"
+VOICE = "aurivox-1/ananya"
 
 SCENARIO = {
     "patient": {"name": "Rajesh"},

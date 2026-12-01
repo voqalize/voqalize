@@ -419,7 +419,7 @@ async def test_greeting_and_voice_reach_the_wire() -> None:
         check_greeting(rig, greeting)
         assert greeting is not None and greeting.text == _GREETING
         assert greeting.text.startswith("Hi, I'm Sunny")
-        check_voice_pair(rig, voice="omnivoice/ananya", language="en")
+        check_voice_pair(rig, voice="aurivox-1/ananya", language="en")
         assert _idle_windows(rig) == [_IDLE_MS]
 
 
@@ -437,7 +437,7 @@ async def test_the_opener_follows_the_page_and_the_language() -> None:
         assert greeting is not None and greeting.text == _GREETING_HI
         # Her name, and a woman's Hindi: "सात्विक की सलाहकार", not "का".
         assert "सनी" in greeting.text and "सात्विक की सोलर सलाहकार" in greeting.text
-        check_voice_pair(rig, voice="omnivoice/ananya", language="hi")
+        check_voice_pair(rig, voice="aurivox-1/ananya", language="hi")
 
 
 async def test_the_page_moves_only_by_cues() -> None:
@@ -548,7 +548,7 @@ async def test_a_hindi_reply_anchors_its_cues_to_devanagari_words() -> None:
         turn = await rig.driver.user_says("मुझे पैनल दिखाइए।")
         check_turn(rig, turn)
         assert "{" not in turn.text and "Key Features" not in turn.text
-        check_voice_pair(rig, voice="omnivoice/ananya", language="hi")
+        check_voice_pair(rig, voice="aurivox-1/ananya", language="hi")
         # The cue stays in the site's English; the anchor is what the voice says.
         assert _cues(rig) == [
             {**NONE, "at": "जी यह पैनल", "word": 0, "path": PANEL},
@@ -753,7 +753,7 @@ async def test_the_toggle_switches_both_legs_and_confirms_in_hindi() -> None:
     async with demo("saatvik", _llm()) as rig:
         await rig.driver.start_session(init={"page": "/"})
         await _page(rig, "language_requested", {"language": "hi"})
-        check_voice_pair(rig, voice="omnivoice/ananya", language="hi")
+        check_voice_pair(rig, voice="aurivox-1/ananya", language="hi")
         # The widget's toggle is told at once, not left to guess from her voice.
         assert rig.command("language_changed") == {"language": "hi"}
         turn = await rig.driver.user_idle(level=1, idle_ms=_TALK_THROUGH_MS)
@@ -768,7 +768,7 @@ async def test_hinglish_switches_before_the_model_answers() -> None:
             "Mujhe solar panel chahiye, kya aap Hindi mein baat kar sakte hain?"
         )
         check_turn(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/ananya", language="hi")
+        check_voice_pair(rig, voice="aurivox-1/ananya", language="hi")
         assert rig.command("language_changed") == {"language": "hi"}
 
 

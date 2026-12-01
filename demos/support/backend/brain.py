@@ -45,7 +45,7 @@ from pydantic import BaseModel, Field
 from voqalize_demos import DEFAULT_MODEL, PATIENCE, FallbackLine, GeminiBrain, landed
 
 from voqalize.sdk import Action, RTVIMessage, Session, Speech, UserIdle, UserMessage
-from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig
 
 from .app_events import SUPPORT_EVENTS, PhotoUploaded, ReturnSubmitted, SupportEvent
 from .catalog import ORDERS, get_item, get_order, order_detail, orders_for_prompt
@@ -376,7 +376,7 @@ class SupportBrain(GeminiBrain):
     async def on_session_start(self, session: Session) -> None:
         await session.configure(
             Config(
-                tts=TtsConfig(voice=Voice.OMNIVOICE_ADITYA, language=Language.EN),
+                tts=TtsConfig(voice="aurivox-1/aditya", language=Language.EN),
                 stt=SttConfig(language=Language.EN, patience=PATIENCE),
                 idle=IdleConfig(timeout_ms=_IDLE_MS),
             )

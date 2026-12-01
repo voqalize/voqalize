@@ -90,7 +90,7 @@ def _frames() -> list[Frame]:
         ConfigureFrame(
             request_id=1,
             config=Config(
-                tts=TtsConfig(voice=Voice.OMNIVOICE_GAURI, language=Language.HI),
+                tts=TtsConfig(voice=Voice.AURIVOX_GAURI, language=Language.HI),
                 stt=SttConfig(language=Language.HI),
                 idle=IdleConfig(timeout_ms=0),
             ),
@@ -101,7 +101,7 @@ def _frames() -> list[Frame]:
             request_id=2,
             config=Config(stt=SttConfig(language=Language.AS), tts=TtsConfig(language=Language.HI)),
         ),
-        ConfigureFrame(request_id=3, config=Config(tts=TtsConfig(voice=Voice.OMNIVOICE_GAURAV))),
+        ConfigureFrame(request_id=3, config=Config(tts=TtsConfig(voice=Voice.AURIVOX_GAURAV))),
         # off must survive as off rather than as "unset", which is on.
         ConfigureFrame(request_id=7, config=Config(ack=AckConfig(enabled=False))),
         ConfigureFrame(request_id=8, config=Config(ack=AckConfig(enabled=True))),
@@ -262,7 +262,7 @@ async def test_an_unset_section_stays_unset() -> None:
     ser = WireSerializer()
     out = await ser.deserialize(
         await ser.serialize(
-            ConfigureFrame(request_id=9, config=Config(tts=TtsConfig(voice=Voice.OMNIVOICE_GAURI)))
+            ConfigureFrame(request_id=9, config=Config(tts=TtsConfig(voice=Voice.AURIVOX_GAURI)))
         )
     )
     assert isinstance(out, ConfigureFrame)

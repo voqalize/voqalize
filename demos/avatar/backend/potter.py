@@ -63,7 +63,7 @@ def _cast(female: str, male: str) -> dict[str, Character]:
     for gender, names in (("female", female), ("male", male)):
         for face in names.split():
             # Oliver's voice is the only one not named after its face.
-            voice = "omnivoice/oliverbennett" if face == "oliver" else f"omnivoice/{face}"
+            voice = "aurivox-1/oliverbennett" if face == "oliver" else f"aurivox-1/{face}"
             out[face] = Character(face=face, voice=voice, gender=gender)
     return out
 

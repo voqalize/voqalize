@@ -3,7 +3,7 @@
 Chhatri Insurance (छतरी, "umbrella") is a **fictional** Indian B2C insurer and a Voqalize voice demo.
 It sells car, two-wheeler, health, term life, home and travel insurance. The agent's character
 (name, face, voice, languages) lives only in `persona.json` (today: Ananya, `ananya` avatar,
-`omnivoice/ananya`, English and Hindi). Nothing else names her: read the file.
+`aurivox-1/ananya`, English and Hindi). Nothing else names her: read the file.
 
 This file is the agreement between `frontend/` (React, Vite) and `backend/` (the brain).
 

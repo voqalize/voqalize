@@ -71,7 +71,7 @@ from voqalize_demos._loaded.kdem.knowledge import (  # noqa: E402
     StoredPage,
 )
 
-VOICE = "omnivoice/meera"
+VOICE = "aurivox-1/meera"
 
 SEED_FUND = f"{SITE}/beyond-bengaluru-cluster-seed-fund/"
 RESOURCES = f"{SITE}/resource/"

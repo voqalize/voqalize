@@ -9,7 +9,7 @@
  * reference clip, and the prompt). See `backend/brain.py` → the Language
  * section: that file is the authority, and this list is its page-side mirror.
  *
- * **These, and exactly these.** OmniVoice has voice-cloning reference clips
+ * **These, and exactly these.** Aurivox has voice-cloning reference clips
  * for them; `vql-stt` understands more, but naming a language TTS cannot speak is
  * refused at the call site rather than quietly served with the English clip. So
  * the page offers what can actually be spoken back.

@@ -464,7 +464,7 @@ async def test_the_greeting_is_spanish_and_the_voice_reaches_the_wire() -> None:
         assert opener is not None
         assert opener.text == ch.for_the_voice(greeting("/", "es"))
         assert opener.text.startswith("Hola, soy Javier, tu guía de voz de Cannon Home.")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="es-419")
         assert _idle_windows(rig) == [_IDLE_MS]
 
 
@@ -472,7 +472,7 @@ async def test_the_toggle_moves_both_legs_to_english_and_confirms() -> None:
     async with demo("cannonhome", _llm()) as rig:
         await rig.driver.start_session(init={"path": "/"})
         await _page(rig, "language_requested", {"language": "en"})
-        check_voice_pair(rig, voice="omnivoice/javier", language="en")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="en")
         assert rig.command("language_changed") == {"language": "en"}
         turn = await rig.driver.user_idle(level=1, idle_ms=_TALK_THROUGH_MS)
         check_turn(rig, turn)
@@ -484,7 +484,7 @@ async def test_a_call_started_in_english_greets_in_english() -> None:
         opener = await rig.driver.start_session(init={"path": "/", "lang": "en"})
         assert opener is not None and opener.text == greeting("/", "en")
         assert opener.text.startswith("Hi, I'm Javier, Cannon Home's voice guide.")
-        check_voice_pair(rig, voice="omnivoice/javier", language="en")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="en")
 
 
 async def test_english_heard_moves_the_call_and_spanish_brings_it_back() -> None:
@@ -494,9 +494,9 @@ async def test_english_heard_moves_the_call_and_spanish_brings_it_back() -> None
             "How much is shipping? I would like to know more, please."
         )
         check_turn(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="en")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="en")
         await rig.driver.user_says("Hola, ¿cómo estás?")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="es-419")
         assert _commands(rig, "language_changed") == [{"language": "en"}, {"language": "es"}]
 
 

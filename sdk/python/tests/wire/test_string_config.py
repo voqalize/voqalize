@@ -109,19 +109,21 @@ async def test_strings_travel_on_the_string_fields() -> None:
 
 
 async def test_catalog_members_travel_on_the_enum_fields() -> None:
-    # What a brain written before the strings sends, unchanged — so a Voqalize
-    # that predates them is served exactly as before.
+    # A `Language` member goes on the enum field, as a brain written before the
+    # strings sends it. A `Voice` member goes out as its Aurivox id (0.17.0):
+    # on the enum field its number would read back as the deprecated
+    # omnivoice name.
     env = await _configure(
         Config(
-            tts=TtsConfig(voice=Voice.OMNIVOICE_GAURI, language=Language.HI),
+            tts=TtsConfig(voice=Voice.AURIVOX_ANANYA, language=Language.HI),
             stt=SttConfig(language=Language.HI),
         )
     )
     tts, stt = env.request.configure.tts, env.request.configure.stt
-    assert tts.voice == pb.VOICE_OMNIVOICE_GAURI
+    assert tts.voice_id == "aurivox-1/ananya"
+    assert not tts.HasField("voice")
     assert tts.language == pb.LANGUAGE_HI
     assert stt.language == pb.LANGUAGE_HI
-    assert not tts.HasField("voice_id")
     assert not tts.HasField("language_tag")
     assert not stt.HasField("language_tag")
 
@@ -131,7 +133,7 @@ async def test_catalog_members_travel_on_the_enum_fields() -> None:
     [
         Config(tts=TtsConfig(voice="gemini/kore", language="en-IN"), stt=SttConfig(language="ta")),
         Config(
-            tts=TtsConfig(voice=Voice.OMNIVOICE_EMILY, language="en"), stt=SttConfig(language="en")
+            tts=TtsConfig(voice=Voice.AURIVOX_EMILY, language="en"), stt=SttConfig(language="en")
         ),
         Config(tts=TtsConfig(voice="omnivoice/gauri")),
     ],
@@ -153,7 +155,7 @@ async def test_bytes_from_an_enum_only_brain_still_decode() -> None:
     env.request.configure.stt.language = pb.LANGUAGE_TA
     out = await ser.deserialize(env.SerializeToString())
     assert isinstance(out, ConfigureFrame)
-    assert out.config.tts == TtsConfig(voice=Voice.OMNIVOICE_GAURAV, language=Language.TA)
+    assert out.config.tts == TtsConfig(voice=Voice.AURIVOX_GAURAV, language=Language.TA)
     assert out.config.stt == SttConfig(language=Language.TA)
 
 

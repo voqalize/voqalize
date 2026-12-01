@@ -38,8 +38,8 @@ discover()
 from voqalize_demos._loaded.lead_qual.brain import _GREETING  # noqa: E402
 
 # Priya's voice follows the language: ananya for Hindi, meera for Tamil.
-HINDI_VOICE = "omnivoice/ananya"
-TAMIL_VOICE = "omnivoice/meera"
+HINDI_VOICE = "aurivox-1/ananya"
+TAMIL_VOICE = "aurivox-1/meera"
 
 TAMIL_LEAD = {"name": "Meera", "phone": "9840012345", "state": "Tamil Nadu", "city": "Coimbatore"}
 HINDI_LEAD = {"name": "Rajesh", "phone": "9820012345", "state": "Rajasthan", "city": "Jaipur"}

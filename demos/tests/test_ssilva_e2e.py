@@ -464,7 +464,7 @@ async def test_greeting_opens_in_spanish_on_both_legs() -> None:
         check_greeting(rig, opener)
         assert opener is not None and opener.text == greeting("/", SITE, "es")
         assert opener.text.startswith("Hola, soy Javier")
-        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="es-419")
         assert _idle_windows(rig) == [_IDLE_MS]
 
 
@@ -478,7 +478,7 @@ async def test_the_opener_names_the_project_and_its_price_in_words() -> None:
         opener = await rig.driver.start_session(init={"path": "/estocolmo/", "lang": "en"})
         assert opener is not None and opener.text.startswith("Hi, I'm Javier")
         assert "thirteen thousand nine hundred seventy-six UF" in opener.text
-        check_voice_pair(rig, voice="omnivoice/javier", language="en")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="en")
 
 
 async def test_a_walk_through_a_project_moves_the_page_with_his_voice() -> None:
@@ -657,7 +657,7 @@ async def test_english_heard_moves_both_legs_before_he_answers() -> None:
             "Hi, can you show me projects in Las Condes please? I would like to know more, please."
         )
         check_turn(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="en")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="en")
         assert rig.command("language_changed") == {"language": "en"}
 
 
@@ -665,13 +665,13 @@ async def test_the_toggle_switches_and_confirms_and_the_choice_holds() -> None:
     async with demo("ssilva", _llm()) as rig:
         await rig.driver.start_session(init={"path": "/"})
         await _page(rig, "language_requested", {"language": "en"})
-        check_voice_pair(rig, voice="omnivoice/javier", language="en")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="en")
         assert rig.command("language_changed") == {"language": "en"}
         turn = await rig.driver.user_idle(level=1, idle_ms=_TALK_THROUGH_MS)
         assert turn.text == TOGGLE_CONFIRM["en"]
         # Chosen: Spanish spoken to him is still answered in English.
         await rig.driver.user_says("Sigue.")
-        check_voice_pair(rig, voice="omnivoice/javier", language="en")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="en")
 
 
 async def test_asked_in_words_he_switches_with_set_language() -> None:
@@ -679,7 +679,7 @@ async def test_asked_in_words_he_switches_with_set_language() -> None:
         await rig.driver.start_session(init={"path": "/"})
         await rig.driver.user_says("¿Puedes hablar en inglés?")
         await asyncio.sleep(0.1)
-        check_voice_pair(rig, voice="omnivoice/javier", language="en")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="en")
 
 
 async def test_the_tour_photos_and_whatsapp_are_checked_against_the_page() -> None:

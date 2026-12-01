@@ -174,16 +174,24 @@ takes effect on the next speech unit, `stt.language` once the open turn commits,
 `stt.patience` and `idle` at once.
 
 ```python
-from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig
 
 async def on_session_start(self, session: Session) -> None:
     await session.configure(
         Config(
             stt=SttConfig(language=Language.TA, patience=9),
-            tts=TtsConfig(language=Language.TA, voice=Voice.OMNIVOICE_GAURI),
+            tts=TtsConfig(language=Language.TA, voice="aurivox-1/meera"),
         )
     )
 ```
+
+Voqalize voices now come from Aurivox, our in-house speech model, and OmniVoice
+voice ids are being retired. Old `omnivoice/<name>` ids still work and redirect
+to the matching Aurivox voice, but they may stop working from **15 December
+2026**. Please use `aurivox-1/<name>` (or `aurivox/<name>`) ids from now on.
+
+`Voice.AURIVOX_<NAME>` members name the same voices as their ids, and since
+0.17.0 there are no `OMNIVOICE_*` members.
 
 **Both legs of a language change travel together.** `tts.language` picks the
 language the voice reads in; `stt.language` picks the recognizer. Naming one and

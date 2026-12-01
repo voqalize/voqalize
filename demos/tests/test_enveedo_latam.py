@@ -150,7 +150,7 @@ async def test_the_voice_says_sok_dos_and_the_model_reads_soc_2() -> None:
         await rig.driver.start_session(init={"path": "/es/", "site_lang": "es"})
         turn = await rig.driver.user_says("¿Tienen SOC 2?")
         check_turn(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="es-419")
         assert "un informe sok dos Tipo II." in turn.text, turn.text
         await rig.driver.user_says("¿Y quién lo audita?")
         context = input_texts(llm.captured_inputs[-1])

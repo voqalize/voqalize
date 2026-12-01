@@ -129,7 +129,7 @@ Edit `persona.json` and nothing else for the character:
 - `roles`: the label under her name in the bar and the tile, per page.
 - `names`: how she says her own name, per language (greetings and the call button read it).
 - `voices`: a Voqalize voice id per language. The voice must speak that language (the speech
-  tier's `/voices.json` lists each voice's languages); `omnivoice/meera` speaks `en` and `hi`.
+  tier's `/voices.json` lists each voice's languages); `aurivox-1/meera` speaks `en` and `hi`.
 - `languages` and `default_language`: what the toggle offers and what a call starts in.
 
 A new language also needs its greetings and written lines in `backend/prompt.py` (`GREETINGS`,

@@ -92,13 +92,31 @@ A language change applies at the **next end of turn**, never mid-utterance.
 
 ### Voice (`tts.voice`)
 
+Every voice comes from Aurivox, our own speech model. The name joins the Latin
+*auris* (ear) and *vox* (voice): the link between hearing and speaking. Its
+versions are numbered, and the current one is Aurivox-1.
+
+A voice id names the model version and the voice:
+
+- `aurivox-1/aditya` is pinned to Aurivox-1. This is the form the catalog
+  lists and the one to send when the voice must not change under you.
+- `aurivox/aditya` always speaks with the newest version, which today is
+  Aurivox-1.
+
+:::note
+Voqalize voices now come from Aurivox, our in-house speech model, and OmniVoice
+voice ids are being retired. Old `omnivoice/<name>` ids still work and redirect
+to the matching Aurivox voice, but they may stop working from **15 December
+2026**. Please use `aurivox-1/<name>` (or `aurivox/<name>`) ids from now on.
+:::
+
 The voices Voqalize serves are the catalog's `voices` list, voice by voice.
 Each entry has these fields:
 
 | Field | Meaning |
 |---|---|
-| `id` | What you send as `tts.voice`, such as `omnivoice/aditya`. Matched without regard to case. The prefix before the `/` picks the engine; there is no other engine selector. |
-| `name` | The deprecated `Voice` enum member for it, such as `VOICE_OMNIVOICE_ADITYA`, where one exists; otherwise the `id`. Send the `id`. |
+| `id` | What you send as `tts.voice`, such as `aurivox-1/aditya`. Matched without regard to case. The part before the `/` names the model and its version; there is no other model selector. |
+| `name` | The deprecated `Voice` enum member for it, where one exists; otherwise the `id`. Send the `id`. |
 | `display` | A human name for the voice, and whether it sounds male or female. |
 | `languages` | The tags this voice speaks: the values `tts.language` accepts with it. A tag matches by the part before the first hyphen, so `hi-IN` is `hi`. |
 | `engine` | The engine behind the voice. |
@@ -113,7 +131,7 @@ What `tts.language` means depends on the voice, which is why the table states it
 per voice:
 
 - Most voices are **cloned** from a reference recording, one per language they
-  speak. `omnivoice/aditya` speaking `hi` and `omnivoice/aditya` speaking `en`
+  speak. `aurivox-1/aditya` speaking `hi` and `aurivox-1/aditya` speaking `en`
   read from two different recordings.
 - A voice whose accent comes from its model (its **checkpoint**) speaks only
   the language that model was trained on.

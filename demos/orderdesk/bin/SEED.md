@@ -71,7 +71,7 @@ The **console UI does expose them**, though — an agent's Configuration panel h
 Brain URL, STT model/language/language hint, and TTS model/voice/language. Both
 the dev and prod OrderDesk records were seeded through it with Hindi on both legs;
 set them to `stt.language = hi`, `stt.language_hint = hi`,
-`tts.voice = omnivoice/ananya`, `tts.language = hi`, the same pair the brain
+`tts.voice = aurivox-1/ananya`, `tts.language = hi`, the same pair the brain
 configures per session. Prefer that: agreeing config is harmless (the override
 is field-level) and it means a session that never configures still opens in
 Hindi.
@@ -85,7 +85,7 @@ bad recognition rather than bad config:
 - `stt.language_hint: "hi"` — the voice runtime reads `language_hint`, **not** `language`,
   when choosing the recognition engine. Sending only `language: "hi"` silently
   transcribes Hindi with an English model.
-- `tts.voice: "omnivoice/ananya"` + `tts.language: "hi"` — both read from the
+- `tts.voice: "aurivox-1/ananya"` + `tts.language: "hi"` — both read from the
   override, so the record's English defaults never surface.
 
 ## 3. Mint the browser key

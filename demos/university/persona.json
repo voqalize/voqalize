@@ -11,8 +11,8 @@
   "languages": ["en", "hi"],
   "default_language": "en",
   "voices": {
-    "en": "omnivoice/aditya",
-    "hi": "omnivoice/aditya"
+    "en": "aurivox-1/aditya",
+    "hi": "aurivox-1/aditya"
   },
   "language_labels": {
     "en": "EN",

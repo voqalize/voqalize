@@ -225,7 +225,7 @@ from voqalize.sdk.wire import AckConfig, Config, SttConfig, TtsConfig
 await session.configure(
     Config(
         stt=SttConfig(language="ta"),
-        tts=TtsConfig(language="ta", voice="omnivoice/aditya"),
+        tts=TtsConfig(language="ta", voice="aurivox-1/aditya"),
         ack=AckConfig(enabled=False),
     )
 )
@@ -235,7 +235,7 @@ await session.configure(
 `patience`), `idle` (`timeout_ms`), `ack` (`enabled`) and `redial` (`enabled`)
 sections. A section
 left `None` is untouched, and so is a field left `None` inside a section that is
-present. `voice` takes a voice id such as `"omnivoice/aditya"` and `language` a
+present. `voice` takes a voice id such as `"aurivox-1/aditya"` and `language` a
 BCP-47 tag such as `"ta"`; the values are in [the catalog](/reference/catalog/).
 
 - **Naming a language on one leg and not the other raises `ConfigError`** before

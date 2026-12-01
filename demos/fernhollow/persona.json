@@ -11,7 +11,7 @@
     "kiosk": "Showroom guide"
   },
   "voices": {
-    "en": "omnivoice/emily"
+    "en": "aurivox-1/emily"
   },
   "languages": [
     "en"
