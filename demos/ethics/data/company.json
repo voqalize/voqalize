@@ -1,0 +1,159 @@
+{
+  "_about": "Sutrava Apparel Ltd is fictional: every name, number, email and address here is invented for the demo (sutrava.in is not a real site). Real Indian cities, states and PIN codes are used for place only. Unit codes are the ones CONTRACT.md lists; cases.json and the intake's place picker read them from here.",
+  "company": {
+    "name": "Sutrava",
+    "legal_name": "Sutrava Apparel Ltd",
+    "tagline": "Menswear, made in India since 1994",
+    "founded": 1994,
+    "listed": "Listed on the NSE and BSE",
+    "hq": "Bengaluru",
+    "description": "Sutrava is an Indian menswear company that makes, sells in its own stores and sells online: shirts, suits, trousers, denim, knits and ethnic wear, made in its own factories in Bengaluru and Tiruppur and by approved job-work units.",
+    "products": ["Shirts", "Suits and blazers", "Trousers", "Denim", "Knits and polos", "Ethnic wear"],
+    "factories": 2,
+    "warehouses": 1,
+    "stores_total": 124,
+    "franchise_total": 38,
+    "store_cities": 61,
+    "employees": "About 8,600 people, plus contract workers at our sites",
+    "website": "sutrava.in",
+    "app": "The Sutrava app (Android and iOS)"
+  },
+  "helpline": {
+    "name": "Ethics & Speak-Up Helpline",
+    "phone": "1800-121-7788",
+    "phone_note": "Toll-free from any phone in India",
+    "hours": "24x7",
+    "languages": ["English", "Hindi"],
+    "email": "ethics@sutrava.in",
+    "web": "/speak-up",
+    "postal": {
+      "attention": "The Ethics Office (Strictly Confidential)",
+      "lines": ["Sutrava Apparel Ltd", "Sutrava House, 42 Old Airport Road"],
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "pin": "560017"
+    },
+    "ethics_office": "The Ethics Office receives every report, keeps the reporter's identity confidential and sends each case to the right team. It reports to the Audit Committee of the Board.",
+    "audit_committee": "In exceptional cases, or if a report concerns a senior leader, you can write directly to the Chair of the Audit Committee at auditcommittee.chair@sutrava.in or by post to the registered office in a sealed envelope marked \"Vigil Mechanism: for the Chair of the Audit Committee\".",
+    "anonymity": "You can share your name, keep it confidential to the Ethics Office, or stay fully anonymous and follow up with your case reference and PIN.",
+    "non_retaliation": "Sutrava does not tolerate retaliation against anyone who raises a concern in good faith, even if it turns out to be mistaken.",
+    "policy": "Whistleblower Policy (Vigil Mechanism)"
+  },
+  "contact": {
+    "customer_care": {
+      "phone": "1800-102-3344",
+      "email": "care@sutrava.in",
+      "hours": "9 am to 9 pm, all seven days",
+      "languages": ["English", "Hindi", "Kannada", "Tamil"],
+      "order_help": "Track or change an order in My Orders on sutrava.in or the Sutrava app. Orders reach most cities in 3 to 6 days.",
+      "returns": "Return or exchange unworn items with tags within 15 days of delivery, online or at any Sutrava store. Refunds reach the original payment method within 5 to 7 working days of pickup.",
+      "returns_window_days": 15
+    },
+    "stores": {
+      "count_line": "124 Sutrava stores and 38 franchise stores in 61 cities",
+      "locator": "Find a store near you on sutrava.in/stores"
+    },
+    "corporate": {
+      "name": "Sutrava Apparel Ltd, Corporate Office",
+      "address": ["Sutrava House, 42 Old Airport Road", "Bengaluru, Karnataka 560017"],
+      "phone": "080-4718-2200",
+      "email": "corporate@sutrava.in",
+      "hours": "Monday to Friday, 9:30 am to 6 pm"
+    },
+    "press": {
+      "email": "press@sutrava.in",
+      "note": "For media enquiries and interviews. We reply within one working day."
+    },
+    "careers": {
+      "email": "careers@sutrava.in",
+      "note": "Openings in our stores, factories, warehouse and corporate office are on sutrava.in/careers. Sutrava never charges a fee to apply or to be hired."
+    },
+    "grievance_officer": {
+      "title": "Grievance Officer",
+      "law": "Digital Personal Data Protection Act, 2023",
+      "name": "Kavitha Ramaswamy",
+      "email": "grievance.officer@sutrava.in",
+      "address": ["Grievance Officer, Sutrava Apparel Ltd", "Sutrava House, 42 Old Airport Road", "Bengaluru, Karnataka 560017"],
+      "response": "We acknowledge a grievance within 48 hours and resolve it within 30 days."
+    },
+    "company_secretary": {
+      "title": "Company Secretary & Compliance Officer",
+      "name": "Anirudh Deshpande",
+      "email": "cs@sutrava.in",
+      "investors_email": "investors@sutrava.in",
+      "address": ["Sutrava House, 42 Old Airport Road", "Bengaluru, Karnataka 560017"]
+    }
+  },
+  "units": [
+    { "code": "CORP-BLR", "kind": "corporate", "name": "Corporate office", "city": "Bengaluru", "state": "Karnataka", "pin": "560017", "region": "South", "head_role": "Managing Director & CEO", "address": "Sutrava House, 42 Old Airport Road", "note": "Includes the e-commerce team, design, buying, merchandising and finance" },
+    { "code": "FAC-PNY", "kind": "factory", "name": "Peenya factory", "city": "Bengaluru", "state": "Karnataka", "pin": "560058", "region": "South", "head_role": "Factory Manager", "address": "Plot 118, Phase II, Peenya Industrial Area", "note": "Shirting and suiting" },
+    { "code": "FAC-TUP", "kind": "factory", "name": "Tiruppur factory", "city": "Tiruppur", "state": "Tamil Nadu", "pin": "641604", "region": "South", "head_role": "Factory Manager", "address": "SF 214, Avinashi Road, Tiruppur", "note": "Denim and knits" },
+    { "code": "WH-BHW", "kind": "warehouse", "name": "Bhiwandi warehouse", "city": "Bhiwandi", "state": "Maharashtra", "pin": "421302", "region": "West", "head_role": "Warehouse Manager", "address": "Gala 7 to 12, Rahnal Logistics Park, Bhiwandi", "note": "Central warehouse for stores and online orders" },
+    { "code": "ECOM", "kind": "ecom", "name": "sutrava.in and the Sutrava app", "city": "Bengaluru", "state": "Karnataka", "pin": "560017", "region": "Online", "head_role": "Head of E-commerce", "note": "Online orders, delivered by logistics partners" },
+
+    { "code": "ST-BLR-02", "kind": "store", "name": "Jayanagar store", "city": "Bengaluru", "state": "Karnataka", "pin": "560041", "region": "South", "head_role": "Store Manager", "address": "11th Main Road, 4th Block, Jayanagar" },
+    { "code": "ST-BLR-07", "kind": "store", "name": "Indiranagar store", "city": "Bengaluru", "state": "Karnataka", "pin": "560038", "region": "South", "head_role": "Store Manager", "address": "100 Feet Road, HAL 2nd Stage, Indiranagar" },
+    { "code": "ST-BLR-09", "kind": "store", "name": "Koramangala store", "city": "Bengaluru", "state": "Karnataka", "pin": "560034", "region": "South", "head_role": "Store Manager", "address": "80 Feet Road, 4th Block, Koramangala" },
+    { "code": "ST-BLR-12", "kind": "store", "name": "Whitefield store", "city": "Bengaluru", "state": "Karnataka", "pin": "560066", "region": "South", "head_role": "Store Manager", "address": "ITPL Main Road, Whitefield" },
+    { "code": "ST-MYS-01", "kind": "store", "name": "Mysuru store", "city": "Mysuru", "state": "Karnataka", "pin": "570001", "region": "South", "head_role": "Store Manager", "address": "Sayyaji Rao Road" },
+    { "code": "ST-CHE-02", "kind": "store", "name": "Anna Nagar store", "city": "Chennai", "state": "Tamil Nadu", "pin": "600040", "region": "South", "head_role": "Store Manager", "address": "2nd Avenue, Anna Nagar" },
+    { "code": "ST-CHE-05", "kind": "store", "name": "T. Nagar store", "city": "Chennai", "state": "Tamil Nadu", "pin": "600017", "region": "South", "head_role": "Store Manager", "address": "Usman Road, T. Nagar" },
+    { "code": "ST-CBE-02", "kind": "store", "name": "RS Puram store", "city": "Coimbatore", "state": "Tamil Nadu", "pin": "641002", "region": "South", "head_role": "Store Manager", "address": "DB Road, RS Puram" },
+    { "code": "ST-KOC-01", "kind": "store", "name": "MG Road store, Kochi", "city": "Kochi", "state": "Kerala", "pin": "682016", "region": "South", "head_role": "Store Manager", "address": "MG Road, Ernakulam" },
+    { "code": "ST-HYD-02", "kind": "store", "name": "Banjara Hills store", "city": "Hyderabad", "state": "Telangana", "pin": "500034", "region": "South", "head_role": "Store Manager", "address": "Road No. 1, Banjara Hills" },
+    { "code": "ST-HYD-05", "kind": "store", "name": "Kukatpally store", "city": "Hyderabad", "state": "Telangana", "pin": "500072", "region": "South", "head_role": "Store Manager", "address": "JNTU Road, Kukatpally" },
+    { "code": "ST-VSK-01", "kind": "store", "name": "Dwaraka Nagar store", "city": "Visakhapatnam", "state": "Andhra Pradesh", "pin": "530016", "region": "South", "head_role": "Store Manager", "address": "Diamond Park Road, Dwaraka Nagar" },
+    { "code": "ST-MUM-01", "kind": "store", "name": "Fort store", "city": "Mumbai", "state": "Maharashtra", "pin": "400001", "region": "West", "head_role": "Store Manager", "address": "Dr DN Road, Fort" },
+    { "code": "ST-MUM-03", "kind": "store", "name": "Bandra store", "city": "Mumbai", "state": "Maharashtra", "pin": "400050", "region": "West", "head_role": "Store Manager", "address": "Linking Road, Bandra West", "note": "The Retail West regional office is on the floor above" },
+    { "code": "ST-MUM-08", "kind": "store", "name": "Andheri store", "city": "Mumbai", "state": "Maharashtra", "pin": "400058", "region": "West", "head_role": "Store Manager", "address": "SV Road, Andheri West" },
+    { "code": "ST-THN-01", "kind": "store", "name": "Thane store", "city": "Thane", "state": "Maharashtra", "pin": "400601", "region": "West", "head_role": "Store Manager", "address": "Gokhale Road, Naupada" },
+    { "code": "ST-PUN-01", "kind": "store", "name": "Koregaon Park store", "city": "Pune", "state": "Maharashtra", "pin": "411001", "region": "West", "head_role": "Store Manager", "address": "North Main Road, Koregaon Park" },
+    { "code": "ST-PUN-04", "kind": "store", "name": "FC Road store", "city": "Pune", "state": "Maharashtra", "pin": "411004", "region": "West", "head_role": "Store Manager", "address": "Fergusson College Road, Shivajinagar" },
+    { "code": "ST-NAG-01", "kind": "store", "name": "Sitabuldi store", "city": "Nagpur", "state": "Maharashtra", "pin": "440012", "region": "West", "head_role": "Store Manager", "address": "Main Road, Sitabuldi" },
+    { "code": "ST-AMD-01", "kind": "store", "name": "CG Road store", "city": "Ahmedabad", "state": "Gujarat", "pin": "380009", "region": "West", "head_role": "Store Manager", "address": "CG Road, Navrangpura" },
+    { "code": "ST-SRT-01", "kind": "store", "name": "Adajan store", "city": "Surat", "state": "Gujarat", "pin": "395009", "region": "West", "head_role": "Store Manager", "address": "Honey Park Road, Adajan" },
+    { "code": "ST-DEL-04", "kind": "store", "name": "Connaught Place store", "city": "New Delhi", "state": "Delhi", "pin": "110001", "region": "North", "head_role": "Store Manager", "address": "Block N, Connaught Place" },
+    { "code": "ST-DEL-07", "kind": "store", "name": "Lajpat Nagar store", "city": "New Delhi", "state": "Delhi", "pin": "110024", "region": "North", "head_role": "Store Manager", "address": "Central Market, Lajpat Nagar II" },
+    { "code": "ST-DEL-11", "kind": "store", "name": "Rajouri Garden store", "city": "New Delhi", "state": "Delhi", "pin": "110027", "region": "North", "head_role": "Store Manager", "address": "Main Market, Rajouri Garden" },
+    { "code": "ST-GGN-02", "kind": "store", "name": "Gurugram store", "city": "Gurugram", "state": "Haryana", "pin": "122002", "region": "North", "head_role": "Store Manager", "address": "Golf Course Road, DLF Phase 5" },
+    { "code": "ST-NOI-01", "kind": "store", "name": "Noida store", "city": "Noida", "state": "Uttar Pradesh", "pin": "201301", "region": "North", "head_role": "Store Manager", "address": "Sector 18 Market" },
+    { "code": "ST-JAI-01", "kind": "store", "name": "MI Road store", "city": "Jaipur", "state": "Rajasthan", "pin": "302001", "region": "North", "head_role": "Store Manager", "address": "Mirza Ismail Road" },
+    { "code": "ST-CHD-01", "kind": "store", "name": "Sector 17 store", "city": "Chandigarh", "state": "Chandigarh", "pin": "160017", "region": "North", "head_role": "Store Manager", "address": "Sector 17 Plaza" },
+    { "code": "ST-LKO-01", "kind": "store", "name": "Hazratganj store", "city": "Lucknow", "state": "Uttar Pradesh", "pin": "226001", "region": "North", "head_role": "Store Manager", "address": "MG Marg, Hazratganj" },
+    { "code": "ST-KOL-02", "kind": "store", "name": "Park Street store", "city": "Kolkata", "state": "West Bengal", "pin": "700016", "region": "East", "head_role": "Store Manager", "address": "Park Street" },
+    { "code": "ST-KOL-06", "kind": "store", "name": "Salt Lake store", "city": "Kolkata", "state": "West Bengal", "pin": "700091", "region": "East", "head_role": "Store Manager", "address": "Sector V, Salt Lake" },
+    { "code": "ST-BBS-01", "kind": "store", "name": "Saheed Nagar store", "city": "Bhubaneswar", "state": "Odisha", "pin": "751007", "region": "East", "head_role": "Store Manager", "address": "Janpath, Saheed Nagar" },
+
+    { "code": "FR-LKO-01", "kind": "franchise", "name": "Aminabad franchise store", "city": "Lucknow", "state": "Uttar Pradesh", "pin": "226018", "region": "North", "head_role": "Franchise owner", "address": "Aminabad Road", "note": "Run by Mehrotra Retail LLP" },
+    { "code": "FR-IDR-02", "kind": "franchise", "name": "Vijay Nagar franchise store", "city": "Indore", "state": "Madhya Pradesh", "pin": "452010", "region": "West", "head_role": "Franchise owner", "address": "AB Road, Vijay Nagar", "note": "Run by Saluja Fashions Pvt Ltd" },
+    { "code": "FR-PAT-01", "kind": "franchise", "name": "Boring Road franchise store", "city": "Patna", "state": "Bihar", "pin": "800001", "region": "East", "head_role": "Franchise owner", "address": "Boring Road", "note": "Run by Sinha Garments" },
+    { "code": "FR-GUW-01", "kind": "franchise", "name": "GS Road franchise store", "city": "Guwahati", "state": "Assam", "pin": "781005", "region": "East", "head_role": "Franchise owner", "address": "GS Road, Christian Basti", "note": "Run by Barua Lifestyle LLP" },
+    { "code": "FR-RPR-01", "kind": "franchise", "name": "Pandri franchise store", "city": "Raipur", "state": "Chhattisgarh", "pin": "492004", "region": "East", "head_role": "Franchise owner", "address": "Pandri Main Road", "note": "Run by Agrawal Apparels" },
+    { "code": "FR-DDN-01", "kind": "franchise", "name": "Rajpur Road franchise store", "city": "Dehradun", "state": "Uttarakhand", "pin": "248001", "region": "North", "head_role": "Franchise owner", "address": "Rajpur Road", "note": "Run by Negi Retail" },
+
+    { "code": "VN-01", "kind": "vendor", "name": "Meghvarna Textiles Pvt Ltd", "city": "Bhilwara", "state": "Rajasthan", "pin": "311001", "head_role": "Director", "note": "Fabric mill: suiting and trouser fabric" },
+    { "code": "VN-02", "kind": "vendor", "name": "Tanvika Denim Mills", "city": "Ahmedabad", "state": "Gujarat", "pin": "382405", "head_role": "Managing Partner", "note": "Fabric mill: denim" },
+    { "code": "VN-03", "kind": "vendor", "name": "Kovai Loomcraft Pvt Ltd", "city": "Coimbatore", "state": "Tamil Nadu", "pin": "641021", "head_role": "Director", "note": "Fabric mill: cotton shirting" },
+    { "code": "VN-04", "kind": "vendor", "name": "Suryodaya Linen Mills", "city": "Ichalkaranji", "state": "Maharashtra", "pin": "416115", "head_role": "Proprietor", "note": "Fabric mill: linen and blends" },
+    { "code": "VN-05", "kind": "vendor", "name": "Ninad Trims and Labels Pvt Ltd", "city": "Bengaluru", "state": "Karnataka", "pin": "560058", "head_role": "Director", "note": "Trims: woven labels, care labels, tags" },
+    { "code": "VN-06", "kind": "vendor", "name": "Kalpa Buttons and Zips", "city": "New Delhi", "state": "Delhi", "pin": "110020", "head_role": "Proprietor", "note": "Trims: buttons, rivets, zips" },
+    { "code": "VN-07", "kind": "vendor", "name": "Prakriti Packaging Pvt Ltd", "city": "Bhiwandi", "state": "Maharashtra", "pin": "421302", "head_role": "Director", "note": "Packaging: polybags, mailers" },
+    { "code": "VN-08", "kind": "vendor", "name": "Vedanshi Cartons", "city": "Hosur", "state": "Tamil Nadu", "pin": "635126", "head_role": "Proprietor", "note": "Packaging: shirt boxes, cartons" },
+
+    { "code": "JW-TUP-01", "kind": "jobwork", "name": "Arulmigu Knit Garments", "city": "Tiruppur", "state": "Tamil Nadu", "pin": "641604", "head_role": "Unit owner", "note": "CMT unit: polos and T-shirts" },
+    { "code": "JW-TUP-03", "kind": "jobwork", "name": "Selvanayaki Knit Processors", "city": "Tiruppur", "state": "Tamil Nadu", "pin": "641607", "head_role": "Unit owner", "address": "Kangeyam Road, Veerapandi", "note": "Job-work unit: knit fabric finishing, cutting and packing" },
+    { "code": "JW-BLR-02", "kind": "jobwork", "name": "Hosakere Stitching Works", "city": "Bengaluru", "state": "Karnataka", "pin": "560058", "head_role": "Unit owner", "note": "CMT unit: shirts" },
+    { "code": "JW-BLR-04", "kind": "jobwork", "name": "Vinayaka Trouser House", "city": "Bengaluru", "state": "Karnataka", "pin": "560073", "head_role": "Unit owner", "note": "CMT unit: trousers" },
+    { "code": "JW-ERD-01", "kind": "jobwork", "name": "Bhavani Embroidery Works", "city": "Erode", "state": "Tamil Nadu", "pin": "638001", "head_role": "Unit owner", "note": "Job-work unit: embroidery for ethnic wear" },
+
+    { "code": "LP-01", "kind": "logistics", "name": "Swiftlane Logistics Pvt Ltd", "city": "Bhiwandi", "state": "Maharashtra", "pin": "421302", "head_role": "Account Manager", "note": "Warehouse to stores, line haul" },
+    { "code": "LP-02", "kind": "logistics", "name": "Dakshin Parcel Express", "city": "Bengaluru", "state": "Karnataka", "pin": "560048", "head_role": "Account Manager", "note": "Online orders, South and West" },
+    { "code": "LP-03", "kind": "logistics", "name": "Trivahan Freight Lines", "city": "New Delhi", "state": "Delhi", "pin": "110037", "head_role": "Account Manager", "note": "Online orders, North and East" },
+
+    { "code": "SC-01", "kind": "contractor", "name": "Surakshak Facility Services", "city": "Bengaluru", "state": "Karnataka", "pin": "560058", "head_role": "Site Supervisor", "note": "Security and housekeeping: corporate office, Peenya factory, Bengaluru stores" },
+    { "code": "SC-02", "kind": "contractor", "name": "Nirmalya Housekeeping Services", "city": "Bhiwandi", "state": "Maharashtra", "pin": "421302", "head_role": "Site Supervisor", "note": "Security and housekeeping: Bhiwandi warehouse, Mumbai stores" },
+
+    { "code": "MA-01", "kind": "agency", "name": "Shramdeep Manpower Services", "city": "Tiruppur", "state": "Tamil Nadu", "pin": "641604", "head_role": "Branch Manager", "note": "Contract labour for the Tiruppur factory" },
+    { "code": "MA-02", "kind": "agency", "name": "Udyamita Staffing Solutions", "city": "Bhiwandi", "state": "Maharashtra", "pin": "421302", "head_role": "Branch Manager", "note": "Contract labour for the Bhiwandi warehouse" }
+  ]
+}
