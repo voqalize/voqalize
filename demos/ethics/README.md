@@ -14,8 +14,8 @@ Everything here is fictional: the company, its units, people, numbers and cases.
 
 | Route | What |
 |---|---|
-| `/demos/ethics/` | **Contact Us**: customer care, stores, corporate office, press, careers, the Grievance Officer, and the Ethics & Speak-Up Helpline section. Starting the call here (the widget or "Speak up") opens the intake room. |
-| `/demos/ethics/speak-up` | **The intake room**. A video call with the agent centred; once she knows what it is about she moves to a right rail and the case workspace opens beside her, one step at a time, filled as the caller speaks and editable by typing and clicking. Review, then the caller presses Submit and gets a case reference and a follow-up PIN. |
+| `/demos/ethics/` | **Contact Us**: customer care, stores, corporate office, press, careers, the Grievance Officer, and the Ethics & Speak-Up Helpline section. "Speak up now" (also in the header and footer) opens the intake room and starts the call in the same click. There is no agent widget on this page. |
+| `/demos/ethics/speak-up` | **The intake room**. Landing here directly shows her card with "Speak up now". A video call with the agent centred; once she knows what it is about she moves to a right rail and the case workspace opens beside her, one step at a time, filled as the caller speaks and editable by typing and clicking. Review, then the caller presses Submit and gets a case reference and a follow-up PIN. |
 | `/demos/ethics/cases` | **Investigator console** (no agent): KPIs, charts, segments for ethics cases, redirected service complaints and HR grievances, filters, a dense case table. |
 | `/demos/ethics/cases/case?ref=…` | **Case report** for the investigating officer (or the short record of a redirected complaint). Print / Save as PDF. |
 
@@ -48,8 +48,7 @@ pnpm install --ignore-workspace
 pnpm dev --port <port>     # http://localhost:<port>/demos/ethics/
 ```
 
-Without `VITE_AGENT_ID` / `VITE_PUBLISHABLE_KEY` (see `.env.example`) the page works by click alone and the widget
-says voice is off. `?debug=1` opens a console that fires any Stage move by hand and can fake a call.
+Without `VITE_AGENT_ID` / `VITE_PUBLISHABLE_KEY` (see `.env.example`) the start button says voice is off. `?debug=1` opens a console that fires any Stage move by hand and can fake a call.
 
 Brain: `demos/ethics/backend` (an `OpenAIBrain`), served by the demos host at `/ethics`. Tests:
 

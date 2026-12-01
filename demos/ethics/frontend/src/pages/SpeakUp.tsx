@@ -4,7 +4,7 @@
  * It starts as a video call: the agent large and centred on a deep navy stage
  * (her still photo before the call, the live avatar in it), the EN / हिंदी
  * toggle, mute and end, and one confidentiality line. When a workspace opens
- * (the brain's `intake.begin`, or the visitor's "write your report instead"),
+ * (the brain's `intake.begin`, or the visitor picking the type of report),
  * the room's two grid columns animate from `0fr 1fr` to `7fr 3fr` over about
  * 600 ms: the stage narrows into the right rail and the case workspace fades
  * in on the left. The face is not inside this component: it is the Shell's
@@ -24,7 +24,7 @@ import { Submitted } from "../intake/steps/Submitted";
 import { visibleSteps } from "../intake/rules";
 import { useIntake } from "../intake/store";
 import { PERSONA } from "../persona";
-import { type CallActivity, useCallUi } from "../voice/call";
+import { type CallActivity, startHelplineCall, useCallUi } from "../voice/call";
 import { LangToggle } from "../voice/LangToggle";
 
 const PHONE = "(max-width: 760px)";
@@ -71,7 +71,6 @@ export function SpeakUp() {
 
 function CallPanel({ split, strip }: { split: boolean; strip: boolean }) {
   const call = useCallUi();
-  const begin = useIntake((s) => s.begin);
   const filed = useIntake((s) => s.filed);
   const state: CallActivity = call.error ? "error" : call.live ? call.state : "idle";
   const shown = call.muted && state === "listening" ? "Microphone off" : STATE_WORDS[state];
@@ -109,9 +108,9 @@ function CallPanel({ split, strip }: { split: boolean; strip: boolean }) {
               className="start-btn"
               disabled={!call.configured}
               title={call.configured ? undefined : "Voice is not switched on for this build"}
-              onClick={() => call.begin?.()}
+              onClick={startHelplineCall}
             >
-              <Mic size={17} aria-hidden /> {split ? `Talk to ${PERSONA.display_name}` : "Start a confidential call"}
+              <Mic size={17} aria-hidden /> {split ? `Talk to ${PERSONA.display_name}` : "Speak up now"}
             </button>
           )}
         </div>
@@ -124,11 +123,6 @@ function CallPanel({ split, strip }: { split: boolean; strip: boolean }) {
               : `Confidential, in English or Hindi. You can stay anonymous, and nothing is filed until you press Submit.`}
           </p>
         )}
-        {!split ? (
-          <button type="button" className="write-instead" onClick={() => begin("ethics")}>
-            or write your report instead
-          </button>
-        ) : null}
         {split && !strip ? (
           <ul className="room-promises">
             <li>
@@ -142,7 +136,7 @@ function CallPanel({ split, strip }: { split: boolean; strip: boolean }) {
             </li>
           </ul>
         ) : null}
-        {!split && !call.configured && !call.live ? <p className="room-off">Voice is switched off in this build. Writing works fully.</p> : null}
+        {!split && !call.configured && !call.live ? <p className="room-off">Voice is switched off in this build.</p> : null}
       </div>
     </aside>
   );

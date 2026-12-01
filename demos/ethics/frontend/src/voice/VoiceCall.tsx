@@ -8,8 +8,9 @@
  * photo (`Face`). Stage attaches to this client (`stage/host.ts`); the one
  * plain ui-command, `language_changed`, moves the language toggle.
  *
- * The call lives here, in the Shell, for the page's whole life: it survives
- * going from the contact page to the intake room and on to the console.
+ * It is loaded only after Speak up now (`call.ts`), and starts the call it was
+ * loaded for at once. It lives in the Shell from then on, so the call survives
+ * going on to the console and back.
  */
 import { type ComponentProps, useCallback, useEffect, useState } from "react";
 import { PipecatClient, RTVIEvent } from "@pipecat-ai/client-js";
@@ -21,13 +22,12 @@ import type { StageClient } from "@voqalize/stage";
 import { connectRequest, withRealHeaders } from "../config";
 import { useIntake } from "../intake/store";
 import { PERSONA } from "../persona";
-import { attachCall, goTo, useCall } from "../stage/host";
-import { type CallActivity, useCallUi } from "./call";
+import { attachCall, useCall } from "../stage/host";
+import { type CallActivity, callEnded, useCallUi } from "./call";
 import { CallTile } from "./CallTile";
 import { useFakeCall } from "./fake";
 import { Face } from "./Face";
 import { languageChanged, useLang, useLangLink } from "./lang";
-import { DockBar } from "./VoiceDock";
 
 function onSiteCommand(command: string, payload: unknown) {
   if (command === "language_changed") languageChanged(payload);
@@ -134,6 +134,7 @@ function Dock({ call }: { call: ReturnType<typeof useLiveCall> }) {
       setActivity("idle");
       setMuted(false);
       useLangLink.setState({ send: null });
+      callEnded();
     }, []),
   );
   useRTVIClientEvent(RTVIEvent.UserStartedSpeaking, useCallback(() => setActivity("listening"), []));
@@ -174,6 +175,12 @@ function Dock({ call }: { call: ReturnType<typeof useLiveCall> }) {
       toggleMute,
     });
   }, [on, live, fake.on, fake.muted, shown, muted, call.error, talk, end, toggleMute]);
+  // Loaded for a Speak up now click: start that call now (a reload mid-call rejoins instead).
+  useEffect(() => {
+    if (!useCallUi.getState().pending) return;
+    useCallUi.setState({ pending: false });
+    if (!call.live) talk();
+  }, [call.live, talk]);
 
   return (
     <>
@@ -181,16 +188,6 @@ function Dock({ call }: { call: ReturnType<typeof useLiveCall> }) {
         {/* Idle: the still photo; the live avatar only once the call is up. */}
         <Face live={on} avatar={() => <Avatar className="dock-avatar" client={call.client} character={PERSONA.avatar_character} aria-label={PERSONA.display_name} />} />
       </CallTile>
-      <DockBar
-        calling={live}
-        activity={activity}
-        status={call.error}
-        onTalk={() => {
-          // The contact page's widget: start the call and open the intake room.
-          talk();
-          void goTo("/speak-up");
-        }}
-      />
     </>
   );
 }

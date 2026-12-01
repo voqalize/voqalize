@@ -1,9 +1,11 @@
 /**
  * The brand's thin header, on every route. Shop and Stores are not built in
- * this demo and go to the contact page. The Speak up link is the entry to the
- * intake room (`nav:speakup`, the brain's `site.go` rings it).
+ * this demo and go to the contact page. Speak up is Speak up now: it opens the
+ * intake room and starts the call in the same click (`startHelplineCall`;
+ * `nav:speakup`, the brain's `site.go` rings it).
  */
 import { NavLink, useLocation } from "react-router-dom";
+import { startHelplineCall } from "../voice/call";
 import { Logo } from "./Logo";
 
 const LINKS: { label: string; to: string; thing?: string; end?: boolean }[] = [
@@ -34,6 +36,14 @@ export function Header() {
               to={l.to}
               end={l.end}
               data-stage-thing={l.thing}
+              onClick={
+                l.thing === "nav:speakup"
+                  ? (e) => {
+                      e.preventDefault();
+                      startHelplineCall();
+                    }
+                  : undefined
+              }
               className={({ isActive }) =>
                 `site-nav-link${l.thing === "nav:speakup" ? " is-speak" : ""}${isActive && l.thing && !(l.thing === "nav:contact" && path !== "/") ? " is-active" : ""}`
               }

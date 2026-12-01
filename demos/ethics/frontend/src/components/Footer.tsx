@@ -1,4 +1,5 @@
 /** The brand footer: the usual company links, the Speak-Up helpline, and the fictional company line. */
+import { startHelplineCall } from "../voice/call";
 import { Link } from "react-router-dom";
 import { Logo } from "./Logo";
 
@@ -48,7 +49,14 @@ export function Footer() {
         <div className="footer-brand">
           <Logo size={26} />
           <p>Menswear made in Bengaluru and Tiruppur since 1994.</p>
-          <Link to="/speak-up" className="footer-speak">
+          <Link
+            to="/speak-up"
+            className="footer-speak"
+            onClick={(e) => {
+              e.preventDefault();
+              startHelplineCall();
+            }}
+          >
             Ethics &amp; Speak-Up Helpline
           </Link>
           <p className="footer-speak-note">Confidential, 24x7, English and Hindi. You can stay anonymous.</p>

@@ -10,7 +10,6 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { COMPANY, UNITS, searchUnits, type Unit } from "../data/company";
 import { startHelplineCall } from "../voice/call";
-import { PERSONA } from "../persona";
 import "../styles/contact.css";
 
 const C = COMPANY.contact;
@@ -101,24 +100,17 @@ function Helpline() {
             If something at Sutrava is not right, tell us. Employees, contract and agency workers, store and franchise
             staff, vendors, customers and anyone else can raise a concern about our business, in confidence.
           </p>
-          <div className="ct-ethics-phone">
-            <a href={tel(H.phone)}>{H.phone}</a>
-            <span>
-              {H.phone_note}. Open {H.hours === "24x7" ? "24 hours a day, 7 days a week" : H.hours}, in{" "}
-              {H.languages.join(" and ")}.
-            </span>
-          </div>
+          <p className="ct-ethics-hours">
+            Open {H.hours === "24x7" ? "24 hours a day, 7 days a week" : H.hours}, in {H.languages.join(" and ")}.
+          </p>
           <div className="ct-ethics-actions">
             <button type="button" className="ct-speak" data-stage-thing="nav:speak-up" onClick={speakUp}>
               Speak up now
             </button>
-            <Link to="/speak-up" className="ct-write">
-              Write your report instead
-            </Link>
           </div>
           <p className="ct-ethics-note">
-            {PERSONA.display_name} on our helpline listens, asks a few careful questions and files your report with the Ethics Office. You
-            get a case reference and a PIN to follow up, even if you stay anonymous.
+            The helpline listens, asks a few careful questions and files your report with the Ethics Office. You get a case
+            reference and a PIN to follow up, even if you stay anonymous.
           </p>
         </div>
 
@@ -132,7 +124,7 @@ function Helpline() {
           <div className="ct-orders">
             <h3>An order, a delivery or a return?</h3>
             <p>
-              Customer care can sort that out fastest, on {C.customer_care.phone}. If you call the helpline anyway, that is
+              Customer care can sort that out fastest, on {C.customer_care.phone}. If you raise it on the helpline anyway, that is
               fine: we will pass it to the right team.
             </p>
           </div>

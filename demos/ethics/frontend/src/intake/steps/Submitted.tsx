@@ -57,7 +57,7 @@ export function Submitted({ filed }: { filed: Filed }) {
             {prio ? `. ${prio.sla}.` : "."}
           </li>
           <li>They look into it confidentially. Nobody you named is told who reported it.</li>
-          <li>To add something or ask for an update, call or write to the helpline with your reference and PIN.</li>
+          <li>To add something or ask for an update, come back to Speak up with your reference and PIN, or write to the Ethics Office.</li>
         </ol>
       </section>
       <Link className="btn is-quiet" to={`/cases/case?ref=${encodeURIComponent(filed.ref)}`}>

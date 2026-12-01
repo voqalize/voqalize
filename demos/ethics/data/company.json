@@ -20,8 +20,6 @@
   },
   "helpline": {
     "name": "Ethics & Speak-Up Helpline",
-    "phone": "1800-121-7788",
-    "phone_note": "Toll-free from any phone in India",
     "hours": "24x7",
     "languages": ["English", "Hindi"],
     "email": "ethics@sutrava.in",

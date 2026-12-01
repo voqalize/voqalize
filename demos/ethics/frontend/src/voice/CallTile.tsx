@@ -2,8 +2,7 @@
  * The guide's face, as ONE fixed element for the page's whole life, in three
  * shapes:
  *
- * - **docked**: sitting exactly on the idle dock's face slot, before and after
- *   a call;
+ * - **off**: hidden, outside the room when no call is up (there is no dock);
  * - **tile**: a floating call card once the call connects (the dock goes
  *   away), with the name tag, what the guide is doing, the language toggle and
  *   mute / minimise / end;
@@ -132,8 +131,8 @@ export function CallTile({
   const autoMini = !!raised && isPhone() && !opened;
   const path = useLocation().pathname;
   const inRoom = /^\/speak-up\/?$/.test(path);
-  const inConsole = path.startsWith("/cases");
-  const mode: "docked" | "tile" | "mini" | "stage" | "off" = inRoom ? "stage" : inConsole && !live ? "off" : !live ? "docked" : saved.mini || autoMini ? "mini" : "tile";
+  // No dock anywhere (owner, 1 Dec): outside the room the face exists only while a call is up.
+  const mode: "tile" | "mini" | "stage" | "off" = inRoom ? "stage" : !live ? "off" : saved.mini || autoMini ? "mini" : "tile";
   const role = roleFor(path);
 
   // Where the element sits right now, recomputed on scroll, resize and a poll
@@ -142,15 +141,6 @@ export function CallTile({
     if (mode === "stage" || mode === "off") {
       setRaised(null);
       setBox(null);
-      return;
-    }
-    if (mode === "docked") {
-      const slotEl = document.querySelector(".dock-face-slot");
-      const slot = slotEl?.getBoundingClientRect();
-      const dock = slotEl?.closest<HTMLElement>(".dock");
-      const hidden = !!dock?.classList.contains("is-hidden");
-      setRaised(null);
-      setBox(slot && slot.width && !hidden ? { left: slot.left, top: slot.top, width: slot.width, height: slot.height } : null);
       return;
     }
     const corner = raisedCorner();
@@ -226,7 +216,7 @@ export function CallTile({
 
   // ── Dragging ──
   const onPointerDown = (e: React.PointerEvent) => {
-    if (mode === "docked" || mode === "stage" || mode === "off" || !box || (e.target as Element).closest("button")) return;
+    if (mode === "stage" || mode === "off" || !box || (e.target as Element).closest("button")) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     setDrag({ dx: e.clientX - box.left, dy: e.clientY - box.top, left: box.left, top: box.top });
   };
@@ -267,7 +257,7 @@ export function CallTile({
 
   // Keyboard: arrows move the tile between corners.
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (mode === "docked" || mode === "stage" || mode === "off" || (e.target as Element).closest("button")) return;
+    if (mode === "stage" || mode === "off" || (e.target as Element).closest("button")) return;
     const v = saved.anchor[0];
     const h = saved.anchor[1];
     const map: Record<string, Anchor> = {
@@ -305,7 +295,7 @@ export function CallTile({
   };
   const shown = muted && state === "listening" ? "muted" : state;
 
-  const quiet = mode === "docked" || mode === "stage" || mode === "off";
+  const quiet = mode === "stage" || mode === "off";
   return (
     <div
       ref={ref}

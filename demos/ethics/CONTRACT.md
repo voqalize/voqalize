@@ -37,7 +37,7 @@ Bengaluru 560017. Shirts, suits, trousers, denim, knits, ethnic wear. Two factor
   priority and routing rules, teams). Authored; the `_about` key explains it.
 - `company.json` — `{company, helpline, contact, units: [{code, kind (corporate|factory|warehouse|ecom|store|
   franchise|vendor|jobwork|logistics|contractor|agency), name, city, state, pin, region?, head_role?}]}`.
-  `helpline`: phone, hours ("24x7"), languages, email, postal address, Ethics Office. `contact`: customer care,
+  `helpline`: hours ("24x7"), languages, email, postal address, Ethics Office (no phone number: the way in is Speak up now). `contact`: customer care,
   corporate, press, careers, Grievance Officer (DPDP), Company Secretary. All numbers fictional (use the
   1800-XXX-XXXX toll-free shape and `@sutrava.in` emails; `sutrava.in` is fictional here).
 - `cases.json` — `{cases: CaseRecord[]}`: 40 seeded past contacts (about 26 service redirected, 4 HR grievances,
@@ -134,20 +134,20 @@ read `track` (passed beside the answers).
 
 | Route | Page | Agent |
 |---|---|---|
-| `/` | **Contact Us** (customer care, store locator teaser, corporate office, press, careers, grievance officer, and the **Ethics & Speak-Up Helpline** section) | dock widget, role `roles.contact`; its Talk button and the section's "Speak up" button start the call **and** go to `/speak-up` |
+| `/` | **Contact Us** (customer care, store locator teaser, corporate office, press, careers, grievance officer, and the **Ethics & Speak-Up Helpline** section) | none: no widget or dock; the section's **Speak up now** (and the header's and footer's Speak up) opens `/speak-up` and starts the call in the same click |
 | `/speak-up` | **The intake room** | the call presented large (role `roles.speakup`), the workspace |
 | `/cases` | **Investigator console** | none (no widget on `/cases*`) |
 | `/cases/case?ref=<ref>` (logical `/cases/<ref>`; `/cases/<ref>` also opens and moves to the query form) | **Case report** | none |
 
-The call lives at the Shell (it survives route changes). The brand header and footer are on every route; on
+The call lives at the Shell once asked for (it survives route changes); off `/speak-up` the agent shows only while a call is up. The brand header and footer are on every route; on
 `/speak-up` the header is the thin brand bar and the room below it is quiet and focused.
 
 ### The intake room (`/speak-up`)
 
-- **Before the workspace opens**: a video call, the live avatar large and centred, the language toggle
-  (EN / हिंदी), mute, end, and one confidentiality line under her. Before the call: her still photo, the toggle and
-  "Start a confidential call" (and a quiet "or write your report instead" link that opens the ethics track by
-  click, for the click-only path).
+- **Before the workspace opens**: a video call, the agent large and centred, the language toggle (EN / हिंदी),
+  mute, end, and one confidentiality line under her. Before the call (someone landing on `/speak-up` directly, or
+  after a call ended): her still photo, the toggle and **Speak up now**. There is no written-report path: the one
+  way in is the call. The voice layer and the avatar runtime load only once Speak up now is pressed.
 - **`intake.begin`** (or the visitor picking a track by click) animates the call to a right rail (~30%) and opens
   the workspace (~70%) on the left: a compact progress rail of steps captured (each clickable to edit), the
   **current step only** (one at a time), and Back / Continue. Service and HR tracks are short and end on the

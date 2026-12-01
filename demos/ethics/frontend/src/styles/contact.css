@@ -268,26 +268,13 @@
   max-width: 56ch;
   margin: 0 0 28px;
 }
-.ct-ethics-phone {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 18px 0;
+.ct-ethics-hours {
+  padding: 16px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  margin-bottom: 28px;
-}
-.ct-ethics-phone a {
-  font-family: var(--serif);
-  font-size: clamp(1.9rem, 3vw, 2.4rem);
-  font-variant-numeric: tabular-nums;
-  text-decoration: none;
-  color: #f7f5f1 !important;
-  letter-spacing: 0.01em;
-}
-.ct-ethics-phone span {
-  font-size: 0.9rem;
-  color: #aeb4c0;
+  margin: 0 0 28px;
+  font-size: 0.95rem;
+  color: #cfd3db;
 }
 .ct-ethics-actions {
   display: flex;
@@ -315,13 +302,9 @@
 .ct-speak:active {
   transform: translateY(1px);
 }
-.ct-speak:focus-visible,
-.ct-write:focus-visible {
+.ct-speak:focus-visible {
   outline: 2px solid #f1e6d2;
   outline-offset: 3px;
-}
-.ct-write {
-  font-size: 0.95rem;
 }
 .ct-ethics-note {
   margin: 20px 0 0;

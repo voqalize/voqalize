@@ -60,8 +60,6 @@ export interface Company {
   };
   helpline: {
     name: string;
-    phone: string;
-    phone_note: string;
     hours: string;
     languages: string[];
     email: string;
