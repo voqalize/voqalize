@@ -6,7 +6,7 @@
  * the brand header and footer.
  */
 import { ArrowUpRight, Clock, Mail, MapPin, Phone, Search, ShieldCheck, Store } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { COMPANY, UNITS, searchUnits, type Unit } from "../data/company";
 import { startHelplineCall } from "../voice/call";
@@ -89,7 +89,7 @@ function Helpline() {
   // Starts the call (when voice is on) and opens /speak-up (voice/call.ts).
   const speakUp = () => startHelplineCall();
   return (
-    <section className="ct-ethics" id="speak-up" aria-labelledby="ct-ethics-h">
+    <section className="ct-ethics" id="ethics" aria-labelledby="ct-ethics-h">
       <div className="ct-ethics-inner">
         <div className="ct-ethics-lead">
           <span className="ct-ethics-mark" aria-hidden>
@@ -174,6 +174,14 @@ function DirRow({ title, children }: { title: string; children: React.ReactNode 
 
 export function Contact() {
   const cc = C.customer_care;
+  // A link to a section (#ethics, or the old #speak-up) lands on it once the page has drawn. The section
+  // only explains the line: the call itself is on its own route, /speak-up/.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash !== "#ethics" && hash !== "#speak-up") return;
+    if (hash === "#speak-up") window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#ethics`);
+    requestAnimationFrame(() => document.getElementById("ethics")?.scrollIntoView());
+  }, []);
   return (
     <div className="ct">
       <header className="ct-hero">
@@ -185,7 +193,7 @@ export function Contact() {
         <nav className="ct-jump" aria-label="On this page">
           <a href="#care">Customer care</a>
           <a href="#stores">Stores</a>
-          <a href="#speak-up">Ethics & Speak-Up</a>
+          <a href="#ethics">Ethics & Speak-Up</a>
           <a href="#directory">Corporate office, press, careers</a>
           <a href="#grievance">Grievance Officer</a>
         </nav>

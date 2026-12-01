@@ -10,6 +10,10 @@ import "./styles/room.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { useIntake } from "./intake/store";
+
+// A page load never resumes a call, so it never resumes a half-told report either: the room starts afresh.
+useIntake.getState().reset();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
