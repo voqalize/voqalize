@@ -1,16 +1,16 @@
 /**
  * The live call, loaded only when this build carries an agent id and a
  * publishable key. A stock `PipecatClient` over `@voqalize/client-transport`
- * (with `keepAcrossPageLoads`, so a refresh mid-call rejoins it), the connect
+ * (never kept across page loads: a reload or a closed tab hangs up), the connect
  * request in `src/config.ts`, and the agent's face from `@voqalize/avatar`
  * (character from persona.json), which reads its state off the same client;
  * it mounts only while a call is up, and before that the face is the still
  * photo (`Face`). Stage attaches to this client (`stage/host.ts`); the one
  * plain ui-command, `language_changed`, moves the language toggle.
  *
- * It is loaded only after Speak up now (`call.ts`), and starts the call it was
- * loaded for at once. It lives in the Shell from then on, so the call survives
- * going on to the console and back.
+ * It is mounted only in the intake room after Speak up now (`call.ts`), starts
+ * the call it was loaded for at once, and is unmounted (after a hang-up) when
+ * the visitor leaves the room. A reload never resumes it.
  */
 import { type ComponentProps, useCallback, useEffect, useState } from "react";
 import { PipecatClient, RTVIEvent } from "@pipecat-ai/client-js";
@@ -23,7 +23,7 @@ import { connectRequest, withRealHeaders } from "../config";
 import { useIntake } from "../intake/store";
 import { PERSONA } from "../persona";
 import { attachCall, useCall } from "../stage/host";
-import { type CallActivity, callEnded, useCallUi } from "./call";
+import { type CallActivity, useCallUi } from "./call";
 import { CallTile } from "./CallTile";
 import { useFakeCall } from "./fake";
 import { Face } from "./Face";
@@ -51,9 +51,10 @@ export function initFor(): Record<string, unknown> {
 
 function useLiveCall(media: VoqalizeMedia) {
   const [call] = useState(() => {
-    const transport = createVoqalizeTransport({ mediaManager: media.manager, keepAcrossPageLoads: true });
+    // No keepAcrossPageLoads: a reload never resumes a call (it shows the room's start card).
+    const transport = createVoqalizeTransport({ mediaManager: media.manager });
     const client = new PipecatClient({ transport, enableMic: true, enableCam: false });
-    return { transport, client, bound: false, rejoining: false };
+    return { transport, client, bound: false, attempt: 0 };
   });
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -72,36 +73,56 @@ function useLiveCall(media: VoqalizeMedia) {
       useCall.setState({ client: null });
     };
   }, [call, lang]);
+  // A reload or a closed tab hangs up, so the agent does not talk on to an empty room (the brain's
+  // redial is for a dropped network, not a page that has gone).
   useEffect(() => {
-    if (call.rejoining || !call.transport.hasLiveCall) return;
-    call.rejoining = true;
-    call.client.connect().catch((err: unknown) => console.info("No call to rejoin:", err));
-  }, [call]);
+    const gone = () => {
+      try {
+        void call.client.disconnectBot();
+      } catch {
+        /* not connected */
+      }
+      void call.client.disconnect();
+      void media.manager.disconnect();
+    };
+    window.addEventListener("pagehide", gone);
+    return () => window.removeEventListener("pagehide", gone);
+  }, [call, media]);
   const begin = useCallback(async () => {
     const { client, transport } = call;
     if (!["initialized", "disconnected", "error"].includes(client.state)) return;
     setError(null);
+    const attempt = ++call.attempt;
     try {
       // Read at the moment the call starts: the page, the language and the workspace then.
       const response = await client.startBot({ ...connectRequest(initFor()) });
+      // Hung up (the visitor left the room) while the session was being made: do not connect it.
+      if (attempt !== call.attempt) return;
       if (typeof response === "object" && response !== null && "iceConfig" in response) {
         transport.iceServers = (response as { iceConfig: { iceServers: RTCIceServer[] } }).iceConfig.iceServers;
       }
       await client.connect(withRealHeaders(response));
     } catch (err) {
+      if (attempt !== call.attempt) return;
       console.error("Connection error:", err);
       setError(`${PERSONA.display_name} could not connect. Check your microphone permission and try again.`);
     }
   }, [call]);
   const end = useCallback(async () => {
+    call.attempt += 1;
     try {
       await call.client.disconnectBot();
     } catch {
       /* not connected */
     }
-    await call.client.disconnect();
-  }, [call]);
-  return { client: call.client, error, begin, end, live: call.transport.hasLiveCall };
+    try {
+      await call.client.disconnect();
+    } finally {
+      // A call hung up while still connecting never reached the transport's own release: free the microphone here.
+      await media.manager.disconnect();
+    }
+  }, [call, media]);
+  return { client: call.client, error, begin, end };
 }
 
 export default function VoiceCall() {
@@ -115,7 +136,7 @@ export default function VoiceCall() {
 }
 
 function Dock({ call }: { call: ReturnType<typeof useLiveCall> }) {
-  const [state, setActivity] = useState<CallActivity>(call.live ? "connecting" : "idle");
+  const [state, setActivity] = useState<CallActivity>("idle");
   const activity: CallActivity = call.error ? "error" : state;
   const [muted, setMuted] = useState(false);
   const fake = useFakeCall();
@@ -134,7 +155,6 @@ function Dock({ call }: { call: ReturnType<typeof useLiveCall> }) {
       setActivity("idle");
       setMuted(false);
       useLangLink.setState({ send: null });
-      callEnded();
     }, []),
   );
   useRTVIClientEvent(RTVIEvent.UserStartedSpeaking, useCallback(() => setActivity("listening"), []));
@@ -172,15 +192,16 @@ function Dock({ call }: { call: ReturnType<typeof useLiveCall> }) {
       error: call.error,
       begin: talk,
       end,
+      hangUp: () => void call.end(),
       toggleMute,
     });
   }, [on, live, fake.on, fake.muted, shown, muted, call.error, talk, end, toggleMute]);
-  // Loaded for a Speak up now click: start that call now (a reload mid-call rejoins instead).
+  // Loaded for a Speak up now click: start that call now.
   useEffect(() => {
     if (!useCallUi.getState().pending) return;
     useCallUi.setState({ pending: false });
-    if (!call.live) talk();
-  }, [call.live, talk]);
+    talk();
+  }, [talk]);
 
   return (
     <>

@@ -139,7 +139,7 @@ read `track` (passed beside the answers).
 | `/cases` | **Investigator console** | none (no widget on `/cases*`) |
 | `/cases/case?ref=<ref>` (logical `/cases/<ref>`; `/cases/<ref>` also opens and moves to the query form) | **Case report** | none |
 
-The call lives at the Shell once asked for (it survives route changes); off `/speak-up` the agent shows only while a call is up. The brand header and footer are on every route; on
+The call lives only on `/speak-up/`: Speak up now goes there and starts it; leaving the route (a link, back) hangs up and unloads the voice layer and the avatar; a reload of any page never resumes a call (the room shows its start card, and the page hangs up on `pagehide`). The landing page never hosts a call; its helpline section is `#ethics` (the old `#speak-up` link lands there too). The brand header and footer are on every route; on
 `/speak-up` the header is the thin brand bar and the room below it is quiet and focused.
 
 ### The intake room (`/speak-up`)
@@ -165,7 +165,7 @@ The call lives at the Shell once asked for (it survives route changes); off `/sp
 - **Submitted**: the reference and the 6-digit PIN large (with copy), "note these down", what happens next
   (routing in general terms, follow-up by reference + PIN), and a link to see the record in `/cases`.
 - **Phone width**: the call becomes a top strip (face circle, name, state, controls); the workspace below.
-- Intake state is kept in `sessionStorage` (`ethics-intake-v1`, try/catch) so a reload mid-call keeps it.
+- A reload starts the room afresh (the intake is cleared on load; nothing resumes).
 - Filed records go to `localStorage` (`ethics-cases-v1`, try/catch) through `fileCase`; the console shows them
   on top of the seed, per browser.
 
@@ -209,7 +209,7 @@ Plain app event (as Fashio): `language_requested {language}` from the toggle; si
 ## The call
 
 `init = {surface: "ethics-web", page: <route>, lang: "en"|"hi", intake?: {track, step, answers}}` (`intake` only
-when a workspace is already open in this tab). The brain configures both legs from `persona.json` voices in
+when a workspace is already open in this tab, after an earlier call in the same page view). The brain configures both legs from `persona.json` voices in
 `on_session_start`, greets (never asks identity first) and runs the graph.
 
 ## Redial (SDK 0.15.0)
@@ -217,4 +217,5 @@ when a workspace is already open in this tab). The brain configures both legs fr
 On a voice runtime that offers it, `on_session_start` turns redial on in the same configure as the voice; each
 live brain is held by session id (`backend/rejoin.py`) while its socket is up and two minutes after. A redial on
 the same process adopts the call as it was (track, category, answers, people, evidence names, anonymity, step,
-language, the review, history, the Stage director) and does not greet again.
+language, the review, history, the Stage director) and does not greet again. Redial is for a dropped network only: the page
+never rejoins across a page load (a reload hangs up and starts the room afresh).

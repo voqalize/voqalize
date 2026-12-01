@@ -1,6 +1,9 @@
 /**
- * The guide's face, as ONE fixed element for the page's whole life, in three
- * shapes:
+ * The guide's face, as ONE fixed element. Today the Shell mounts it only in
+ * the intake room, where it is always in **stage** mode: the call lives only
+ * there (leaving the room hangs up), so the floating **tile** and **mini**
+ * shapes below are kept for a demo that wants a call across pages but are not
+ * reached here.
  *
  * - **off**: hidden, outside the room when no call is up (there is no dock);
  * - **tile**: a floating call card once the call connects (the dock goes
@@ -131,8 +134,9 @@ export function CallTile({
   const autoMini = !!raised && isPhone() && !opened;
   const path = useLocation().pathname;
   const inRoom = /^\/speak-up\/?$/.test(path);
-  // No dock anywhere (owner, 1 Dec): outside the room the face exists only while a call is up.
-  const mode: "tile" | "mini" | "stage" | "off" = inRoom ? "stage" : !live ? "off" : saved.mini || autoMini ? "mini" : "tile";
+  // The call lives only in the intake room (owner, 2 Dec): no dock, no floating tile anywhere else.
+  // (The Shell mounts this only in the room; "off" covers the frame the route changes in.)
+  const mode = (inRoom ? "stage" : "off") as "tile" | "mini" | "stage" | "off";
   const role = roleFor(path);
 
   // Where the element sits right now, recomputed on scroll, resize and a poll

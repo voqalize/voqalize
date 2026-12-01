@@ -1,28 +1,36 @@
 /**
  * The voice layer's mount point in the Shell. There is no dock and no agent
- * button anywhere (owner, 1 Dec): the one way in is **Speak up now**
- * (`startHelplineCall` in `call.ts`), which opens the intake room and asks for
- * the call. Until then only the room shows the agent, as a still photo on its
- * start card; the live call (`VoiceCall`, which carries the avatar runtime) is
- * loaded only once a call has been asked for in this tab, and starts at once.
- * In the room the call is the room itself (`CallTile` stage mode); off it, the
- * face exists only while a call is up.
+ * button anywhere: the one way in is **Speak up now** (`startHelplineCall` in
+ * `call.ts`), and the call lives only in the intake room (`/speak-up/`). The
+ * live call (`VoiceCall`, which carries the avatar runtime) is mounted only
+ * while the room is open and a call has been asked for; leaving the room (a
+ * link, the back button) hangs up and unmounts it, which releases the
+ * microphone and unloads the avatar. Before a call the room shows the agent's
+ * still photo on its start card.
  *
  * Without an agent in this build the start button says voice is off, and
  * `?debug=1` can fake a call (`useFakeCall`) for screenshots.
  */
 import { Suspense, lazy, useEffect } from "react";
-import { demo } from "../config";
-import { startHelplineCall, useCallUi } from "./call";
+import { useLocation } from "react-router-dom";
+import { isRoom, leaveRoom, startHelplineCall, useCallUi } from "./call";
 import { CallTile } from "./CallTile";
 import { Face } from "./Face";
 import { useFakeCall } from "./fake";
 
 const VoiceCall = lazy(() => import("./VoiceCall"));
-export const voiceConfigured = Boolean(demo.agentId && demo.publishableKey);
+export const voiceConfigured = useCallUi.getState().configured;
 
 export function VoiceDock() {
   const requested = useCallUi((s) => s.requested);
+  const room = isRoom(useLocation().pathname);
+  // Off the room there is no call: leaving it hangs up (and the fake call ends too).
+  useEffect(() => {
+    if (room) return;
+    leaveRoom();
+    useFakeCall.setState({ on: false });
+  }, [room]);
+  if (!room) return null;
   if (!voiceConfigured || !requested) return <CallPlaceholder />;
   return (
     <Suspense fallback={<CallPlaceholder loading />}>
@@ -44,6 +52,7 @@ function CallPlaceholder({ loading = false }: { loading?: boolean }) {
       error: null,
       begin: voiceConfigured ? startHelplineCall : null,
       end: () => useFakeCall.setState({ on: false }),
+      hangUp: null,
       toggleMute: () => useFakeCall.setState((f) => ({ muted: !f.muted })),
     });
   }, [fake.on, fake.state, fake.muted, loading]);
