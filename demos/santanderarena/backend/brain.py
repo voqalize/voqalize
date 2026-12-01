@@ -83,7 +83,7 @@ from voqalize.sdk import (
 )
 from voqalize.sdk.openai import OpenAIBrain
 from voqalize.sdk.voice import ModelChunk, ModelPart, ToolChoice
-from voqalize.sdk.wire import Config, IdleConfig, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, IdleConfig, SttConfig, TtsConfig
 
 from . import knowledge as kb
 from .app_events import (
@@ -123,7 +123,7 @@ TIMEZONE = ZoneInfo("America/Santiago")
 
 #: Javier's voice: the speech tier's male persona recorded once in English and
 #: once in Spanish, so a switch keeps the same man. SendPotion's Javier.
-VOICE = Voice.OMNIVOICE_JAVIER
+VOICE = "aurivox-1/javier"
 
 #: A quiet visitor is someone looking at a page; a guide beside them says
 #: something after a while, and not twice more.

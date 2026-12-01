@@ -279,7 +279,7 @@ matched ⇒ `{status:"matched", name, pack_size, mrp, scheme}`; not_found ⇒ su
   never calls `super()`: there is nothing on a second envelope to fall through to.
 - Greeting: instant Hindi hello + generated opener continuing from `joined_from_nudge`
   (morning order prompt), grounded in prior calls + order history.
-- Pipeline/language: STT `vql-stt` `hi`, TTS `omnivoice/ananya` `hi` (set by the brain's `session.configure`).
+- Pipeline/language: STT `vql-stt` `hi`, TTS `aurivox-1/ananya` `hi` (set by the brain's `session.configure`).
 
 ### System prompt (Hindi + TTS discipline — copy the exact rules from sugar `brain.py:59-137`
 lang section and lead_qual `brain.py:74-77`)

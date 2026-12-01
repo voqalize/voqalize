@@ -276,7 +276,7 @@ class MyBrain(GeminiBrain):
         await session.configure(
             Config(
                 stt=SttConfig(language=Language.TA),
-                tts=TtsConfig(language=Language.TA, voice=Voice.OMNIVOICE_MEERA),
+                tts=TtsConfig(language=Language.TA, voice="aurivox-1/meera"),
             )
         )
 ```

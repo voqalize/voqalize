@@ -7,8 +7,8 @@
   "role": "Chhatri's insurance guide",
   "roles": { "home": "Insurance guide", "quote": "Quote guide", "policies": "Policy explainer", "claim": "Claim helper" },
   "languages": [
-    { "code": "en", "label": "English", "short": "EN", "voice": "omnivoice/ananya", "stt": "en", "tts": "en" },
-    { "code": "hi", "label": "हिंदी", "short": "हिंदी", "voice": "omnivoice/ananya", "stt": "hi", "tts": "hi" }
+    { "code": "en", "label": "English", "short": "EN", "voice": "aurivox-1/ananya", "stt": "en", "tts": "en" },
+    { "code": "hi", "label": "हिंदी", "short": "हिंदी", "voice": "aurivox-1/ananya", "stt": "hi", "tts": "hi" }
   ],
   "default_language": "en"
 }

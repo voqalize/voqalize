@@ -4,7 +4,7 @@
   "names": { "en": "Meera", "hi": "मीरा" },
   "role": "Front desk",
   "roles": { "home": "Front desk", "book": "Bookings", "my-appointments": "Appointments" },
-  "voices": { "en": "omnivoice/meera", "hi": "omnivoice/meera" },
+  "voices": { "en": "aurivox-1/meera", "hi": "aurivox-1/meera" },
   "languages": [
     { "code": "en", "label": "English", "short": "EN" },
     { "code": "hi", "label": "हिंदी", "short": "हिंदी" }

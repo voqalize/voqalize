@@ -13,8 +13,8 @@
     "kiosk": "Store kiosk"
   },
   "voices": {
-    "en": "omnivoice/riya",
-    "hi": "omnivoice/riya"
+    "en": "aurivox-1/riya",
+    "hi": "aurivox-1/riya"
   },
   "languages": [
     { "tag": "en", "label": "EN", "name": "English" },

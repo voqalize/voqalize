@@ -337,7 +337,27 @@ class Wearing:
     """The face this call wears and the voice it speaks in — one choice."""
 
     avatar: str
-    voice: Voice
+    voice: str
+
+
+#: The voices the page may name, by the part after the ``/``. The ``Voice``
+#: catalog is frozen but still lists every Aurivox voice a face suggests.
+_VOICE_NAMES = frozenset(v.value.split("/", 1)[1] for v in Voice)
+
+#: The prefixes a served voice id arrives under. ``aurivox-1/`` is canonical and
+#: what this brain sends; ``aurivox/`` floats to the newest version; an avatar
+#: release from before the Aurivox name still suggests ``omnivoice/`` ids, which
+#: the speech tier keeps accepting.
+_VOICE_PREFIXES = ("aurivox-1/", "aurivox/", "omnivoice/")
+
+
+def _served_voice(voice: str) -> str | None:
+    """``voice`` as its canonical ``aurivox-1/`` id, or None when it is not a
+    voice this demo knows."""
+    for prefix in _VOICE_PREFIXES:
+        if voice.startswith(prefix) and voice[len(prefix) :] in _VOICE_NAMES:
+            return f"aurivox-1/{voice[len(prefix) :]}"
+    return None
 
 
 def _resolve_avatar(init: dict[str, Any] | None) -> Wearing:
@@ -353,9 +373,9 @@ def _resolve_avatar(init: dict[str, Any] | None) -> Wearing:
     voice."""
     avatar = str((init or {}).get("avatar", ""))
     voice = str((init or {}).get("voice", ""))
-    voice = RETIRED_VOICES.get(voice, voice)
-    if _NAME.fullmatch(avatar) and voice in {v.value for v in Voice}:
-        return Wearing(avatar, Voice(voice))
+    served = _served_voice(RETIRED_VOICES.get(voice, voice))
+    if _NAME.fullmatch(avatar) and served is not None:
+        return Wearing(avatar, served)
     return Wearing(DEFAULT_AVATAR, DEFAULT_VOICE)
 
 
@@ -562,7 +582,7 @@ class AvatarBrain(GeminiBrain):
             self._backstop = asyncio.create_task(self._backstop_hangup(session))
             return
         self._wearing = wearing = _resolve_avatar(session.init)
-        logger.info("avatar: wearing {} (voice {})", wearing.avatar, wearing.voice.value)
+        logger.info("avatar: wearing {} (voice {})", wearing.avatar, wearing.voice)
         self.system_instruction = _system_instruction(wearing.avatar)
         await session.configure(
             Config(

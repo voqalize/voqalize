@@ -38,7 +38,7 @@ discover()
 
 from voqalize_demos._loaded.support.brain import _GREETING, _IDLE_MS  # noqa: E402
 
-VOICE = "omnivoice/aditya"
+VOICE = "aurivox-1/aditya"
 LANGUAGE = "en"
 
 # A one-pixel PNG. The brain base64-decodes the data URL before handing the bytes

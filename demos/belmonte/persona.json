@@ -16,7 +16,7 @@
     "en": {
       "label": "EN",
       "name": "English",
-      "voice": "omnivoice/kasia",
+      "voice": "aurivox-1/kasia",
       "greeting": "Hi {guest}, I'm {name}, your concierge at Hotel Belmonte. I can check you in, order food or drinks, book the spa, or sort anything you'd normally call the front desk for. What can I do for you?",
       "greeting_checked_in": "Hi {guest}, I'm {name}, your concierge at Hotel Belmonte. Food, drinks, the spa, a late check-out, anything you'd call the front desk for, just ask. What can I do for you?",
       "switched": "Sure, let's continue in English."

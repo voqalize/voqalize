@@ -55,8 +55,8 @@ DOCS: dict[str, str] = {"surface": "avatar-docs"}
 
 # The default avatar is `emily`, and `emily` is female — so a call that names no
 # face opens on her voice, which is not the voice the agent is provisioned with
-# (``omnivoice/gaurav``): the brain has to move it.
-VOICE = "omnivoice/emily"
+# (``aurivox-1/gaurav``): the brain has to move it.
+VOICE = "aurivox-1/emily"
 LANGUAGE = "en"
 
 
@@ -236,16 +236,16 @@ async def test_the_face_picked_before_the_call_is_the_voice_the_opener_uses() ->
     and this is the assertion that catches it."""
     async with demo("avatar", _llm()) as rig:
         greeting = await rig.driver.start_session(
-            init={"surface": "avatar-docs", "avatar": "tushar", "voice": "omnivoice/gaurav"}
+            init={"surface": "avatar-docs", "avatar": "tushar", "voice": "aurivox-1/gaurav"}
         )
         assert greeting is not None and greeting.text == _GREETING
-        check_voice_pair(rig, voice="omnivoice/gaurav", language="en")
+        check_voice_pair(rig, voice="aurivox-1/gaurav", language="en")
 
         # Exactly one, and before the greeting. A second would mean something
         # still moves the voice mid-call, which is the thing that was removed.
         configs = [r.config for r in rig.driver.requests if isinstance(r, ConfigureFrame)]
         voices = [c.tts.voice for c in configs if c.tts and c.tts.voice]
-        assert voices == ["omnivoice/gaurav"], voices
+        assert voices == ["aurivox-1/gaurav"], voices
         # Both language legs, because `Config` refuses a half-stated pair and
         # this is the check that the demo did not learn to send one anyway.
         only = configs[0]
@@ -260,9 +260,22 @@ async def test_the_voice_the_page_sends_is_the_voice_spoken() -> None:
     check, so this pins that the sent voice is used."""
     async with demo("avatar", _llm()) as rig:
         await rig.driver.start_session(
-            init={"surface": "avatar-docs", "avatar": "tess", "voice": "omnivoice/madison"}
+            init={"surface": "avatar-docs", "avatar": "tess", "voice": "aurivox-1/madison"}
         )
-        check_voice_pair(rig, voice="omnivoice/madison", language="en")
+        check_voice_pair(rig, voice="aurivox-1/madison", language="en")
+
+
+@pytest.mark.parametrize("sent", ["omnivoice/madison", "aurivox/madison"])
+async def test_an_older_or_floating_voice_id_is_worn_as_its_canonical_id(sent: str) -> None:
+    """An avatar release from before the Aurivox name suggests ``omnivoice/``
+    ids, and a page may name the floating ``aurivox/`` id. Both are the same
+    voice: the face keeps it, and the brain sends the canonical ``aurivox-1/``
+    id rather than falling back to the default pair."""
+    async with demo("avatar", _llm()) as rig:
+        await rig.driver.start_session(
+            init={"surface": "avatar-docs", "avatar": "tess", "voice": sent}
+        )
+        check_voice_pair(rig, voice="aurivox-1/madison", language="en")
 
 
 async def test_a_retired_kokoro_suggestion_is_worn_as_its_successor() -> None:
@@ -274,18 +287,18 @@ async def test_a_retired_kokoro_suggestion_is_worn_as_its_successor() -> None:
         await rig.driver.start_session(
             init={"surface": "avatar-docs", "avatar": "tanya", "voice": "kokoro/ava"}
         )
-        check_voice_pair(rig, voice="omnivoice/madison", language="en")
+        check_voice_pair(rig, voice="aurivox-1/madison", language="en")
 
 
 @pytest.mark.parametrize(
     "init",
     [
         pytest.param(
-            {**DOCS, "avatar": "not-a-face", "voice": "omnivoice/gaurav"}, id="malformed-name"
+            {**DOCS, "avatar": "not-a-face", "voice": "aurivox-1/gaurav"}, id="malformed-name"
         ),
         pytest.param({**DOCS, "avatar": "tushar"}, id="face-without-voice"),
         pytest.param({**DOCS, "avatar": "tushar", "voice": "nobody/here"}, id="voice-not-served"),
-        pytest.param({**DOCS, "voice": "omnivoice/gaurav"}, id="voice-without-face"),
+        pytest.param({**DOCS, "voice": "aurivox-1/gaurav"}, id="voice-without-face"),
     ],
 )
 async def test_an_unusable_pick_wears_the_default_in_its_own_voice(init: dict[str, str]) -> None:
@@ -473,7 +486,7 @@ async def test_chat_speaks_the_picked_locale_in_the_faces_own_voice() -> None:
     )
     async with demo("avatar", llm) as rig:
         greeting = await rig.driver.start_session(init=_chat_init("javier", "es-MX"))
-        check_voice_pair(rig, voice="omnivoice/javier", language="es-MX")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="es-MX")
         assert greeting is not None and greeting.text.startswith("¡Hola, soy Javier"), greeting
         (only,) = _configs(rig)
         assert only.stt is not None and only.stt.language == "es-MX"
@@ -491,8 +504,8 @@ async def test_chat_voice_comes_from_the_face_not_the_browser() -> None:
     """A browser that names another voice does not get it: oliver is voiced by
     oliverbennett, whatever the request says."""
     async with demo("avatar", ScriptedGemini({})) as rig:
-        await rig.driver.start_session(init=_chat_init("oliver", "en-GB", voice="omnivoice/emily"))
-        check_voice_pair(rig, voice="omnivoice/oliverbennett", language="en-GB")
+        await rig.driver.start_session(init=_chat_init("oliver", "en-GB", voice="aurivox-1/emily"))
+        check_voice_pair(rig, voice="aurivox-1/oliverbennett", language="en-GB")
 
 
 @pytest.mark.parametrize(
@@ -508,7 +521,7 @@ async def test_chat_falls_back_to_the_default_pair(init: dict[str, str]) -> None
     Emily in American English, never a failed call."""
     async with demo("avatar", ScriptedGemini({})) as rig:
         greeting = await rig.driver.start_session(init=init)
-        check_voice_pair(rig, voice="omnivoice/emily", language="en-US")
+        check_voice_pair(rig, voice="aurivox-1/emily", language="en-US")
         assert greeting is not None and "Emily" in greeting.text
 
 

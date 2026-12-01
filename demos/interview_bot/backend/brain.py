@@ -45,7 +45,7 @@ from pydantic import BaseModel, Field
 from voqalize_demos import DEFAULT_MODEL, PATIENCE, FallbackLine, GeminiBrain, landed
 
 from voqalize.sdk import Action, Session, Speech
-from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig
 
 _RESUME_CHARS = 4000
 _FIELD_CHARS = 600
@@ -320,7 +320,7 @@ class InterviewBotBrain(GeminiBrain):
         prompt."""
         await session.configure(
             Config(
-                tts=TtsConfig(voice=Voice.OMNIVOICE_EMILY, language=Language.EN),
+                tts=TtsConfig(voice="aurivox-1/emily", language=Language.EN),
                 stt=SttConfig(language=Language.EN, patience=PATIENCE),
             )
         )

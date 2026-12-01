@@ -41,7 +41,7 @@ from voqalize_demos import (
 )
 
 from voqalize.sdk import Action, Session, Speech
-from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig
 
 from .catalog import (
     CATALOG,
@@ -263,7 +263,7 @@ class ShoppingBrain(GeminiBrain):
     async def on_session_start(self, session: Session) -> None:
         await session.configure(
             Config(
-                tts=TtsConfig(voice=Voice.OMNIVOICE_ADITYA, language=Language.EN),
+                tts=TtsConfig(voice="aurivox-1/aditya", language=Language.EN),
                 stt=SttConfig(language=Language.EN, patience=PATIENCE),
             )
         )

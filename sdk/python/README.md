@@ -174,13 +174,13 @@ takes effect on the next speech unit, `stt.language` once the open turn commits,
 `stt.patience` and `idle` at once.
 
 ```python
-from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig
 
 async def on_session_start(self, session: Session) -> None:
     await session.configure(
         Config(
             stt=SttConfig(language=Language.TA, patience=9),
-            tts=TtsConfig(language=Language.TA, voice=Voice.OMNIVOICE_GAURI),
+            tts=TtsConfig(language=Language.TA, voice="aurivox-1/meera"),
         )
     )
 ```

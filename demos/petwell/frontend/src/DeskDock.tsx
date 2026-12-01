@@ -11,7 +11,7 @@
  * channel; the face downloads only then. On a tablet or phone the card is a
  * slim bar along the bottom of the screen instead.
  *
- * The brain speaks with `omnivoice/rohan`, the first voice the runtime suggests
+ * The brain speaks with `aurivox-1/rohan`, the first voice the runtime suggests
  * for him and the one that speaks all ten of his languages, so the face and the
  * voice are one person in every one.
  */

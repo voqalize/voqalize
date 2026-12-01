@@ -89,7 +89,7 @@ from voqalize.sdk.stage import (
 from voqalize.sdk.stage import wire as stage_wire
 from voqalize.sdk.stage.cues import AutoCue
 from voqalize.sdk.voice import ToolChoice
-from voqalize.sdk.wire import Config, IdleConfig, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, IdleConfig, SttConfig, TtsConfig
 
 from . import knowledge as kb
 from .app_events import (
@@ -137,7 +137,7 @@ REASONING = "low"
 
 #: Javier's voice, SendPotion's: one man, recorded in English and in Latin
 #: American Spanish.
-VOICE = Voice.OMNIVOICE_JAVIER
+VOICE = "aurivox-1/javier"
 
 #: A quiet visitor is someone looking at photographs of a lodge; a guide beside
 #: them says something after a while, and not twice more.

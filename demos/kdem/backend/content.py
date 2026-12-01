@@ -21,7 +21,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal, get_args
 
-from voqalize.sdk.wire import Language, Voice
+from voqalize.sdk.wire import Language
 
 from .knowledge import ALLOWLIST, SITE, path_of
 
@@ -32,7 +32,7 @@ LanguageTag = Literal["en", "kn"]
 """The languages the call can be conducted in. A ``Literal`` so a language the
 pilot does not serve is a validation error, not a configure the speech tier refuses."""
 
-VOICE = Voice.OMNIVOICE_MEERA
+VOICE = "aurivox-1/meera"
 """Aria's voice in both languages — one woman, so the voice does not move with the language."""
 
 
@@ -44,7 +44,7 @@ class Speech:
     code: Language
     tag: LanguageTag
     """How the page names it: the snippet's toggle and ``init.lang``."""
-    voice: Voice = VOICE
+    voice: str = VOICE
 
 
 SPEECH: dict[LanguageName, Speech] = {

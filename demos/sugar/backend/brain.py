@@ -55,7 +55,7 @@ from voqalize_demos import (
 from voqalize_demos.silent_turn import Phrase
 
 from voqalize.sdk import Action, RTVIMessage, Session, Speech
-from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig
 
 from .app_events import SUGAR_EVENTS, SensorOrderConfirmed, SugarEvent, VideoClosed
 
@@ -71,7 +71,7 @@ def _config(language: Language) -> Config:
     """
     return Config(
         stt=SttConfig(language=language, patience=PATIENCE),
-        tts=TtsConfig(language=language, voice=Voice.OMNIVOICE_ANANYA),
+        tts=TtsConfig(language=language, voice="aurivox-1/ananya"),
     )
 
 

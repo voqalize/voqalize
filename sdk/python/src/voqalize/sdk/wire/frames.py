@@ -115,7 +115,7 @@ class Capability(StrEnum):
     SPEECH_CANCEL = "speech_cancel"
 
     #: Voqalize reads a voice or language given as a string — a voice id such
-    #: as ``"omnivoice/gauri"``, a BCP-47 tag such as ``"en-IN"`` — rather than
+    #: as ``"aurivox-1/ananya"``, a BCP-47 tag such as ``"en-IN"`` — rather than
     #: only the :class:`Voice` and :class:`Language` catalogs.
     STRING_CONFIG = "string_config"
 
@@ -260,13 +260,16 @@ class Voice(StrEnum):
     """A fixed catalog of the voices a session can speak in.
 
     Superseded by naming the voice as a string — its id, such as
-    ``"omnivoice/gauri"`` — which reaches every voice the speech tier serves,
+    ``"aurivox-1/ananya"`` — which reaches every voice the speech tier serves,
     including those added after this SDK shipped. The catalog still works and
     is still understood by every Voqalize, but it no longer grows and it will
     be removed. Each member's value is the same string.
 
-    The value is the voice id the speech tier knows, and its prefix is what
-    picks the engine — there is no separate model field, here or on the wire.
+    The value is a voice id the speech tier knows. The catalog is frozen, so
+    its values keep the older ``omnivoice/`` form, which names the same voices
+    as ``aurivox-1/`` and is accepted forever. An id's prefix names the speech
+    model and its version — there is no separate model field, here or on the
+    wire.
 
     Which languages a voice speaks is not written down here. A cloned persona
     speaks the languages it has reference clips for; a voice whose accent comes
@@ -428,7 +431,7 @@ class TtsConfig:
     languages that voice does speak, rather than being refused here from a
     stale copy of the roster.
 
-    Each takes a string — ``voice="omnivoice/gauri"``, ``language="hi"`` — or
+    Each takes a string — ``voice="aurivox-1/ananya"``, ``language="hi"`` — or
     a member of the older :class:`Voice` and :class:`Language` catalogs. A
     string needs a Voqalize that advertises :attr:`Capability.STRING_CONFIG`;
     a catalog member is understood by every one.

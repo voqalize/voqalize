@@ -209,6 +209,11 @@ internal_names:
     say_instead: the speech tier
   - name: voqalcloud
     say_instead: Voqalize
+  # The engine inside the speech tier. Customers hear Aurivox, our speech model
+  # (owner, 2026-12-01); the older `omnivoice/` voice ids still work, and are
+  # only ever written as code.
+  - name: omnivoice
+    say_instead: Aurivox, or Aurivox-1 for the version
 
 
 # Third-party names the docs never use to describe our product. Where one has to

@@ -750,10 +750,10 @@ def test_the_site_s_character_is_aditya_from_persona_json_only() -> None:
         "Aditya",
         "aditya",
     )
-    assert raw["voices"] == {"en": "omnivoice/aditya", "hi": "omnivoice/aditya"}
+    assert raw["voices"] == {"en": "aurivox-1/aditya", "hi": "aurivox-1/aditya"}
     assert PERSONA.name == "Aditya" and PERSONA.hindi_forms == "masculine"
     backend = "\n".join(p.read_text() for p in (SITE / "backend").glob("*.py"))
-    assert "Aditya" not in backend and "omnivoice/aditya" not in backend
+    assert "Aditya" not in backend and "aurivox-1/aditya" not in backend
     assert (SITE / "frontend" / "src" / "characters" / f"{raw['avatar_character']}.webp").is_file()
     for lines in GREETING.values():
         assert "सकता हूँ" in lines["hi"] or "दूँगा" in lines["hi"]

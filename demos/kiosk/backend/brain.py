@@ -80,7 +80,7 @@ from voqalize.sdk import (
     UserIdle,
     UserMessage,
 )
-from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig
 
 from .cards import (
     PROFILE_CHOICES,
@@ -147,18 +147,18 @@ LanguageName = Literal[
 #: Kannada, Malayalam, Tamil or Telugu, which meera speaks. So the voice moves
 #: with the language for those four only, and the face stays Ananya's
 #: throughout. Every switch reads its voice from here, through ``_config``.
-_VOICE_FOR: dict[Language, Voice] = {
-    Language.EN: Voice.OMNIVOICE_ANANYA,
-    Language.HI: Voice.OMNIVOICE_ANANYA,
-    Language.BN: Voice.OMNIVOICE_ANANYA,
-    Language.GU: Voice.OMNIVOICE_ANANYA,
-    Language.MR: Voice.OMNIVOICE_ANANYA,
-    Language.OR: Voice.OMNIVOICE_ANANYA,
-    Language.PA: Voice.OMNIVOICE_ANANYA,
-    Language.KN: Voice.OMNIVOICE_MEERA,
-    Language.ML: Voice.OMNIVOICE_MEERA,
-    Language.TA: Voice.OMNIVOICE_MEERA,
-    Language.TE: Voice.OMNIVOICE_MEERA,
+_VOICE_FOR: dict[Language, str] = {
+    Language.EN: "aurivox-1/ananya",
+    Language.HI: "aurivox-1/ananya",
+    Language.BN: "aurivox-1/ananya",
+    Language.GU: "aurivox-1/ananya",
+    Language.MR: "aurivox-1/ananya",
+    Language.OR: "aurivox-1/ananya",
+    Language.PA: "aurivox-1/ananya",
+    Language.KN: "aurivox-1/meera",
+    Language.ML: "aurivox-1/meera",
+    Language.TA: "aurivox-1/meera",
+    Language.TE: "aurivox-1/meera",
 }
 
 
@@ -173,7 +173,7 @@ class _Speech:
     spoken: Language
 
     @property
-    def voice(self) -> Voice:
+    def voice(self) -> str:
         """The voice that speaks ``spoken`` (see ``_VOICE_FOR``)."""
         return _VOICE_FOR[self.spoken]
 

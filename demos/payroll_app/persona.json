@@ -6,7 +6,7 @@
   "role": "Paynora's in-app payroll guide",
   "roles": { "onboarding": "Setup guide", "support": "Payroll support", "coach": "Feature guide" },
   "avatar_character": "priya",
-  "voices": { "en": "omnivoice/priya", "hi": "omnivoice/priya" },
+  "voices": { "en": "aurivox-1/priya", "hi": "aurivox-1/priya" },
   "languages": [
     { "code": "en", "label": "English", "toggle": "EN" },
     { "code": "hi", "label": "Hindi", "toggle": "हिंदी" }

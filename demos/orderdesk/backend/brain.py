@@ -90,7 +90,7 @@ from voqalize_demos import (
 )
 
 from voqalize.sdk import Action, RTVIMessage, Session, Speech
-from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig
 
 from .desk_events import (
     DESK_EVENTS,
@@ -1909,7 +1909,7 @@ class OrderDeskBrain(GeminiBrain):
         # this desk — not the speech tier, which owns the scale's mapping.
         await session.configure(
             Config(
-                tts=TtsConfig(voice=Voice.OMNIVOICE_ANANYA, language=Language.HI),
+                tts=TtsConfig(voice="aurivox-1/ananya", language=Language.HI),
                 stt=SttConfig(language=Language.HI, patience=PATIENCE),
             )
         )

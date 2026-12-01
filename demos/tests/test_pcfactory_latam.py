@@ -189,7 +189,7 @@ async def test_the_voice_says_bideo_and_the_model_reads_video() -> None:
         await rig.driver.start_session(init={"path": "/"})
         turn = await rig.driver.user_says("¿Tiene video el notebook?")
         check_turn(rig, turn)
-        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="es-419")
         assert "Hay un bidéo que lo muestra." in turn.text, turn.text
         cues = [c["payload"] for c in rig.driver.ui_commands if c.get("command") == "stage_cue"]
         assert cues and cues[0]["at"].startswith("Hay un bidéo"), cues

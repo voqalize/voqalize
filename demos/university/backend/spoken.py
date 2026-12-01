@@ -2,7 +2,7 @@
 
 **Out (brain → voice).** The screen shows ₹3,40,000 and "₹2 to 3.5 lakh"; the voice
 must say them the way an Indian counsellor does. Voqalize's TTS normalises text
-before OmniVoice reads it, and one of its rules mangled (until speech
+before Aurivox reads it, and one of its rules mangled (until speech
 174bd6ef, 24 Nov 2026) a rupee amount with two
 decimals before a scale word: in English "₹1.75 lakh" reached the voice as "one
 rupee and seventy five paisa lakh". :func:`speak_text` rewrites every scaled

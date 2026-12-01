@@ -181,7 +181,7 @@ async def test_live_he_answers_in_latin_american_spanish(asks: list[str]) -> Non
         spoken = " ".join(said)
         print(f"\n[{asks[0]}] {spoken}")
         assert spoken.strip(), "he said nothing"
-        check_voice_pair(rig, voice="omnivoice/javier", language="es-419")
+        check_voice_pair(rig, voice="aurivox-1/javier", language="es-419")
         assert spain_words(spoken) == [], f"{spain_words(spoken)} in {spoken!r}"
         assert not re.search(_USTED, spoken, re.IGNORECASE), spoken
         assert not re.search(r"\d", spoken), spoken

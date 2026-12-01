@@ -2,7 +2,7 @@
 
 **Out (brain → voice).** The screen shows ₹1,25,000 and ₹1.25 crore; the voice
 must say them the way an Indian banker does. Voqalize's TTS normalises text
-before OmniVoice reads it, and one of its rules mangled (until speech
+before Aurivox reads it, and one of its rules mangled (until speech
 174bd6ef, 24 Nov 2026) a rupee amount with two
 decimals before a scale word: in English "₹1.25 crore" reached the model as
 "one rupee and twenty five paisa crore" (the owner heard "1 rupee 25 crore").

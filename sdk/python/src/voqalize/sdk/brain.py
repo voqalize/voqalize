@@ -379,7 +379,7 @@ class Session:
             await session.configure(
                 Config(
                     stt=SttConfig(language=Language.TA),
-                    tts=TtsConfig(language=Language.TA, voice=Voice.OMNIVOICE_GAURI),
+                    tts=TtsConfig(language=Language.TA, voice="aurivox-1/meera"),
                 )
             )
 
@@ -433,7 +433,7 @@ class Session:
     @property
     def can_configure_strings(self) -> bool:
         """Whether this Voqalize reads a voice or language given as a string —
-        ``"omnivoice/gauri"``, ``"en-IN"`` — in :meth:`configure`. A member of
+        ``"aurivox-1/ananya"``, ``"en-IN"`` — in :meth:`configure`. A member of
         the :class:`Voice` and :class:`Language` catalogs works either way.
         Fixed for the session's life."""
         return Capability.STRING_CONFIG in self.capabilities
@@ -709,14 +709,14 @@ class Brain:
     **Voice and language are a call to :meth:`Session.configure` from
     :meth:`on_session_start`**, which runs before the greeting::
 
-        from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig, Voice
+        from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig
 
         class ConciergeBrain(Brain):
             async def on_session_start(self, session: Session) -> None:
                 await session.configure(
                     Config(
                         stt=SttConfig(language=Language.HI),
-                        tts=TtsConfig(language=Language.HI, voice=Voice.OMNIVOICE_GAURI),
+                        tts=TtsConfig(language=Language.HI, voice="aurivox-1/ananya"),
                     )
                 )
 

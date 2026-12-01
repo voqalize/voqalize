@@ -83,7 +83,7 @@ from voqalize.sdk import (
 )
 from voqalize.sdk.openai import OpenAIBrain
 from voqalize.sdk.voice import ToolChoice
-from voqalize.sdk.wire import Config, IdleConfig, SttConfig, TtsConfig, Voice
+from voqalize.sdk.wire import Config, IdleConfig, SttConfig, TtsConfig
 
 from . import knowledge as kb
 from .app_events import (
@@ -134,7 +134,7 @@ REASONING = "low"
 
 #: Javier's voice, recorded once in English and once in Spanish, so a switch
 #: keeps the same man.
-VOICE = Voice.OMNIVOICE_JAVIER
+VOICE = "aurivox-1/javier"
 
 #: A quiet visitor is reading a project page; a guide beside them says
 #: something after a while, and not twice more.

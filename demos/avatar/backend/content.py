@@ -26,8 +26,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from voqalize.sdk.wire import Voice
-
 # ─── The documentation sections ───────────────────────────────────────────────
 
 SectionId = Literal[
@@ -160,16 +158,16 @@ SECTIONS_BY_ID: dict[str, Section] = {section.id: section for section in SECTION
 #: voice it wears it in. The docs page opens its picker on the same face
 #: (``DEFAULT_AVATAR`` in ``docs/src/scripts/avatar-live.ts``).
 DEFAULT_AVATAR = "emily"
-DEFAULT_VOICE = Voice.OMNIVOICE_EMILY
+DEFAULT_VOICE = "aurivox-1/emily"
 
 #: The voice a face's retired suggestion is worn in. Rosters before
 #: ``@voqalize/avatar`` 0.6.3 suggest Kokoro voices for ``tanya`` and ``tess``,
 #: and the speech tier has stopped serving Kokoro; a page still on one of those
 #: releases sends them, and the brain reads each as the American English voice
 #: that replaces it.
-RETIRED_VOICES: dict[str, Voice] = {
-    "kokoro/ava": Voice.OMNIVOICE_MADISON,
-    "kokoro/sarah": Voice.OMNIVOICE_EMILY,
+RETIRED_VOICES: dict[str, str] = {
+    "kokoro/ava": "aurivox-1/madison",
+    "kokoro/sarah": "aurivox-1/emily",
 }
 
 #: What the model may say about a face beyond its name. Optional: a face with no
