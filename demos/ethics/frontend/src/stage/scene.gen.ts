@@ -386,4 +386,4 @@ export const scene = defineScene({
   ]
 });
 
-export const SPEC_SHA256 = "08ef894872d383082e9847feb19f9b121f8d9cf39b0943d19dcf56d8cd43bb00";
+export const SPEC_SHA256 = "12a479c73b21744d07ce72cdd3e0b8fcd5d2080f393fca4d4bb08553ad7de43f";

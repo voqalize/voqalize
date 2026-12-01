@@ -82,7 +82,7 @@
       "class": "reversible",
       "args": [
         { "name": "field", "doc": "A choice or multi-choice field id: relationship, posh_nature, brib_form, safety_injury, how_known, service_kind…" },
-        { "name": "options", "type": "array", "doc": "Option ids from the field's options; one for a single choice, the full set for a multi choice." }
+        { "name": "options", "type": "array", "doc": "Option ids from the field's options; one for a single choice, the full set for a multi choice. prefer_not_to_say on any choice the caller declines. Field people with options [none] records 'no one else'." }
       ],
       "claims": ["noting that", "selecting", "ticking"],
       "objects": ["answer", "option"],
@@ -92,7 +92,7 @@
       "id": "intake.text",
       "class": "reversible",
       "args": [
-        { "name": "field", "doc": "A text field id: description, brib_linked, fraud_systems, coi_relationship, coi_beneficiary, labour_ages, data_how, ret_earlier, prod_item, reported_outcome, outcome, order_ref." },
+        { "name": "field", "doc": "A text field id (or evidence_note: evidence that exists but is not uploaded): description, brib_linked, fraud_systems, coi_relationship, coi_beneficiary, labour_ages, data_how, ret_earlier, prod_item, reported_outcome, outcome, order_ref." },
         { "name": "text", "doc": "The text in the reporter's words, neutral, first person kept as said." },
         { "name": "mode", "enum": ["replace", "append"], "default": "replace" }
       ],

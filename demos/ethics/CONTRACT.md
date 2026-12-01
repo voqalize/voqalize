@@ -101,6 +101,14 @@ interface CaseRecord {
 }
 ```
 
+### `answers` (the raw field values, by field id; the rules read this, `rules_cases.json` inputs use it)
+
+`category`: the id string (issue types live in the top-level `issue_types`); a choice: the option id string; a
+multi: a list of option ids; text: a string; amount/number: an integer; `when`: `{kind, start?, end?, note?}`;
+`where` / `store` / `hr_unit`: `{unit_code?, city?, pin?, note?}`; `people`: a list of person objects (and
+`people_none: true` for "no one else"); `evidence`: a list of file names; `anonymity`: the mode id. The rules also
+read `track` (passed beside the answers).
+
 ## Rules (implemented twice: `backend/intake.py` and `frontend/src/intake/rules.ts`; same answers)
 
 - **Visible steps** of a track: `tracks[t].steps` with `@category` replaced by the chosen category's `questions`;
@@ -175,6 +183,9 @@ order_ref?}`. Each performer opens the step it touches (the workspace opens firs
 brain set), scrolls it fully into view (X1), rings before it changes anything, calls the same store function a
 click calls, refuses with the offered ids for an unknown field/option/unit, and returns one short line.
 **No move presses Submit or fills the reporter's name, email or phone.**
+A declined required choice takes the option `prefer_not_to_say` (the page shows a quiet "Prefer not to say" on
+every required choice); `intake.choose {field: "people", options: ["none"]}` records "no one else";
+`intake.text {field: "evidence_note"}` writes the evidence that exists but is not uploaded.
 
 Markup: `data-stage-thing="step:<step id>"` on each step's panel, `rail:<step id>` on the progress rail items,
 `option:<field>:<option id>`, `category:<id>`, `issue:<id>`, `person:<index>`, `evidence:drop`,

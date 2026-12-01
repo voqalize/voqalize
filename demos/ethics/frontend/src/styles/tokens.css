@@ -50,3 +50,29 @@
   --header-h: 64px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
+
+/* Console and case report (added by the console pages): a cooler neutral layer for dense work. */
+:root {
+  --cx-bg: #f3f4f6;
+  --cx-surface: #ffffff;
+  --cx-head: #f8f9fb;
+  --cx-line: #e3e6eb;
+  --cx-line-strong: #cdd2da;
+  --cx-hover: #f5f7fb;
+  --cx-select: #eef2fa;
+  --cx-ink: #1a2130;
+  --cx-ink-2: #4b5466;
+  --cx-ink-3: #778093;
+}
+
+/* Shell and the Speak-Up room (added by the room builder). */
+:root {
+  --room-ink: #e9ecf1;          /* text on the navy call stage */
+  --room-ink-2: #aab4c3;
+  --room-line: rgba(233, 236, 241, 0.14);
+  --calm-deep: #24524e;         /* pressed / hover of the accent */
+  --calm-line: #9cc3bd;
+  --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--calm);
+  --room-shift: 620ms;          /* the call moving to the rail */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
