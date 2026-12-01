@@ -58,6 +58,7 @@ const DEMOS = [
   'property',
   'fashio',
   'belmonte',
+  'ethics',
 ];
 
 module.exports = {

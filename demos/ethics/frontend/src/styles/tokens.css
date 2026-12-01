@@ -1,0 +1,52 @@
+/*
+ * Sutrava design tokens. One palette for the brand site (contact page), the
+ * intake room (quieter: paper, ink and one calm accent) and the console
+ * (dense, neutral, clear status colours). Every stylesheet uses these names.
+ */
+:root {
+  /* Brand */
+  --brand-ink: #1b2433;        /* deep navy ink: header, headings */
+  --brand: #24345a;            /* Sutrava indigo */
+  --brand-2: #3b4f80;
+  --brass: #a8834a;            /* the logo's thread, small accents only */
+  --brass-soft: #efe5d4;
+
+  /* Surfaces */
+  --paper: #f7f5f1;            /* page */
+  --paper-2: #efebe4;
+  --surface: #ffffff;
+  --line: #e2ddd4;
+  --line-strong: #cfc8bc;
+
+  /* Text */
+  --ink: #1d2330;
+  --ink-2: #4a5263;
+  --ink-3: #7a8191;
+
+  /* Speak-Up room: calm, private */
+  --room: #f4f3ef;
+  --room-deep: #1f2a37;        /* the call stage */
+  --calm: #2f6b66;             /* teal accent: progress, focus, spotlight */
+  --calm-soft: #dcebe8;
+
+  /* Status and priority (console) */
+  --critical: #b3261e; --critical-soft: #fbe4e1;
+  --high: #c2621a;     --high-soft: #fcebdc;
+  --medium: #8a6d12;   --medium-soft: #f6eecf;
+  --low: #4f6b4a;      --low-soft: #e5eee2;
+  --info: #2c5d93;     --info-soft: #e1ebf6;
+  --ok: #2e7d4f;       --ok-soft: #dff0e5;
+
+  /* Type */
+  --serif: "Newsreader Variable", Georgia, serif;
+  --sans: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --deva: "Noto Sans Devanagari Variable", var(--sans);
+
+  /* Shape */
+  --r-sm: 6px; --r: 10px; --r-lg: 16px;
+  --shadow-1: 0 1px 2px rgba(20, 28, 40, 0.06), 0 1px 1px rgba(20, 28, 40, 0.04);
+  --shadow-2: 0 8px 24px rgba(20, 28, 40, 0.10), 0 2px 6px rgba(20, 28, 40, 0.06);
+  --header-h: 64px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}

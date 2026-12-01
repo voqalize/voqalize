@@ -1,0 +1,379 @@
+{
+  "_about": "The Speak-Up intake graph: the one source for what the agent asks and what the workspace shows, read by the brain (backend/intake.py) and the page (frontend/src/intake/graph.ts). Stages run in order; a track picks which steps exist; a category adds its own questions between the reporter steps and the common facts. A field is shown and asked only when its `when` holds (every listed field has one of the listed values) and never when its `unless` holds. `required` fields must have an answer (or an explicit 'prefer not to say' / 'don't know') before Review opens. Priority and routing are computed from `priority_rules` and `categories[].routing` by the same rule on both sides (CONTRACT.md, 'Rules'). Field inventory from listed-company vigil-mechanism forms, POSH complaint practice and hotline intake practice (who, what, when, where, how known, evidence, witnesses, reported before, retaliation fear, desired outcome).",
+  "version": 1,
+  "stages": [
+    {
+      "id": "open",
+      "label": "Welcome",
+      "agent": "Greet warmly by the persona name. Say this is the company's Speak-Up line, it is confidential, and they can stay anonymous. Ask them to tell you in their own words what happened. Never ask who they are first."
+    },
+    {
+      "id": "triage",
+      "label": "What it's about",
+      "agent": "From the first one or two turns decide the track: service, hr, ethics or danger. If unclear, ask one clarifying question (\"Is this about an order or a store visit, or about how someone at the company behaved?\"). A customer complaint that alleges misconduct (a bribe demanded, data misused, a customer harassed, a tampered or fake product) is ethics. An HR matter that hides misconduct (retaliation, discrimination, wages withheld at a factory or supplier) is ethics."
+    },
+    {
+      "id": "reporter",
+      "label": "About you",
+      "agent": "Ask their connection to the company and then the anonymity choice. Explain non-retaliation in one sentence. If they choose anonymous, never ask for or repeat their name or contact."
+    },
+    {
+      "id": "details",
+      "label": "Details",
+      "agent": "The category's own questions, one at a time, in the listed order, skipping any already answered in what they said. Fill each field as soon as you hear it and say briefly what you filled."
+    },
+    {
+      "id": "facts",
+      "label": "When, where, who",
+      "agent": "The common facts: when, where, the people involved and any witnesses, how they know, whether it was reported before, evidence, and what they hope will happen. Offer the upload; they may also describe evidence they cannot share."
+    },
+    {
+      "id": "review",
+      "label": "Review",
+      "agent": "Write the polished case summary into the review step, read a short version aloud (three or four sentences), ask if anything is wrong or missing, and ask them to press Submit when they are happy. Never press it."
+    },
+    {
+      "id": "done",
+      "label": "Submitted",
+      "agent": "Read the case reference and the follow-up PIN slowly (both are on screen), say how to follow up and what happens next in general terms, thank them for speaking up, and close warmly."
+    }
+  ],
+  "tracks": {
+    "ethics": {
+      "label": "Ethics concern",
+      "steps": ["description", "category", "relationship", "anonymity", "@category", "when", "where", "people", "how_known", "reported_before", "evidence", "retaliation_fear", "outcome", "review"]
+    },
+    "danger": {
+      "label": "Urgent safety concern",
+      "steps": ["description", "category", "relationship", "anonymity", "@category", "when", "where", "people", "evidence", "review"],
+      "agent": "First, in one or two sentences: if anyone is in danger right now, call 112 or get to safety; then take the report quickly. Priority is critical."
+    },
+    "service": {
+      "label": "Customer care",
+      "steps": ["service_kind", "order_ref", "store", "noted"],
+      "agent": "Be kind. Ask at most one useful detail (the order number or the store) only if they have it to hand. Then say: \"Okay, I've noted this. I'll pass it to the team, and customer care will reach out to you.\" Close politely. Never say it was the wrong line, never say it is being discarded, never ask for identity."
+    },
+    "hr": {
+      "label": "HR request",
+      "steps": ["hr_kind", "hr_unit", "noted"],
+      "agent": "Note it, say it will go to the HR team who will get in touch, and close politely. If it hides misconduct (retaliation, discrimination, wages withheld at a factory or supplier), switch to the ethics track."
+    }
+  },
+  "reporter_types": [
+    { "id": "employee_corporate", "label": "Employee, corporate office" },
+    { "id": "employee_store", "label": "Employee, store" },
+    { "id": "employee_factory", "label": "Employee, factory" },
+    { "id": "employee_warehouse", "label": "Employee, warehouse" },
+    { "id": "contract_worker", "label": "Contract or agency worker" },
+    { "id": "franchise_staff", "label": "Franchise store staff" },
+    { "id": "vendor", "label": "Vendor or supplier" },
+    { "id": "jobwork_worker", "label": "Job-work or CMT unit worker" },
+    { "id": "customer", "label": "Customer" },
+    { "id": "ex_employee", "label": "Former employee" },
+    { "id": "public", "label": "Member of the public" },
+    { "id": "other", "label": "Other" }
+  ],
+  "anonymity": [
+    { "id": "named", "label": "Share my name", "detail": "The ethics office and the investigators see your name and contact. It is never shared with the people you report." },
+    { "id": "confidential", "label": "Confidential", "detail": "Only the Ethics Office knows who you are. Investigators see the report without your name." },
+    { "id": "anonymous", "label": "Fully anonymous", "detail": "Nobody learns who you are. You follow up with your case reference and PIN." }
+  ],
+  "teams": {
+    "ic": { "label": "Internal Committee (POSH)", "note": "Inquiry under the POSH Act, which sets time limits for the inquiry and its report." },
+    "internal_audit": { "label": "Internal Audit" },
+    "audit_committee": { "label": "Audit Committee Chair", "note": "Vigil mechanism oversight (Companies Act 2013 s.177; SEBI LODR Reg 22)." },
+    "ehs": { "label": "EHS (Environment, Health & Safety)", "note": "Immediate site action." },
+    "hr_head": { "label": "Head of HR" },
+    "hr_ops": { "label": "HR Operations" },
+    "grievance_officer": { "label": "Grievance Officer (DPDP)", "note": "Personal data grievance under the DPDP Act 2023." },
+    "compliance_officer": { "label": "Company Secretary & Compliance Officer", "note": "Insider information (UPSI)." },
+    "quality": { "label": "Quality Assurance" },
+    "legal": { "label": "Legal" },
+    "supplier_compliance": { "label": "Supplier Compliance" },
+    "ethics_committee": { "label": "Ethics Committee" },
+    "customer_care": { "label": "Customer Care" }
+  },
+  "categories": [
+    {
+      "id": "posh",
+      "label": "Sexual harassment (POSH)",
+      "short": "Sexual harassment",
+      "issue_types": ["sexual_harassment"],
+      "policy": "Prevention of Sexual Harassment Policy; POSH Act 2013",
+      "routing": ["ic"],
+      "default_priority": "high",
+      "trauma_informed": true,
+      "agent": "Trauma-informed: calm, unhurried, never ask for graphic detail, say they can pause or skip any question at any time. Ask whether they are the affected person or a witness, the person's role relative to them, the nature (choices, not description), once or repeated, whether they are safe now, whether they told anyone, and any interim relief they want. Explain in general terms that it goes to the Internal Committee, which looks into it confidentially within the time limits the POSH Act sets.",
+      "questions": ["posh_role", "posh_relation", "posh_nature", "posh_frequency", "safe_now", "interim_relief"]
+    },
+    {
+      "id": "bribery",
+      "label": "Bribery, kickbacks and gifts",
+      "short": "Bribery",
+      "issue_types": ["kickbacks", "gifts", "bribery", "facilitation_payments", "money_laundering"],
+      "policy": "Anti-Bribery and Anti-Corruption Policy; Gifts and Hospitality Policy",
+      "routing": ["internal_audit", "audit_committee"],
+      "default_priority": "medium",
+      "agent": "Who gave and who received and their roles, whether a government official is involved (higher risk), what was given (cash, UPI, gifts, trips) and roughly how much, when and how often, any linked purchase order, invoice, tender or licence, and how they know.",
+      "questions": ["brib_direction", "brib_official", "brib_form", "brib_amount", "brib_frequency", "brib_linked"]
+    },
+    {
+      "id": "fraud",
+      "label": "Fraud, theft and false records",
+      "short": "Fraud",
+      "issue_types": ["accounting_irregularities", "false_expense_claims", "theft", "tax_evasion", "misuse_of_assets"],
+      "policy": "Code of Conduct, Fraud Prevention; Expense Policy",
+      "routing": ["internal_audit", "audit_committee"],
+      "default_priority": "medium",
+      "agent": "What kind of fraud, roughly how much money or stock, over what period, which records or systems show it, and who else knows.",
+      "questions": ["fraud_kind", "fraud_amount", "fraud_systems"]
+    },
+    {
+      "id": "coi",
+      "label": "Conflict of interest and favouritism",
+      "short": "Conflict of interest",
+      "issue_types": ["conflict_of_interest", "nepotism", "favouritism", "unfair_vendor_selection", "concurrent_employment"],
+      "policy": "Conflict of Interest Policy; Vendor Selection Procedure",
+      "routing": ["ethics_committee", "internal_audit"],
+      "default_priority": "medium",
+      "agent": "The relationship (family, business, financial), the decision it affected, the vendor or person who benefited, and the value of the business if known.",
+      "questions": ["coi_relationship", "coi_decision", "coi_beneficiary", "coi_value"]
+    },
+    {
+      "id": "safety",
+      "label": "Workplace safety and environment",
+      "short": "Safety & EHS",
+      "issue_types": ["workplace_safety", "ehs_violations"],
+      "policy": "Environment, Health and Safety Policy; Factories Act 1948",
+      "routing": ["ehs"],
+      "default_priority": "high",
+      "agent": "What the hazard is, whether it is happening now, any injury, how many people are exposed, whether it was raised with the supervisor and what happened, and photos.",
+      "questions": ["safety_now", "safety_hazard", "safety_injury", "safety_exposed", "safety_raised"]
+    },
+    {
+      "id": "labour",
+      "label": "Labour rights",
+      "short": "Labour rights",
+      "issue_types": ["child_labour", "forced_labour", "wage_theft", "excessive_hours"],
+      "policy": "Human Rights and Fair Labour Policy; Supplier Code of Conduct",
+      "routing": ["supplier_compliance", "hr_head", "ehs"],
+      "default_priority": "high",
+      "agent": "Which unit or supplier, what they saw (children working, documents held, wages unpaid, hours), how many workers, ages if children, and how they know.",
+      "questions": ["labour_kind", "labour_workers", "labour_ages"]
+    },
+    {
+      "id": "harassment",
+      "label": "Harassment, bullying and discrimination",
+      "short": "Harassment",
+      "issue_types": ["harassment", "power_harassment", "bullying", "demeaning_language", "discrimination", "physical_assault", "unfair_treatment"],
+      "policy": "Respect at Work Policy; Equal Opportunity Policy",
+      "routing": ["hr_head", "ethics_committee"],
+      "default_priority": "medium",
+      "agent": "What happened, the ground if it is discrimination, whether it is a pattern, and witnesses.",
+      "questions": ["har_kind", "har_ground", "har_pattern"]
+    },
+    {
+      "id": "data",
+      "label": "Data privacy and confidential information",
+      "short": "Data & confidentiality",
+      "issue_types": ["confidentiality_breach", "insider_trading", "third_party_data", "social_media_misuse"],
+      "policy": "Privacy Policy and DPDP Act 2023; Code of Conduct for Prevention of Insider Trading",
+      "routing": ["grievance_officer", "legal"],
+      "default_priority": "medium",
+      "agent": "Whose data (customers, employees, vendors, company), what data, how it left or was misused, roughly how many people, and when. If it is unpublished financial information, it goes to the Compliance Officer.",
+      "questions": ["data_whose", "data_what", "data_how", "data_count"]
+    },
+    {
+      "id": "retaliation",
+      "label": "Retaliation for speaking up",
+      "short": "Retaliation",
+      "issue_types": ["retaliation"],
+      "policy": "Whistleblower Policy (Vigil Mechanism), protection against victimisation",
+      "routing": ["ethics_committee", "audit_committee"],
+      "default_priority": "high",
+      "agent": "The earlier report (its reference if they have it), what was done to them since, and by whom.",
+      "questions": ["ret_earlier", "ret_action"]
+    },
+    {
+      "id": "product",
+      "label": "Product tampering and counterfeits",
+      "short": "Product integrity",
+      "issue_types": ["product_tampering", "counterfeit", "quality_fraud"],
+      "policy": "Product Quality and Integrity Policy",
+      "routing": ["quality", "legal"],
+      "default_priority": "medium",
+      "agent": "Which product, batch or label, where (store, warehouse, unit or seller), and what was done.",
+      "questions": ["prod_kind", "prod_item"]
+    },
+    {
+      "id": "conduct",
+      "label": "Other code of conduct",
+      "short": "Code of conduct",
+      "issue_types": ["substance_abuse", "vandalism", "non_compliance_law", "process_violation", "ip_misuse", "other_conduct"],
+      "policy": "Code of Conduct",
+      "routing": ["ethics_committee"],
+      "default_priority": "low",
+      "agent": "What happened and which rule or law it breaks, as they understand it.",
+      "questions": ["conduct_kind"]
+    }
+  ],
+  "issue_types": {
+    "sexual_harassment": "Sexual harassment",
+    "kickbacks": "Kickbacks",
+    "gifts": "Gifts and hospitality",
+    "bribery": "Bribery",
+    "facilitation_payments": "Facilitation payments",
+    "money_laundering": "Money laundering",
+    "accounting_irregularities": "Accounting irregularities",
+    "false_expense_claims": "False expense claims",
+    "theft": "Theft",
+    "tax_evasion": "Tax evasion",
+    "misuse_of_assets": "Misuse of company assets",
+    "conflict_of_interest": "Conflict of interest",
+    "nepotism": "Nepotism",
+    "favouritism": "Favouritism",
+    "unfair_vendor_selection": "Unfair supplier or vendor selection",
+    "concurrent_employment": "Concurrent employment or moonlighting",
+    "workplace_safety": "Workplace safety",
+    "ehs_violations": "EHS violations and spills",
+    "child_labour": "Child labour",
+    "forced_labour": "Forced labour",
+    "wage_theft": "Unpaid or withheld wages",
+    "excessive_hours": "Excessive working hours",
+    "harassment": "Harassment",
+    "power_harassment": "Power harassment or misuse of authority",
+    "bullying": "Bullying",
+    "demeaning_language": "Demeaning language",
+    "discrimination": "Discrimination",
+    "physical_assault": "Physical assault",
+    "unfair_treatment": "Unfair treatment",
+    "confidentiality_breach": "Confidentiality or data breach",
+    "insider_trading": "UPSI or insider trading",
+    "third_party_data": "Third-party IP or data misuse",
+    "social_media_misuse": "Social media misuse",
+    "retaliation": "Retaliation",
+    "product_tampering": "Product tampering",
+    "counterfeit": "Counterfeit product",
+    "quality_fraud": "Falsified quality checks",
+    "substance_abuse": "Substance abuse at work",
+    "vandalism": "Vandalism",
+    "non_compliance_law": "Non-compliance with law",
+    "process_violation": "Process or contract violation",
+    "ip_misuse": "Misuse of intellectual property",
+    "other_conduct": "Other"
+  },
+  "fields": {
+    "description": { "step": "text", "label": "What happened, in your words", "ask": "Tell me in your own words what happened.", "required": true, "hint": "I fill this as you speak. You can type or correct it any time." },
+    "category": { "step": "category", "label": "What it's about", "ask": "(Usually inferred; confirm in one line: \"This sounds like a bribery concern, is that right?\")", "required": true },
+    "relationship": { "step": "choice", "label": "Your connection to Sutrava", "ask": "How are you connected to Sutrava? For example an employee, a contract worker, a vendor or a customer.", "required": true, "options_from": "reporter_types" },
+    "anonymity": { "step": "anonymity", "label": "How you'd like to be identified", "ask": "You can share your name, keep it confidential to the Ethics Office only, or stay fully anonymous. Which would you prefer?", "required": true, "options_from": "anonymity" },
+
+    "posh_role": { "step": "choice", "label": "Who this happened to", "ask": "Did this happen to you, or did you see it happen to someone else?", "required": true, "options": [ { "id": "affected", "label": "It happened to me" }, { "id": "witness", "label": "I saw it or was told" } ] },
+    "posh_relation": { "step": "choice", "label": "The person's role relative to the affected person", "ask": "What is this person's role compared with you, for example your manager, a colleague, or someone from outside?", "required": true, "options": [ { "id": "manager", "label": "Manager or senior" }, { "id": "peer", "label": "Colleague at the same level" }, { "id": "junior", "label": "Junior" }, { "id": "customer", "label": "Customer" }, { "id": "vendor", "label": "Vendor or contractor" }, { "id": "other", "label": "Someone else" } ] },
+    "posh_nature": { "step": "multi", "label": "What kind of behaviour", "ask": "Without going into any detail you're not comfortable with, which of these describes it: comments, unwanted physical contact, messages, a job favour in return, or a hostile atmosphere?", "required": true, "options": [ { "id": "verbal", "label": "Comments or remarks" }, { "id": "physical", "label": "Unwanted physical contact" }, { "id": "online", "label": "Messages, calls or online" }, { "id": "quid_pro_quo", "label": "A favour asked in return for work benefits" }, { "id": "hostile", "label": "Hostile or intimidating environment" }, { "id": "stalking", "label": "Following or watching" } ] },
+    "posh_frequency": { "step": "choice", "label": "Once or repeated", "ask": "Did it happen once, or more than once?", "required": false, "options": [ { "id": "once", "label": "Once" }, { "id": "repeated", "label": "More than once" }, { "id": "ongoing", "label": "Still happening" } ] },
+    "safe_now": { "step": "choice", "label": "Safety right now", "ask": "Are you safe right now?", "required": true, "options": [ { "id": "yes", "label": "Yes, safe" }, { "id": "unsure", "label": "Not sure" }, { "id": "no", "label": "No" } ] },
+    "interim_relief": { "step": "multi", "label": "Support you'd like in the meantime", "ask": "While this is looked into, is there anything that would help, like not working with or reporting to this person?", "required": false, "options": [ { "id": "separate", "label": "Not to work with or report to the person" }, { "id": "shift", "label": "A change of shift or location" }, { "id": "leave", "label": "Leave" }, { "id": "counselling", "label": "Someone to talk to" }, { "id": "none", "label": "Nothing for now" } ] },
+
+    "brib_direction": { "step": "choice", "label": "Who gave and who received", "ask": "Who paid or offered, and who received it?", "required": true, "options": [ { "id": "employee_received", "label": "A Sutrava employee received it" }, { "id": "employee_paid_official", "label": "Sutrava paid a government official" }, { "id": "employee_paid_other", "label": "Sutrava paid someone else" }, { "id": "offered", "label": "It was offered or demanded, not yet paid" } ] },
+    "brib_official": { "step": "choice", "label": "Government official involved", "ask": "Is a government official involved, for example an inspector or a licensing office?", "required": true, "options": [ { "id": "yes", "label": "Yes" }, { "id": "no", "label": "No" }, { "id": "unknown", "label": "Don't know" } ] },
+    "brib_form": { "step": "multi", "label": "What was given", "ask": "What was given: cash, a UPI or bank transfer, gifts, trips, or something else?", "required": true, "options": [ { "id": "cash", "label": "Cash" }, { "id": "upi", "label": "UPI or bank transfer" }, { "id": "gifts", "label": "Gifts or goods" }, { "id": "trips", "label": "Trips or hospitality" }, { "id": "job", "label": "A job or favour for a relative" }, { "id": "other", "label": "Something else" } ] },
+    "brib_amount": { "step": "amount", "label": "Roughly how much", "ask": "Roughly how much, if you know?", "required": false },
+    "brib_frequency": { "step": "choice", "label": "How often", "ask": "Was it once, or does it happen regularly?", "required": false, "options": [ { "id": "once", "label": "Once" }, { "id": "few", "label": "A few times" }, { "id": "regular", "label": "Regularly" } ] },
+    "brib_linked": { "step": "text", "label": "Linked order, invoice, tender or licence", "ask": "Is it linked to a purchase order, an invoice, a tender or a licence?", "required": false },
+
+    "fraud_kind": { "step": "multi", "label": "What kind", "ask": "What kind of fraud is it: false expense claims, stock or cash going missing, wrong entries in the accounts, or something else?", "required": true, "options": [ { "id": "expenses", "label": "False expense claims" }, { "id": "stock_theft", "label": "Stock or cash theft" }, { "id": "accounts", "label": "False accounting entries" }, { "id": "writeoffs", "label": "Fake damage or write-offs" }, { "id": "payroll", "label": "Ghost workers on payroll" }, { "id": "tax", "label": "Tax evasion" }, { "id": "other", "label": "Something else" } ] },
+    "fraud_amount": { "step": "amount", "label": "Roughly how much", "ask": "Roughly how much money or stock is involved?", "required": false },
+    "fraud_systems": { "step": "text", "label": "Records or systems that show it", "ask": "Which records or systems would show it, for example the expense tool, store billing or the stock register?", "required": false },
+
+    "coi_relationship": { "step": "text", "label": "The relationship", "ask": "What is the relationship, for example a relative, a business partner, or a financial interest?", "required": true },
+    "coi_decision": { "step": "choice", "label": "The decision it affected", "ask": "Which decision did it affect?", "required": true, "options": [ { "id": "vendor", "label": "Choosing a vendor or supplier" }, { "id": "hiring", "label": "Hiring or promotion" }, { "id": "pricing", "label": "Pricing or discounts" }, { "id": "contract", "label": "Awarding a contract" }, { "id": "other", "label": "Something else" } ] },
+    "coi_beneficiary": { "step": "text", "label": "Who benefited", "ask": "Which vendor or person benefited?", "required": false },
+    "coi_value": { "step": "amount", "label": "Value of the business", "ask": "Do you know roughly how much business is involved?", "required": false },
+
+    "safety_now": { "step": "choice", "label": "Happening right now", "ask": "Is this happening right now?", "required": true, "options": [ { "id": "yes", "label": "Yes, right now" }, { "id": "no", "label": "No" } ] },
+    "safety_hazard": { "step": "multi", "label": "The hazard", "ask": "What is the hazard?", "required": true, "options": [ { "id": "fire", "label": "Fire or electrical" }, { "id": "exits", "label": "Blocked or locked exits" }, { "id": "machine", "label": "Unguarded machines" }, { "id": "chemical", "label": "Chemical or effluent spill" }, { "id": "structure", "label": "Building or racking" }, { "id": "ppe", "label": "No protective equipment" }, { "id": "heat", "label": "Heat or ventilation" }, { "id": "other", "label": "Something else" } ] },
+    "safety_injury": { "step": "choice", "label": "Anyone hurt", "ask": "Has anyone been hurt?", "required": true, "options": [ { "id": "none", "label": "No one" }, { "id": "minor", "label": "Minor injury" }, { "id": "serious", "label": "Serious injury" }, { "id": "fatal", "label": "Someone died" } ] },
+    "safety_exposed": { "step": "number", "label": "People exposed", "ask": "Roughly how many people are exposed to it?", "required": false },
+    "safety_raised": { "step": "choice", "label": "Raised with the supervisor", "ask": "Has it been raised with the supervisor or the unit's safety officer?", "required": false, "options": [ { "id": "no", "label": "Not yet" }, { "id": "ignored", "label": "Yes, nothing was done" }, { "id": "acting", "label": "Yes, it's being fixed" } ] },
+
+    "labour_kind": { "step": "multi", "label": "What you saw", "ask": "What did you see: children working, workers' ID papers being kept, wages not paid, very long hours, or something else?", "required": true, "options": [ { "id": "child", "label": "Children working" }, { "id": "forced", "label": "Workers not free to leave" }, { "id": "documents", "label": "ID papers or phones kept" }, { "id": "wages", "label": "Wages unpaid or below minimum" }, { "id": "hours", "label": "Excessive hours, no overtime pay" }, { "id": "living", "label": "Unsafe hostel or living conditions" }, { "id": "no_off", "label": "No weekly off" } ] },
+    "labour_workers": { "step": "number", "label": "Workers affected", "ask": "Roughly how many workers are affected?", "required": false },
+    "labour_ages": { "step": "text", "label": "Ages of the children", "ask": "How old do the children look?", "required": true, "when": { "labour_kind": ["child"] } },
+
+    "har_kind": { "step": "multi", "label": "What happened", "ask": "Which of these describes it: bullying, insults, threats, physical assault, or being treated differently because of who you are?", "required": true, "options": [ { "id": "bullying", "label": "Bullying" }, { "id": "demeaning", "label": "Insults or demeaning language" }, { "id": "threats", "label": "Threats" }, { "id": "assault", "label": "Physical assault" }, { "id": "discrimination", "label": "Discrimination" }, { "id": "authority", "label": "Misuse of authority" } ] },
+    "har_ground": { "step": "choice", "label": "The ground of discrimination", "ask": "On what ground, for example caste, religion, gender, disability or where someone is from?", "required": true, "when": { "har_kind": ["discrimination"] }, "options": [ { "id": "caste", "label": "Caste" }, { "id": "religion", "label": "Religion" }, { "id": "gender", "label": "Gender" }, { "id": "disability", "label": "Disability" }, { "id": "age", "label": "Age" }, { "id": "region", "label": "Region or language" }, { "id": "pregnancy", "label": "Pregnancy" }, { "id": "orientation", "label": "Sexual orientation" }, { "id": "other", "label": "Other" } ] },
+    "har_pattern": { "step": "choice", "label": "Once or a pattern", "ask": "Was this once, or is it a pattern?", "required": false, "options": [ { "id": "once", "label": "Once" }, { "id": "pattern", "label": "A pattern" } ] },
+
+    "data_whose": { "step": "choice", "label": "Whose information", "ask": "Whose information is it: customers, employees, vendors, or the company's own?", "required": true, "options": [ { "id": "customers", "label": "Customers" }, { "id": "employees", "label": "Employees" }, { "id": "vendors", "label": "Vendors" }, { "id": "company", "label": "The company's confidential information" } ] },
+    "data_what": { "step": "multi", "label": "What information", "ask": "What information is it?", "required": true, "options": [ { "id": "contact", "label": "Names and phone numbers" }, { "id": "address", "label": "Addresses" }, { "id": "orders", "label": "Order history" }, { "id": "payment", "label": "Payment details" }, { "id": "ids", "label": "ID documents" }, { "id": "hr", "label": "Salary or HR records" }, { "id": "designs", "label": "Designs or price lists" }, { "id": "upsi", "label": "Unpublished financial results (UPSI)" } ] },
+    "data_how": { "step": "text", "label": "How it left or was misused", "ask": "How did it leave the company or how was it misused?", "required": true },
+    "data_count": { "step": "number", "label": "People affected", "ask": "Roughly how many people's information?", "required": false, "unless": { "data_whose": ["company"] } },
+
+    "ret_earlier": { "step": "text", "label": "The earlier report", "ask": "Tell me about the earlier report: when you made it, to whom, and its reference if you have it.", "required": true },
+    "ret_action": { "step": "multi", "label": "What was done to you", "ask": "What has been done to you since?", "required": true, "options": [ { "id": "transfer", "label": "Transfer" }, { "id": "demotion", "label": "Demotion or role taken away" }, { "id": "termination", "label": "Termination or threat of it" }, { "id": "pay", "label": "Pay cut or bonus stopped" }, { "id": "rating", "label": "Poor rating" }, { "id": "isolation", "label": "Left out or isolated" }, { "id": "threats", "label": "Threats or abuse" } ] },
+
+    "prod_kind": { "step": "choice", "label": "What was done", "ask": "What was done to the product: fake goods, tampered labels or packs, seconds sold as new, or quality checks faked?", "required": true, "options": [ { "id": "counterfeit", "label": "Counterfeit Sutrava goods" }, { "id": "tampered", "label": "Tampered labels or packaging" }, { "id": "seconds", "label": "Seconds or used goods sold as new" }, { "id": "qc", "label": "Quality tests faked" } ] },
+    "prod_item": { "step": "text", "label": "Product, batch or label", "ask": "Which product, and do you know the batch or the label?", "required": false },
+
+    "conduct_kind": { "step": "multi", "label": "What kind", "ask": "Which of these is closest?", "required": true, "options": [ { "id": "substance", "label": "Alcohol or drugs at work" }, { "id": "assets", "label": "Misuse of company property" }, { "id": "moonlighting", "label": "A second job against policy" }, { "id": "social", "label": "Social media misuse" }, { "id": "law", "label": "Breaking a law" }, { "id": "process", "label": "Skipping a process or contract" }, { "id": "vandalism", "label": "Vandalism" }, { "id": "other", "label": "Something else" } ] },
+
+    "when": { "step": "date", "label": "When it happened", "ask": "When did this happen? A date, a period, or roughly is fine.", "required": true, "hint": "A date, a period, still going on, or not sure." },
+    "where": { "step": "place", "label": "Where it happened", "ask": "Where did it happen: which office, factory, store or city?", "required": true },
+    "people": { "step": "people", "label": "People involved and witnesses", "ask": "Who was involved? A name if you know it, otherwise their role is enough. And did anyone else see it?", "required": true, "hint": "Names are optional. A role is enough." },
+    "how_known": { "step": "choice", "label": "How you know", "ask": "How do you know about this?", "required": true, "unless": { "posh_role": ["affected"] }, "options": [ { "id": "happened_to_me", "label": "It happened to me" }, { "id": "saw", "label": "I saw it myself" }, { "id": "told", "label": "Someone told me" }, { "id": "documents", "label": "I saw records or documents" }, { "id": "suspect", "label": "I suspect it" } ] },
+    "reported_before": { "step": "choice", "label": "Reported before", "ask": "Have you reported this to anyone before, and what happened?", "required": true, "options": [ { "id": "no", "label": "No" }, { "id": "manager", "label": "Yes, to my manager" }, { "id": "hr", "label": "Yes, to HR" }, { "id": "helpline", "label": "Yes, to this helpline" }, { "id": "other", "label": "Yes, elsewhere" } ], "detail_field": "reported_outcome" },
+    "reported_outcome": { "step": "text", "label": "What happened when you reported it", "ask": "What happened after you reported it?", "required": false, "when": { "reported_before": ["manager", "hr", "helpline", "other"] }, "inline": true },
+    "evidence": { "step": "evidence", "label": "Evidence", "ask": "Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.", "required": false, "hint": "Photos, screenshots, chats, documents. Up to 10 files, 20 MB each." },
+    "retaliation_fear": { "step": "choice", "label": "Worried about retaliation", "ask": "Are you worried about anyone finding out or acting against you because of this report?", "required": false, "unless": { "category": ["retaliation"] }, "options": [ { "id": "no", "label": "No" }, { "id": "some", "label": "A little" }, { "id": "yes", "label": "Yes" } ] },
+    "outcome": { "step": "text", "label": "What you hope will happen", "ask": "What would you like to happen as a result of this?", "required": false },
+
+    "service_kind": { "step": "choice", "label": "What it's about", "ask": "(Inferred from what they said.)", "required": true, "options": [ { "id": "delayed", "label": "Order delayed" }, { "id": "not_delivered", "label": "Order not delivered" }, { "id": "damaged", "label": "Damaged or wrong item" }, { "id": "refund", "label": "Refund status" }, { "id": "exchange", "label": "Size exchange or return" }, { "id": "store", "label": "Store experience" }, { "id": "pricing", "label": "Price or coupon" }, { "id": "other", "label": "Something else" } ] },
+    "order_ref": { "step": "text", "label": "Order number", "ask": "If you have the order number handy, you can type it here; it starts with SUT.", "required": false, "hint": "Optional. Starts with SUT-." },
+    "store": { "step": "place", "label": "Store", "ask": "Which store was it?", "required": false, "when": { "service_kind": ["store", "pricing", "exchange"] } },
+    "hr_kind": { "step": "choice", "label": "What it's about", "ask": "(Inferred from what they said.)", "required": true, "options": [ { "id": "salary", "label": "Salary" }, { "id": "leave", "label": "Leave" }, { "id": "benefits", "label": "Benefits or insurance" }, { "id": "reimbursement", "label": "Reimbursement" }, { "id": "retirals", "label": "PF, gratuity or retirals" }, { "id": "hours", "label": "Working hours or shifts" }, { "id": "termination", "label": "Termination or exit" }, { "id": "transfer", "label": "Transfer" }, { "id": "rating", "label": "Performance rating" } ] },
+    "hr_unit": { "step": "place", "label": "Where you work", "ask": "Which office, factory, store or warehouse do you work at?", "required": false },
+    "noted": { "step": "noted", "label": "Noted", "ask": "", "required": false },
+    "review": { "step": "review", "label": "Review and submit", "ask": "", "required": false }
+  },
+  "when_kinds": [
+    { "id": "date", "label": "On a date" },
+    { "id": "period", "label": "Over a period" },
+    { "id": "ongoing", "label": "Still going on" },
+    { "id": "unsure", "label": "I don't remember exactly" }
+  ],
+  "person_kinds": [
+    { "id": "subject", "label": "Person reported" },
+    { "id": "witness", "label": "Witness" },
+    { "id": "affected", "label": "Affected person" }
+  ],
+  "priorities": [
+    { "id": "critical", "label": "Critical", "sla": "Act within 24 hours" },
+    { "id": "high", "label": "High", "sla": "Triage within 2 working days" },
+    { "id": "medium", "label": "Medium", "sla": "Triage within 5 working days" },
+    { "id": "low", "label": "Low", "sla": "Triage within 10 working days" }
+  ],
+  "priority_rules": [
+    { "if": { "track": ["danger"] }, "priority": "critical", "reason": "Reported as an immediate danger to someone" },
+    { "if": { "safety_now": ["yes"], "safety_injury": ["serious", "fatal"] }, "priority": "critical", "reason": "Hazard happening now with a serious injury" },
+    { "if": { "safety_injury": ["fatal"] }, "priority": "critical", "reason": "A death is reported" },
+    { "if": { "labour_kind": ["child", "forced"] }, "priority": "critical", "reason": "Child or forced labour alleged" },
+    { "if": { "safe_now": ["no"] }, "priority": "critical", "reason": "The affected person says they are not safe now" },
+    { "if": { "posh_nature": ["physical", "quid_pro_quo"] }, "priority": "high", "reason": "Physical contact or a quid pro quo alleged" },
+    { "if": { "brib_official": ["yes"] }, "priority": "high", "reason": "A government official is involved" },
+    { "if": { "data_what": ["upsi"] }, "priority": "high", "reason": "Unpublished price-sensitive information" },
+    { "if": { "safety_now": ["yes"] }, "priority": "high", "reason": "The hazard is present now" },
+    { "if": { "amount_at_least": 1000000 }, "priority": "high", "reason": "Value of ₹10 lakh or more" },
+    { "if": { "data_count_at_least": 1000 }, "priority": "high", "reason": "Personal data of 1,000 or more people" },
+    { "if": { "har_kind": ["assault"] }, "priority": "high", "reason": "Physical assault alleged" }
+  ],
+  "routing_rules": [
+    { "if": { "data_what": ["upsi"] }, "add": ["compliance_officer"] },
+    { "if": { "data_whose": ["employees"] }, "add": ["hr_head"] },
+    { "if": { "brib_official": ["yes"] }, "add": ["legal"] },
+    { "if": { "track": ["danger"] }, "add": ["ehs"] },
+    { "if": { "safety_injury": ["serious", "fatal"] }, "add": ["hr_head"] },
+    { "if": { "relationship": ["vendor", "jobwork_worker"] }, "add": ["supplier_compliance"] },
+    { "if": { "category": ["posh"], "relationship": ["customer"] }, "add": ["hr_head"] }
+  ]
+}
