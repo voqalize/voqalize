@@ -567,7 +567,9 @@ extend google.protobuf.EnumValueOptions {
 // roster that lives in the speech tier, and a copy meant a proto release for
 // every voice added. It stays, frozen, so a brain written against it is still
 // understood, and it will be removed. Each value's `voice_id` is the string
-// the same voice goes by.
+// the same voice goes by. Since Aurivox, our speech model, became the public
+// name (2026-12-01), every voice is listed twice under one number: the older
+// `omnivoice/` name first, deprecated, then its `aurivox-1/` alias.
 //
 // Which languages a voice speaks is not written down here, and neither is
 // which engine is loaded in a given environment. Both are per-deployment
@@ -575,17 +577,29 @@ extend google.protobuf.EnumValueOptions {
 // speak is refused where it is set, and in the worst case by the speech tier
 // itself, with a Response that says which languages it does speak.
 enum Voice {
+  // Each voice has two names for one number. VOICE_OMNIVOICE_<NAME> is the
+  // older name, declared first so a lookup by number still returns it, and
+  // deprecated; VOICE_AURIVOX_<NAME> is the alias that carries the voice's
+  // `aurivox-1/` id. The speech tier accepts either id.
+  option allow_alias = true;
+
   // Unset. On the wire this means leave the voice alone.
   VOICE_UNSPECIFIED = 0;
 
   // Retired 2026-11-30; kept, never reserved, because old brains send it.
   // The speech tier serves it as an alias: emily in English (en-IN read as
   // en-US), ananya in hi, bn, gu, mr, or and pa, meera in ta, te, kn and ml.
-  VOICE_OMNIVOICE_GAURI = 1 [(voice_id) = "omnivoice/gauri"];
+  VOICE_OMNIVOICE_GAURI = 1 [(voice_id) = "omnivoice/gauri", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_GAURI,
+  // with the same number on the wire.
+  VOICE_AURIVOX_GAURI = 1 [(voice_id) = "aurivox-1/gauri"];
 
   // Retired 2026-11-30; kept, never reserved, because old brains send it.
   // The speech tier serves it as an alias: aditya, and rohan in ml and or.
-  VOICE_OMNIVOICE_GAURAV = 2 [(voice_id) = "omnivoice/gaurav"];
+  VOICE_OMNIVOICE_GAURAV = 2 [(voice_id) = "omnivoice/gaurav", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_GAURAV,
+  // with the same number on the wire.
+  VOICE_AURIVOX_GAURAV = 2 [(voice_id) = "aurivox-1/gaurav"];
 
   // 3 to 8 were the Kokoro voices (kokoro/ava, sarah, noah, leo, emma, oliver),
   // retired 2026-10-26: dev never served them after it moved to OmniVoice in
@@ -597,103 +611,199 @@ enum Voice {
 
   // Retired 2026-11-30; kept, never reserved, because old brains send it.
   // The speech tier serves it as an alias: aditya, and rohan in ml and or.
-  VOICE_OMNIVOICE_GAUTAM = 9 [(voice_id) = "omnivoice/gautam"];
+  VOICE_OMNIVOICE_GAUTAM = 9 [(voice_id) = "omnivoice/gautam", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_GAUTAM,
+  // with the same number on the wire.
+  VOICE_AURIVOX_GAUTAM = 9 [(voice_id) = "aurivox-1/gautam"];
 
   // Retired 2026-11-30; kept, never reserved, because old brains send it.
   // The speech tier serves it as an alias: emily in English (en-IN read as
   // en-US), ananya in hi, bn, gu, mr, or and pa, meera in ta, te, kn and ml.
-  VOICE_OMNIVOICE_GAYATRI = 10 [(voice_id) = "omnivoice/gayatri"];
+  VOICE_OMNIVOICE_GAYATRI = 10 [(voice_id) = "omnivoice/gayatri", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_GAYATRI,
+  // with the same number on the wire.
+  VOICE_AURIVOX_GAYATRI = 10 [(voice_id) = "aurivox-1/gayatri"];
 
   // Female, American English. The voice of the character Emily Carter.
-  VOICE_OMNIVOICE_EMILY = 11 [(voice_id) = "omnivoice/emily"];
+  VOICE_OMNIVOICE_EMILY = 11 [(voice_id) = "omnivoice/emily", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_EMILY,
+  // with the same number on the wire.
+  VOICE_AURIVOX_EMILY = 11 [(voice_id) = "aurivox-1/emily"];
 
   // Female, American English. The voice of the character Jasmine Brooks.
-  VOICE_OMNIVOICE_JASMINE = 12 [(voice_id) = "omnivoice/jasmine"];
+  VOICE_OMNIVOICE_JASMINE = 12 [(voice_id) = "omnivoice/jasmine", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_JASMINE,
+  // with the same number on the wire.
+  VOICE_AURIVOX_JASMINE = 12 [(voice_id) = "aurivox-1/jasmine"];
 
   // Female, American English. The voice of the character Sofia Ramirez.
-  VOICE_OMNIVOICE_SOFIA = 13 [(voice_id) = "omnivoice/sofia"];
+  VOICE_OMNIVOICE_SOFIA = 13 [(voice_id) = "omnivoice/sofia", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_SOFIA,
+  // with the same number on the wire.
+  VOICE_AURIVOX_SOFIA = 13 [(voice_id) = "aurivox-1/sofia"];
 
   // Female, American English. The voice of the character Madison Hayes.
-  VOICE_OMNIVOICE_MADISON = 14 [(voice_id) = "omnivoice/madison"];
+  VOICE_OMNIVOICE_MADISON = 14 [(voice_id) = "omnivoice/madison", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_MADISON,
+  // with the same number on the wire.
+  VOICE_AURIVOX_MADISON = 14 [(voice_id) = "aurivox-1/madison"];
 
   // Female, American English. The voice of the character Aaliyah Johnson.
-  VOICE_OMNIVOICE_AALIYAH = 15 [(voice_id) = "omnivoice/aaliyah"];
+  VOICE_OMNIVOICE_AALIYAH = 15 [(voice_id) = "omnivoice/aaliyah", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_AALIYAH,
+  // with the same number on the wire.
+  VOICE_AURIVOX_AALIYAH = 15 [(voice_id) = "aurivox-1/aaliyah"];
 
   // Male, American English. The voice of the character Ryan Mitchell.
-  VOICE_OMNIVOICE_RYAN = 16 [(voice_id) = "omnivoice/ryan"];
+  VOICE_OMNIVOICE_RYAN = 16 [(voice_id) = "omnivoice/ryan", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_RYAN,
+  // with the same number on the wire.
+  VOICE_AURIVOX_RYAN = 16 [(voice_id) = "aurivox-1/ryan"];
 
   // Male, American English. The voice of the character Marcus Williams.
-  VOICE_OMNIVOICE_MARCUS = 17 [(voice_id) = "omnivoice/marcus"];
+  VOICE_OMNIVOICE_MARCUS = 17 [(voice_id) = "omnivoice/marcus", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_MARCUS,
+  // with the same number on the wire.
+  VOICE_AURIVOX_MARCUS = 17 [(voice_id) = "aurivox-1/marcus"];
 
   // Male, American English. The voice of the character Daniel Reyes.
-  VOICE_OMNIVOICE_DANIEL = 18 [(voice_id) = "omnivoice/daniel"];
+  VOICE_OMNIVOICE_DANIEL = 18 [(voice_id) = "omnivoice/daniel", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_DANIEL,
+  // with the same number on the wire.
+  VOICE_AURIVOX_DANIEL = 18 [(voice_id) = "aurivox-1/daniel"];
 
   // Male, American English. The voice of the character Tyler Morgan.
-  VOICE_OMNIVOICE_TYLER = 19 [(voice_id) = "omnivoice/tyler"];
+  VOICE_OMNIVOICE_TYLER = 19 [(voice_id) = "omnivoice/tyler", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_TYLER,
+  // with the same number on the wire.
+  VOICE_AURIVOX_TYLER = 19 [(voice_id) = "aurivox-1/tyler"];
 
   // Male, American English. The voice of the character Jordan Ellis.
-  VOICE_OMNIVOICE_JORDAN = 20 [(voice_id) = "omnivoice/jordan"];
+  VOICE_OMNIVOICE_JORDAN = 20 [(voice_id) = "omnivoice/jordan", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_JORDAN,
+  // with the same number on the wire.
+  VOICE_AURIVOX_JORDAN = 20 [(voice_id) = "aurivox-1/jordan"];
 
   // Female, European-accented English. The voice of the character Freya Lindqvist.
-  VOICE_OMNIVOICE_FREYA = 21 [(voice_id) = "omnivoice/freya"];
+  VOICE_OMNIVOICE_FREYA = 21 [(voice_id) = "omnivoice/freya", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_FREYA,
+  // with the same number on the wire.
+  VOICE_AURIVOX_FREYA = 21 [(voice_id) = "aurivox-1/freya"];
 
   // Female, European-accented English. The voice of the character Chiara Romano.
-  VOICE_OMNIVOICE_CHIARA = 22 [(voice_id) = "omnivoice/chiara"];
+  VOICE_OMNIVOICE_CHIARA = 22 [(voice_id) = "omnivoice/chiara", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_CHIARA,
+  // with the same number on the wire.
+  VOICE_AURIVOX_CHIARA = 22 [(voice_id) = "aurivox-1/chiara"];
 
   // Female, European-accented English. The voice of the character Élodie Martin.
-  VOICE_OMNIVOICE_ELODIE = 23 [(voice_id) = "omnivoice/elodie"];
+  VOICE_OMNIVOICE_ELODIE = 23 [(voice_id) = "omnivoice/elodie", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_ELODIE,
+  // with the same number on the wire.
+  VOICE_AURIVOX_ELODIE = 23 [(voice_id) = "aurivox-1/elodie"];
 
   // Female, British English. The voice of the character Amara Mensah.
-  VOICE_OMNIVOICE_AMARA = 24 [(voice_id) = "omnivoice/amara"];
+  VOICE_OMNIVOICE_AMARA = 24 [(voice_id) = "omnivoice/amara", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_AMARA,
+  // with the same number on the wire.
+  VOICE_AURIVOX_AMARA = 24 [(voice_id) = "aurivox-1/amara"];
 
   // Female, European-accented English. The voice of the character Kasia Nowak.
-  VOICE_OMNIVOICE_KASIA = 25 [(voice_id) = "omnivoice/kasia"];
+  VOICE_OMNIVOICE_KASIA = 25 [(voice_id) = "omnivoice/kasia", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_KASIA,
+  // with the same number on the wire.
+  VOICE_AURIVOX_KASIA = 25 [(voice_id) = "aurivox-1/kasia"];
 
   // Male, European-accented English. The voice of the character Lukas Becker.
-  VOICE_OMNIVOICE_LUKAS = 26 [(voice_id) = "omnivoice/lukas"];
+  VOICE_OMNIVOICE_LUKAS = 26 [(voice_id) = "omnivoice/lukas", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_LUKAS,
+  // with the same number on the wire.
+  VOICE_AURIVOX_LUKAS = 26 [(voice_id) = "aurivox-1/lukas"];
 
   // Male, neutral Latin American accent, in English and Spanish, and Brazilian
   // Portuguese (`pt`). The voice of the character Javier Morales.
-  VOICE_OMNIVOICE_JAVIER = 27 [(voice_id) = "omnivoice/javier"];
+  VOICE_OMNIVOICE_JAVIER = 27 [(voice_id) = "omnivoice/javier", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_JAVIER,
+  // with the same number on the wire.
+  VOICE_AURIVOX_JAVIER = 27 [(voice_id) = "aurivox-1/javier"];
 
   // Male, British English. The voice of the character Oliver Bennett.
-  VOICE_OMNIVOICE_OLIVERBENNETT = 28 [(voice_id) = "omnivoice/oliverbennett"];
+  VOICE_OMNIVOICE_OLIVERBENNETT = 28 [(voice_id) = "omnivoice/oliverbennett", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_OLIVERBENNETT,
+  // with the same number on the wire.
+  VOICE_AURIVOX_OLIVERBENNETT = 28 [(voice_id) = "aurivox-1/oliverbennett"];
 
   // Male, British English. The voice of the character Samuel Adeyemi.
-  VOICE_OMNIVOICE_SAMUEL = 29 [(voice_id) = "omnivoice/samuel"];
+  VOICE_OMNIVOICE_SAMUEL = 29 [(voice_id) = "omnivoice/samuel", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_SAMUEL,
+  // with the same number on the wire.
+  VOICE_AURIVOX_SAMUEL = 29 [(voice_id) = "aurivox-1/samuel"];
 
   // Male, European-accented English. The voice of the character Andrei Popescu.
-  VOICE_OMNIVOICE_ANDREI = 30 [(voice_id) = "omnivoice/andrei"];
+  VOICE_OMNIVOICE_ANDREI = 30 [(voice_id) = "omnivoice/andrei", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_ANDREI,
+  // with the same number on the wire.
+  VOICE_AURIVOX_ANDREI = 30 [(voice_id) = "aurivox-1/andrei"];
 
   // Female, Indian English. The voice of the character Ananya Sharma.
-  VOICE_OMNIVOICE_ANANYA = 31 [(voice_id) = "omnivoice/ananya"];
+  VOICE_OMNIVOICE_ANANYA = 31 [(voice_id) = "omnivoice/ananya", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_ANANYA,
+  // with the same number on the wire.
+  VOICE_AURIVOX_ANANYA = 31 [(voice_id) = "aurivox-1/ananya"];
 
   // Female, Indian English. The voice of the character Meera Iyer.
-  VOICE_OMNIVOICE_MEERA = 32 [(voice_id) = "omnivoice/meera"];
+  VOICE_OMNIVOICE_MEERA = 32 [(voice_id) = "omnivoice/meera", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_MEERA,
+  // with the same number on the wire.
+  VOICE_AURIVOX_MEERA = 32 [(voice_id) = "aurivox-1/meera"];
 
   // Female, Indian English. The voice of the character Priya Nair.
-  VOICE_OMNIVOICE_PRIYA = 33 [(voice_id) = "omnivoice/priya"];
+  VOICE_OMNIVOICE_PRIYA = 33 [(voice_id) = "omnivoice/priya", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_PRIYA,
+  // with the same number on the wire.
+  VOICE_AURIVOX_PRIYA = 33 [(voice_id) = "aurivox-1/priya"];
 
   // Female, Indian English. The voice of the character Riya Kapoor.
-  VOICE_OMNIVOICE_RIYA = 34 [(voice_id) = "omnivoice/riya"];
+  VOICE_OMNIVOICE_RIYA = 34 [(voice_id) = "omnivoice/riya", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_RIYA,
+  // with the same number on the wire.
+  VOICE_AURIVOX_RIYA = 34 [(voice_id) = "aurivox-1/riya"];
 
   // Female, Indian English. The voice of the character Kavya Reddy.
-  VOICE_OMNIVOICE_KAVYA = 35 [(voice_id) = "omnivoice/kavya"];
+  VOICE_OMNIVOICE_KAVYA = 35 [(voice_id) = "omnivoice/kavya", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_KAVYA,
+  // with the same number on the wire.
+  VOICE_AURIVOX_KAVYA = 35 [(voice_id) = "aurivox-1/kavya"];
 
   // Male, Indian English. The voice of the character Arjun Mehta.
-  VOICE_OMNIVOICE_ARJUN = 36 [(voice_id) = "omnivoice/arjun"];
+  VOICE_OMNIVOICE_ARJUN = 36 [(voice_id) = "omnivoice/arjun", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_ARJUN,
+  // with the same number on the wire.
+  VOICE_AURIVOX_ARJUN = 36 [(voice_id) = "aurivox-1/arjun"];
 
   // Male, Indian English. The voice of the character Karthik Rao.
-  VOICE_OMNIVOICE_KARTHIK = 37 [(voice_id) = "omnivoice/karthik"];
+  VOICE_OMNIVOICE_KARTHIK = 37 [(voice_id) = "omnivoice/karthik", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_KARTHIK,
+  // with the same number on the wire.
+  VOICE_AURIVOX_KARTHIK = 37 [(voice_id) = "aurivox-1/karthik"];
 
   // Male, Indian English. The voice of the character Rohan Malhotra.
-  VOICE_OMNIVOICE_ROHAN = 38 [(voice_id) = "omnivoice/rohan"];
+  VOICE_OMNIVOICE_ROHAN = 38 [(voice_id) = "omnivoice/rohan", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_ROHAN,
+  // with the same number on the wire.
+  VOICE_AURIVOX_ROHAN = 38 [(voice_id) = "aurivox-1/rohan"];
 
   // Male, Indian English. The voice of the character Aditya Verma.
-  VOICE_OMNIVOICE_ADITYA = 39 [(voice_id) = "omnivoice/aditya"];
+  VOICE_OMNIVOICE_ADITYA = 39 [(voice_id) = "omnivoice/aditya", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_ADITYA,
+  // with the same number on the wire.
+  VOICE_AURIVOX_ADITYA = 39 [(voice_id) = "aurivox-1/aditya"];
 
   // Male, Indian English. The voice of the character Nikhil Joshi.
-  VOICE_OMNIVOICE_NIKHIL = 40 [(voice_id) = "omnivoice/nikhil"];
+  VOICE_OMNIVOICE_NIKHIL = 40 [(voice_id) = "omnivoice/nikhil", deprecated = true];
+  // The same voice under its Aurivox-1 id: an alias of VOICE_OMNIVOICE_NIKHIL,
+  // with the same number on the wire.
+  VOICE_AURIVOX_NIKHIL = 40 [(voice_id) = "aurivox-1/nikhil"];
 }
 
 // English and the Indic languages, which is what the speech tier served when

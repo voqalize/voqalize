@@ -44,8 +44,32 @@ def test_every_proto_language_carries_an_iso_code() -> None:
 
 
 def test_every_proto_voice_is_a_python_voice() -> None:
-    ids = {v.GetOptions().Extensions[_VOICE_ID] for v in _values(pb.Voice)}
+    # Each number is declared twice, VOICE_OMNIVOICE_<NAME> first and its
+    # VOICE_AURIVOX_<NAME> alias after it; the first name is the one a lookup
+    # by number returns, and the one this SDK still speaks.
+    first: dict[int, str] = {}
+    for v in _values(pb.Voice):
+        first.setdefault(v.number, v.GetOptions().Extensions[_VOICE_ID])
+    ids = set(first.values())
     assert ids == {voice.value for voice in Voice}
+
+
+def test_every_voice_number_has_its_aurivox_alias() -> None:
+    by_number: dict[int, list[str]] = {}
+    for v in _values(pb.Voice):
+        by_number.setdefault(v.number, []).append(v.name)
+    for number, names in by_number.items():
+        assert len(names) == 2, names
+        omni, auri = names
+        assert omni.startswith("VOICE_OMNIVOICE_"), names
+        assert auri == omni.replace("VOICE_OMNIVOICE_", "VOICE_AURIVOX_"), names
+        assert pb.Voice.Name(number) == omni, names
+        assert pb.Voice.DESCRIPTOR.values_by_name[omni].GetOptions().deprecated, names
+        alias = pb.Voice.DESCRIPTOR.values_by_name[auri]
+        assert (
+            alias.GetOptions().Extensions[_VOICE_ID]
+            == "aurivox-1/" + omni.removeprefix("VOICE_OMNIVOICE_").lower()
+        ), names
 
 
 def test_every_proto_voice_carries_a_voice_id() -> None:
