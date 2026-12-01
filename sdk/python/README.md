@@ -185,6 +185,14 @@ async def on_session_start(self, session: Session) -> None:
     )
 ```
 
+Voqalize voices now come from Aurivox, our in-house speech model, and OmniVoice
+voice ids are being retired. Old `omnivoice/<name>` ids still work and redirect
+to the matching Aurivox voice, but they may stop working from **15 December
+2026**. Please use `aurivox-1/<name>` (or `aurivox/<name>`) ids from now on.
+
+`Voice.AURIVOX_<NAME>` members name the same voices as their ids, and since
+0.17.0 there are no `OMNIVOICE_*` members.
+
 **Both legs of a language change travel together.** `tts.language` picks the
 language the voice reads in; `stt.language` picks the recognizer. Naming one and
 not the other raises `ConfigError` before anything reaches the socket — the

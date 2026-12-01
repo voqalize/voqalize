@@ -265,11 +265,13 @@ class Voice(StrEnum):
     is still understood by every Voqalize, but it no longer grows and it will
     be removed. Each member's value is the same string.
 
-    The value is a voice id the speech tier knows. The catalog is frozen, so
-    its values keep the older ``omnivoice/`` form, which names the same voices
-    as ``aurivox-1/`` and is accepted forever. An id's prefix names the speech
-    model and its version — there is no separate model field, here or on the
-    wire.
+    The value is the voice's Aurivox-1 id, and that id is what goes on the
+    wire, so naming a member needs a Voqalize that advertises
+    :attr:`Capability.STRING_CONFIG`, as a string does. An id's prefix names
+    the speech model and its version — there is no separate model field, here
+    or on the wire. 0.17.0 renamed every ``OMNIVOICE_<NAME>`` member to
+    ``AURIVOX_<NAME>``; the older ``omnivoice/<name>`` ids still work but may
+    stop working from 15 December 2026.
 
     Which languages a voice speaks is not written down here. A cloned persona
     speaks the languages it has reference clips for; a voice whose accent comes
@@ -282,78 +284,78 @@ class Voice(StrEnum):
     #: Retired 2026-11-30, kept for old brains: the speech tier serves it as
     #: emily in English, ananya in hi, bn, gu, mr, or and pa, meera in ta, te,
     #: kn and ml. Name one of those instead.
-    OMNIVOICE_GAURI = "omnivoice/gauri"
+    AURIVOX_GAURI = "aurivox-1/gauri"
     #: Retired 2026-11-30, kept for old brains: the speech tier serves it as
     #: aditya, and rohan in ml and or. Name one of those instead.
-    OMNIVOICE_GAURAV = "omnivoice/gaurav"
+    AURIVOX_GAURAV = "aurivox-1/gaurav"
     #: Retired 2026-11-30, kept for old brains: the speech tier serves it as
     #: aditya, and rohan in ml and or. Name one of those instead.
-    OMNIVOICE_GAUTAM = "omnivoice/gautam"
+    AURIVOX_GAUTAM = "aurivox-1/gautam"
     #: Retired 2026-11-30, kept for old brains: the speech tier serves it as
     #: emily in English, ananya in hi, bn, gu, mr, or and pa, meera in ta, te,
     #: kn and ml. Name one of those instead.
-    OMNIVOICE_GAYATRI = "omnivoice/gayatri"
+    AURIVOX_GAYATRI = "aurivox-1/gayatri"
     #: Female, American English. The voice of the character Emily Carter.
-    OMNIVOICE_EMILY = "omnivoice/emily"
+    AURIVOX_EMILY = "aurivox-1/emily"
     #: Female, American English. The voice of the character Jasmine Brooks.
-    OMNIVOICE_JASMINE = "omnivoice/jasmine"
+    AURIVOX_JASMINE = "aurivox-1/jasmine"
     #: Female, American English. The voice of the character Sofia Ramirez.
-    OMNIVOICE_SOFIA = "omnivoice/sofia"
+    AURIVOX_SOFIA = "aurivox-1/sofia"
     #: Female, American English. The voice of the character Madison Hayes.
-    OMNIVOICE_MADISON = "omnivoice/madison"
+    AURIVOX_MADISON = "aurivox-1/madison"
     #: Female, American English. The voice of the character Aaliyah Johnson.
-    OMNIVOICE_AALIYAH = "omnivoice/aaliyah"
+    AURIVOX_AALIYAH = "aurivox-1/aaliyah"
     #: Male, American English. The voice of the character Ryan Mitchell.
-    OMNIVOICE_RYAN = "omnivoice/ryan"
+    AURIVOX_RYAN = "aurivox-1/ryan"
     #: Male, American English. The voice of the character Marcus Williams.
-    OMNIVOICE_MARCUS = "omnivoice/marcus"
+    AURIVOX_MARCUS = "aurivox-1/marcus"
     #: Male, American English. The voice of the character Daniel Reyes.
-    OMNIVOICE_DANIEL = "omnivoice/daniel"
+    AURIVOX_DANIEL = "aurivox-1/daniel"
     #: Male, American English. The voice of the character Tyler Morgan.
-    OMNIVOICE_TYLER = "omnivoice/tyler"
+    AURIVOX_TYLER = "aurivox-1/tyler"
     #: Male, American English. The voice of the character Jordan Ellis.
-    OMNIVOICE_JORDAN = "omnivoice/jordan"
+    AURIVOX_JORDAN = "aurivox-1/jordan"
     #: Female, European-accented English. The voice of the character Freya Lindqvist.
-    OMNIVOICE_FREYA = "omnivoice/freya"
+    AURIVOX_FREYA = "aurivox-1/freya"
     #: Female, European-accented English. The voice of the character Chiara Romano.
-    OMNIVOICE_CHIARA = "omnivoice/chiara"
+    AURIVOX_CHIARA = "aurivox-1/chiara"
     #: Female, European-accented English. The voice of the character Élodie Martin.
-    OMNIVOICE_ELODIE = "omnivoice/elodie"
+    AURIVOX_ELODIE = "aurivox-1/elodie"
     #: Female, British English. The voice of the character Amara Mensah.
-    OMNIVOICE_AMARA = "omnivoice/amara"
+    AURIVOX_AMARA = "aurivox-1/amara"
     #: Female, European-accented English. The voice of the character Kasia Nowak.
-    OMNIVOICE_KASIA = "omnivoice/kasia"
+    AURIVOX_KASIA = "aurivox-1/kasia"
     #: Male, European-accented English. The voice of the character Lukas Becker.
-    OMNIVOICE_LUKAS = "omnivoice/lukas"
+    AURIVOX_LUKAS = "aurivox-1/lukas"
     #: Male, neutral Latin American accent, in English and Spanish, and Brazilian
     #: Portuguese (``pt``). The voice of the character Javier Morales.
-    OMNIVOICE_JAVIER = "omnivoice/javier"
+    AURIVOX_JAVIER = "aurivox-1/javier"
     #: Male, British English. The voice of the character Oliver Bennett.
-    OMNIVOICE_OLIVERBENNETT = "omnivoice/oliverbennett"
+    AURIVOX_OLIVERBENNETT = "aurivox-1/oliverbennett"
     #: Male, British English. The voice of the character Samuel Adeyemi.
-    OMNIVOICE_SAMUEL = "omnivoice/samuel"
+    AURIVOX_SAMUEL = "aurivox-1/samuel"
     #: Male, European-accented English. The voice of the character Andrei Popescu.
-    OMNIVOICE_ANDREI = "omnivoice/andrei"
+    AURIVOX_ANDREI = "aurivox-1/andrei"
     #: Female, Indian English. The voice of the character Ananya Sharma.
-    OMNIVOICE_ANANYA = "omnivoice/ananya"
+    AURIVOX_ANANYA = "aurivox-1/ananya"
     #: Female, Indian English. The voice of the character Meera Iyer.
-    OMNIVOICE_MEERA = "omnivoice/meera"
+    AURIVOX_MEERA = "aurivox-1/meera"
     #: Female, Indian English. The voice of the character Priya Nair.
-    OMNIVOICE_PRIYA = "omnivoice/priya"
+    AURIVOX_PRIYA = "aurivox-1/priya"
     #: Female, Indian English. The voice of the character Riya Kapoor.
-    OMNIVOICE_RIYA = "omnivoice/riya"
+    AURIVOX_RIYA = "aurivox-1/riya"
     #: Female, Indian English. The voice of the character Kavya Reddy.
-    OMNIVOICE_KAVYA = "omnivoice/kavya"
+    AURIVOX_KAVYA = "aurivox-1/kavya"
     #: Male, Indian English. The voice of the character Arjun Mehta.
-    OMNIVOICE_ARJUN = "omnivoice/arjun"
+    AURIVOX_ARJUN = "aurivox-1/arjun"
     #: Male, Indian English. The voice of the character Karthik Rao.
-    OMNIVOICE_KARTHIK = "omnivoice/karthik"
+    AURIVOX_KARTHIK = "aurivox-1/karthik"
     #: Male, Indian English. The voice of the character Rohan Malhotra.
-    OMNIVOICE_ROHAN = "omnivoice/rohan"
+    AURIVOX_ROHAN = "aurivox-1/rohan"
     #: Male, Indian English. The voice of the character Aditya Verma.
-    OMNIVOICE_ADITYA = "omnivoice/aditya"
+    AURIVOX_ADITYA = "aurivox-1/aditya"
     #: Male, Indian English. The voice of the character Nikhil Joshi.
-    OMNIVOICE_NIKHIL = "omnivoice/nikhil"
+    AURIVOX_NIKHIL = "aurivox-1/nikhil"
 
 
 class Language(StrEnum):
@@ -433,8 +435,9 @@ class TtsConfig:
 
     Each takes a string — ``voice="aurivox-1/ananya"``, ``language="hi"`` — or
     a member of the older :class:`Voice` and :class:`Language` catalogs. A
-    string needs a Voqalize that advertises :attr:`Capability.STRING_CONFIG`;
-    a catalog member is understood by every one.
+    string, or a :class:`Voice` member (sent as its id), needs a Voqalize that
+    advertises :attr:`Capability.STRING_CONFIG`; a :class:`Language` member is
+    understood by every one.
     """
 
     voice: Voice | str | None = None

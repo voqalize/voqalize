@@ -210,10 +210,16 @@ internal_names:
   - name: voqalcloud
     say_instead: Voqalize
   # The engine inside the speech tier. Customers hear Aurivox, our speech model
-  # (owner, 2026-12-01); the older `omnivoice/` voice ids still work, and are
-  # only ever written as code.
+  # (owner, 2026-12-01). The one sentence that names OmniVoice is the owner's
+  # retirement note (omnivoice/ ids may stop working from 15 December 2026),
+  # on the voices page, in the SDK README and in the changelog.
   - name: omnivoice
     say_instead: Aurivox, or Aurivox-1 for the version
+    except:
+      - docs/src/content/docs/reference/catalog.md
+      - sdk/python/README.md
+      - '**/CHANGELOG.md'
+      - '**/changelog.astro'
 
 
 # Third-party names the docs never use to describe our product. Where one has to

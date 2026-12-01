@@ -167,13 +167,17 @@ facts:
       pattern: '^name = "(.+)"$'
 
   sdk.python.version.tree:
-    value: '0.16.0'
+    value: '0.17.0'
     source: sdk/python/pyproject.toml:3
-    verified: 2026-11-24
+    verified: 2026-12-01
     derive:
       file: sdk/python/pyproject.toml
       pattern: '^version = "(.+)"$'
     note: >-
+      Bumped to 0.17.0 on 2026-12-01: Voice members are AURIVOX_<NAME>, valued
+      aurivox-1/<name>, and the OMNIVOICE_* names are removed; a Voice member
+      is sent as its voice_id. The proto adds VOICE_AURIVOX_* aliases with the
+      same numbers; no wire number moves and the wire version stays 3.
       Bumped to 0.16.0 on 2026-11-24: the SDK identifies a call by
       agent_id and no longer exposes the account. Session.tenant_id,
       session_context(tenant_id=), the tenant_id log field and the conformance

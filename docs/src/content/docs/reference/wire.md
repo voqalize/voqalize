@@ -692,7 +692,10 @@ wire release; one it does not serve is refused.
 
 The deprecated `Voice` and `Language` enums are frozen. Each `Voice` value
 carries its id as the `voice_id` option, and each `Language` value carries its
-tag as the `iso_code` option:
+tag as the `iso_code` option. `Voice` names each voice twice under one number:
+`VOICE_OMNIVOICE_<NAME>`, deprecated, and its alias `VOICE_AURIVOX_<NAME>`,
+whose id is `aurivox-1/<name>`. A lookup by number returns the older name, so
+send the id in `voice_id` instead:
 
 ```proto
 extend google.protobuf.EnumValueOptions {

@@ -119,7 +119,6 @@ from .wire import (
     TurnStepFrame,
     UserIdleFrame,
     UserMessageFrame,
-    Voice,
 )
 from .wire.frames import RTVI_TO_APP
 
@@ -212,15 +211,16 @@ class Unsupported(RuntimeError):
 
 
 def _names_a_string(config: Config) -> bool:
-    """Whether ``config`` names a voice or language as a plain string rather
-    than as a catalog member, which only a Voqalize advertising
-    :attr:`Capability.STRING_CONFIG` reads."""
+    """Whether ``config`` names a voice by its id, or a language as a plain
+    string rather than as a :class:`Language` member, which only a Voqalize
+    advertising :attr:`Capability.STRING_CONFIG` reads. A voice always goes
+    out as its id, :class:`Voice` member or not."""
     named: list[object] = []
     if config.tts is not None:
         named += [config.tts.voice, config.tts.language]
     if config.stt is not None:
         named.append(config.stt.language)
-    return any(value is not None and not isinstance(value, Voice | Language) for value in named)
+    return any(value is not None and not isinstance(value, Language) for value in named)
 
 
 # ─── The session ──────────────────────────────────────────────────────────────

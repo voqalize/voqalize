@@ -116,15 +116,15 @@ _PB_TO_LANG: dict[int, Language] = {
 _LANG_TO_PB: dict[Language, int] = {v: k for k, v in _PB_TO_LANG.items()}
 
 _VOICE_ID = pb.DESCRIPTOR.extensions_by_name["voice_id"]
-# The enum lists every voice twice under one number (VOICE_OMNIVOICE_<NAME>,
-# then its VOICE_AURIVOX_<NAME> alias), and the SDK still speaks the first one
-# declared. Taken in declaration order, because `values_by_number` does not
-# promise which alias it keeps.
-_PB_TO_VOICE: dict[int, Voice] = {}
-for _value in pb.Voice.DESCRIPTOR.values:
-    if _value.number != 0 and _value.number not in _PB_TO_VOICE:
-        _PB_TO_VOICE[_value.number] = Voice(_value.GetOptions().Extensions[_VOICE_ID])
-_VOICE_TO_PB: dict[Voice, int] = {v: k for k, v in _PB_TO_VOICE.items()}
+# The enum names every voice twice under one number: VOICE_OMNIVOICE_<NAME>,
+# deprecated, then its VOICE_AURIVOX_<NAME> alias. The SDK's `Voice` is the
+# Aurivox half, so a number read off the wire decodes to its Aurivox member
+# whichever name the far end used.
+_PB_TO_VOICE: dict[int, Voice] = {
+    value.number: Voice(value.GetOptions().Extensions[_VOICE_ID])
+    for value in pb.Voice.DESCRIPTOR.values
+    if value.name.startswith("VOICE_AURIVOX_")
+}
 
 
 class UnsupportedFrameError(Exception):
@@ -216,10 +216,10 @@ def _enc_configure(f: ConfigureFrame, env: pb.Envelope) -> None:
     if c.tts is not None:
         m.tts.SetInParent()
         voice = c.tts.voice
-        if isinstance(voice, Voice):
-            m.tts.voice = _VOICE_TO_PB[voice]
-        elif voice is not None:
-            m.tts.voice_id = voice
+        # A `Voice` member goes out as its `aurivox-1/` id: the enum number
+        # would be read back as the deprecated omnivoice name.
+        if voice is not None:
+            m.tts.voice_id = str(voice)
         language = c.tts.language
         if isinstance(language, Language):
             m.tts.language = _LANG_TO_PB[language]
@@ -384,10 +384,14 @@ def _dec_turn_step(env: pb.Envelope) -> TurnStepFrame:
 
 # Each setting has two fields, the string and the deprecated catalog enum. The
 # string is read first, and a catalog value decodes to its catalog member, so
-# what a brain sent is what reads back.
+# what a brain sent is what reads back. A `Voice` member travels as its id, so
+# an id the catalog names decodes to that member.
+_VOICE_BY_ID: dict[str, Voice] = {voice.value: voice for voice in Voice}
+
+
 def _dec_voice(m: pb.TtsConfig) -> Voice | str | None:
     if m.HasField("voice_id"):
-        return m.voice_id
+        return _VOICE_BY_ID.get(m.voice_id, m.voice_id)
     if m.HasField("voice"):
         return _PB_TO_VOICE[m.voice]
     return None

@@ -15,6 +15,54 @@ The public series has now caught up to them, so **a heading carrying
 are different releases that happen to share a number; the pre-restart entries are
 kept for the history, and nothing installable was ever cut from them.
 
+## 0.17.0
+
+**Breaking: `Voice` members are named for Aurivox.** Every
+`Voice.OMNIVOICE_<NAME>` is now `Voice.AURIVOX_<NAME>`, and its value is the
+voice's Aurivox-1 id: `Voice.AURIVOX_EMILY == "aurivox-1/emily"`. The OmniVoice
+names are gone from the SDK, with no deprecated aliases. The voices themselves
+are unchanged.
+
+> Voqalize voices now come from Aurivox, our in-house speech model, and OmniVoice
+> voice ids are being retired. Old `omnivoice/<name>` ids still work and redirect
+> to the matching Aurivox voice, but they may stop working from **15 December
+> 2026**. Please use `aurivox-1/<name>` (or `aurivox/<name>`) ids from now on.
+
+### Migrate
+
+```python
+# before (0.16.0)
+TtsConfig(voice=Voice.OMNIVOICE_EMILY, language="en")
+
+# after (0.17.0), either of
+TtsConfig(voice=Voice.AURIVOX_EMILY, language="en")
+TtsConfig(voice="aurivox-1/emily", language="en")
+```
+
+A brain that names its voice as a string needs only the new id.
+`aurivox/<name>` is the same voice on the newest Aurivox version (today
+Aurivox-1).
+
+### Changed
+
+- **A `Voice` member goes out as its id**, in `TtsConfig.voice_id`, not as the
+  enum number. The number would be read back by Voqalize under the deprecated
+  OmniVoice name. So a `Voice` member now needs a session whose
+  `session.can_configure_strings` is true, as a string always did. Every
+  Voqalize session advertises it today. `Language` members are unchanged and
+  still travel on the enum field.
+- **Decoding:** a `voice_id` that names a catalog voice reads back as its
+  `Voice` member, and an enum number reads back as its `AURIVOX_*` member,
+  whichever name the far end used.
+
+### The wire
+
+`enum Voice` in `frames.proto` now names each voice twice under one number:
+`VOICE_OMNIVOICE_<NAME>`, deprecated and declared first, and its alias
+`VOICE_AURIVOX_<NAME>`, whose `(voice_id)` option is `aurivox-1/<name>`. No
+number moves, and bytes from an older SDK decode unchanged. The wire version
+does not move.
+
 ## 0.16.0
 
 **Breaking: the SDK identifies a call by its agent, and no longer exposes the

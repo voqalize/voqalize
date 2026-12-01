@@ -103,9 +103,12 @@ A voice id names the model version and the voice:
 - `aurivox/aditya` always speaks with the newest version, which today is
   Aurivox-1.
 
-Ids that start `omnivoice/`, such as `omnivoice/aditya`, are the older form of
-the same voices. They keep working everywhere they work today, and the catalog
-no longer lists them.
+:::note
+Voqalize voices now come from Aurivox, our in-house speech model, and OmniVoice
+voice ids are being retired. Old `omnivoice/<name>` ids still work and redirect
+to the matching Aurivox voice, but they may stop working from **15 December
+2026**. Please use `aurivox-1/<name>` (or `aurivox/<name>`) ids from now on.
+:::
 
 The voices Voqalize serves are the catalog's `voices` list, voice by voice.
 Each entry has these fields:
@@ -113,7 +116,7 @@ Each entry has these fields:
 | Field | Meaning |
 |---|---|
 | `id` | What you send as `tts.voice`, such as `aurivox-1/aditya`. Matched without regard to case. The part before the `/` names the model and its version; there is no other model selector. |
-| `name` | The deprecated `Voice` enum member for it, such as `VOICE_OMNIVOICE_ADITYA`, where one exists; otherwise the `id`. The enum is frozen and keeps its older names. Send the `id`. |
+| `name` | The deprecated `Voice` enum member for it, where one exists; otherwise the `id`. Send the `id`. |
 | `display` | A human name for the voice, and whether it sounds male or female. |
 | `languages` | The tags this voice speaks: the values `tts.language` accepts with it. A tag matches by the part before the first hyphen, so `hi-IN` is `hi`. |
 | `engine` | The engine behind the voice. |

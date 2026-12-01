@@ -45,13 +45,14 @@ def test_every_proto_language_carries_an_iso_code() -> None:
 
 def test_every_proto_voice_is_a_python_voice() -> None:
     # Each number is declared twice, VOICE_OMNIVOICE_<NAME> first and its
-    # VOICE_AURIVOX_<NAME> alias after it; the first name is the one a lookup
-    # by number returns, and the one this SDK still speaks.
-    first: dict[int, str] = {}
-    for v in _values(pb.Voice):
-        first.setdefault(v.number, v.GetOptions().Extensions[_VOICE_ID])
-    ids = set(first.values())
-    assert ids == {voice.value for voice in Voice}
+    # VOICE_AURIVOX_<NAME> alias after it. Since 0.17.0 the SDK's `Voice` is
+    # the Aurivox half, named the same: AURIVOX_EMILY is VOICE_AURIVOX_EMILY.
+    aurivox = {
+        v.name.removeprefix("VOICE_"): v.GetOptions().Extensions[_VOICE_ID]
+        for v in _values(pb.Voice)
+        if v.name.startswith("VOICE_AURIVOX_")
+    }
+    assert aurivox == {voice.name: voice.value for voice in Voice}
 
 
 def test_every_voice_number_has_its_aurivox_alias() -> None:
