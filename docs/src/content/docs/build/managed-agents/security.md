@@ -13,7 +13,7 @@ sent: when Voqalize reads your website, and when a visitor calls.
 If your website sends a `Content-Security-Policy`, add these sources:
 
 ```text
-script-src   https://cdn.voqalize.com
+script-src   'wasm-unsafe-eval' https://cdn.voqalize.com
 connect-src  https://app.voqalize.com https://signal.voqalize.com https://*.prod.voqalize.com https://cdn.voqalize.com
 img-src      https://cdn.voqalize.com
 ```
@@ -25,6 +25,10 @@ img-src      https://cdn.voqalize.com
   call's voice connection.
 - `*.prod.voqalize.com` is where that voice connection is set up; the
   server is chosen when the call starts, so it is a wildcard.
+- `'wasm-unsafe-eval'` lets the avatar draw with WebAssembly. It allows
+  compiling WebAssembly only: not `eval`, and no other script. Without it the
+  avatar still draws, from a larger JavaScript download, and the browser
+  reports one refusal.
 
 The voice needs no `media-src`: it arrives over the call itself. The avatar
 needs no `blob:`: its pictures are decoded without one.

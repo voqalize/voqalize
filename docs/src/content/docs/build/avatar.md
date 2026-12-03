@@ -143,15 +143,24 @@ If your page sets a Content-Security-Policy, add the lines for the release of
 **0.7 and later:**
 
 ```text
-script-src  https://cdn.voqalize.com
+script-src  'wasm-unsafe-eval' https://cdn.voqalize.com
 connect-src https://cdn.voqalize.com
 img-src     https://cdn.voqalize.com
 ```
 
 The runtime is a module imported from that host, and it fetches the character
 from it. The `img-src` host serves the still shown where a browser has no
-WebGL 2. The runtime needs nothing else: no `blob:`, no workers, no inline
-styles and no `eval`. Safari before 17 and Firefox before 98 try one image from
+WebGL 2.
+
+`'wasm-unsafe-eval'` lets the page compile WebAssembly, and nothing else: it
+does not allow `eval` or any other script. From 0.9 the runtime draws the face
+with WebAssembly; under a policy without it the face still draws, from the
+earlier JavaScript runtime on the same host, which is a larger download, and
+the browser reports one refusal. Releases before 0.9 do not use it, so you can
+add it now, before you upgrade.
+
+The runtime needs nothing else: no `blob:`, no workers, no inline styles and
+no `eval`. Safari before 17 and Firefox before 98 try one image from
 a `blob:` URL first; the policy refuses it, the face draws all the same, and a
 policy with a `report-to` gets one report from each such page.
 
