@@ -342,8 +342,10 @@ class RealtyCrmBrain(OpenAIBrain):
         """Fold one app event into the mirror; return the note for the model, if any."""
         match event:
             case RecordsLoaded():
-                self.leads = {str(r["id"]): r for r in event.leads}
-                self.properties = {str(r["id"]): r for r in event.properties}
+                # A message from the app is capped at 64 KB, so a large book
+                # arrives in parts, and each part adds to the mirror.
+                self.leads |= {str(r["id"]): r for r in event.leads}
+                self.properties |= {str(r["id"]): r for r in event.properties}
                 self.loaded = True
                 return None
             case ScreenShown():

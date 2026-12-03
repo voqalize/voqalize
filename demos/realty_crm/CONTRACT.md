@@ -14,8 +14,9 @@ The app has these screens:
 ## Who owns what
 
 The app owns the records. It holds them, assigns ids and saves them, and it
-works without a call. When a call connects it sends `records_loaded` once, and
-after that it sends one `record_saved` for each save. The brain keeps a mirror of
+works without a call. When a call connects it sends its records with
+`records_loaded`, split over as many messages as the app-message size cap (64 KB)
+needs; each one adds to what the brain holds. After that it sends one `record_saved` for each save. The brain keeps a mirror of
 the records from those events, because a tool answers within the SDK's tool budget
 and cannot wait on a round trip to the phone. Searching and matching run in the
 brain, and the app shows exactly the ids it is sent.
@@ -42,7 +43,7 @@ set to `null` is cleared.
 
 | event | payload | sent when |
 |---|---|---|
-| `records_loaded` | `leads`, `properties`: lists of records | the call connects |
+| `records_loaded` | `leads`, `properties`: lists of records | the call connects, in parts if large |
 | `screen_shown` | `screen`, `record_id` | the user changes screen by hand |
 | `list_searched` | `kind`, `text` | the user types in a list's search box or clears a chip |
 | `field_edited` | `kind`, `field`, `value` | the user changes a form field by hand |
