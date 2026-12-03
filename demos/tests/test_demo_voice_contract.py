@@ -185,6 +185,9 @@ DEMOS: dict[str, Expected] = {
     # Sunny, Saatvik's solar advisor, opens in English unless the page's toggle
     # said Hindi, and moves both legs for the toggle or for Hindi heard — ananya
     # in both. Asserted in test_saatvik_e2e.py.
+    # Emily runs a brokerage's CRM on a phone (the Flutter example app); English
+    # only, configured in on_session_start. Asserted in test_realty_crm_e2e.py.
+    "realty_crm": Expected(voice="aurivox-1/emily", language="en", provider="openai"),
     "saatvik": Expected(voice="aurivox-1/ananya", language="en", provider="openai"),
     # Javier again, as Saint George's College's guide on saintgeorge.cl: the
     # site is Chilean, so he opens in Spanish unless the toggle said English,

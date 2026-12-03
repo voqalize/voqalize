@@ -1,0 +1,646 @@
+"""Realty CRM: Emily runs a brokerage's CRM on a phone, by voice.
+
+The app is the Flutter example in ``voqalize-flutter/example``. It has leads and
+properties, each with a list and a capture form. The screen contract is in
+``CONTRACT.md``, beside this folder's ``backend/``.
+
+The person on the call is the brokerage's own sales agent, not a buyer. Emily
+finds records, fills forms as the agent talks, saves them, and matches a lead to
+the listings that fit. The app owns the records. The brain mirrors them from the
+app's events, so every tool answers from memory, inside the tool budget.
+"""
+
+from __future__ import annotations
+
+from collections.abc import AsyncGenerator
+from dataclasses import dataclass, field
+from typing import Any, Literal
+
+from loguru import logger
+from openai import AsyncOpenAI
+from pydantic import BaseModel, Field
+from voqalize_demos import PATIENCE, FallbackLine, ScreenState, landed, screen_prose
+
+from voqalize.sdk import Action, AppEvent, AppEvents, RTVIMessage, Session, Speech
+from voqalize.sdk.openai import OpenAIBrain
+from voqalize.sdk.voice import needs_result_now
+from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig
+
+from . import records as rec
+from .records import (
+    Amenity,
+    Bhk,
+    City,
+    Deal,
+    Facing,
+    Furnishing,
+    Kind,
+    LeadStatus,
+    Listing,
+    Possession,
+    PropertyStatus,
+    PropertyType,
+    Purpose,
+    Source,
+    WantedPossession,
+)
+
+MODEL = "gpt-6.1-terra"
+#: Emily speaks English only; her face is the one the app shows.
+VOICE = "aurivox-1/emily"
+LANGUAGE = Language.EN
+#: An agent on the call is often typing or reading, not talking: a long quiet is
+#: normal here, so the idle prompt waits a minute.
+_IDLE_MS = 60_000
+#: How many rows of a list the screen read and a search result name. The list
+#: on screen holds every match; the agent hears the top of it.
+_ROWS_READ = 6
+
+GREETING = (
+    "Hi, I'm Emily. I can pull up a lead or a property, or take down a new one. What do you need?"
+)
+
+Screen = Literal["leads", "lead", "properties", "property"]
+
+
+# ─── Brain → app ──────────────────────────────────────────────────────────────
+
+
+class GoTo(Action):
+    screen: Literal["leads", "properties"]
+
+
+class ShowLeads(Action):
+    ids: list[str]
+    label: str
+
+
+class ShowProperties(Action):
+    ids: list[str]
+    label: str
+
+
+class OpenRecord(Action):
+    kind: Kind
+    id: str
+
+
+class NewRecord(Action):
+    kind: Kind
+    values: dict[str, Any]
+
+
+class SetFields(Action):
+    kind: Kind
+    values: dict[str, Any]
+
+
+class SaveForm(Action):
+    kind: Kind
+
+
+# ─── App → brain ──────────────────────────────────────────────────────────────
+
+
+class RecordsLoaded(AppEvent):
+    leads: list[dict[str, Any]]
+    properties: list[dict[str, Any]]
+
+
+class ScreenShown(AppEvent):
+    screen: Screen
+    record_id: str | None = None
+
+
+class ListSearched(AppEvent):
+    kind: Kind
+    text: str
+
+
+class FieldEdited(AppEvent):
+    kind: Kind
+    field: str
+    value: Any = None
+
+
+class RecordSaved(AppEvent):
+    kind: Kind
+    record: dict[str, Any]
+
+
+class SaveRefused(AppEvent):
+    kind: Kind
+    missing: list[str]
+
+
+CRM_EVENTS = AppEvents(
+    RecordsLoaded, ScreenShown, ListSearched, FieldEdited, RecordSaved, SaveRefused
+)
+
+
+# ─── Tool parameters ──────────────────────────────────────────────────────────
+
+_AMOUNT = "Whole rupees: 80 lakh is 8000000, 1.2 crore is 12000000, 35 thousand is 35000."
+
+
+class LeadSearch(BaseModel):
+    text: str | None = Field(None, description="Words from a name, phone, email, locality or note.")
+    status: LeadStatus | None = None
+    city: City | None = None
+    deal: Deal | None = None
+    bhk: Bhk | None = None
+    property_type: PropertyType | None = None
+    source: Source | None = None
+    follow_up_by: str | None = Field(
+        None, description="ISO date: leads whose follow-up is due on or before it."
+    )
+
+
+class PropertySearch(BaseModel):
+    text: str | None = Field(
+        None, description="Words from a project, locality, owner or RERA number."
+    )
+    listing: Listing | None = None
+    property_type: PropertyType | None = None
+    bhk: Bhk | None = None
+    city: City | None = None
+    status: PropertyStatus | None = None
+    furnishing: Furnishing | None = None
+    min_amount: int | None = Field(
+        None, description=f"Price, or monthly rent for rentals. {_AMOUNT}"
+    )
+    max_amount: int | None = Field(
+        None, description=f"Price, or monthly rent for rentals. {_AMOUNT}"
+    )
+    amenities: list[Amenity] = Field(default_factory=list)
+
+
+class RecordRef(BaseModel):
+    kind: Kind
+    id: str = Field(description="The record's id, as a search or the screen gave it, like L-1003.")
+
+
+class LeadRef(BaseModel):
+    lead_id: str | None = Field(None, description="Omit for the lead open on screen.")
+
+
+class Place(BaseModel):
+    screen: Literal["leads", "properties"]
+
+
+class LeadFields(BaseModel):
+    """Only what the agent said. Leave every other field out."""
+
+    name: str | None = None
+    phone: str | None = Field(None, description="The mobile number's ten digits.")
+    email: str | None = None
+    source: Source | None = None
+    status: LeadStatus | None = None
+    deal: Deal | None = None
+    property_type: PropertyType | None = None
+    bhk: Bhk | None = None
+    city: City | None = None
+    localities: str | None = Field(None, description="Comma separated, as said.")
+    budget_min: int | None = Field(None, description=_AMOUNT)
+    budget_max: int | None = Field(None, description=_AMOUNT)
+    possession: WantedPossession | None = None
+    purpose: Purpose | None = None
+    home_loan: bool | None = None
+    follow_up: str | None = Field(None, description="ISO date.")
+    notes: str | None = None
+    clear: list[str] = Field(default_factory=list, description="Field names to empty.")
+
+
+class PropertyFields(BaseModel):
+    """Only what the agent said. Leave every other field out."""
+
+    listing: Listing | None = None
+    property_type: PropertyType | None = None
+    bhk: Bhk | None = None
+    project: str | None = Field(None, description="The project or society name.")
+    city: City | None = None
+    locality: str | None = None
+    carpet_area: int | None = Field(None, description="Square feet.")
+    floor: int | None = Field(None, description="0 is the ground floor.")
+    total_floors: int | None = None
+    facing: Facing | None = None
+    furnishing: Furnishing | None = None
+    price: int | None = Field(None, description=f"Asking price, for sale. {_AMOUNT}")
+    rent: int | None = Field(None, description=f"Monthly rent. {_AMOUNT}")
+    deposit: int | None = Field(None, description=f"Security deposit, for rent. {_AMOUNT}")
+    possession: Possession | None = None
+    rera: str | None = Field(None, description="The RERA registration number.")
+    amenities: list[Amenity] | None = Field(
+        None, description="The whole list; replaces the old one."
+    )
+    owner_name: str | None = None
+    owner_phone: str | None = Field(None, description="The mobile number's ten digits.")
+    status: PropertyStatus | None = None
+    clear: list[str] = Field(default_factory=list, description="Field names to empty.")
+
+
+# ─── The mirror ───────────────────────────────────────────────────────────────
+
+
+@dataclass
+class Form:
+    """The capture form on screen: its kind, the record it edits (None until a
+    new one is saved), and what each field holds now."""
+
+    kind: Kind
+    id: str | None
+    values: dict[str, Any] = field(default_factory=dict)
+    #: Changed since the last save, by either side.
+    dirty: bool = False
+
+
+def _prompt() -> str:
+    today = rec.today_ist()
+    return f"""\
+You are Emily, the voice assistant inside a real-estate CRM app used by a brokerage in India.
+The person talking to you is one of the brokerage's sales agents, on their phone, not a buyer.
+You speak for them to the app: you find leads and properties, open them, fill the capture
+forms as they talk, save, and match a lead to the listings that fit.
+
+Today is {today:%A, %d %B %Y} (India time).
+
+How you talk:
+- Short, spoken sentences. One or two per turn. No lists, no markdown, no reading of ids
+  unless asked.
+- Every turn that calls a tool also says a short line in the same response, such as
+  "Pulling those up." or "Got it.", so the agent never sits in silence.
+- Say money the Indian way: lakh and crore, not millions. Say BHK as "two BHK".
+- Never read the screen aloud. Answer the question from it.
+
+How you work:
+- The app's records are the truth. Before you say anything about a record, find it or read
+  the screen. Never invent a lead, a property, an id or a number.
+- When the agent describes a new lead or property, open the form with new_lead or
+  new_property and the fields they gave, then keep filling with fill_lead or fill_property
+  as they say more. Put in only what they said; never guess a field.
+- Convert as you fill: "80 lakh" is 8000000, "1.2 crore" is 12000000, "next Monday" is a
+  date. A mobile number is ten digits; drop +91 and spaces.
+- Save only when the agent asks, with save. If it says something is missing, ask for that
+  one thing.
+- "Show me", "find", "any leads who" mean a search. "Which properties suit her" means
+  match_properties for that lead.
+- Moving to another screen drops unsaved changes on the open form. If the form has unsaved
+  changes, ask whether to save first.
+- If the agent changes something by hand, you will be told. Call read_screen before you act
+  on the form or a list after that.
+"""
+
+
+class RealtyCrmBrain(OpenAIBrain):
+    """Emily, on the CRM's phone app."""
+
+    def __init__(self, *, client: AsyncOpenAI) -> None:
+        super().__init__(
+            client=client,
+            system_instruction=_prompt(),
+            model=MODEL,
+            reasoning="medium",
+        )
+        self.leads: dict[str, dict[str, Any]] = {}
+        self.properties: dict[str, dict[str, Any]] = {}
+        self.loaded = False
+        self.screen: Screen = "leads"
+        self.form: Form | None = None
+        #: The filter each list shows: its label and ids, or None for the whole list.
+        self.shown: dict[Kind, tuple[str, list[str]] | None] = {"lead": None, "property": None}
+        self.screen_state = ScreenState(read_tool="read_screen", actor="agent")
+        self._fallback = FallbackLine()
+
+    # ─── Callbacks ──────────────────────────────────────────────────────
+
+    async def on_session_start(self, session: Session) -> None:
+        await session.configure(
+            Config(
+                stt=SttConfig(language=LANGUAGE, patience=PATIENCE),
+                tts=TtsConfig(voice=VOICE, language=LANGUAGE),
+                idle=IdleConfig(timeout_ms=_IDLE_MS),
+            )
+        )
+
+    async def greet(self, session: Session) -> str:
+        return GREETING
+
+    async def respond(self, session: Session) -> AsyncGenerator[Speech, None]:
+        async for event in self._fallback.speak_if_silent(self, super().respond(session)):
+            yield event
+
+    async def on_rtvi(self, session: Session, msg: RTVIMessage) -> None:
+        """The app's events, folded into the mirror. No floor taken, no turn."""
+        event = CRM_EVENTS.parse(msg)
+        if event is None:
+            return
+        logger.info("realty_crm: {}", type(event).__voqal_event__)
+        if (note := self.apply_event(event)) is not None:
+            self.append_note(note)
+
+    def apply_event(self, event: AppEvent) -> str | None:
+        """Fold one app event into the mirror; return the note for the model, if any."""
+        match event:
+            case RecordsLoaded():
+                self.leads = {str(r["id"]): r for r in event.leads}
+                self.properties = {str(r["id"]): r for r in event.properties}
+                self.loaded = True
+                return None
+            case ScreenShown():
+                self.screen = event.screen
+                if event.screen in ("lead", "property"):
+                    kind: Kind = "lead" if event.screen == "lead" else "property"
+                    record = self._records(kind).get(event.record_id or "")
+                    self.form = Form(kind, event.record_id, dict(record or {}))
+                    what = "opened a lead" if kind == "lead" else "opened a property"
+                    if record is None:
+                        what = f"started a new {kind}"
+                    return self.screen_state.moved(what)
+                self.form = None
+                return self.screen_state.moved(f"went to the {event.screen} list")
+            case ListSearched():
+                self.shown[event.kind] = (f"“{event.text}”", []) if event.text else None
+                where = "leads" if event.kind == "lead" else "properties"
+                if not event.text:
+                    return self.screen_state.moved(f"cleared the filter on {where}")
+                return self.screen_state.moved(f"searched the {where} list by hand")
+            case FieldEdited():
+                if self.form is None or self.form.kind != event.kind:
+                    return None
+                if event.value in (None, "", []):
+                    self.form.values.pop(event.field, None)
+                else:
+                    self.form.values[event.field] = event.value
+                self.form.dirty = True
+                return self.screen_state.moved(
+                    f"changed {rec.say(event.field)} on the {event.kind} form"
+                )
+            case RecordSaved():
+                rid = str(event.record["id"])
+                self._records(event.kind)[rid] = event.record
+                if self.form is not None and self.form.kind == event.kind:
+                    self.form = Form(event.kind, rid, dict(event.record))
+                return self.screen_state.happened(
+                    f"The {event.kind} {rec.title(event.kind, event.record)} was saved as {rid}."
+                )
+            case SaveRefused():
+                return self.screen_state.happened(
+                    f"The {event.kind} did not save. It still needs: {', '.join(event.missing)}."
+                )
+            case _:
+                return None
+
+    def _records(self, kind: Kind) -> dict[str, dict[str, Any]]:
+        return self.leads if kind == "lead" else self.properties
+
+    # ─── Tools ──────────────────────────────────────────────────────────
+
+    @property
+    def tools(self) -> list[Any]:
+        return [
+            self.read_screen,
+            self.find_leads,
+            self.find_properties,
+            self.match_properties,
+            self.open_record,
+            self.new_lead,
+            self.fill_lead,
+            self.new_property,
+            self.fill_property,
+            self.save,
+            self.go_to,
+        ]
+
+    @needs_result_now
+    async def read_screen(self) -> str:
+        """What the agent's screen shows now: the list and its top rows, or the open
+        form's fields and what it still needs to save."""
+        self.screen_state.read()
+        return screen_prose(self._where(), actor="agent")
+
+    def _where(self) -> dict[str, Any]:
+        if self.form is not None:
+            kind = self.form.kind
+            where: dict[str, Any] = {
+                "screen": f"{kind} form",
+                "record": self.form.id or "new, not saved yet",
+                "unsaved changes": "yes" if self.form.dirty else "no",
+            }
+            fields = rec.LEAD_FIELDS if kind == "lead" else rec.PROPERTY_FIELDS
+            filled = {
+                rec.say(f): self._spoken(f, self.form.values[f])
+                for f in fields
+                if self.form.values.get(f) not in (None, "", [])
+            }
+            where["fields"] = filled or "all empty"
+            missing = rec.problems(kind, self.form.values)
+            where["still needed to save"] = ", ".join(missing) if missing else "nothing"
+            return where
+        kind = "lead" if self.screen == "leads" else "property"
+        shown = self.shown[kind]
+        ids = list(self._records(kind)) if shown is None or not shown[1] else shown[1]
+        return {
+            "screen": f"{self.screen} list",
+            "filter": shown[0] if shown else "none, the whole list",
+            "top rows": self._rows(kind, ids) or "none",
+        }
+
+    @staticmethod
+    def _spoken(name: str, value: Any) -> str:
+        if name in ("budget_min", "budget_max", "price", "rent", "deposit"):
+            return rec.rupees(int(value))
+        return rec.say(value)
+
+    def _rows(self, kind: Kind, ids: list[str]) -> list[str]:
+        records = self._records(kind)
+        return [
+            f"{i}: {rec.title(kind, records[i])}, {rec.summary(kind, records[i])}"
+            for i in ids[:_ROWS_READ]
+            if i in records
+        ]
+
+    def _result(self, kind: Kind, label: str, ids: list[str]) -> str:
+        if not ids:
+            return f"No {kind}s match {label}. The list on screen is empty."
+        rows = "\n".join(self._rows(kind, ids))
+        more = len(ids) - min(len(ids), _ROWS_READ)
+        tail = f"\n…and {more} more on screen." if more else ""
+        return f"On screen now, {label}: {len(ids)} found.\n{rows}{tail}"
+
+    def _not_loaded(self) -> str | None:
+        if self.loaded:
+            return None
+        return "The app has not sent its records yet. Say you are still loading and try again."
+
+    @needs_result_now
+    async def find_leads(self, q: LeadSearch) -> str:
+        """Search the leads and show the matches on the agent's screen. Every field
+        given must hold. Returns the top matches to answer from."""
+        if (why := self._not_loaded()) is not None:
+            return why
+        ids = rec.find_leads(
+            self.leads,
+            rec.LeadQuery(**q.model_dump(exclude_none=True)),
+        )
+        label = _label(q.model_dump(exclude_none=True), "leads")
+        self._show("lead", label, ids)
+        return self._result("lead", label, ids)
+
+    @needs_result_now
+    async def find_properties(self, q: PropertySearch) -> str:
+        """Search the properties and show the matches on the agent's screen. Every
+        field given must hold. Returns the top matches to answer from."""
+        if (why := self._not_loaded()) is not None:
+            return why
+        values = q.model_dump(exclude_none=True)
+        ids = rec.find_properties(self.properties, rec.PropertyQuery(**values))
+        label = _label(values, "properties")
+        self._show("property", label, ids)
+        return self._result("property", label, ids)
+
+    @needs_result_now
+    async def match_properties(self, ref: LeadRef) -> str:
+        """Show the available properties that fit a lead's requirement: deal, type,
+        BHK, city, possession and budget, with the lead's localities first."""
+        if (why := self._not_loaded()) is not None:
+            return why
+        lead_id = ref.lead_id
+        if lead_id is None and self.form is not None and self.form.kind == "lead":
+            lead_id = self.form.id
+        lead = self.leads.get(lead_id or "")
+        if lead is None:
+            return "Which lead? Find it first, or open it."
+        ids = rec.matches_for(lead, self.properties)
+        label = f"matches for {lead.get('name') or lead_id}"
+        self._show("property", label, ids)
+        return self._result("property", label, ids)
+
+    def _show(self, kind: Kind, label: str, ids: list[str]) -> None:
+        self.shown[kind] = (label, ids)
+        self.screen = "leads" if kind == "lead" else "properties"
+        self.form = None
+        action = ShowLeads if kind == "lead" else ShowProperties
+        self.session.dispatch(action(ids=ids, label=label))
+        landed("Here they are.", "These are on your screen.")
+
+    async def open_record(self, ref: RecordRef) -> str:
+        """Open one lead or property on the agent's screen, in its form."""
+        record = self._records(ref.kind).get(ref.id)
+        if record is None:
+            return f"There is no {ref.kind} {ref.id}. Search for it first."
+        self.screen = ref.kind
+        self.form = Form(ref.kind, ref.id, dict(record))
+        self.session.dispatch(OpenRecord(kind=ref.kind, id=ref.id))
+        landed("It's open.", "Here it is.")
+        return f"{ref.id} is open: {rec.title(ref.kind, record)}, {rec.summary(ref.kind, record)}."
+
+    async def new_lead(self, fields: LeadFields) -> str:
+        """Open a blank lead capture form, filled with what the agent has said so far."""
+        return self._new("lead", fields)
+
+    async def new_property(self, fields: PropertyFields) -> str:
+        """Open a blank property capture form, filled with what the agent has said so far."""
+        return self._new("property", fields)
+
+    async def fill_lead(self, fields: LeadFields) -> str:
+        """Set fields on the open lead form. Opens a new lead if no lead form is open."""
+        return self._fill("lead", fields)
+
+    async def fill_property(self, fields: PropertyFields) -> str:
+        """Set fields on the open property form. Opens a new property if none is open."""
+        return self._fill("property", fields)
+
+    def _new(self, kind: Kind, fields: LeadFields | PropertyFields) -> str:
+        values = _values(fields)
+        self.screen = kind
+        self.form = Form(kind, None, dict(values), dirty=bool(values))
+        self.session.dispatch(NewRecord(kind=kind, values=values))
+        landed("I've started it.", "It's on your screen.")
+        return self._form_result()
+
+    def _fill(self, kind: Kind, fields: LeadFields | PropertyFields) -> str:
+        if self.form is None or self.form.kind != kind:
+            return self._new(kind, fields)
+        values = _values(fields)
+        for name in fields.clear:
+            values[name] = None
+        if not values:
+            return "Nothing to set."
+        for name, value in values.items():
+            if value is None:
+                self.form.values.pop(name, None)
+            else:
+                self.form.values[name] = value
+        self.form.dirty = True
+        self.session.dispatch(SetFields(kind=kind, values=values))
+        landed("Done.", "Updated.")
+        return self._form_result()
+
+    def _form_result(self) -> str:
+        assert self.form is not None
+        missing = rec.problems(self.form.kind, self.form.values)
+        need = f" To save it still needs {', '.join(missing)}." if missing else " It can be saved."
+        return f"The {self.form.kind} form is filled in as said.{need}"
+
+    @needs_result_now
+    async def save(self) -> str:
+        """Save the open form. Says what is missing instead, if it cannot save."""
+        if self.form is None:
+            return "No form is open."
+        if (why := self.screen_state.stale()) is not None:
+            return why
+        missing = rec.problems(self.form.kind, self.form.values)
+        if missing:
+            return f"Not saved. It still needs {', '.join(missing)}."
+        self.form.dirty = False
+        self.session.dispatch(SaveForm(kind=self.form.kind))
+        landed("Saved.", "That's saved.")
+        return "Saving. The app will confirm with the record's id."
+
+    async def go_to(self, place: Place) -> str:
+        """Show the whole leads or properties list. Drops unsaved form changes."""
+        dropped = self.form is not None and self.form.dirty
+        self.screen = place.screen
+        self.form = None
+        self.shown["lead" if place.screen == "leads" else "property"] = None
+        self.session.dispatch(GoTo(screen=place.screen))
+        landed("Here you go.")
+        return f"The {place.screen} list is on screen." + (
+            " The open form's unsaved changes were dropped." if dropped else ""
+        )
+
+
+def _values(fields: LeadFields | PropertyFields) -> dict[str, Any]:
+    """The fields the model set, with mobile numbers down to their ten digits."""
+    values = fields.model_dump(exclude_none=True, exclude={"clear"})
+    for name in ("phone", "owner_phone"):
+        if name in values:
+            values[name] = rec.mobile(values[name])
+    return values
+
+
+def _label(query: dict[str, Any], noun: str) -> str:
+    """The chip the app shows over a filtered list, in the agent's words."""
+    bits: list[str] = []
+    for key in ("status", "bhk", "furnishing", "property_type"):
+        if key in query:
+            bits.append(rec.say(query[key]))
+    if "deal" in query:
+        bits.append("to buy" if query["deal"] == "buy" else "to rent")
+    if "listing" in query:
+        bits.append("for sale" if query["listing"] == "sale" else "for rent")
+    if "city" in query:
+        bits.append(f"in {rec.say(query['city'])}")
+    if "source" in query:
+        bits.append(f"from {rec.say(query['source'])}")
+    if "max_amount" in query:
+        bits.append(f"up to {rec.rupees(query['max_amount'])}")
+    if "min_amount" in query:
+        bits.append(f"from {rec.rupees(query['min_amount'])}")
+    if query.get("amenities"):
+        bits.append(f"with {rec.say(query['amenities'])}")
+    if "follow_up_by" in query:
+        bits.append(f"follow-up by {query['follow_up_by']}")
+    if "text" in query:
+        bits.append(f"“{query['text']}”")
+    return f"{noun} " + " ".join(bits) if bits else f"all {noun}"
