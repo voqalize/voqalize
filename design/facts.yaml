@@ -1211,9 +1211,9 @@ facts:
       - '**/changelog.astro'
 
   docs.pages:
-    value: 48
+    value: 49
     source: docs/src/content/docs/
-    verified: 2026-11-04
+    verified: 2026-12-04
     derive:
       glob: docs/src/content/docs/**/*.md*
     note: >-
