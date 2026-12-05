@@ -82,7 +82,7 @@ already have and renders from the same session's messages.
 
 ## Mobile apps
 
-An Android app uses `com.voqalize:voqalize`, and a Flutter app the `voqalize`
+An Android app uses `com.voqalize:voqalize-android`, and a Flutter app the `voqalize`
 package; both start from a session your backend minted with an `sk_` key.
 [Android and Flutter apps](/build/mobile/) covers them, with the avatar on a
 phone. iOS and React Native are not supported yet. `@voqalize/client-transport`

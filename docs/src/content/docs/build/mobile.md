@@ -3,7 +3,7 @@ title: Android and Flutter apps
 description: Voice and video calls to a Voqalize agent from an Android or Flutter app, with the agent's animated face. What to install, how a call starts, the avatar on a phone, and what is not supported yet.
 ---
 
-An Android app calls a Voqalize agent with `com.voqalize:voqalize`, and a
+An Android app calls a Voqalize agent with `com.voqalize:voqalize-android`, and a
 Flutter app with the `voqalize` package, which runs the same library
 underneath. Both carry the call to the Voqalize voice runtime over WebRTC and
 give the app one object, `VoqalizeClient`, with the same states, events and
@@ -12,7 +12,7 @@ carries none of it.
 
 | Platform | Call | Avatar |
 |---|---|---|
-| Android | `com.voqalize:voqalize` | `com.voqalize:voqalize-avatar` |
+| Android | `com.voqalize:voqalize-android` | `com.voqalize:voqalize-avatar` |
 | Flutter on Android | `voqalize` | `voqalize_avatar` |
 | Flutter on iOS, native iOS | Not yet | Not yet |
 
@@ -30,7 +30,7 @@ request.
 
 ```kotlin
 dependencies {
-    implementation("com.voqalize:voqalize:0.1.0")
+    implementation("com.voqalize:voqalize-android:0.1.0")
     // The agent's face, if the app shows one. Leave it out for voice only.
     implementation("com.voqalize:voqalize-avatar:0.1.0")
 }

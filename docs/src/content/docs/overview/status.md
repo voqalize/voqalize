@@ -50,7 +50,7 @@ handles the media. See [Client libraries](/build/client/).
 
 | Environment | Client | Voqalize example |
 |---|---|---|
-| Native Android | `com.voqalize:voqalize` | Yes |
+| Native Android | `com.voqalize:voqalize-android` | Yes |
 | Flutter on Android | `voqalize` | Yes |
 | Flutter on iOS, native iOS | Not yet | No |
 | React Native | Not yet | No |
