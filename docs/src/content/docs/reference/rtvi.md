@@ -75,37 +75,57 @@ travelling as a turn that says nothing.
 
 ## What Voqalize tells your page
 
-Voqalize sends your page one `server-message` of its own, and your brain never
-sees it: how well the user's audio is reaching Voqalize.
+Voqalize also tells your page about the call itself: things the page cannot see
+on its own, and your brain never sees.
 
-```json
-{ "label": "rtvi-ai", "type": "server-message",
-  "data": { "type": "network-quality", "quality": "poor" } }
+- **`network-quality`:** how well the user's audio is reaching Voqalize.
+- **`caller-audio`:** whether Voqalize hears anything from the microphone. A
+  dead microphone can send digital silence while the browser reports it as
+  working.
+- **`caller-video`:** whether Voqalize receives a picture from the camera. A
+  closed privacy shutter, a covered lens or a virtual camera whose app is not
+  running sends black frames while the browser reports a working camera.
+
+They travel on the data channel under a label of their own, `voqalize`, not
+`rtvi-ai`, so they are not RTVI messages and are not in the whitelist below.
+`@voqalize/client-transport` reads them and turns them into its call health,
+which your page subscribes to; they never reach `RTVIEvent.ServerMessage`. A
+client that does not know the label ignores them.
+
+```js
+const mediaManager = new VoqalizeMediaManager();
+const transport = createVoqalizeTransport({ mediaManager });
+
+mediaManager.onCallHealthChanged(({ mic, connection }) => {
+  showNetworkBanner(connection.uplink);
+  if (mic.state === "failed") showMicHelp(mic.problem, mic.fixes);
+});
 ```
 
-`quality` is one of these, best first:
+`connection.uplink` is the grade for audio from the user to Voqalize, best first:
 
-| `quality` | What it means for the call |
+| `uplink` | What it means for the call |
 |---|---|
 | `good` | Nothing to say. |
 | `fair` | Audio is being lost and repaired before anyone hears it. The call sounds normal. |
 | `poor` | Some audio did not arrive, or arrives slowly. Expect slower replies and the odd misheard word. |
 | `bad` | Long stretches of audio are missing. Expect the agent to miss what was said. |
+| `unknown` | No grade yet, or the call is not connected. |
 
-It is sent only when the grade changes, and never at the start: until the first
-one arrives, the call is `good`. A worse grade arrives at once; a better one comes
-back a step at a time, after the network has held there for a while, so a brief
-burst of loss doesn't make it flicker.
+A worse grade arrives at once; a better one comes back a step at a time, after
+the network has held there for a while, so a brief burst of loss doesn't make
+it flicker. The microphone and camera states, each problem code and the fixes
+to offer are in the transport's
+[README](https://github.com/voqalize/voqalize-client-transport#know-what-is-wrong-with-the-call).
+Every one of those lists may grow: handle a value you don't know with a
+generic message.
 
-What the user is told, if anything, is yours to decide. A banner at `poor`, a
-"we lost you for a moment" at `bad`, or nothing at all. The word is all Voqalize sends:
-the measurements behind it can change as Voqalize is tuned.
+What the user is told, if anything, is yours to decide. The word is all
+Voqalize sends: the measurements behind it can change as Voqalize is tuned.
 
-```js
-client.on(RTVIEvent.ServerMessage, (data) => {
-  if (data?.type === "network-quality") showNetworkBanner(data.quality);
-});
-```
+**Changed:** `network-quality` used to arrive as an `rtvi-ai`
+`server-message`, read from `RTVIEvent.ServerMessage`. It no longer arrives
+there: read `connection.uplink` from call health instead.
 
 ## What does not cross, and why that is the point
 
