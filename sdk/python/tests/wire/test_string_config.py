@@ -45,7 +45,16 @@ def test_the_field_numbers_are_the_contract() -> None:
         "voice_id": 3,
         "language_tag": 4,
     }
-    assert _numbers(pb.SttConfig) == {"language": 1, "patience": 2, "language_tag": 3}
+    assert _numbers(pb.SttConfig) == {
+        "language": 1,
+        "patience": 2,
+        "language_tag": 3,
+        "model": 4,
+        "other_language_tags": 5,
+    }
+    assert pb.CAPABILITY_STT_MODEL == 6
+    assert pb.ERROR_CODE_UNSUPPORTED_MODEL == 9
+    assert _numbers(pb.UserMessage)["language_tag"] == 3
     assert _numbers(pb.Response)["code"] == 4
     assert pb.CAPABILITY_STRING_CONFIG == 2
     assert (

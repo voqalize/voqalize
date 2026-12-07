@@ -138,6 +138,12 @@ enum Capability {
   // The runtime honours LateConfig. A runtime that does not list it ignores
   // the section and speaks its own late line, in its own time.
   CAPABILITY_LATE = 5;
+
+  // The runtime reads SttConfig's `model` and `other_language_tags`, and
+  // fills UserMessage's `language_tag`. A runtime that does not list it
+  // ignores both fields and keeps listening in one language with its default
+  // model.
+  CAPABILITY_STT_MODEL = 6;
 }
 
 // A committed user utterance, on a turn of its own.
@@ -147,6 +153,13 @@ message UserMessage {
 
   // The recognizer's committed transcript.
   string text = 2;
+
+  // The language the recognizer heard this utterance in, as a BCP-47 tag such
+  // as `hi`. Under a multilingual model it can differ from turn to turn, which
+  // is how a brain learns the caller has switched; under a single-language
+  // model it is that language. Empty when the recognizer did not say, and
+  // from a runtime that does not advertise CAPABILITY_STT_MODEL.
+  string language_tag = 3;
 }
 
 // The caller has been silent past the idle timeout and the brain has the floor
@@ -343,8 +356,9 @@ message Response {
   string detail = 3;
 
   // Why it was rejected, by kind, so a brain can act on it without reading
-  // `detail`. Set on rejection: UNSUPPORTED_VOICE or UNSUPPORTED_LANGUAGE when
-  // the voice or the language is the reason, INVALID_REQUEST for any other
+  // `detail`. Set on rejection: UNSUPPORTED_VOICE, UNSUPPORTED_LANGUAGE or
+  // UNSUPPORTED_MODEL when the voice, a language or the recognizer model is
+  // the reason, INVALID_REQUEST for any other
   // fault in the request — a language named on one leg and not the other, a
   // patience off the scale, or a setting given both as a string and as an
   // enum. Unset on acceptance, and from a runtime that predates the field.
@@ -456,7 +470,36 @@ message SttConfig {
   // Applies once the open turn commits, never mid-utterance: the recognizer
   // reads its decode language again at every segment, so switching it under a
   // turn in progress would re-decode audio already spoken in the old language.
+  //
+  // With `other_language_tags`, this is the primary language: the one a short
+  // opening turn is heard in, and the one the runtime's own acknowledgements
+  // are spoken in.
   optional string language_tag = 3;
+
+  // Which recognizer model listens, by the name the speech tier serves it
+  // under. `audira` hears one language, `language_tag`, and is the default.
+  // `audira-multi` hears the primary language and every one in
+  // `other_language_tags`, and decides for each turn which one was spoken.
+  // As with voice ids, a bare name floats to the newest version and a
+  // versioned one, such as `audira-1` or `audira-1-multi`, stays on that
+  // version. The models served are listed by the control plane's capabilities
+  // endpoint, and a name the speech tier does not serve is refused with
+  // UNSUPPORTED_MODEL. Applies once the open turn commits, like `language_tag`.
+  // Read only by a runtime that advertises CAPABILITY_STT_MODEL.
+  optional string model = 4;
+
+  // The other languages the caller may speak, besides `language_tag`, as
+  // BCP-47 tags. Only a multilingual model hears them: setting any under a
+  // single-language model is refused with INVALID_REQUEST. The languages are
+  // one setting with `language_tag`, so these are read only in a request that
+  // also sets `language_tag`, and such a request replaces the whole list; send
+  // `language_tag` alone to go back to one language. Setting these without
+  // `language_tag` is refused with INVALID_REQUEST. An Indic language pairs
+  // with English and with other Indic languages only: a set that holds an
+  // Indic language and any other language besides English is refused with
+  // UNSUPPORTED_LANGUAGE. Read only by a runtime
+  // that advertises CAPABILITY_STT_MODEL.
+  repeated string other_language_tags = 5;
 }
 
 // Idle detection: when the brain gets the floor back after silence.
@@ -999,6 +1042,9 @@ enum ErrorCode {
   // patience off the scale, or one setting given both as a string and as an
   // enum.
   ERROR_CODE_INVALID_REQUEST = 8;
+
+  // The caller's mistake: no recognizer model by that name is served.
+  ERROR_CODE_UNSUPPORTED_MODEL = 9;
 }
 
 // Something went wrong. Fatal or not, it is reported rather than swallowed.

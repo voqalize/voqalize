@@ -112,7 +112,8 @@ B→V  SpeechEnd{speech_id: 3}
 
 `UserMessage{turn_id, text}` says the human finished an utterance. `text` is the
 recognizer's committed transcript, and `turn_id` is a new turn: the floor is the
-brain's. After `SessionStart`, only `UserMessage` and `UserIdle` mint a turn, so
+brain's. `language_tag`, with `CAPABILITY_STT_MODEL`, is the BCP-47 tag the turn
+was heard in, empty when the recognizer did not say. After `SessionStart`, only `UserMessage` and `UserIdle` mint a turn, so
 the first thing the user says is turn 2.
 
 One turn may hold several units: a line, a pause while a tool runs, then the
@@ -345,12 +346,13 @@ enum Capability {
 | `CAPABILITY_TURN_STEPS` | `TurnStep` is recorded beside its turn. See [what a turn did](#what-a-turn-did). |
 | `CAPABILITY_REDIAL` | `Config.redial` is honoured: a session that turns it on is dialled again when its socket drops. See [`redial`](#redial--the-call-outlives-the-socket). |
 | `CAPABILITY_LATE` | `Config.late` is honoured: the line for a slow turn can be turned off, delayed or reworded. See [`late`](#late--the-line-for-a-slow-turn). |
+| `CAPABILITY_STT_MODEL` | `SttConfig.model` and `SttConfig.other_language_tags` are read, and `UserMessage.language_tag` is filled. Without it they are ignored, and the call listens in one language. |
 
 Check before sending an optional message, and treat a value you do not
 recognise as absent. Adding a capability is append-only and does not move the
 version. The Python SDK reads them as `session.can_cancel_speech`,
 `session.can_configure_strings`, `session.can_report_steps`,
-`session.can_redial` and `session.can_late`, and refuses the call locally when the one it needs is
+`session.can_redial`, `session.can_late` and `session.can_choose_stt_model`, and refuses the call locally when the one it needs is
 false.
 
 ## The screen
@@ -514,7 +516,9 @@ message TtsConfig {
 message SttConfig {
   optional Language language     = 1 [deprecated = true];
   optional uint32   patience     = 2;  // 0 to 10
-  optional string   language_tag = 3;  // BCP-47, "ta"
+  optional string   language_tag = 3;  // BCP-47, "ta"; the primary language
+  optional string   model        = 4;  // "audira" or "audira-multi"
+  repeated string   other_language_tags = 5;  // with language_tag; "audira-multi" only
 }
 message IdleConfig { optional uint32 timeout_ms = 1; }
 message AckConfig  { optional bool enabled = 1; }
@@ -539,6 +543,14 @@ with `ERROR_CODE_INVALID_REQUEST`. A tag matches by its primary subtag,
 case-insensitively, so `en-IN` is `en`. The values are in
 [the catalog](/reference/catalog/).
 
+`SttConfig.model` and `other_language_tags` need `CAPABILITY_STT_MODEL`; see
+[a caller who switches languages](/build/voice-and-language/#a-caller-who-switches-languages).
+`other_language_tags` is read only with `language_tag` in the same request,
+which replaces the whole list. A model that is not served is rejected with
+`ERROR_CODE_UNSUPPORTED_MODEL`; `other_language_tags` under a single-language
+model is `ERROR_CODE_INVALID_REQUEST`, and a set that pairs an Indic language
+with a language other than English is `ERROR_CODE_UNSUPPORTED_LANGUAGE`.
+
 Unset means *leave it alone*: a `Request` carries a delta and the call is
 already running. Explicit presence is what makes that readable. Without it an
 unset `timeout_ms` is indistinguishable from `0`, and a delta that never
@@ -560,7 +572,7 @@ settable, and recording is fixed when the session starts.
 | Change | Effective | Why |
 |---|---|---|
 | `tts` | the next speech unit | The synthesizer locks the voice for one synthesis context and Voqalize pins one context per unit, so the sentence being spoken finishes in the old voice. |
-| `stt.language` | once the open turn commits | The recognizer carries per-turn decoder state, so the turn being spoken when the change arrives still transcribes as spoken. |
+| `stt.language`, `stt.model`, `stt.other_language_tags` | once the open turn commits | The recognizer carries per-turn decoder state, so the turn being spoken when the change arrives still transcribes as spoken. |
 | `stt.patience` | immediately | It bounds a silence counter that resets at every word, so there is nothing in flight for it to corrupt, including the pause already running. |
 | `ack` | the next turn | The acknowledgement is chosen when a turn ends, so a turn already answered keeps what it had. |
 | `redial` | immediately | It is read when the socket drops, so it covers the next drop. |

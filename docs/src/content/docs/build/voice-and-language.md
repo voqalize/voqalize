@@ -1,6 +1,6 @@
 ---
 title: Voice and language
-description: Choose a session's voice and language at connect or from the brain, always on both legs; switch mid-session; tune turn-taking with stt.patience, idle.timeout_ms and ack; and handle the refusals.
+description: Choose a session's voice and language at connect or from the brain, always on both legs; switch mid-session; listen for a caller who switches languages with audira-multi; tune turn-taking with stt.patience, idle.timeout_ms and ack; and handle the refusals.
 ---
 
 Voice, language and turn-taking are set **per session**, never on the agent. You
@@ -159,12 +159,62 @@ A change is accepted whole or not at all, and each part lands at its own point:
 |---|---|
 | `tts` (voice, language) | From the next speech unit. The sentence being spoken finishes in the old voice. |
 | `stt.language` | Once the turn in progress ends. That turn is transcribed as it was spoken. |
+| `stt.model`, `stt.other_languages` | Once the turn in progress ends, like `stt.language`. |
 | `stt.patience` | At once, including the pause in progress. |
 | `idle.timeout_ms` | At once; a running timer restarts on the new value. |
 | `ack.enabled` | From the next turn. |
 
 So the line said with the switch is spoken in the old voice, and the user's next
 turn is heard in the new language.
+
+## A caller who switches languages
+
+Many callers move between languages within a call, or within a sentence: Hindi
+with English for numbers and product names, Tamil with English. Switching with
+a tool, as above, follows them a turn late. Instead, tell the recognizer every
+language the caller may speak, and it decides for each turn which one was
+spoken:
+
+```python
+from voqalize.sdk import Brain
+from voqalize.sdk.wire import Config, SttConfig, TtsConfig
+
+
+class MyBrain(Brain):
+    async def on_session_start(self, session):
+        await session.configure(
+            Config(
+                stt=SttConfig(model="audira-multi", language="hi", other_languages=["en"]),
+                tts=TtsConfig(language="hi", voice="aurivox-1/aditya"),
+            )
+        )
+
+    async def on_user_message(self, session, msg):
+        # msg.language is the tag this turn was heard in: "hi" or "en".
+        ...
+```
+
+- **`model`** picks the recognizer. `audira` hears one language and is the
+  default; `audira-multi` hears several. A bare name follows the newest
+  version, and `audira-1` or `audira-1-multi` stays on version 1, the same
+  convention as `aurivox/` and `aurivox-1/` voice ids. The catalog lists the
+  models.
+- **`language`** is still the primary language. A short opening turn ("Hello?")
+  is heard in it, and Voqalize's own acknowledgements are spoken in it. Set
+  `tts.language` as usual.
+- **`other_languages`** are the rest. They go with `language` in one request,
+  which replaces the whole list; send `language` alone to go back to one
+  language. They need `audira-multi`: under `audira` they are refused.
+- **An Indic language pairs with English and with other Indic languages.** A set
+  such as `hi` with `es` is refused with `unsupported_language`.
+
+`msg.language` tells your brain which language each turn was heard in, so the
+model can answer in the caller's language, or keep to yours. It is empty when
+the recognizer did not say.
+
+These fields need `session.can_choose_stt_model`. Without it, `configure`
+raises `Unsupported` before sending anything, because an older Voqalize would
+skip them and keep listening in one language.
 
 ## Tune turn-taking
 

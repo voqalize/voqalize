@@ -64,6 +64,7 @@ _CODE_TO_PB: dict[ErrorCode, int] = {
     ErrorCode.UNSUPPORTED_VOICE: pb.ERROR_CODE_UNSUPPORTED_VOICE,
     ErrorCode.UNSUPPORTED_LANGUAGE: pb.ERROR_CODE_UNSUPPORTED_LANGUAGE,
     ErrorCode.INVALID_REQUEST: pb.ERROR_CODE_INVALID_REQUEST,
+    ErrorCode.UNSUPPORTED_MODEL: pb.ERROR_CODE_UNSUPPORTED_MODEL,
     # Never a code of its own on the wire: it is how a code this build does not
     # know reads, so sending it says only that the kind was not recorded.
     ErrorCode.UNKNOWN: pb.ERROR_CODE_UNSPECIFIED,
@@ -99,6 +100,7 @@ _CAPABILITY_TO_PB: dict[Capability, int] = {
     Capability.TURN_STEPS: pb.CAPABILITY_TURN_STEPS,
     Capability.REDIAL: pb.CAPABILITY_REDIAL,
     Capability.LATE: pb.CAPABILITY_LATE,
+    Capability.STT_MODEL: pb.CAPABILITY_STT_MODEL,
 }
 _CAPABILITY_FROM_PB: dict[int, Capability] = {v: k for k, v in _CAPABILITY_TO_PB.items()}
 
@@ -151,6 +153,7 @@ def _enc_user_message(f: UserMessageFrame, env: pb.Envelope) -> None:
     m = env.user_message
     m.turn_id = f.turn_id
     m.text = f.text
+    m.language_tag = f.language
 
 
 def _enc_user_idle(f: UserIdleFrame, env: pb.Envelope) -> None:
@@ -234,6 +237,10 @@ def _enc_configure(f: ConfigureFrame, env: pb.Envelope) -> None:
             m.stt.language_tag = language
         if c.stt.patience is not None:
             m.stt.patience = c.stt.patience
+        if c.stt.model is not None:
+            m.stt.model = c.stt.model
+        # A Language member's value is its tag, and the list is strings only.
+        m.stt.other_language_tags.extend(str(other) for other in c.stt.other_languages)
     if c.idle is not None:
         m.idle.SetInParent()
         if c.idle.timeout_ms is not None:
@@ -330,7 +337,7 @@ def _dec_session_start(env: pb.Envelope) -> SessionStartFrame:
 
 def _dec_user_message(env: pb.Envelope) -> UserMessageFrame:
     m = env.user_message
-    return UserMessageFrame(turn_id=m.turn_id, text=m.text)
+    return UserMessageFrame(turn_id=m.turn_id, text=m.text, language=m.language_tag)
 
 
 def _dec_user_idle(env: pb.Envelope) -> UserIdleFrame:
@@ -414,6 +421,8 @@ def _dec_configure(req: pb.Request) -> ConfigureFrame:
         stt = SttConfig(
             language=_dec_language(m.stt),
             patience=m.stt.patience if m.stt.HasField("patience") else None,
+            model=m.stt.model if m.stt.HasField("model") else None,
+            other_languages=tuple(m.stt.other_language_tags),
         )
     if m.HasField("idle"):
         idle = IdleConfig(

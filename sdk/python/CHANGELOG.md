@@ -15,6 +15,21 @@ The public series has now caught up to them, so **a heading carrying
 are different releases that happen to share a number; the pre-restart entries are
 kept for the history, and nothing installable was ever cut from them.
 
+## Unreleased
+
+**A caller who switches languages.** `SttConfig` gains `model` and
+`other_languages`: `SttConfig(model="audira-multi", language="hi",
+other_languages=["en"])` has the recognizer decide for each turn which of the
+languages was spoken, and `UserMessage.language` says which. `language` stays
+the primary language, the one a short opening turn is heard in and Voqalize's
+acknowledgements are spoken in. Model names follow the voice convention:
+`audira` and `audira-multi` follow the newest version, `audira-1` and
+`audira-1-multi` stay on version 1. Both fields need the new
+`Capability.STT_MODEL` (`session.can_choose_stt_model`); without it,
+`configure` raises `Unsupported`. A model Voqalize does not serve is refused
+with the new `ErrorCode.UNSUPPORTED_MODEL`. The conformance driver advertises
+the capability and takes `user_says(..., language=)`.
+
 ## 0.17.0
 
 **Breaking: `Voice` members are named for Aurivox.** Every
