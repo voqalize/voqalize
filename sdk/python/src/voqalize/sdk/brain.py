@@ -215,22 +215,13 @@ def _names_a_string(config: Config) -> bool:
     string rather than as a :class:`Language` member, which only a Voqalize
     advertising :attr:`Capability.STRING_CONFIG` reads. A voice always goes
     out as its id, :class:`Voice` member or not."""
+    # stt's languages go out as strings whatever they were given as.
+    if config.stt is not None and config.stt.languages:
+        return True
     named: list[object] = []
     if config.tts is not None:
         named += [config.tts.voice, config.tts.language]
-    if config.stt is not None:
-        # The primary language goes out in the same field as stt.language.
-        named += [config.stt.language, *config.stt.languages[:1]]
     return any(value is not None and not isinstance(value, Language) for value in named)
-
-
-def _names_an_stt_model(config: Config) -> bool:
-    """Whether ``config`` sets a field only a Voqalize advertising
-    :attr:`Capability.STT_MODEL` reads; one that predates it would skip them
-    and answer accepted, still listening in one language."""
-    return config.stt is not None and (
-        config.stt.model is not None or len(config.stt.languages) > 1
-    )
 
 
 # ─── The session ──────────────────────────────────────────────────────────────
@@ -431,9 +422,10 @@ class Session:
         needs :attr:`can_configure_strings`. Without it, this raises
         :class:`Unsupported` before sending anything: a Voqalize that predates
         the string fields would skip them and answer accepted. Turning redial
-        on needs :attr:`can_redial`, any ``late`` needs :attr:`can_late`, and
-        an ``stt.model`` or more than one of ``stt.languages`` needs
-        :attr:`can_choose_stt_model`, for the same reason.
+        on needs :attr:`can_redial`, and any ``late`` needs :attr:`can_late`,
+        for the same reason. These checks pass on every Voqalize running today,
+        and none is added: a field newer than the Voqalize serving the session
+        is refused by it, with :attr:`ErrorCode.UNSUPPORTED_FIELD`.
         """
         if not self.can_configure_strings and _names_a_string(config):
             raise Unsupported("configure", Capability.STRING_CONFIG)
@@ -441,8 +433,6 @@ class Session:
             raise Unsupported("configure", Capability.REDIAL)
         if not self.can_late and config.late is not None:
             raise Unsupported("configure", Capability.LATE)
-        if not self.can_choose_stt_model and _names_an_stt_model(config):
-            raise Unsupported("configure", Capability.STT_MODEL)
         await self._request("configure", ConfigureFrame(config=config))
 
     @property
@@ -467,14 +457,6 @@ class Session:
         line when a turn goes long without audio can be turned off, delayed or
         put in your own words. Fixed for the session's life."""
         return Capability.LATE in self.capabilities
-
-    @property
-    def can_choose_stt_model(self) -> bool:
-        """Whether this Voqalize reads ``SttConfig(model=..., languages=...)``
-        — a multilingual recognizer such as ``"audira-multi"`` — and says which
-        language each turn was heard in on :attr:`UserMessage.language`. Fixed
-        for the session's life."""
-        return Capability.STT_MODEL in self.capabilities
 
     async def _request(self, op: str, frame: ConfigureRequest) -> None:
         """Send one request and block on its answer.

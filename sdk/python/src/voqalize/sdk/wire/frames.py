@@ -39,7 +39,9 @@ class ErrorCode(StrEnum):
 
     ``UNSUPPORTED_VOICE``, ``UNSUPPORTED_LANGUAGE``, ``UNSUPPORTED_MODEL`` and
     ``INVALID_REQUEST`` are the caller's mistakes: something the brain asked for that cannot be served,
-    and that asking differently fixes. ``INTERNAL`` is Voqalize's own fault.
+    and that asking differently fixes. ``UNSUPPORTED_FIELD`` means the request
+    carried a field this Voqalize does not read: the SDK is newer than the
+    runtime, and nothing applied. ``INTERNAL`` is Voqalize's own fault.
     ``UNKNOWN`` is never sent: it is what a code this build does not know reads
     as, so a code added after this SDK shipped is not mistaken for any of the
     others.
@@ -54,6 +56,7 @@ class ErrorCode(StrEnum):
     UNSUPPORTED_LANGUAGE = "unsupported_language"
     INVALID_REQUEST = "invalid_request"
     UNSUPPORTED_MODEL = "unsupported_model"
+    UNSUPPORTED_FIELD = "unsupported_field"
     UNKNOWN = "unknown"
 
 
@@ -106,10 +109,10 @@ class Capability(StrEnum):
     """Something Voqalize does beyond the wire version's baseline, advertised on
     :class:`SessionStartFrame`.
 
-    A frame added after a wire version shipped is skipped, not refused, by a
-    Voqalize that predates it — so the only way a brain can tell "not honoured"
-    from "honoured, and nothing changed" is to be told up front. Adding a
-    capability is append-only and does not move :data:`WIRE_VERSION`.
+    Deprecated, and frozen: no capability is added. Every Voqalize advertises
+    the ones below, which released SDKs check before sending. A newer field is
+    found out by sending it: Voqalize refuses a request carrying a field it does
+    not read with :attr:`ErrorCode.UNSUPPORTED_FIELD`.
     """
 
     #: Voqalize honours :class:`SpeechCancelFrame`.
@@ -128,10 +131,6 @@ class Capability(StrEnum):
 
     #: Voqalize honours :class:`LateConfig`.
     LATE = "late"
-
-    #: Voqalize reads :attr:`SttConfig.model` and
-    #: :attr:`SttConfig.languages` when it names more than one, and fills :attr:`UserMessage.language`.
-    STT_MODEL = "stt_model"
 
 
 # ─── Voqalize → Brain ────────────────────────────────────────────────────────────
@@ -465,26 +464,22 @@ PATIENCE_MAX = 10
 class SttConfig:
     """How the session listens.
 
-    ``language`` applies once the open turn commits, never mid-utterance.
+    ``languages`` is every language the caller may speak, the primary one
+    first, as BCP-47 tag strings such as ``"ta"`` (or members of the older
+    :class:`Language` catalog)::
+
+        SttConfig(languages=["ta"])                                 # one language
+        SttConfig(model="audira-multi", languages=["hi", "en"])    # a caller who switches
+
+    The primary language is the one a short opening turn is heard in, and the
+    one Voqalize's own acknowledgements are spoken in. ``languages`` and
+    ``model`` apply once the open turn commits, never mid-utterance.
     ``patience`` applies immediately, to the pause already in progress.
-
-    ``language`` takes a BCP-47 tag string, such as ``"ta"``, or a member of
-    the older :class:`Language` catalog, with the same rule as
-    :class:`TtsConfig`.
-
-    A caller who moves between languages needs a multilingual model and every
-    language they may speak, the primary one first::
-
-        SttConfig(model="audira-multi", languages=("hi", "en"))
-
-    The first is the primary language: a short opening turn is heard in it,
-    and Voqalize's own acknowledgements are spoken in it. ``language`` and
-    ``languages`` are the same setting, so a config gives one or the other.
-    ``model`` and ``languages`` apply once the open turn commits, like
-    ``language``; ``model``, and more than one language, need
-    :attr:`Capability.STT_MODEL`.
     """
 
+    #: Deprecated: use ``languages``. ``language="ta"`` is ``languages=["ta"]``.
+    #: Once built, it reads as the primary language, the first of ``languages``;
+    #: given with ``languages``, it must be that first one.
     language: Language | str | None = None
 
     #: Which recognizer model listens. ``"audira"`` hears one language and is
@@ -497,8 +492,8 @@ class SttConfig:
 
     #: Every language the caller may speak, the primary one first. More than one
     #: needs a multilingual model. A request that names languages replaces the
-    #: whole list, so a later ``language`` alone goes back to one. An Indic
-    #: language pairs with English and with other Indic languages only.
+    #: whole list. An Indic language pairs with English and with other Indic
+    #: languages only.
     languages: tuple[Language | str, ...] = ()
 
     #: How long the recognizer waits through a pause it is not sure about before
@@ -526,10 +521,18 @@ class SttConfig:
         object.__setattr__(self, "languages", tuple(self.languages))
         for each in self.languages:
             _check_named("stt.languages", each)
-        if self.languages and self.language is not None:
+        # One setting, two spellings: keep both filled, so a config built
+        # either way, and the one read back off the wire, compare equal.
+        if self.language is None:
+            if self.languages:
+                object.__setattr__(self, "language", self.languages[0])
+        elif not self.languages:
+            object.__setattr__(self, "languages", (self.language,))
+        elif self.languages[0] != self.language:
             raise ConfigError(
-                "stt.language and stt.languages are both set. They are one setting: give "
-                "stt.languages with the primary language first, or stt.language alone."
+                f"stt.language is {self.language!r} but stt.languages starts with "
+                f"{self.languages[0]!r}. stt.language is the deprecated spelling of the "
+                f"primary language, the first of stt.languages: give stt.languages alone."
             )
         _check_named("stt.model", self.model)
         if self.patience is None:
@@ -650,18 +653,12 @@ class Config:
 
     def __post_init__(self) -> None:
         spoken = self.tts.language if self.tts is not None else None
-        heard = None
-        stt_field = "stt.language"
-        if self.stt is not None:
-            heard = self.stt.language
-            if self.stt.languages:
-                heard, stt_field = self.stt.languages[0], "stt.languages"
+        # stt.language is the primary language however the config was built.
+        heard = self.stt.language if self.stt is not None else None
         if (spoken is None) != (heard is None):
-            named, missing = (
-                ("tts.language", stt_field) if spoken is not None else (stt_field, "tts.language")
-            )
+            named, missing = ("tts", "stt") if spoken is not None else ("stt", "tts")
             raise ConfigError(
-                f"This configuration sets {named} but not {missing}. "
+                f"This configuration sets {named}.language but not {missing}.language. "
                 f"A language has two legs — the recognizer and the recorded speaker — "
                 f"and moving one without the other is silent: the words stay right and "
                 f"only the voice is wrong. Set both, even when they differ."

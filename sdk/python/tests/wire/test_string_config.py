@@ -50,10 +50,10 @@ def test_the_field_numbers_are_the_contract() -> None:
         "patience": 2,
         "language_tag": 3,
         "model": 4,
-        "other_language_tags": 5,
+        "languages": 6,
     }
-    assert pb.CAPABILITY_STT_MODEL == 6
     assert pb.ERROR_CODE_UNSUPPORTED_MODEL == 9
+    assert pb.ERROR_CODE_UNSUPPORTED_FIELD == 10
     assert _numbers(pb.UserMessage)["language_tag"] == 3
     assert _numbers(pb.Response)["code"] == 4
     assert pb.CAPABILITY_STRING_CONFIG == 2
@@ -69,6 +69,7 @@ def test_the_enum_fields_are_marked_deprecated() -> None:
         (pb.TtsConfig, "voice"),
         (pb.TtsConfig, "language"),
         (pb.SttConfig, "language"),
+        (pb.SttConfig, "language_tag"),
     ):
         assert message.DESCRIPTOR.fields_by_name[name].GetOptions().deprecated, name
 
@@ -111,15 +112,16 @@ async def test_strings_travel_on_the_string_fields() -> None:
         )
     )
     tts, stt = env.request.configure.tts, env.request.configure.stt
-    assert (tts.voice_id, tts.language_tag, stt.language_tag) == ("gemini/kore", "en-IN", "ta")
+    assert (tts.voice_id, tts.language_tag) == ("gemini/kore", "en-IN")
+    assert list(stt.languages) == ["ta"]
     assert not tts.HasField("voice")
     assert not tts.HasField("language")
-    assert not stt.HasField("language")
+    assert not stt.HasField("language") and not stt.HasField("language_tag")
 
 
 async def test_catalog_members_travel_on_the_enum_fields() -> None:
-    # A `Language` member goes on the enum field, as a brain written before the
-    # strings sends it. A `Voice` member goes out as its Aurivox id (0.17.0):
+    # A `Language` member goes on tts's enum field, as a brain written before
+    # the strings sends it; stt sends only `languages`, a list of tags. A `Voice` member goes out as its Aurivox id (0.17.0):
     # on the enum field its number would read back as the deprecated
     # omnivoice name.
     env = await _configure(
@@ -132,9 +134,9 @@ async def test_catalog_members_travel_on_the_enum_fields() -> None:
     assert tts.voice_id == "aurivox-1/ananya"
     assert not tts.HasField("voice")
     assert tts.language == pb.LANGUAGE_HI
-    assert stt.language == pb.LANGUAGE_HI
+    assert list(stt.languages) == ["hi"]
     assert not tts.HasField("language_tag")
-    assert not stt.HasField("language_tag")
+    assert not stt.HasField("language") and not stt.HasField("language_tag")
 
 
 @pytest.mark.parametrize(

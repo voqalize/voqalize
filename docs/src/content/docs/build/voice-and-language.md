@@ -43,7 +43,7 @@ class MyBrain(Brain):
     async def on_session_start(self, session):
         await session.configure(
             Config(
-                stt=SttConfig(language="ta"),
+                stt=SttConfig(languages=["ta"]),
                 tts=TtsConfig(language="ta", voice="aurivox-1/aditya"),
             )
         )
@@ -68,7 +68,7 @@ to understand Assamese and answer with the Hindi voice, say exactly that:
 
 ```python
 Config(
-    stt=SttConfig(language="as"),                            # hear Assamese
+    stt=SttConfig(languages=["as"]),                         # hear Assamese
     tts=TtsConfig(language="hi", voice="aurivox-1/aditya"),   # speak Hindi
 )
 ```
@@ -94,7 +94,7 @@ class LeadQual(Brain):
         tag = STATE_LANGUAGE.get(state, "hi")
         await session.configure(
             Config(
-                stt=SttConfig(language=tag),
+                stt=SttConfig(languages=[tag]),
                 tts=TtsConfig(language=tag, voice="aurivox-1/aditya"),
             )
         )
@@ -118,7 +118,7 @@ from voqalize.sdk.wire import Config, SttConfig, TtsConfig
 
 def both_legs(tag: str) -> Config:
     return Config(
-        stt=SttConfig(language=tag),
+        stt=SttConfig(languages=[tag]),
         tts=TtsConfig(language=tag, voice="aurivox-1/aditya"),
     )
 
@@ -202,10 +202,10 @@ class MyBrain(Brain):
 - **`languages`** is every language the caller may speak, the primary one
   first. A short opening turn ("Hello?") is heard in the primary language, and
   Voqalize's own acknowledgements are spoken in it. Set `tts.language` as usual.
-- **`language` and `languages` are one setting**: give one or the other. A
-  request that names languages replaces the whole list; send `language` alone
-  to go back to one. More than one language needs `audira-multi`: under
-  `audira` it is refused.
+- **A request that names languages replaces the whole list**; send one
+  language to go back to one. More than one language needs `audira-multi`:
+  under `audira` it is refused. `language="ta"` is the deprecated spelling of
+  `languages=["ta"]`.
 - **An Indic language pairs with English and with other Indic languages.** A set
   such as `hi` with `es` is refused with `unsupported_language`.
 
@@ -213,9 +213,9 @@ class MyBrain(Brain):
 model can answer in the caller's language, or keep to yours. It is empty when
 the recognizer did not say.
 
-These fields need `session.can_choose_stt_model`. Without it, `configure`
-raises `Unsupported` before sending anything, because an older Voqalize would
-skip them and keep listening in one language.
+A Voqalize older than these fields refuses the request with
+`unsupported_field` rather than skip them, so a call never listens in fewer
+languages than you asked for without your brain hearing about it.
 
 ## Tune turn-taking
 
@@ -283,7 +283,7 @@ log = logging.getLogger(__name__)
 async def switch_to_tamil(session) -> None:
     try:
         await session.configure(
-            Config(stt=SttConfig(language="ta"), tts=TtsConfig(language="ta"))
+            Config(stt=SttConfig(languages=["ta"]), tts=TtsConfig(language="ta"))
         )
     except RequestRejected as e:
         log.warning("language not switched (%s): %s", e.code, e.detail)  # nothing changed

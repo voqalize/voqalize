@@ -178,13 +178,12 @@ lifetime is exactly the socket's.
 | `id` | `str` | The session id Voqalize assigned — the same string in `?session_id=`, in your logs, and in [the call record](/operate/reading-a-call/). |
 | `agent_id` | `str \| None` | The agent the connection's verified token names: the call's identity (an agent belongs to exactly one organization, which the SDK does not expose). `None` behind Cortex and under `allow_unverified=True`. Branch on it when one brain serves several agents. |
 | `init` | `dict[str, Any]` | The opaque init data handed to Voqalize at connect. Read your own keys out of it; the SDK interprets none of it. |
-| `capabilities` | `frozenset[Capability]` | What this Voqalize said it honours beyond the wire version's baseline, at `SessionStart`. Read the `can_*` properties rather than the set. |
+| `capabilities` | `frozenset[Capability]` | Deprecated and frozen: what this Voqalize said it honours at `SessionStart`. Every Voqalize running today lists all of them, and none is added; a newer field is refused with `unsupported_field` instead. |
 | `can_cancel_speech` | `bool` | Whether `cancel_speech` is honoured. Fixed for the session's life. |
 | `can_configure_strings` | `bool` | Whether `configure` accepts a voice or language as a string. Fixed for the session's life. |
 | `can_report_steps` | `bool` | Whether `report_step` is recorded. Fixed for the session's life. |
 | `can_redial` | `bool` | Whether `Config(redial=RedialConfig(enabled=True))` is honoured. Fixed for the session's life. |
 | `can_late` | `bool` | Whether `Config(late=LateConfig(...))` is honoured: Voqalize's line for a slow turn turned off, delayed or reworded. Fixed for the session's life. |
-| `can_choose_stt_model` | `bool` | Whether `SttConfig(model=..., languages=...)` is honoured and `UserMessage.language` is filled. Fixed for the session's life. |
 
 There is no `SessionStart` object in the SDK. The frame's payload arrives as
 these attributes, and its turn id is the turn the greeting is bound to.
@@ -225,27 +224,31 @@ from voqalize.sdk.wire import AckConfig, Config, SttConfig, TtsConfig
 
 await session.configure(
     Config(
-        stt=SttConfig(language="ta"),
+        stt=SttConfig(languages=["ta"]),
         tts=TtsConfig(language="ta", voice="aurivox-1/aditya"),
         ack=AckConfig(enabled=False),
     )
 )
 ```
 
-`Config` has optional `tts` (`voice`, `language`), `stt` (`language`,
-`patience`), `idle` (`timeout_ms`), `ack` (`enabled`) and `redial` (`enabled`)
+`Config` has optional `tts` (`voice`, `language`), `stt` (`languages`,
+`model`, `patience`), `idle` (`timeout_ms`), `ack` (`enabled`) and `redial` (`enabled`)
 sections. A section
 left `None` is untouched, and so is a field left `None` inside a section that is
 present. `voice` takes a voice id such as `"aurivox-1/aditya"` and `language` a
 BCP-47 tag such as `"ta"`; the values are in [the catalog](/reference/catalog/).
+`stt.languages` lists every language the caller may speak, the primary one
+first; `stt.language="ta"` is its deprecated spelling of `languages=["ta"]`.
 
 - **Naming a language on one leg and not the other raises `ConfigError`** before
   anything reaches the wire. They may differ — fewer languages can be spoken
   than understood — but you state both. See [Voice and language](/build/voice-and-language/#always-set-both-legs).
 - **A string voice or language needs `can_configure_strings`,** and turning
-  redial on needs `can_redial`, any `late` needs `can_late`, and an
-  `stt.model` or more than one of `stt.languages` needs `can_choose_stt_model`. Without it, `configure` raises `Unsupported`
-  before sending anything.
+  redial on needs `can_redial`, and any `late` needs `can_late`. Without it,
+  `configure` raises `Unsupported` before sending anything. Every Voqalize
+  running today passes these. A field added since is refused by Voqalize
+  itself, with `unsupported_field`, when it is newer than the Voqalize serving
+  the session.
 - **A session runs with `idle.timeout_ms` at 0**, which is idle detection off.
   Until you set it, `on_user_idle` never fires.
 - **Rejection is all-or-nothing.** `RequestRejected` means Voqalize applied none

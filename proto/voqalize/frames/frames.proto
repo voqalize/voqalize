@@ -105,16 +105,20 @@ message SessionStart {
   // refuse rather than guess.
   uint32 wire_version = 4;
 
-  // What this runtime does beyond the wire version's baseline. A brain checks
-  // it before relying on an optional frame: a runtime that predates a frame
-  // skips it rather than refusing it, so sending one it does not list is
-  // silently a no-op.
-  repeated Capability capabilities = 5;
+  // Deprecated: the list is frozen and no capability is added to it. A runtime
+  // keeps advertising the ones below because released SDKs check them before
+  // sending; a newer field is found out by sending it, since the runtime
+  // refuses a request carrying a field it does not read with
+  // UNSUPPORTED_FIELD.
+  repeated Capability capabilities = 5 [deprecated = true];
 }
 
-// An optional behaviour a runtime may advertise in SessionStart. Adding one is
-// append-only and does not change the wire version.
+// An optional behaviour a runtime advertised in SessionStart. Deprecated and
+// frozen: nothing is added. See SessionStart.capabilities.
 enum Capability {
+  reserved 6;
+  reserved "CAPABILITY_STT_MODEL";
+
   // Never sent. Present because proto3 requires a zero value.
   CAPABILITY_UNSPECIFIED = 0;
 
@@ -138,12 +142,6 @@ enum Capability {
   // The runtime honours LateConfig. A runtime that does not list it ignores
   // the section and speaks its own late line, in its own time.
   CAPABILITY_LATE = 5;
-
-  // The runtime reads SttConfig's `model` and `other_language_tags`, and
-  // fills UserMessage's `language_tag`. A runtime that does not list it
-  // ignores both fields and keeps listening in one language with its default
-  // model.
-  CAPABILITY_STT_MODEL = 6;
 }
 
 // A committed user utterance, on a turn of its own.
@@ -158,7 +156,7 @@ message UserMessage {
   // as `hi`. Under a multilingual model it can differ from turn to turn, which
   // is how a brain learns the caller has switched; under a single-language
   // model it is that language. Empty when the recognizer did not say, and
-  // from a runtime that does not advertise CAPABILITY_STT_MODEL.
+  // from a runtime that predates this field.
   string language_tag = 3;
 }
 
@@ -437,14 +435,16 @@ message TtsConfig {
 // The listening leg. Acceptance is the recognizer's own answer and is
 // all-or-nothing. When each field lands differs, and the field says which.
 //
-// The language is a string, `language_tag`. The enum field `language` is the
-// earlier spelling, kept so a brain written against it is still understood,
-// and it will be removed. Set at most one of the two: a request that sets both
-// is refused with INVALID_REQUEST. The string is read only by a runtime that
-// advertises CAPABILITY_STRING_CONFIG.
+// The languages are `languages`, a list of BCP-47 tags. The single-language
+// fields `language` (an enum) and `language_tag` (a string) are earlier
+// spellings, kept so a brain written against them is still understood, and
+// they will be removed; each is read as a list of one. Set exactly one of the
+// three: a request that sets more is refused with INVALID_REQUEST.
 message SttConfig {
-  // Deprecated: use `language_tag`. The language, from the fixed catalog
-  // below.
+  reserved 5;
+  reserved "other_language_tags";
+
+  // Deprecated: use `languages`. The language, from the fixed catalog below.
   optional Language language = 1 [deprecated = true];
 
   // How long the recognizer waits through a pause before it decides the caller
@@ -464,42 +464,37 @@ message SttConfig {
   // there is nothing in flight for it to corrupt.
   optional uint32 patience = 2;
 
-  // Which language the recognizer transcribes, as a BCP-47 tag such as `ta`.
-  // A tag matches by its primary subtag, case-insensitively, and one the
-  // recognizer does not transcribe is refused with UNSUPPORTED_LANGUAGE.
-  // Applies once the open turn commits, never mid-utterance: the recognizer
-  // reads its decode language again at every segment, so switching it under a
-  // turn in progress would re-decode audio already spoken in the old language.
-  //
-  // With `other_language_tags`, this is the primary language: the one a short
-  // opening turn is heard in, and the one the runtime's own acknowledgements
-  // are spoken in.
-  optional string language_tag = 3;
+  // Deprecated: use `languages`. One language, as a BCP-47 tag such as `ta`.
+  optional string language_tag = 3 [deprecated = true];
 
   // Which recognizer model listens, by the name the speech tier serves it
-  // under. `audira` hears one language, `language_tag`, and is the default.
-  // `audira-multi` hears the primary language and every one in
-  // `other_language_tags`, and decides for each turn which one was spoken.
+  // under. `audira` hears one language and is the default. `audira-multi`
+  // hears every one in `languages`, and decides for each turn which one was
+  // spoken.
   // As with voice ids, a bare name floats to the newest version and a
   // versioned one, such as `audira-1` or `audira-1-multi`, stays on that
   // version. The models served are listed by the control plane's capabilities
   // endpoint, and a name the speech tier does not serve is refused with
-  // UNSUPPORTED_MODEL. Applies once the open turn commits, like `language_tag`.
-  // Read only by a runtime that advertises CAPABILITY_STT_MODEL.
+  // UNSUPPORTED_MODEL. Applies once the open turn commits, like `languages`.
   optional string model = 4;
 
-  // The other languages the caller may speak, besides `language_tag`, as
-  // BCP-47 tags. Only a multilingual model hears them: setting any under a
-  // single-language model is refused with INVALID_REQUEST. The languages are
-  // one setting with `language_tag`, so these are read only in a request that
-  // also sets `language_tag`, and such a request replaces the whole list; send
-  // `language_tag` alone to go back to one language. Setting these without
-  // `language_tag` is refused with INVALID_REQUEST. An Indic language pairs
-  // with English and with other Indic languages only: a set that holds an
-  // Indic language and any other language besides English is refused with
-  // UNSUPPORTED_LANGUAGE. Read only by a runtime
-  // that advertises CAPABILITY_STT_MODEL.
-  repeated string other_language_tags = 5;
+  // Every language the caller may speak, as BCP-47 tags, the primary one
+  // first. The primary language is the one a short opening turn is heard in,
+  // and the one the runtime's own acknowledgements are spoken in. A tag
+  // matches by its primary subtag, case-insensitively, and one the recognizer
+  // does not transcribe is refused with UNSUPPORTED_LANGUAGE.
+  //
+  // More than one needs a multilingual model: under a single-language model
+  // it is refused with INVALID_REQUEST. An Indic language pairs with English
+  // and with other Indic languages only: a list that holds an Indic language
+  // and any other language besides English is refused with
+  // UNSUPPORTED_LANGUAGE. A request that sets the list replaces the whole of
+  // it.
+  //
+  // Applies once the open turn commits, never mid-utterance: the recognizer
+  // reads its decode language again at every segment, so switching it under a
+  // turn in progress would re-decode audio already spoken in the old language.
+  repeated string languages = 6;
 }
 
 // Idle detection: when the brain gets the floor back after silence.
@@ -1045,6 +1040,11 @@ enum ErrorCode {
 
   // The caller's mistake: no recognizer model by that name is served.
   ERROR_CODE_UNSUPPORTED_MODEL = 9;
+
+  // The request carries a field this runtime does not read: the brain was
+  // built against a newer wire than the runtime speaks. Nothing applied. The
+  // detail names the message and the field number.
+  ERROR_CODE_UNSUPPORTED_FIELD = 10;
 }
 
 // Something went wrong. Fatal or not, it is reported rather than swallowed.
