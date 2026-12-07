@@ -27,8 +27,8 @@ img-src      https://cdn.voqalize.com
   server is chosen when the call starts, so it is a wildcard.
 - `'wasm-unsafe-eval'` lets the avatar draw with WebAssembly. It allows
   compiling WebAssembly only: not `eval`, and no other script. Without it the
-  avatar still draws, from a larger JavaScript download, and the browser
-  reports one refusal.
+  page shows the character's still instead of the moving face, and logs a
+  warning to the console.
 
 The voice needs no `media-src`: it arrives over the call itself. The avatar
 needs no `blob:`: its pictures are decoded without one.
