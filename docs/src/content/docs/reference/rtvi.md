@@ -39,6 +39,10 @@ which is the contract of record.
 | `ui-snapshot` | The page's accessibility tree, whole, each time. |
 | `ui-cancel-job-group` | Cancel an in-flight job group, by its `job_id`. |
 
+**The `avatar` name is reserved.** A `client-message` whose `t` is `avatar` is
+the avatar library talking to Voqalize: Voqalize consumes every one, whatever it
+carries, and your brain never receives one. Give your own messages another name.
+
 `ui-command` and `ui-event` are the ones with a Voqalize method behind them:
 `ui-command` is what `session.dispatch` rides, and `ui-event` is what
 `AppEvents.parse` reads. The rest of the `ui-*` family has no Voqalize method:

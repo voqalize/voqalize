@@ -28,6 +28,20 @@ describe("what a page arriving mid-reply is sent", () => {
     expect(c.replay()).toEqual([state, cues("a", 0), cues("a", 900), sync("a", 1000), ev("botStartedSpeaking")]);
   });
 
+  test("the last stance, after the state and before the replies: the runtime re-sends it only on a client-ready, which a page load is not", () => {
+    const state = avatar({ cmd: "state", state: null });
+    const warm = avatar({ cmd: "stance", stance: "warm", level: 0.35, ttl_ms: 20000 });
+    const serious = avatar({ cmd: "stance", stance: "serious", level: 0.5, ttl_ms: 20000 });
+    const c = fed(warm, state, ev("botStartedSpeaking"), cues("a", 0), serious, sync("a", 1000));
+    expect(c.replay()).toEqual([state, serious, cues("a", 0), sync("a", 1000), ev("botStartedSpeaking")]);
+  });
+
+  test("a stance outlives the replies: an interruption or a finished reply does not let it go", () => {
+    const warm = avatar({ cmd: "stance", stance: "warm", level: 0.35, ttl_ms: 20000 });
+    const c = fed(warm, ev("botStartedSpeaking"), cues("a", 0), end("a", 900), ev("botStoppedSpeaking"), avatar({ cmd: "action", id: "RESPONSE_INTERRUPTED" }));
+    expect(c.replay()).toEqual([warm]);
+  });
+
   test("never the reply's start (a sync at 0 ms), from either road: a face handed it would think it heard the reply begin; the resyncs place it", () => {
     const viaServer = (ctx: string, at_ms: number) => avatar({ cmd: "sync", ctx, at_ms, rtp: 4800, rate: 48000 });
     const c = fed(ev("botStartedSpeaking"), sync("a", 0), viaServer("a", 0), cues("a", 0), sync("a", 1000), viaServer("a", 1000));
@@ -66,7 +80,7 @@ describe("what a page arriving mid-reply is sent", () => {
   });
 
   test("a call that ends forgets everything", () => {
-    const c = fed(avatar({ cmd: "state", state: "THINKING" }), ev("botStartedSpeaking"), sync("a"), cues("a", 0));
+    const c = fed(avatar({ cmd: "state", state: "THINKING" }), avatar({ cmd: "stance", stance: "warm", level: 0.35, ttl_ms: 20000 }), ev("botStartedSpeaking"), sync("a"), cues("a", 0));
     c.clear();
     expect(c.replay()).toEqual([]);
   });
