@@ -4,14 +4,17 @@
  * Sent as it happens, to every page (`follow.ts` is the other end):
  *   - every pipecat event the widget and the avatar listen to;
  *   - the avatar's `sync`/`end` from the unordered sync channel, which the
- *     holder opens and says hello on itself, as the avatar would
- *     (`syncchannel.ts` in the avatar);
+ *     holder opens and says hello on itself, on the avatar's rule
+ *     (`syncchannel.rs` in the avatar): only once a `sync` has come the
+ *     ordered way, which proves the server opened its end of the channel
+ *     (RFC 8864 §6.5), then once a second until anything arrives on it;
  *   - the mouth clock: the audio receiver's newest RTP synchronization
  *     sample, in wall-clock time, which the pages share, and the
  *     playout-delay totals.
  */
 
 import type { ClientHandler } from "../attach.js";
+import { avatarOf } from "./catch-up.js";
 import { EVENTS, type ToPage } from "./protocol.js";
 
 /** What the relay uses of the call's client: its events, and its transport's
@@ -35,6 +38,8 @@ export function relayCall(client: RelayedClient, send: (msg: ToPage) => void): R
   let pc: RTCPeerConnection | null = null;
   let channel: RTCDataChannel | null = null;
   let heard = false;
+  /** A `sync` came the ordered way on this connection. */
+  let synced = false;
   let lastHello = 0;
   let lastTs = 0;
   let stopped = false;
@@ -55,8 +60,9 @@ export function relayCall(client: RelayedClient, send: (msg: ToPage) => void): R
     send({ k: "ssrc", timestamp: ts, rtpTimestamp: latest.rtpTimestamp });
   };
 
-  /** Follow the transport's peer connection (a reconnect replaces it), and
-   *  keep saying hello on the sync channel until the server answers on it. */
+  /** Follow the transport's peer connection (a reconnect replaces it), and,
+   *  once a `sync` has come the ordered way, keep saying hello on the sync
+   *  channel until the server answers on it. */
   const poll = () => {
     const now = currentPc();
     if (now !== pc) {
@@ -67,6 +73,7 @@ export function relayCall(client: RelayedClient, send: (msg: ToPage) => void): R
       }
       channel = null;
       heard = false;
+      synced = false;
       pc = now;
       if (pc) {
         try {
@@ -91,7 +98,7 @@ export function relayCall(client: RelayedClient, send: (msg: ToPage) => void): R
       }
     }
     const t = Date.now();
-    if (channel && !heard && channel.readyState === "open" && t - lastHello >= HELLO_EVERY_MS) {
+    if (channel && synced && !heard && channel.readyState === "open" && t - lastHello >= HELLO_EVERY_MS) {
       lastHello = t;
       try {
         channel.send(JSON.stringify({ type: "avatar", cmd: "hello" }));
@@ -112,6 +119,10 @@ export function relayCall(client: RelayedClient, send: (msg: ToPage) => void): R
       }
       send({ k: "ev", name, data });
       poll();
+      if (name === "serverMessage" && avatarOf(data)?.cmd === "sync" && !synced) {
+        synced = true;
+        poll();
+      }
       sample();
     };
     client.on(name, fn);

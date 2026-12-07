@@ -41,7 +41,7 @@ interface Kept {
 }
 
 /** The avatar's command inside a server message, as the avatar unwraps it. */
-function avatarOf(data: unknown): Avatar | null {
+export function avatarOf(data: unknown): Avatar | null {
   const obj = (data ?? {}) as Record<string, unknown>;
   const inner = obj["data"] as Avatar | undefined;
   const msg = (inner && typeof inner === "object" && "type" in inner ? inner : obj) as Avatar;
