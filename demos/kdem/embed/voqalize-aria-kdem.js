@@ -33,7 +33,7 @@
   const LIBS = {
     client: "https://cdn.jsdelivr.net/npm/@pipecat-ai/client-js@1.13.1/+esm",
     transport: "https://cdn.jsdelivr.net/npm/@voqalize/client-transport@0.3.1/+esm",
-    avatar: "https://cdn.jsdelivr.net/npm/@voqalize/avatar@0.8.1/+esm",
+    avatar: "https://cdn.jsdelivr.net/npm/@voqalize/avatar@0.9.0/+esm",
   };
   // Where @voqalize/client-transport keeps a live call for the next page.
   const SAVED_CALL = "voqalize-client-transport:call";
