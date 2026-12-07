@@ -37,8 +37,8 @@ class ErrorCode(StrEnum):
     """What kind of error an :class:`ErrorFrame` or a rejected
     :class:`ResponseFrame` reports.
 
-    ``UNSUPPORTED_VOICE``, ``UNSUPPORTED_LANGUAGE`` and ``INVALID_REQUEST`` are
-    the caller's mistakes: something the brain asked for that cannot be served,
+    ``UNSUPPORTED_VOICE``, ``UNSUPPORTED_LANGUAGE``, ``UNSUPPORTED_MODEL`` and
+    ``INVALID_REQUEST`` are the caller's mistakes: something the brain asked for that cannot be served,
     and that asking differently fixes. ``INTERNAL`` is Voqalize's own fault.
     ``UNKNOWN`` is never sent: it is what a code this build does not know reads
     as, so a code added after this SDK shipped is not mistaken for any of the
@@ -53,6 +53,7 @@ class ErrorCode(StrEnum):
     UNSUPPORTED_VOICE = "unsupported_voice"
     UNSUPPORTED_LANGUAGE = "unsupported_language"
     INVALID_REQUEST = "invalid_request"
+    UNSUPPORTED_MODEL = "unsupported_model"
     UNKNOWN = "unknown"
 
 
@@ -128,6 +129,10 @@ class Capability(StrEnum):
     #: Voqalize honours :class:`LateConfig`.
     LATE = "late"
 
+    #: Voqalize reads :attr:`SttConfig.model` and
+    #: :attr:`SttConfig.other_languages`, and fills :attr:`UserMessage.language`.
+    STT_MODEL = "stt_model"
+
 
 # ─── Voqalize → Brain ────────────────────────────────────────────────────────────
 
@@ -152,6 +157,8 @@ class UserMessageFrame(Frame):
 
     turn_id: int = 0
     text: str = ""
+    #: The BCP-47 tag the recognizer heard this utterance in; empty when unknown.
+    language: str = ""
 
 
 @dataclass
@@ -464,9 +471,35 @@ class SttConfig:
     ``language`` takes a BCP-47 tag string, such as ``"ta"``, or a member of
     the older :class:`Language` catalog, with the same rule as
     :class:`TtsConfig`.
+
+    A caller who moves between languages needs a multilingual model and the
+    other languages they may speak. ``language`` stays the primary one: a
+    short opening turn is heard in it, and Voqalize's own acknowledgements
+    are spoken in it::
+
+        SttConfig(model="audira-multi", language="hi", other_languages=("en",))
+
+    ``model`` and ``other_languages`` apply once the open turn commits, like
+    ``language``, and need :attr:`Capability.STT_MODEL`.
     """
 
     language: Language | str | None = None
+
+    #: Which recognizer model listens. ``"audira"`` hears one language,
+    #: ``language``, and is the default. ``"audira-multi"`` hears ``language``
+    #: and every one in ``other_languages``, and decides for each turn which
+    #: was spoken. A bare name floats to the newest version; ``"audira-1"`` and
+    #: ``"audira-1-multi"`` stay on version 1. The catalog lists the models
+    #: served, and one Voqalize does not serve is refused with
+    #: :attr:`ErrorCode.UNSUPPORTED_MODEL`.
+    model: str | None = None
+
+    #: The other languages the caller may speak, besides ``language``. Only a
+    #: multilingual model hears them. They are one setting with ``language``:
+    #: giving them needs ``language`` in the same request, and that request
+    #: replaces the whole list, so ``language`` alone goes back to one. An Indic
+    #: language pairs with English and with other Indic languages only.
+    other_languages: tuple[Language | str, ...] = ()
 
     #: How long the recognizer waits through a pause it is not sure about before
     #: deciding the caller has finished, from ``PATIENCE_MIN`` to
@@ -483,6 +516,23 @@ class SttConfig:
 
     def __post_init__(self) -> None:
         _check_named("stt.language", self.language)
+        if isinstance(self.other_languages, str):
+            raise ConfigError(
+                f"stt.other_languages is the string {self.other_languages!r}; it takes a list "
+                f"of languages, such as ({self.other_languages!r},)."
+            )
+        # Frozen, but a list is the natural thing to pass; keep a tuple so the
+        # config stays hashable and cannot be changed behind the request.
+        object.__setattr__(self, "other_languages", tuple(self.other_languages))
+        for other in self.other_languages:
+            _check_named("stt.other_languages", other)
+        if self.other_languages and self.language is None:
+            raise ConfigError(
+                "stt.other_languages is set but stt.language is not. The languages are one "
+                "setting: name the primary language in stt.language, the one a short opening "
+                "turn is heard in, and the others beside it."
+            )
+        _check_named("stt.model", self.model)
         if self.patience is None:
             return
         if not PATIENCE_MIN <= self.patience <= PATIENCE_MAX:

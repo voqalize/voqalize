@@ -219,6 +219,7 @@ class VoqalizeDriver:
             Capability.TURN_STEPS,
             Capability.REDIAL,
             Capability.LATE,
+            Capability.STT_MODEL,
         }
         # Every ``SpeechCancel`` the brain sent, in wire order, honoured or not.
         self.cancels: list[SpeechCancelFrame] = []
@@ -483,13 +484,15 @@ class VoqalizeDriver:
         timeout: float | None = None,
         finalize: bool = True,
         quiet_for: float | None = None,
+        language: str = "",
     ) -> Turn:
         """Drive one user turn: send ``UserMessage``, play out the brain's response,
         and finalize each spoken unit with heard-truth text. Returns
-        the observed :class:`Turn`."""
+        the observed :class:`Turn`. ``language`` is the tag the recognizer says
+        it heard the turn in."""
         timeout = self.default_timeout if timeout is None else timeout
         turn_id = self.next_turn()
-        await self._send(UserMessageFrame(turn_id=turn_id, text=text))
+        await self._send(UserMessageFrame(turn_id=turn_id, text=text, language=language))
         return await self._play_out(
             turn_id, timeout=timeout, finalize=finalize, quiet_for=quiet_for
         )

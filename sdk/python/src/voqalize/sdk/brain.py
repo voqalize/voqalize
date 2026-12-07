@@ -223,6 +223,15 @@ def _names_a_string(config: Config) -> bool:
     return any(value is not None and not isinstance(value, Language) for value in named)
 
 
+def _names_an_stt_model(config: Config) -> bool:
+    """Whether ``config`` sets a field only a Voqalize advertising
+    :attr:`Capability.STT_MODEL` reads; one that predates it would skip them
+    and answer accepted, still listening in one language."""
+    return config.stt is not None and (
+        config.stt.model is not None or bool(config.stt.other_languages)
+    )
+
+
 # ─── The session ──────────────────────────────────────────────────────────────
 
 
@@ -398,6 +407,8 @@ class Session:
         - **stt.language** — once the open turn commits. The recognizer carries
           per-turn decoder state, so the turn being spoken still transcribes as
           spoken.
+        - **stt.model** and **stt.other_languages** — once the open turn
+          commits, like ``stt.language``.
         - **stt.patience** — at once, including the pause already running. It
           bounds a silence counter that resets at every word, so there is no
           decoder state for it to disturb.
@@ -419,8 +430,9 @@ class Session:
         needs :attr:`can_configure_strings`. Without it, this raises
         :class:`Unsupported` before sending anything: a Voqalize that predates
         the string fields would skip them and answer accepted. Turning redial
-        on needs :attr:`can_redial`, and any ``late`` needs :attr:`can_late`,
-        for the same reason.
+        on needs :attr:`can_redial`, any ``late`` needs :attr:`can_late`, and
+        an ``stt.model`` or ``stt.other_languages`` needs
+        :attr:`can_choose_stt_model`, for the same reason.
         """
         if not self.can_configure_strings and _names_a_string(config):
             raise Unsupported("configure", Capability.STRING_CONFIG)
@@ -428,6 +440,8 @@ class Session:
             raise Unsupported("configure", Capability.REDIAL)
         if not self.can_late and config.late is not None:
             raise Unsupported("configure", Capability.LATE)
+        if not self.can_choose_stt_model and _names_an_stt_model(config):
+            raise Unsupported("configure", Capability.STT_MODEL)
         await self._request("configure", ConfigureFrame(config=config))
 
     @property
@@ -452,6 +466,14 @@ class Session:
         line when a turn goes long without audio can be turned off, delayed or
         put in your own words. Fixed for the session's life."""
         return Capability.LATE in self.capabilities
+
+    @property
+    def can_choose_stt_model(self) -> bool:
+        """Whether this Voqalize reads ``SttConfig(model=..., other_languages=...)``
+        — a multilingual recognizer such as ``"audira-multi"`` — and says which
+        language each turn was heard in on :attr:`UserMessage.language`. Fixed
+        for the session's life."""
+        return Capability.STT_MODEL in self.capabilities
 
     async def _request(self, op: str, frame: ConfigureRequest) -> None:
         """Send one request and block on its answer.
@@ -952,7 +974,9 @@ class _BrainAdapter:
             self._spawn_turn(
                 session,
                 frame.turn_id,
-                _speech(self._brain.on_user_message(session, UserMessage(frame.text))),
+                _speech(
+                    self._brain.on_user_message(session, UserMessage(frame.text, frame.language))
+                ),
             )
         elif isinstance(frame, UserIdleFrame):
             self._spawn_turn(
