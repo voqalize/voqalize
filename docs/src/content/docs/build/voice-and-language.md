@@ -159,7 +159,7 @@ A change is accepted whole or not at all, and each part lands at its own point:
 |---|---|
 | `tts` (voice, language) | From the next speech unit. The sentence being spoken finishes in the old voice. |
 | `stt.language` | Once the turn in progress ends. That turn is transcribed as it was spoken. |
-| `stt.model`, `stt.other_languages` | Once the turn in progress ends, like `stt.language`. |
+| `stt.model`, `stt.languages` | Once the turn in progress ends, like `stt.language`. |
 | `stt.patience` | At once, including the pause in progress. |
 | `idle.timeout_ms` | At once; a running timer restarts on the new value. |
 | `ack.enabled` | From the next turn. |
@@ -184,7 +184,7 @@ class MyBrain(Brain):
     async def on_session_start(self, session):
         await session.configure(
             Config(
-                stt=SttConfig(model="audira-multi", language="hi", other_languages=["en"]),
+                stt=SttConfig(model="audira-multi", languages=["hi", "en"]),
                 tts=TtsConfig(language="hi", voice="aurivox-1/aditya"),
             )
         )
@@ -199,12 +199,13 @@ class MyBrain(Brain):
   version, and `audira-1` or `audira-1-multi` stays on version 1, the same
   convention as `aurivox/` and `aurivox-1/` voice ids. The catalog lists the
   models.
-- **`language`** is still the primary language. A short opening turn ("Hello?")
-  is heard in it, and Voqalize's own acknowledgements are spoken in it. Set
-  `tts.language` as usual.
-- **`other_languages`** are the rest. They go with `language` in one request,
-  which replaces the whole list; send `language` alone to go back to one
-  language. They need `audira-multi`: under `audira` they are refused.
+- **`languages`** is every language the caller may speak, the primary one
+  first. A short opening turn ("Hello?") is heard in the primary language, and
+  Voqalize's own acknowledgements are spoken in it. Set `tts.language` as usual.
+- **`language` and `languages` are one setting**: give one or the other. A
+  request that names languages replaces the whole list; send `language` alone
+  to go back to one. More than one language needs `audira-multi`: under
+  `audira` it is refused.
 - **An Indic language pairs with English and with other Indic languages.** A set
   such as `hi` with `es` is refused with `unsupported_language`.
 

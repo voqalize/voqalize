@@ -1,4 +1,4 @@
-"""``SttConfig.model`` and ``other_languages``: a caller who moves between languages.
+"""``SttConfig.model`` and ``languages``: a caller who moves between languages.
 
 A brain names a multilingual recognizer and the languages the caller may speak;
 Voqalize then says, on every ``UserMessage``, which one each turn was heard in.
@@ -34,7 +34,7 @@ from voqalize.sdk.wire.serializer import WireSerializer
 SESSION_ID = "stt-model-test"
 
 MULTI = Config(
-    stt=SttConfig(model="audira-multi", language="hi", other_languages=["en"]),
+    stt=SttConfig(model="audira-multi", languages=["hi", "en"]),
     tts=TtsConfig(language="hi"),
 )
 
@@ -121,7 +121,7 @@ async def test_the_fields_survive_the_wire() -> None:
     back = await _round_trip(frame)
     assert isinstance(back, ConfigureFrame)
     assert back.config == MULTI
-    assert back.config.stt is not None and back.config.stt.other_languages == ("en",)
+    assert back.config.stt is not None and back.config.stt.languages == ("hi", "en")
 
     heard = await _round_trip(UserMessageFrame(turn_id=3, text="namaste", language="hi"))
     assert heard == UserMessageFrame(turn_id=3, text="namaste", language="hi")
@@ -129,28 +129,40 @@ async def test_the_fields_survive_the_wire() -> None:
 
 async def test_a_language_member_goes_out_as_its_tag() -> None:
     config = Config(
-        stt=SttConfig(model="audira-1-multi", language=Language.TA, other_languages=(Language.EN,)),
+        stt=SttConfig(model="audira-1-multi", languages=(Language.TA, Language.EN)),
         tts=TtsConfig(language=Language.TA),
     )
     back = await _round_trip(ConfigureFrame(request_id=1, config=config))
     assert isinstance(back, ConfigureFrame) and back.config.stt is not None
-    assert back.config.stt.other_languages == ("en",)
+    assert back.config.stt.languages == ("ta", "en")
 
 
-def test_other_languages_need_the_primary_language() -> None:
-    with pytest.raises(ConfigError, match=r"stt\.other_languages is set but stt\.language is not"):
-        SttConfig(model="audira-multi", other_languages=("en",))
+def test_language_and_languages_are_one_setting() -> None:
+    with pytest.raises(ConfigError, match=r"stt\.language and stt\.languages are both set"):
+        SttConfig(model="audira-multi", language="hi", languages=("hi", "en"))
+
+
+async def test_one_language_in_the_list_is_the_language_field() -> None:
+    # It goes out where stt.language always has, so it needs no new capability
+    # and reads back as stt.language.
+    config = Config(stt=SttConfig(languages=["hi"]), tts=TtsConfig(language="hi"))
+    back = await _round_trip(ConfigureFrame(request_id=2, config=config))
+    assert isinstance(back, ConfigureFrame) and back.config.stt is not None
+    assert back.config.stt.language == "hi" and back.config.stt.languages == ()
+
+
+def test_the_list_pairs_with_the_spoken_language() -> None:
+    with pytest.raises(ConfigError, match=r"sets stt\.languages but not tts\.language"):
+        Config(stt=SttConfig(model="audira-multi", languages=("hi", "en")))
 
 
 def test_a_bare_string_is_not_a_list() -> None:
     # ("en") is "en", and iterating it would ask for the languages "e" and "n".
     with pytest.raises(ConfigError, match="takes a list"):
-        SttConfig(language="hi", other_languages="en")  # pyright: ignore[reportArgumentType]
+        SttConfig(languages="hi")  # pyright: ignore[reportArgumentType]
 
 
-@pytest.mark.parametrize(
-    "bad", [{"model": ""}, {"model": "  "}, {"language": "hi", "other_languages": ("",)}]
-)
+@pytest.mark.parametrize("bad", [{"model": ""}, {"model": "  "}, {"languages": ("hi", "")}])
 def test_empty_names_are_refused(bad: dict[str, object]) -> None:
     with pytest.raises(ConfigError, match="empty string"):
         SttConfig(**bad)  # pyright: ignore[reportArgumentType]

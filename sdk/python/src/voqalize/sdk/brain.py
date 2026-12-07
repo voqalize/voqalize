@@ -219,7 +219,8 @@ def _names_a_string(config: Config) -> bool:
     if config.tts is not None:
         named += [config.tts.voice, config.tts.language]
     if config.stt is not None:
-        named.append(config.stt.language)
+        # The primary language goes out in the same field as stt.language.
+        named += [config.stt.language, *config.stt.languages[:1]]
     return any(value is not None and not isinstance(value, Language) for value in named)
 
 
@@ -228,7 +229,7 @@ def _names_an_stt_model(config: Config) -> bool:
     :attr:`Capability.STT_MODEL` reads; one that predates it would skip them
     and answer accepted, still listening in one language."""
     return config.stt is not None and (
-        config.stt.model is not None or bool(config.stt.other_languages)
+        config.stt.model is not None or len(config.stt.languages) > 1
     )
 
 
@@ -407,7 +408,7 @@ class Session:
         - **stt.language** — once the open turn commits. The recognizer carries
           per-turn decoder state, so the turn being spoken still transcribes as
           spoken.
-        - **stt.model** and **stt.other_languages** — once the open turn
+        - **stt.model** and **stt.languages** — once the open turn
           commits, like ``stt.language``.
         - **stt.patience** — at once, including the pause already running. It
           bounds a silence counter that resets at every word, so there is no
@@ -431,7 +432,7 @@ class Session:
         :class:`Unsupported` before sending anything: a Voqalize that predates
         the string fields would skip them and answer accepted. Turning redial
         on needs :attr:`can_redial`, any ``late`` needs :attr:`can_late`, and
-        an ``stt.model`` or ``stt.other_languages`` needs
+        an ``stt.model`` or more than one of ``stt.languages`` needs
         :attr:`can_choose_stt_model`, for the same reason.
         """
         if not self.can_configure_strings and _names_a_string(config):
@@ -469,7 +470,7 @@ class Session:
 
     @property
     def can_choose_stt_model(self) -> bool:
-        """Whether this Voqalize reads ``SttConfig(model=..., other_languages=...)``
+        """Whether this Voqalize reads ``SttConfig(model=..., languages=...)``
         — a multilingual recognizer such as ``"audira-multi"`` — and says which
         language each turn was heard in on :attr:`UserMessage.language`. Fixed
         for the session's life."""

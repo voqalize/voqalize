@@ -184,7 +184,7 @@ lifetime is exactly the socket's.
 | `can_report_steps` | `bool` | Whether `report_step` is recorded. Fixed for the session's life. |
 | `can_redial` | `bool` | Whether `Config(redial=RedialConfig(enabled=True))` is honoured. Fixed for the session's life. |
 | `can_late` | `bool` | Whether `Config(late=LateConfig(...))` is honoured: Voqalize's line for a slow turn turned off, delayed or reworded. Fixed for the session's life. |
-| `can_choose_stt_model` | `bool` | Whether `SttConfig(model=..., other_languages=...)` is honoured and `UserMessage.language` is filled. Fixed for the session's life. |
+| `can_choose_stt_model` | `bool` | Whether `SttConfig(model=..., languages=...)` is honoured and `UserMessage.language` is filled. Fixed for the session's life. |
 
 There is no `SessionStart` object in the SDK. The frame's payload arrives as
 these attributes, and its turn id is the turn the greeting is bound to.
@@ -244,7 +244,7 @@ BCP-47 tag such as `"ta"`; the values are in [the catalog](/reference/catalog/).
   than understood — but you state both. See [Voice and language](/build/voice-and-language/#always-set-both-legs).
 - **A string voice or language needs `can_configure_strings`,** and turning
   redial on needs `can_redial`, any `late` needs `can_late`, and an
-  `stt.model` or `stt.other_languages` needs `can_choose_stt_model`. Without it, `configure` raises `Unsupported`
+  `stt.model` or more than one of `stt.languages` needs `can_choose_stt_model`. Without it, `configure` raises `Unsupported`
   before sending anything.
 - **A session runs with `idle.timeout_ms` at 0**, which is idle detection off.
   Until you set it, `on_user_idle` never fires.

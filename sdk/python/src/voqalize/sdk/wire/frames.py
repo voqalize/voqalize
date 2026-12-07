@@ -130,7 +130,7 @@ class Capability(StrEnum):
     LATE = "late"
 
     #: Voqalize reads :attr:`SttConfig.model` and
-    #: :attr:`SttConfig.other_languages`, and fills :attr:`UserMessage.language`.
+    #: :attr:`SttConfig.languages` when it names more than one, and fills :attr:`UserMessage.language`.
     STT_MODEL = "stt_model"
 
 
@@ -472,34 +472,34 @@ class SttConfig:
     the older :class:`Language` catalog, with the same rule as
     :class:`TtsConfig`.
 
-    A caller who moves between languages needs a multilingual model and the
-    other languages they may speak. ``language`` stays the primary one: a
-    short opening turn is heard in it, and Voqalize's own acknowledgements
-    are spoken in it::
+    A caller who moves between languages needs a multilingual model and every
+    language they may speak, the primary one first::
 
-        SttConfig(model="audira-multi", language="hi", other_languages=("en",))
+        SttConfig(model="audira-multi", languages=("hi", "en"))
 
-    ``model`` and ``other_languages`` apply once the open turn commits, like
-    ``language``, and need :attr:`Capability.STT_MODEL`.
+    The first is the primary language: a short opening turn is heard in it,
+    and Voqalize's own acknowledgements are spoken in it. ``language`` and
+    ``languages`` are the same setting, so a config gives one or the other.
+    ``model`` and ``languages`` apply once the open turn commits, like
+    ``language``; ``model``, and more than one language, need
+    :attr:`Capability.STT_MODEL`.
     """
 
     language: Language | str | None = None
 
-    #: Which recognizer model listens. ``"audira"`` hears one language,
-    #: ``language``, and is the default. ``"audira-multi"`` hears ``language``
-    #: and every one in ``other_languages``, and decides for each turn which
-    #: was spoken. A bare name floats to the newest version; ``"audira-1"`` and
+    #: Which recognizer model listens. ``"audira"`` hears one language and is
+    #: the default. ``"audira-multi"`` hears every one in ``languages`` and
+    #: decides for each turn which was spoken. A bare name floats to the newest version; ``"audira-1"`` and
     #: ``"audira-1-multi"`` stay on version 1. The catalog lists the models
     #: served, and one Voqalize does not serve is refused with
     #: :attr:`ErrorCode.UNSUPPORTED_MODEL`.
     model: str | None = None
 
-    #: The other languages the caller may speak, besides ``language``. Only a
-    #: multilingual model hears them. They are one setting with ``language``:
-    #: giving them needs ``language`` in the same request, and that request
-    #: replaces the whole list, so ``language`` alone goes back to one. An Indic
+    #: Every language the caller may speak, the primary one first. More than one
+    #: needs a multilingual model. A request that names languages replaces the
+    #: whole list, so a later ``language`` alone goes back to one. An Indic
     #: language pairs with English and with other Indic languages only.
-    other_languages: tuple[Language | str, ...] = ()
+    languages: tuple[Language | str, ...] = ()
 
     #: How long the recognizer waits through a pause it is not sure about before
     #: deciding the caller has finished, from ``PATIENCE_MIN`` to
@@ -516,21 +516,20 @@ class SttConfig:
 
     def __post_init__(self) -> None:
         _check_named("stt.language", self.language)
-        if isinstance(self.other_languages, str):
+        if isinstance(self.languages, str):
             raise ConfigError(
-                f"stt.other_languages is the string {self.other_languages!r}; it takes a list "
-                f"of languages, such as ({self.other_languages!r},)."
+                f"stt.languages is the string {self.languages!r}; it takes a list "
+                f"of languages, such as ({self.languages!r},)."
             )
         # Frozen, but a list is the natural thing to pass; keep a tuple so the
         # config stays hashable and cannot be changed behind the request.
-        object.__setattr__(self, "other_languages", tuple(self.other_languages))
-        for other in self.other_languages:
-            _check_named("stt.other_languages", other)
-        if self.other_languages and self.language is None:
+        object.__setattr__(self, "languages", tuple(self.languages))
+        for each in self.languages:
+            _check_named("stt.languages", each)
+        if self.languages and self.language is not None:
             raise ConfigError(
-                "stt.other_languages is set but stt.language is not. The languages are one "
-                "setting: name the primary language in stt.language, the one a short opening "
-                "turn is heard in, and the others beside it."
+                "stt.language and stt.languages are both set. They are one setting: give "
+                "stt.languages with the primary language first, or stt.language alone."
             )
         _check_named("stt.model", self.model)
         if self.patience is None:
@@ -651,11 +650,18 @@ class Config:
 
     def __post_init__(self) -> None:
         spoken = self.tts.language if self.tts is not None else None
-        heard = self.stt.language if self.stt is not None else None
+        heard = None
+        stt_field = "stt.language"
+        if self.stt is not None:
+            heard = self.stt.language
+            if self.stt.languages:
+                heard, stt_field = self.stt.languages[0], "stt.languages"
         if (spoken is None) != (heard is None):
-            named, missing = ("tts", "stt") if spoken is not None else ("stt", "tts")
+            named, missing = (
+                ("tts.language", stt_field) if spoken is not None else (stt_field, "tts.language")
+            )
             raise ConfigError(
-                f"This configuration sets {named}.language but not {missing}.language. "
+                f"This configuration sets {named} but not {missing}. "
                 f"A language has two legs — the recognizer and the recorded speaker — "
                 f"and moving one without the other is silent: the words stay right and "
                 f"only the voice is wrong. Set both, even when they differ."

@@ -549,7 +549,9 @@ case-insensitively, so `en-IN` is `en`. The values are in
 which replaces the whole list. A model that is not served is rejected with
 `ERROR_CODE_UNSUPPORTED_MODEL`; `other_language_tags` under a single-language
 model is `ERROR_CODE_INVALID_REQUEST`, and a set that pairs an Indic language
-with a language other than English is `ERROR_CODE_UNSUPPORTED_LANGUAGE`.
+with a language other than English is `ERROR_CODE_UNSUPPORTED_LANGUAGE`. The
+Python SDK's `SttConfig.languages` sends its first entry as `language_tag` and
+the rest as `other_language_tags`.
 
 Unset means *leave it alone*: a `Request` carries a delta and the call is
 already running. Explicit presence is what makes that readable. Without it an

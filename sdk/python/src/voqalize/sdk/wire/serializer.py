@@ -230,7 +230,10 @@ def _enc_configure(f: ConfigureFrame, env: pb.Envelope) -> None:
             m.tts.language_tag = language
     if c.stt is not None:
         m.stt.SetInParent()
-        language = c.stt.language
+        # The wire keeps the primary language where it always was and carries
+        # the rest beside it, so `languages` is `language` plus a list.
+        primary, *others = c.stt.languages or (c.stt.language,)
+        language = primary
         if isinstance(language, Language):
             m.stt.language = _LANG_TO_PB[language]
         elif language is not None:
@@ -240,7 +243,7 @@ def _enc_configure(f: ConfigureFrame, env: pb.Envelope) -> None:
         if c.stt.model is not None:
             m.stt.model = c.stt.model
         # A Language member's value is its tag, and the list is strings only.
-        m.stt.other_language_tags.extend(str(other) for other in c.stt.other_languages)
+        m.stt.other_language_tags.extend(str(other) for other in others)
     if c.idle is not None:
         m.idle.SetInParent()
         if c.idle.timeout_ms is not None:
@@ -418,11 +421,14 @@ def _dec_configure(req: pb.Request) -> ConfigureFrame:
     if m.HasField("tts"):
         tts = TtsConfig(voice=_dec_voice(m.tts), language=_dec_language(m.tts))
     if m.HasField("stt"):
+        primary = _dec_language(m.stt)
+        others = tuple(m.stt.other_language_tags)
         stt = SttConfig(
-            language=_dec_language(m.stt),
+            # One language decodes as `language`, more than one as `languages`.
+            language=None if others else primary,
+            languages=(primary, *others) if others and primary is not None else others,
             patience=m.stt.patience if m.stt.HasField("patience") else None,
             model=m.stt.model if m.stt.HasField("model") else None,
-            other_languages=tuple(m.stt.other_language_tags),
         )
     if m.HasField("idle"):
         idle = IdleConfig(

@@ -18,13 +18,14 @@ kept for the history, and nothing installable was ever cut from them.
 ## Unreleased
 
 **A caller who switches languages.** `SttConfig` gains `model` and
-`other_languages`: `SttConfig(model="audira-multi", language="hi",
-other_languages=["en"])` has the recognizer decide for each turn which of the
-languages was spoken, and `UserMessage.language` says which. `language` stays
-the primary language, the one a short opening turn is heard in and Voqalize's
-acknowledgements are spoken in. Model names follow the voice convention:
+`languages`: `SttConfig(model="audira-multi", languages=["hi", "en"])` has the
+recognizer decide for each turn which of the languages was spoken, and
+`UserMessage.language` says which. The first in `languages` is the primary
+language, the one a short opening turn is heard in and Voqalize's
+acknowledgements are spoken in; `language` and `languages` are one setting, so
+a config gives one or the other. Model names follow the voice convention:
 `audira` and `audira-multi` follow the newest version, `audira-1` and
-`audira-1-multi` stay on version 1. Both fields need the new
+`audira-1-multi` stay on version 1. A model, and more than one language, need the new
 `Capability.STT_MODEL` (`session.can_choose_stt_model`); without it,
 `configure` raises `Unsupported`. A model Voqalize does not serve is refused
 with the new `ErrorCode.UNSUPPORTED_MODEL`. The conformance driver advertises
