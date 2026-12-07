@@ -5,6 +5,9 @@ This image is **brains only**. It exposes one thing:
 - ``/{name}?session_id=…`` — a demo's brain WebSocket, contributed by its own
   ``demos/{name}/backend/routes.py`` and discovered at startup. Voqalize dials
   this per session; the SDK verifies Voqalize's RS256 brain token itself.
+- ``POST /realty_crm/session`` — one more route of that demo's own: the session
+  its phone app connects with, since an app holds no key
+  (``demos/realty_crm/backend/routes.py``).
 
 The demo UIs and the ``/api`` control-plane call are **not** served here anymore.
 The assembled MPA (marketing + docs + every demo UI) is built elsewhere and served
