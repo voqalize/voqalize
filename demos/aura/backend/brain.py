@@ -473,6 +473,12 @@ _STT_MODEL = "audira-multi"
 #: about which one the customer means to speak.
 _SWITCH_MIN_WORDS = 2
 
+#: The page's languages ``audira-multi`` cannot choose between per turn, so it
+#: refuses a list that names one, whole. They stay off the list the recognizer
+#: listens for; a call the customer starts in one hears that language alone, on
+#: ``audira``, and does not follow them out of it.
+_ONE_LANGUAGE_ONLY: frozenset[LanguageName] = frozenset({"Odia"})
+
 #: A recognizer tag back to the page's name for the language.
 _NAME_BY_TAG: dict[str, LanguageName] = {
     tag.value: name  # type: ignore[misc]
@@ -486,8 +492,12 @@ def _listening_for(primary: LanguageName) -> tuple[Language, ...]:
     First matters: a short turn the recognizer cannot place is heard in the
     primary language, so the call's current language leads the list and the rest
     are the languages the customer may move into. Every one pairs: the page offers
-    English and languages of India, and those pair with each other."""
-    return (_LANG_BY_NAME[primary], *(t for n, t in _LANG_BY_NAME.items() if n != primary))
+    English and languages of India, and those pair with each other. The languages
+    ``audira-multi`` cannot route (``_ONE_LANGUAGE_ONLY``) are left out."""
+    return (
+        _LANG_BY_NAME[primary],
+        *(t for n, t in _LANG_BY_NAME.items() if n != primary and n not in _ONE_LANGUAGE_ONLY),
+    )
 
 
 def _heard_in(msg: UserMessage) -> LanguageName | None:
@@ -512,6 +522,7 @@ def _config(language_name: LanguageName, voice: str | None = None, *, multi: boo
     written together here and never apart.
     """
     language = _LANG_BY_NAME[language_name]
+    multi = multi and language_name not in _ONE_LANGUAGE_ONLY
     if voice is None:
         voice = _ARIA_VOICES[language_name]
     return Config(
@@ -1531,6 +1542,9 @@ class AuraBrain(GeminiBrain):
         # greeting, so the opener below is spoken by the clip the customer asked
         # for. A Voqalize older than `audira-multi` refuses the recognizer whole,
         # and the call then keeps to the picked language.
+        # A call started in a language `audira-multi` cannot route is that
+        # language's alone (`_ONE_LANGUAGE_ONLY`).
+        self.multi = self.language not in _ONE_LANGUAGE_ONLY
         try:
             await session.configure(_config(self.language, self.voices[self.language]))
         except RequestRejected as e:

@@ -207,7 +207,9 @@ class MyBrain(Brain):
   under `audira` it is refused. `language="ta"` is the deprecated spelling of
   `languages=["ta"]`.
 - **An Indic language pairs with English and with other Indic languages.** A set
-  such as `hi` with `es` is refused with `unsupported_language`.
+  such as `hi` with `es` is refused with `unsupported_language`. Odia (`or`) is
+  the exception: `audira-multi` cannot hear it, so a list that names it is
+  refused. Listen for Odia alone, on `audira`.
 
 `msg.language` tells your brain which language each turn was heard in, so the
 model can answer in the caller's language, or keep to yours. It is empty when
