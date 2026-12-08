@@ -331,8 +331,9 @@ def _trim(row: Any) -> Any:
 #
 # **Then the call follows the customer.** The recognizer is ``audira-multi``,
 # listening for every language on the page with the picked one first, and it says
-# on each turn which language it heard (``msg.language``). When that is another
-# language on the page, the turn's reply is spoken in it: both legs, the voice
+# on each turn which language it heard (``msg.language``). When the customer has
+# moved into another language on the page — one long turn in it, or two short
+# ones in a row (``_LanguageBelief``) — the turn's reply is spoken in it: both legs, the voice
 # and the prompt move before the reply is generated (``_follow``), and the page's
 # language chip moves with them (``LanguageChanged``). There is no
 # ``switch_language`` tool: speaking the language *is* the request. The change
@@ -467,11 +468,21 @@ _GREETINGS: dict[str, dict[LanguageName, str]] = {"ananya": _GREETING, "rohan": 
 #: per turn, the one it heard. ``audira`` hears one language per session.
 _STT_MODEL = "audira-multi"
 
-#: The fewest words a turn needs before the call follows it into another
-#: language. A one-word turn — "OK", "हाँ", "yes" — is said the same way in every
-#: language on the page, so the language the recognizer tags it with says nothing
-#: about which one the customer means to speak.
+#: The fewest words a turn needs to count toward another language at all. A
+#: one-word turn — "OK", "हाँ", "yes" — is said the same way in every language on
+#: the page, so the language the recognizer tags it with says nothing about which
+#: one the customer means to speak.
 _SWITCH_MIN_WORDS = 2
+
+#: The fewest words a turn needs to move the call into another language on its
+#: own. A shorter one ("हाँ जी ठीक है", "okay thank you") is written in the language
+#: it was spoken in, but a bilingual customer drops those into either language;
+#: it moves the call only when the turn before it was heard in the same language
+#: (``_LanguageBelief``). The recognizer tags each turn alone and keeps no view of
+#: which language the customer is speaking; this brain does (owner, 2026-12-08:
+#: short turns cannot flip the language, and the belief stays in the brain until
+#: we learn what it should be).
+_FOLLOW_MIN_WORDS = 4
 
 #: The page's languages ``audira-multi`` cannot choose between per turn, so it
 #: refuses a list that names one, whole. They stay off the list the recognizer
@@ -498,6 +509,33 @@ def _listening_for(primary: LanguageName) -> tuple[Language, ...]:
         _LANG_BY_NAME[primary],
         *(t for n, t in _LANG_BY_NAME.items() if n != primary and n not in _ONE_LANGUAGE_ONLY),
     )
+
+
+class _LanguageBelief:
+    """Which page language the customer is speaking, from the turns so far.
+
+    A turn of ``_FOLLOW_MIN_WORDS`` words or more in another language moves it.
+    A turn of fewer, but at least ``_SWITCH_MIN_WORDS``, moves it only when the
+    turn before it that said anything was heard in the same language; a turn in
+    the call's own language clears that. A turn that says nothing (``_heard_in``)
+    changes nothing."""
+
+    def __init__(self) -> None:
+        self._pending: LanguageName | None = None
+
+    def follow(self, current: LanguageName, msg: UserMessage) -> LanguageName | None:
+        """The language the call should move into on ``msg``, or ``None`` to stay."""
+        heard = _heard_in(msg)
+        if heard is None:
+            return None
+        if heard == current:
+            self._pending = None
+            return None
+        if len(msg.text.split()) >= _FOLLOW_MIN_WORDS or heard == self._pending:
+            self._pending = None
+            return heard
+        self._pending = heard
+        return None
 
 
 def _heard_in(msg: UserMessage) -> LanguageName | None:
@@ -1455,6 +1493,8 @@ class AuraBrain(GeminiBrain):
         # in the language the page picked, as it did before the recognizer could
         # say which language it heard.
         self.multi = True
+        # Which language the customer is speaking, across turns (``_LanguageBelief``).
+        self._belief = _LanguageBelief()
 
         # What is on the customer's screen. ``view`` is the only copy of it —
         # patched by ``_mirror`` on Aria's own commands and by ``apply_event`` on
@@ -1582,12 +1622,13 @@ class AuraBrain(GeminiBrain):
         reply this turn produces, so the debt is settled here and ``on_user_idle``
         does not raise it a second time.
 
-        And if they spoke another of the page's languages, the reply is in it:
-        the call follows them (``_follow``) before the model runs, so the prompt
-        the reply is generated under and the voice that reads it already agree."""
+        And if they have moved into another of the page's languages
+        (``_LanguageBelief``), the reply is in it: the call follows them
+        (``_follow``) before the model runs, so the prompt the reply is generated
+        under and the voice that reads it already agree."""
         self._owed_a_reply = False
-        heard = _heard_in(msg) if self.multi else None
-        if heard is not None and heard != self.language:
+        heard = self._belief.follow(self.language, msg) if self.multi else None
+        if heard is not None:
             await self._follow(session, heard)
         async for event in super().on_user_message(session, msg):
             yield event

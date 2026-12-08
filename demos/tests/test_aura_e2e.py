@@ -229,6 +229,20 @@ async def test_a_one_word_turn_does_not_move_the_call() -> None:
         assert "language_changed" not in rig.actions()
 
 
+async def test_a_short_turn_moves_the_call_only_after_another_like_it() -> None:
+    """A bilingual customer drops "okay thank you" into a Hindi call without
+    meaning to leave Hindi; two short turns in a row in English mean it. A turn
+    in the call's own language between them starts the count again."""
+    async with demo("aura", _llm()) as rig:
+        await rig.driver.start_session(init={"language": "Hindi"})
+        await rig.driver.user_says("okay thank you", language="en")
+        await rig.driver.user_says("मेरा बैलेंस कितना है", language="hi")
+        await rig.driver.user_says("okay sure", language="en")
+        assert "language_changed" not in rig.actions()
+        await rig.driver.user_says("in English please", language="en")
+        assert rig.command("language_changed") == {"language": "English"}
+
+
 async def test_a_turn_in_the_calls_own_language_configures_nothing() -> None:
     async with demo("aura", _llm()) as rig:
         await rig.driver.start_session()
