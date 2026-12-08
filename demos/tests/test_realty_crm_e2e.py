@@ -1,4 +1,4 @@
-"""Realty CRM: Emily on the brokerage's phone app, end to end over the wire.
+"""Realty CRM: Priya on the brokerage's phone app, end to end over the wire.
 
 The real brain on a real socket, with only the model scripted. The app's part is
 played with ``send_ui_event``: it loads the records, edits a field by hand and
@@ -15,6 +15,8 @@ from typing import Any
 
 from voqalize_demos.discovery import discover
 from voqalize_demos.testing import ScriptedOpenAI, call, reply, reply_and_call
+
+from voqalize.sdk.wire import ConfigureFrame
 
 from ._harness import DemoRig, check_greeting, check_turn, check_voice_pair, demo
 
@@ -164,6 +166,15 @@ def _brain(rig: DemoRig) -> RealtyCrmBrain:
     return rig.brain
 
 
+def _stt(rig: Any) -> list[tuple[str | None, tuple[str, ...]]]:
+    """Each recognizer request the brain sent: its model and its languages."""
+    return [
+        (r.config.stt.model, tuple(r.config.stt.languages))
+        for r in rig.driver.requests
+        if isinstance(r, ConfigureFrame) and r.config.stt is not None
+    ]
+
+
 def _outputs(llm: ScriptedOpenAI, request: int) -> list[str]:
     """The tool results filed in one request, as the model reads them."""
     items = llm.captured_inputs[request]
@@ -178,13 +189,14 @@ def _commands(rig: DemoRig, name: str) -> list[dict[str, Any]]:
     ]
 
 
-async def test_emily_finds_captures_saves_and_matches() -> None:
+async def test_priya_finds_captures_saves_and_matches() -> None:
     llm = _llm()
     async with demo("realty_crm", llm) as rig:
         greeting = await rig.driver.start_session()
         check_greeting(rig, greeting)
         assert greeting is not None and greeting.text == GREETING
-        check_voice_pair(rig, voice="aurivox-1/emily", language="en")
+        check_voice_pair(rig, voice="aurivox-1/priya", language="en")
+        assert _stt(rig)[-1] == ("audira-multi", ("en", "hi"))
 
         await rig.driver.send_ui_event("records_loaded", {"leads": LEADS, "properties": PROPERTIES})
         await asyncio.sleep(0.1)
@@ -324,6 +336,35 @@ async def test_end_call_only_on_goodbye() -> None:
         check_turn(rig, await rig.driver.user_says("Find Priya."))
         assert "end_call" not in rig.actions()
         check_turn(rig, await rig.driver.user_says("Thanks, bye."))
+        assert "end_call" in rig.actions()
+
+
+async def test_the_reply_follows_the_agent_into_hindi_and_back() -> None:
+    """A Hindi turn is answered by Priya's Hindi voice under the Hinglish
+    prompt, with the recognizer still hearing both; English takes it back. A
+    short turn alone moves nothing."""
+    llm = ScriptedOpenAI({})
+    async with demo("realty_crm", llm) as rig:
+        await rig.driver.start_session()
+        await rig.driver.user_says("haan theek hai", language="hi")
+        assert len(_stt(rig)) == 1
+        check_turn(rig, await rig.driver.user_says("मुझे व्हाइटफील्ड वाले लीड दिखाओ", language="hi"))
+        assert _stt(rig)[-1] == ("audira-multi", ("hi", "en"))
+        check_voice_pair(rig, voice="aurivox-1/priya", language="hi")
+        assert "Hinglish" in llm.captured_instructions[-1]
+
+        check_turn(
+            rig, await rig.driver.user_says("show me the leads in Whitefield", language="en")
+        )
+        check_voice_pair(rig, voice="aurivox-1/priya", language="en")
+        assert "Indian English" in llm.captured_instructions[-1]
+
+
+async def test_a_hindi_goodbye_ends_the_call() -> None:
+    llm = ScriptedOpenAI({"ठीक है, बाय": reply_and_call("ठीक है, बाय!", "end_call")})
+    async with demo("realty_crm", llm) as rig:
+        await rig.driver.start_session()
+        check_turn(rig, await rig.driver.user_says("ठीक है, बाय", language="hi"))
         assert "end_call" in rig.actions()
 
 

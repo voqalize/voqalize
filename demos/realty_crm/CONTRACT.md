@@ -2,7 +2,7 @@
 
 A real-estate CRM for an Indian brokerage, on a phone. There is no web frontend:
 the app is the Flutter example in `voqalize-flutter/example`, and this demo is
-its brain. Emily is the voice and the face.
+its brain. Priya is the voice and the face.
 
 The app has these screens:
 
@@ -35,7 +35,7 @@ the user does by hand as an `AppEvent`, and never echoes a move the brain made.
 | `new_record` | `kind`, `values` | opens a blank form of that kind, with `values` filled in |
 | `set_fields` | `kind`, `values` | sets `values` on the open form, and highlights each changed field briefly |
 | `save_form` | `kind` | saves the open form, then replies `record_saved` or `save_refused` |
-| `end_call` | | hangs up once Emily's goodbye has finished playing |
+| `end_call` | | hangs up once Priya's goodbye has finished playing |
 
 `kind` is `lead` or `property`. `values` maps field names to wire values. A field
 set to `null` is cleared.

@@ -1,13 +1,18 @@
-"""Realty CRM: Emily runs a brokerage's CRM on a phone, by voice.
+"""Realty CRM: Priya runs a brokerage's CRM on a phone, by voice.
 
 The app is the Flutter example in ``voqalize-flutter/example``. It has leads and
 properties, each with a list and a capture form. The screen contract is in
 ``CONTRACT.md``, beside this folder's ``backend/``.
 
-The person on the call is the brokerage's own sales agent, not a buyer. Emily
+The person on the call is the brokerage's own sales agent, not a buyer. Priya
 finds records, fills forms as the agent talks, saves them, and matches a lead to
 the listings that fit. The app owns the records. The brain mirrors them from the
 app's events, so every tool answers from memory, inside the tool budget.
+
+Sales agents in India talk in English, Hindi and the mix of the two. The
+recognizer listens for both on every turn and says which it heard; when the
+agent has moved into Hindi, Priya's voice and the prompt move with them before
+the reply (``_follow``), and back again for English.
 """
 
 from __future__ import annotations
@@ -22,7 +27,16 @@ from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 from voqalize_demos import PATIENCE, FallbackLine, ScreenState, landed, screen_prose
 
-from voqalize.sdk import Action, AppEvent, AppEvents, RTVIMessage, Session, Speech, UserMessage
+from voqalize.sdk import (
+    Action,
+    AppEvent,
+    AppEvents,
+    RequestRejected,
+    RTVIMessage,
+    Session,
+    Speech,
+    UserMessage,
+)
 from voqalize.sdk.openai import OpenAIBrain
 from voqalize.sdk.voice import needs_result_now
 from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig
@@ -51,9 +65,19 @@ MODEL = "gpt-6.1-terra"
 #: the website (marketing-website/brain/evals/MODELS.md); medium put about four
 #: seconds in front of each request on this CRM.
 REASONING = "low"
-#: Emily speaks English only; her face is the one the app shows.
-VOICE = "aurivox-1/emily"
-LANGUAGE = Language.EN
+#: Priya's voice; her face is the one the app shows. Her English is Indian
+#: English (en-IN is the only English she speaks), and she speaks Hindi.
+VOICE = "aurivox-1/priya"
+#: The recognizer that hears English and Hindi in one call and names, per turn,
+#: the one it heard. English first: a short turn it cannot place is English.
+STT_MODEL = "audira-multi"
+LISTENING_FOR = (Language.EN, Language.HI)
+#: The fewest words a turn needs to count as evidence of a language: "ok",
+#: "haan", "theek hai" are said the same way in both.
+_SWITCH_MIN_WORDS = 2
+#: The fewest words that move the call on their own; a shorter turn moves it
+#: only when the one before it was heard in the same language.
+_FOLLOW_MIN_WORDS = 4
 #: An agent on the call is often typing or reading, not talking: a long quiet is
 #: normal here, so the idle prompt waits a minute.
 _IDLE_MS = 60_000
@@ -62,7 +86,7 @@ _IDLE_MS = 60_000
 _ROWS_READ = 6
 
 GREETING = (
-    "Hi, I'm Emily. I can pull up a lead or a property, or take down a new one. What do you need?"
+    "Hi, I'm Priya. I can pull up a lead or a property, or take down a new one. What do you need?"
 )
 
 Screen = Literal["leads", "lead", "properties", "property"]
@@ -105,7 +129,7 @@ class SaveForm(Action):
 
 
 class EndCall(Action):
-    """Hang up once Emily's goodbye has played."""
+    """Hang up once Priya's goodbye has played."""
 
 
 # ─── App → brain ──────────────────────────────────────────────────────────────
@@ -276,10 +300,27 @@ class Form:
     dirty: bool = False
 
 
-def _prompt() -> str:
+_ENGLISH = """\
+Language: the agent is speaking English, so you speak Indian English. If they drop in a
+Hindi word or two, understand it and carry on in English.
+"""
+
+_HINDI = """\
+Language: the agent is speaking Hindi or Hinglish, so you reply in the same easy Hinglish
+a Delhi or Mumbai sales team uses: Hindi sentences with the everyday English words kept
+(lead, property, BHK, budget, site visit, follow-up, save, locality). Write your reply
+in Devanagari, the English words too ("लीड", "प्रॉपर्टी", "सेव"), because the voice reads
+Devanagari. Say numbers the Indian way ("अस्सी लाख", "एक करोड़ बीस लाख").
+Tool arguments are different: write every name, locality and note in English letters,
+spelled the way the records spell them, never in Devanagari.
+"""
+
+
+def _prompt(language: Language = Language.EN) -> str:
     today = rec.today_ist()
+    spoken = _HINDI if language == Language.HI else _ENGLISH
     return f"""\
-You are Emily, the voice assistant inside a real-estate CRM app used by a brokerage in India.
+You are Priya, the voice assistant inside a real-estate CRM app used by a brokerage in India.
 The person talking to you is one of the brokerage's sales agents, on their phone, not a buyer.
 You speak for them to the app: you find leads and properties, open them, fill the capture
 forms as they talk, save, and match a lead to the listings that fit.
@@ -311,11 +352,24 @@ How you work:
 - If the agent changes something by hand, you will be told. Call read_screen before you act
   on the form or a list after that. Otherwise you already know the screen: act straight away.
 - When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.
-"""
+
+{spoken}"""
+
+
+def _config(language: Language) -> Config:
+    """Both legs: the recognizer hearing English and Hindi, with ``language``
+    first, and Priya's voice reading ``language``. Written together, never apart:
+    a voice moved without its recognizer is the bug no transcript shows."""
+    listening = (language, *(lang for lang in LISTENING_FOR if lang != language))
+    return Config(
+        stt=SttConfig(model=STT_MODEL, languages=listening, patience=PATIENCE),
+        tts=TtsConfig(voice=VOICE, language=language),
+        idle=IdleConfig(timeout_ms=_IDLE_MS),
+    )
 
 
 class RealtyCrmBrain(OpenAIBrain):
-    """Emily, on the CRM's phone app."""
+    """Priya, on the CRM's phone app."""
 
     def __init__(self, *, client: AsyncOpenAI) -> None:
         super().__init__(
@@ -338,17 +392,15 @@ class RealtyCrmBrain(OpenAIBrain):
         self.screen_state = ScreenState(read_tool="read_screen", actor="sales agent")
         self._fallback = FallbackLine()
         self._last_said = ""
+        #: The language Priya speaks in now; the recognizer hears both.
+        self.language: Language = Language.EN
+        #: A short turn heard in the other language, waiting for a second.
+        self._pending: Language | None = None
 
     # ─── Callbacks ──────────────────────────────────────────────────────
 
     async def on_session_start(self, session: Session) -> None:
-        await session.configure(
-            Config(
-                stt=SttConfig(language=LANGUAGE, patience=PATIENCE),
-                tts=TtsConfig(voice=VOICE, language=LANGUAGE),
-                idle=IdleConfig(timeout_ms=_IDLE_MS),
-            )
-        )
+        await session.configure(_config(Language.EN))
 
     async def greet(self, session: Session) -> str:
         return GREETING
@@ -357,8 +409,46 @@ class RealtyCrmBrain(OpenAIBrain):
         self, session: Session, msg: UserMessage
     ) -> AsyncGenerator[Speech, None]:
         self._last_said = msg.text
+        if (heard := self._follows(msg)) is not None:
+            await self._follow(session, heard)
         async for event in super().on_user_message(session, msg):
             yield event
+
+    def _follows(self, msg: UserMessage) -> Language | None:
+        """The language the call should move into on ``msg``, or ``None`` to stay.
+
+        A turn of ``_FOLLOW_MIN_WORDS`` words or more in the other language moves
+        it; a shorter one (but at least ``_SWITCH_MIN_WORDS``) moves it only when
+        the turn before it was heard in that language too, since an agent drops
+        "haan theek hai" or "okay done" into either."""
+        words = len(msg.text.split())
+        tag = msg.language.split("-")[0].lower()
+        heard = next((lang for lang in LISTENING_FOR if lang.value == tag), None)
+        if heard is None or words < _SWITCH_MIN_WORDS:
+            return None
+        if heard == self.language:
+            self._pending = None
+            return None
+        if words >= _FOLLOW_MIN_WORDS or heard == self._pending:
+            self._pending = None
+            return heard
+        self._pending = heard
+        return None
+
+    async def _follow(self, session: Session, language: Language) -> None:
+        """Move Priya's voice, then the prompt, into ``language``.
+
+        The prompt only once Voqalize has taken the change: a refused change
+        leaves the call as it was, and a prompt in Hindi read by the English
+        clip is the failure that looks right in every log."""
+        try:
+            await session.configure(_config(language))
+        except RequestRejected as e:
+            logger.warning("realty_crm: could not follow the agent into {} ({})", language.value, e)
+            return
+        logger.info("realty_crm: language {} -> {}", self.language.value, language.value)
+        self.language = language
+        self.system_instruction = _prompt(language)
 
     async def respond(self, session: Session) -> AsyncGenerator[Speech, None]:
         async for event in self._fallback.speak_if_silent(self, super().respond(session)):
@@ -726,7 +816,8 @@ class RealtyCrmBrain(OpenAIBrain):
 #: their last words match: a model left to judge alone has hung up mid-call.
 _GOODBYE = re.compile(
     r"\b(bye|goodbye|good night|see you|talk (to you )?later|gotta go|got to go|have to go|"
-    r"need to go|i'?m done|that'?s all|that'?s it|end (the |this )?call|hang up|disconnect)\b",
+    r"need to go|i'?m done|that'?s all|that'?s it|end (the |this )?call|hang up|disconnect|"
+    r"alvida|call (kaat|band) (do|karo))\b|बाय|अलविदा|बस इतना ही|कॉल (काट|बंद) (दो|करो)",
     re.IGNORECASE,
 )
 
