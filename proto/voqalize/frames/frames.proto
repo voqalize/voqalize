@@ -451,7 +451,7 @@ message SttConfig {
   // has finished, on a scale from 0 to 10. Higher waits longer: 0 answers as
   // soon as it can and will sometimes cut a slow speaker off mid-thought, 10
   // lets a caller finish a sentence they are still assembling and costs a beat
-  // on every turn. Unset takes the deployment's own calibration, which is 7.
+  // on every turn. Unset takes the deployment's own calibration, which is 3.
   //
   // Deliberately a scale and not a duration. What a caller wants to say is
   // "wait longer for this one", and the silence that expresses it depends on

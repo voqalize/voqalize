@@ -542,7 +542,7 @@ class SttConfig:
                 f"stt.patience is {self.patience}, outside the range {PATIENCE_MIN} to {PATIENCE_MAX}. "
                 f"It is a scale, not a duration in milliseconds or frames: "
                 f"{PATIENCE_MIN} answers as soon as it can and {PATIENCE_MAX} waits "
-                f"longest. Unset takes the deployment's calibration, which is 7."
+                f"longest. Unset takes the deployment's calibration, which is 3."
             )
 
 
