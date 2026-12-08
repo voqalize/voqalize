@@ -150,6 +150,7 @@ export const sidebar = [
       { label: "Keys and authentication", slug: "build/keys" },
       { label: "Connect your app", slug: "build/connect" },
       { label: "Client libraries", slug: "build/client" },
+      { label: "Android and Flutter apps", slug: "build/mobile" },
       { label: "Work with a coding agent", slug: "build/coding-agent" },
     ],
   },

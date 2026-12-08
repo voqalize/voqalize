@@ -27,7 +27,7 @@ joins them. [How Voqalize works](/build/session/) explains the parts; the
 5. **[Connect your app](/build/connect/).** The `sessions.connect` request, the
    response, and the one line of glue.
 6. **[Pick client libraries](/build/client/).** Your client with
-   `@voqalize/client-transport`, and the mobile path.
+   `@voqalize/client-transport`, or [Android and Flutter](/build/mobile/).
 
 [Work with a coding agent](/build/coding-agent/) does these steps from your
 editor through the Voqalize MCP server.

@@ -82,17 +82,11 @@ already have and renders from the same session's messages.
 
 ## Mobile apps
 
-Voqalize is pipecat-compatible. A native app (React Native, iOS or Android) uses
-pipecat's own client SDKs, each with a SmallWebRTC transport. Our runnable
-examples are web only; start from pipecat's
-[client SDK documentation](https://docs.pipecat.ai/client/introduction).
-
-- **Start sessions from your backend with an `sk_` key.** A native app sends no
-  `Origin` header, so a `pk_` key is refused with `403 origin_not_allowed`. Your
-  app asks your backend, your backend calls `sessions.connect`, and the app hands
-  the response to its pipecat client, as
-  [Connect your app](/build/connect/#from-your-server-with-an-sk_-key) shows.
-- **`@voqalize/client-transport` and `keepAcrossPageLoads` are web only.**
+An Android app uses `com.voqalize:voqalize-android`, and a Flutter app the `voqalize`
+package; both start from a session your backend minted with an `sk_` key.
+[Android and Flutter apps](/build/mobile/) covers them, with the avatar on a
+phone. iOS and React Native are not supported yet. `@voqalize/client-transport`
+and `keepAcrossPageLoads` are web only.
 
 ## Versions
 
@@ -107,3 +101,4 @@ examples are web only; start from pipecat's
 
 - [Connect your app](/build/connect/): the request, both keys, and the one line you write.
 - [RTVI messages](/reference/rtvi/): what crosses between page and brain.
+- [Android and Flutter apps](/build/mobile/): the native clients.

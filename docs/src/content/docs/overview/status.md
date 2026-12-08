@@ -48,17 +48,16 @@ handles the media. See [Client libraries](/build/client/).
 
 ### Mobile apps
 
-Voqalize is pipecat-compatible, and a native app uses pipecat's own client SDKs.
-
 | Environment | Client | Voqalize example |
 |---|---|---|
-| React Native | Pipecat React Native with SmallWebRTC | Not yet |
-| Native iOS | Pipecat Swift with SmallWebRTC | Not yet |
-| Native Android | Pipecat Kotlin with SmallWebRTC | Not yet |
+| Native Android | `com.voqalize:voqalize-android` | Yes |
+| Flutter on Android | `voqalize` | Yes |
+| Flutter on iOS, native iOS | Not yet | No |
+| React Native | Not yet | No |
 
-Every environment on this page is supported. A native app starts sessions from
-your backend with an `sk_` key, because a `pk_` key works only from a browser
-page ([Client libraries](/build/client/#mobile-apps)).
+A native app starts sessions from your backend with an `sk_` key, because a
+`pk_` key works only from a browser page
+([Android and Flutter apps](/build/mobile/)).
 
 ## Where the brain runs
 
