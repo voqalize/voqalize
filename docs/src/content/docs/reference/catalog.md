@@ -47,6 +47,16 @@ frozen: a voice or language added since has no member. A string needs a session
 whose `session.can_configure_strings` is true; every Voqalize session
 advertises it today.
 
+## Recognizer models
+
+| `stt.model` | Hears | Pinned spelling |
+|---|---|---|
+| `audira` (default) | One language, the one in `stt.languages` | `audira-1` |
+| `audira-multi` | Every language in `stt.languages`, deciding for each turn which was spoken | `audira-1-multi` |
+
+A bare name follows the newest version; a pinned one stays on its version. See
+[a caller who switches languages](/build/voice-and-language/#a-caller-who-switches-languages).
+
 ## Turn-taking settings
 
 | Setting | Values | Default |
@@ -146,7 +156,7 @@ recording is a configuration you write down:
 from voqalize.sdk.wire import Config, SttConfig, TtsConfig
 
 Config(
-    stt=SttConfig(language="as"),   # understood in Assamese
+    stt=SttConfig(languages=["as"]),   # understood in Assamese
     tts=TtsConfig(language="hi"),   # spoken in Hindi
 )
 ```

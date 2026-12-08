@@ -215,11 +215,12 @@ def _names_a_string(config: Config) -> bool:
     string rather than as a :class:`Language` member, which only a Voqalize
     advertising :attr:`Capability.STRING_CONFIG` reads. A voice always goes
     out as its id, :class:`Voice` member or not."""
+    # stt's languages go out as strings whatever they were given as.
+    if config.stt is not None and config.stt.languages:
+        return True
     named: list[object] = []
     if config.tts is not None:
         named += [config.tts.voice, config.tts.language]
-    if config.stt is not None:
-        named.append(config.stt.language)
     return any(value is not None and not isinstance(value, Language) for value in named)
 
 
@@ -398,6 +399,8 @@ class Session:
         - **stt.language** — once the open turn commits. The recognizer carries
           per-turn decoder state, so the turn being spoken still transcribes as
           spoken.
+        - **stt.model** and **stt.languages** — once the open turn
+          commits, like ``stt.language``.
         - **stt.patience** — at once, including the pause already running. It
           bounds a silence counter that resets at every word, so there is no
           decoder state for it to disturb.
@@ -420,7 +423,9 @@ class Session:
         :class:`Unsupported` before sending anything: a Voqalize that predates
         the string fields would skip them and answer accepted. Turning redial
         on needs :attr:`can_redial`, and any ``late`` needs :attr:`can_late`,
-        for the same reason.
+        for the same reason. These checks pass on every Voqalize running today,
+        and none is added: a field newer than the Voqalize serving the session
+        is refused by it, with :attr:`ErrorCode.UNSUPPORTED_FIELD`.
         """
         if not self.can_configure_strings and _names_a_string(config):
             raise Unsupported("configure", Capability.STRING_CONFIG)
@@ -952,7 +957,9 @@ class _BrainAdapter:
             self._spawn_turn(
                 session,
                 frame.turn_id,
-                _speech(self._brain.on_user_message(session, UserMessage(frame.text))),
+                _speech(
+                    self._brain.on_user_message(session, UserMessage(frame.text, frame.language))
+                ),
             )
         elif isinstance(frame, UserIdleFrame):
             self._spawn_turn(

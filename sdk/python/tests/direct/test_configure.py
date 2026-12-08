@@ -79,6 +79,8 @@ class TuningBrain(Brain):
             outcome = "accepted"
         except RequestRejected as exc:
             outcome = f"rejected {exc.op}: {exc.detail}"
+        except Unsupported as exc:
+            outcome = f"unsupported {exc.capability}"
         except TimeoutError as exc:
             outcome = f"unanswered: {exc}"
         yield SpeechStart()
@@ -314,7 +316,9 @@ async def test_strings_are_refused_here_when_voqalize_does_not_read_them() -> No
     assert driver.requests == [], "nothing may reach the wire"
 
 
-async def test_catalog_members_need_no_capability() -> None:
+async def test_stt_languages_are_strings_even_as_catalog_members() -> None:
+    # stt goes out only as `languages`, a list of tags, so a Language member is
+    # a string on the wire too. Every Voqalize running today reads strings.
     driver, server = await _open(TuningBrain())
     driver.capabilities.discard(Capability.STRING_CONFIG)
     try:
@@ -324,7 +328,7 @@ async def test_catalog_members_need_no_capability() -> None:
         await driver.aclose()
         await server.aclose()
 
-    assert _spoken(turn) == "accepted"
+    assert _spoken(turn) == "unsupported string_config"
 
 
 class RedialBrain(Brain):

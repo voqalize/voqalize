@@ -69,6 +69,10 @@ def _llm() -> ScriptedGemini:
                 "show_auth_popup",
             ),
             "Anything else I should know?": [reply("Nothing else — take your time.")],
+            "मेरा बैलेंस कितना है": [reply("मैं आपकी स्क्रीन पर साइन-इन खोल रही हूँ।")],
+            "and my last payment?": [reply("Your last payment shows on screen.")],
+            "ठीक": [reply("जी।")],
+            "OK": [reply("Sure.")],
             # Keyed on the note ``_complete_auth`` appends, because an idle-driven
             # turn carries no user sentence — what the model is answering is the
             # tap, and the note is the newest thing said.
@@ -168,6 +172,83 @@ async def test_odia_moves_the_greeting_and_both_legs() -> None:
         check_greeting(rig, greeting)
         assert greeting is not None and greeting.text == _GREETING["Odia"]
         check_voice_pair(rig, voice=VOICE, language="or")
+
+
+def _stt(rig: Any) -> list[tuple[str | None, tuple[str, ...]]]:
+    """Each recognizer request the brain sent: its model and its languages."""
+    return [
+        (r.config.stt.model, tuple(r.config.stt.languages))
+        for r in rig.driver.requests
+        if isinstance(r, ConfigureFrame) and r.config.stt is not None
+    ]
+
+
+async def test_the_call_listens_for_every_page_language_with_the_picked_one_first() -> None:
+    """The recognizer is the multilingual one, and the language the page picked
+    leads its list: a short turn it cannot place is heard in that one."""
+    async with demo("aura", _llm()) as rig:
+        await rig.driver.start_session(init={"language": "Tamil"})
+        [(model, languages)] = _stt(rig)
+        assert model == "audira-multi"
+        assert languages[0] == "ta" and "en" in languages and "hi" in languages
+
+
+async def test_the_reply_follows_the_caller_into_hindi_and_back() -> None:
+    """Answer in the language just heard: a Hindi turn in an English call is
+    answered by the Hindi voice under a Hindi prompt, and the page's chip moves
+    with it — and an English turn after it takes the call back."""
+    llm = _llm()
+    async with demo("aura", llm) as rig:
+        await rig.driver.start_session()
+        hindi = await rig.driver.user_says("मेरा बैलेंस कितना है", language="hi")
+        check_turn(rig, hindi)
+        assert rig.command("language_changed") == {"language": "Hindi"}
+        model, languages = _stt(rig)[-1]
+        assert model == "audira-multi" and languages[0] == "hi" and "en" in languages
+        check_voice_pair(rig, voice=VOICE, language="hi")
+        assert "You SPEAK in Hindi" in llm.captured_system_instructions[-1]
+
+        english = await rig.driver.user_says("and my last payment?", language="en")
+        check_turn(rig, english)
+        assert _stt(rig)[-1][1][0] == "en"
+        assert "You SPEAK in clear, natural English" in llm.captured_system_instructions[-1]
+        changed = [
+            c["payload"] for c in rig.driver.ui_commands if c.get("command") == "language_changed"
+        ]
+        assert changed == [{"language": "Hindi"}, {"language": "English"}]
+
+
+async def test_a_one_word_turn_does_not_move_the_call() -> None:
+    """ "OK" and "ठीक" are said in every language on the page, so the tag on a
+    one-word turn is no evidence of which one the customer means to speak."""
+    async with demo("aura", _llm()) as rig:
+        await rig.driver.start_session(init={"language": "Hindi"})
+        await rig.driver.user_says("OK", language="en")
+        await rig.driver.user_says("ठीक", language="hi")
+        assert len(_stt(rig)) == 1
+        assert "language_changed" not in rig.actions()
+
+
+async def test_a_short_turn_moves_the_call_only_after_another_like_it() -> None:
+    """A bilingual customer drops "okay thank you" into a Hindi call without
+    meaning to leave Hindi; two short turns in a row in English mean it. A turn
+    in the call's own language between them starts the count again."""
+    async with demo("aura", _llm()) as rig:
+        await rig.driver.start_session(init={"language": "Hindi"})
+        await rig.driver.user_says("okay thank you", language="en")
+        await rig.driver.user_says("मेरा बैलेंस कितना है", language="hi")
+        await rig.driver.user_says("okay sure", language="en")
+        assert "language_changed" not in rig.actions()
+        await rig.driver.user_says("in English please", language="en")
+        assert rig.command("language_changed") == {"language": "English"}
+
+
+async def test_a_turn_in_the_calls_own_language_configures_nothing() -> None:
+    async with demo("aura", _llm()) as rig:
+        await rig.driver.start_session()
+        await rig.driver.user_says("and my last payment?", language="en")
+        assert len(_stt(rig)) == 1
+        assert "language_changed" not in rig.actions()
 
 
 async def test_a_face_the_brain_does_not_know_is_still_aria() -> None:

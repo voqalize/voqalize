@@ -64,6 +64,8 @@ _CODE_TO_PB: dict[ErrorCode, int] = {
     ErrorCode.UNSUPPORTED_VOICE: pb.ERROR_CODE_UNSUPPORTED_VOICE,
     ErrorCode.UNSUPPORTED_LANGUAGE: pb.ERROR_CODE_UNSUPPORTED_LANGUAGE,
     ErrorCode.INVALID_REQUEST: pb.ERROR_CODE_INVALID_REQUEST,
+    ErrorCode.UNSUPPORTED_MODEL: pb.ERROR_CODE_UNSUPPORTED_MODEL,
+    ErrorCode.UNSUPPORTED_FIELD: pb.ERROR_CODE_UNSUPPORTED_FIELD,
     # Never a code of its own on the wire: it is how a code this build does not
     # know reads, so sending it says only that the kind was not recorded.
     ErrorCode.UNKNOWN: pb.ERROR_CODE_UNSPECIFIED,
@@ -151,6 +153,7 @@ def _enc_user_message(f: UserMessageFrame, env: pb.Envelope) -> None:
     m = env.user_message
     m.turn_id = f.turn_id
     m.text = f.text
+    m.language_tag = f.language
 
 
 def _enc_user_idle(f: UserIdleFrame, env: pb.Envelope) -> None:
@@ -227,13 +230,13 @@ def _enc_configure(f: ConfigureFrame, env: pb.Envelope) -> None:
             m.tts.language_tag = language
     if c.stt is not None:
         m.stt.SetInParent()
-        language = c.stt.language
-        if isinstance(language, Language):
-            m.stt.language = _LANG_TO_PB[language]
-        elif language is not None:
-            m.stt.language_tag = language
+        # Only `languages` goes out: the single-language fields are deprecated.
+        # A Language member's value is its tag, and the list is strings only.
+        m.stt.languages.extend(str(language) for language in c.stt.languages)
         if c.stt.patience is not None:
             m.stt.patience = c.stt.patience
+        if c.stt.model is not None:
+            m.stt.model = c.stt.model
     if c.idle is not None:
         m.idle.SetInParent()
         if c.idle.timeout_ms is not None:
@@ -330,7 +333,7 @@ def _dec_session_start(env: pb.Envelope) -> SessionStartFrame:
 
 def _dec_user_message(env: pb.Envelope) -> UserMessageFrame:
     m = env.user_message
-    return UserMessageFrame(turn_id=m.turn_id, text=m.text)
+    return UserMessageFrame(turn_id=m.turn_id, text=m.text, language=m.language_tag)
 
 
 def _dec_user_idle(env: pb.Envelope) -> UserIdleFrame:
@@ -411,9 +414,12 @@ def _dec_configure(req: pb.Request) -> ConfigureFrame:
     if m.HasField("tts"):
         tts = TtsConfig(voice=_dec_voice(m.tts), language=_dec_language(m.tts))
     if m.HasField("stt"):
+        # A brain on an older SDK names one language in a deprecated field.
+        single = _dec_language(m.stt)
         stt = SttConfig(
-            language=_dec_language(m.stt),
+            languages=tuple(m.stt.languages) or ((single,) if single is not None else ()),
             patience=m.stt.patience if m.stt.HasField("patience") else None,
+            model=m.stt.model if m.stt.HasField("model") else None,
         )
     if m.HasField("idle"):
         idle = IdleConfig(

@@ -6,7 +6,7 @@ description: Every callback a brain may implement, its signature, and what it is
 A brain is a subclass of `Brain`. Voqalize opens one WebSocket per session, and
 what arrives on it reaches your code as a callback, each handed the `Session`
 for that call. This page is every signature on that surface,
-read out of `voqalize-agent-sdk` 0.17.0 and speaking wire version 3.
+read out of `voqalize-agent-sdk` 0.18.0 and speaking wire version 3.
 
 Only `on_user_message` is required. `on_user_message` and `on_user_idle` are
 async generators, and they are the only moments the floor is yours. Everything that is not speech is a method on `session`, callable
@@ -178,7 +178,7 @@ lifetime is exactly the socket's.
 | `id` | `str` | The session id Voqalize assigned — the same string in `?session_id=`, in your logs, and in [the call record](/operate/reading-a-call/). |
 | `agent_id` | `str \| None` | The agent the connection's verified token names: the call's identity (an agent belongs to exactly one organization, which the SDK does not expose). `None` behind Cortex and under `allow_unverified=True`. Branch on it when one brain serves several agents. |
 | `init` | `dict[str, Any]` | The opaque init data handed to Voqalize at connect. Read your own keys out of it; the SDK interprets none of it. |
-| `capabilities` | `frozenset[Capability]` | What this Voqalize said it honours beyond the wire version's baseline, at `SessionStart`. Read the `can_*` properties rather than the set. |
+| `capabilities` | `frozenset[Capability]` | Deprecated and frozen: what this Voqalize said it honours at `SessionStart`. Every Voqalize running today lists all of them, and none is added; a newer field is refused with `unsupported_field` instead. |
 | `can_cancel_speech` | `bool` | Whether `cancel_speech` is honoured. Fixed for the session's life. |
 | `can_configure_strings` | `bool` | Whether `configure` accepts a voice or language as a string. Fixed for the session's life. |
 | `can_report_steps` | `bool` | Whether `report_step` is recorded. Fixed for the session's life. |
@@ -224,26 +224,31 @@ from voqalize.sdk.wire import AckConfig, Config, SttConfig, TtsConfig
 
 await session.configure(
     Config(
-        stt=SttConfig(language="ta"),
+        stt=SttConfig(languages=["ta"]),
         tts=TtsConfig(language="ta", voice="aurivox-1/aditya"),
         ack=AckConfig(enabled=False),
     )
 )
 ```
 
-`Config` has optional `tts` (`voice`, `language`), `stt` (`language`,
-`patience`), `idle` (`timeout_ms`), `ack` (`enabled`) and `redial` (`enabled`)
+`Config` has optional `tts` (`voice`, `language`), `stt` (`languages`,
+`model`, `patience`), `idle` (`timeout_ms`), `ack` (`enabled`) and `redial` (`enabled`)
 sections. A section
 left `None` is untouched, and so is a field left `None` inside a section that is
 present. `voice` takes a voice id such as `"aurivox-1/aditya"` and `language` a
 BCP-47 tag such as `"ta"`; the values are in [the catalog](/reference/catalog/).
+`stt.languages` lists every language the caller may speak, the primary one
+first; `stt.language="ta"` is its deprecated spelling of `languages=["ta"]`.
 
 - **Naming a language on one leg and not the other raises `ConfigError`** before
   anything reaches the wire. They may differ — fewer languages can be spoken
   than understood — but you state both. See [Voice and language](/build/voice-and-language/#always-set-both-legs).
 - **A string voice or language needs `can_configure_strings`,** and turning
-  redial on needs `can_redial`, and any `late` needs `can_late`. Without it, `configure` raises `Unsupported`
-  before sending anything.
+  redial on needs `can_redial`, and any `late` needs `can_late`. Without it,
+  `configure` raises `Unsupported` before sending anything. Every Voqalize
+  running today passes these. A field added since is refused by Voqalize
+  itself, with `unsupported_field`, when it is newer than the Voqalize serving
+  the session.
 - **A session runs with `idle.timeout_ms` at 0**, which is idle detection off.
   Until you set it, `on_user_idle` never fires.
 - **Rejection is all-or-nothing.** `RequestRejected` means Voqalize applied none
@@ -348,6 +353,7 @@ Frozen dataclasses, every field listed.
 @dataclass(frozen=True)
 class UserMessage:
     text: str
+    language: str = ""  # BCP-47 tag the turn was heard in; "" when unknown
 
 @dataclass(frozen=True)
 class UserIdle:
@@ -565,7 +571,7 @@ from voqalize.sdk.litellm import LiteLLMBrain
 from voqalize.sdk.voice import TOOL_BUDGET_MS, ToolChoice, needs_result_now
 ```
 
-`GeminiBrain` is installed with `pip install "voqalize-agent-sdk[gemini]==0.17.0"`;
+`GeminiBrain` is installed with `pip install "voqalize-agent-sdk[gemini]==0.18.0"`;
 the other two take the `openai` and `litellm` extras the same way. All three are
 hosted exactly like any other brain.
 

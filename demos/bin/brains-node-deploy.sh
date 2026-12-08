@@ -76,6 +76,12 @@ OPENAI_API_KEY="$(fetch_secret openai-api-key)"
 # session 4000.
 VOQALIZE_BRAIN_PUBKEYS="$(fetch_secret controlplane-pygato-pubkeys)"
 
+# Optional: what realty_crm's session route mints with (demos/realty_crm/backend/
+# routes.py). Only an environment that runs the CRM app has it; elsewhere the
+# route answers 503.
+REALTY_CRM_MINT="$(gcloud secrets versions access latest --secret=realty-crm-mint \
+	--project="$PROJECT" 2>/dev/null || true)"
+
 [[ -n "$GEMINI_API_KEY" ]] || die "gemini-api-key resolved empty"
 [[ -n "$OPENAI_API_KEY" ]] || die "openai-api-key resolved empty"
 [[ "$VOQALIZE_BRAIN_PUBKEYS" == *"BEGIN PUBLIC KEY"* ]] \
@@ -85,6 +91,7 @@ VOQALIZE_BRAIN_PUBKEYS="$(fetch_secret controlplane-pygato-pubkeys)"
 	printf 'GEMINI_API_KEY_B64=%s\n' "$(b64 "$GEMINI_API_KEY")"
 	printf 'OPENAI_API_KEY_B64=%s\n' "$(b64 "$OPENAI_API_KEY")"
 	printf 'VOQALIZE_BRAIN_PUBKEYS_B64=%s\n' "$(b64 "$VOQALIZE_BRAIN_PUBKEYS")"
+	[[ -z "$REALTY_CRM_MINT" ]] || printf 'REALTY_CRM_MINT_B64=%s\n' "$(b64 "$REALTY_CRM_MINT")"
 } | "${SSH[@]}" "umask 077 && cat > ${ETC_DIR}/secrets.env && chmod 600 ${ETC_DIR}/secrets.env"
 info "secrets.env written (${ETC_DIR}/secrets.env, 0600, base64 values)"
 

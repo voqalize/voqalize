@@ -788,6 +788,9 @@ export function AuraProvider({ children }: { children: ReactNode }) {
         case 'show_forex_card':
           showForexCard();
           break;
+        case 'language_changed':
+          // Not a screen: AuraAssistant moves the language toggle and never sends it here.
+          break;
         default:
           return unhandledUiAction(action);
       }

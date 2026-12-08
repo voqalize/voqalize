@@ -19,8 +19,10 @@ listed by value. In Python, compare members: `error.code is ErrorCode.OVERLOAD`.
 | `overload` | `on_error`, minted by your SDK | No | Your own SDK shed frames from a full queue. |
 | `internal` | `on_error`, or sent by your SDK | Sometimes | From Voqalize: a language change did not land on the recognizer. From your SDK: `on_session_start` or `greet` raised. |
 | `unsupported_voice` | `RequestRejected.code` | No | No voice by that id is served. |
-| `unsupported_language` | `RequestRejected.code` | No | The voice does not speak the language, the recognizer does not hear it, or the tag is malformed. |
-| `invalid_request` | `RequestRejected.code` | No | Anything else wrong with a `configure`: a language on one leg only, a patience off the scale, or one setting given both as a string and as an enum. |
+| `unsupported_language` | `RequestRejected.code` | No | The voice does not speak the language, the recognizer does not hear it, the tag is malformed, or `stt.languages` pairs an Indic language with a language other than English. |
+| `unsupported_model` | `RequestRejected.code` | No | No recognizer model by that `stt.model` name is served. |
+| `unsupported_field` | `RequestRejected.code` | No | The request carries a field the Voqalize serving this session does not read yet: your SDK is newer than it. Nothing applied. |
+| `invalid_request` | `RequestRejected.code` | No | Anything else wrong with a `configure`: a language on one leg only, a patience off the scale, one setting given in more than one spelling, or more than one of `stt.languages` under a single-language model. |
 | `unknown` | SDK only | — | Never sent. A code newer than your SDK reads as this. |
 
 `fatal` is a separate field from the code, and it decides whether the call ends.
@@ -115,7 +117,7 @@ class Switcher(Brain):
         yield SpeechEnd()
         try:
             await session.configure(
-                Config(stt=SttConfig(language="as"), tts=TtsConfig(language="as"))
+                Config(stt=SttConfig(languages=["as"]), tts=TtsConfig(language="as"))
             )
         except RequestRejected as rejected:
             logger.info("configure refused (%s): %s", rejected.code, rejected.detail)
@@ -123,7 +125,7 @@ class Switcher(Brain):
             yield SpeechChunk("I will listen in Assamese and answer in Hindi.")
             yield SpeechEnd()
             await session.configure(
-                Config(stt=SttConfig(language="as"), tts=TtsConfig(language="hi"))
+                Config(stt=SttConfig(languages=["as"]), tts=TtsConfig(language="hi"))
             )
 ```
 
@@ -134,7 +136,8 @@ speech in front of it is silence the user sits in.
 previous settings are still in force and the call carries on. `rejected.op` is
 the operation, `rejected.detail` is Voqalize's own sentence, written to be shown,
 and `rejected.code` is `ErrorCode.UNSUPPORTED_VOICE`,
-`ErrorCode.UNSUPPORTED_LANGUAGE` or `ErrorCode.INVALID_REQUEST` (`None` if
+`ErrorCode.UNSUPPORTED_LANGUAGE`, `ErrorCode.UNSUPPORTED_MODEL` or
+`ErrorCode.INVALID_REQUEST` (`None` if
 Voqalize did not say).
 
 The refusal to plan for is a `tts.language` the chosen voice does not speak. The

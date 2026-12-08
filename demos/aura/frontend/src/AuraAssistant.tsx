@@ -63,10 +63,11 @@
  * replacement — the ring is the demo's argument and nothing here takes it away:
  *
  *   - **the language**, picked in the sheet before the call exists and sent in
- *     the connect request's `init`. The brain reads it once and moves the
- *     recognizer, the reference clip and the prompt together; the page names a
- *     language and configures nothing (see `language.tsx`, and `backend/brain.py`
- *     → the Language section, which is the authority);
+ *     the connect request's `init`: the call starts in it. When the customer
+ *     speaks another one, the brain moves the voice and the prompt and sends
+ *     `language_changed`, and the chip follows. The page names a language and
+ *     configures nothing (see `language.tsx`, and `backend/brain.py` → the
+ *     Language section, which is the authority);
  *   - **the meeting tile**, one of `@voqalize/avatar`'s animated characters, driven by the
  *     runtime's own `avatar` messages on the data channel the transcript already
  *     rides, framed as the picture-in-picture window of a video call — name
@@ -104,7 +105,7 @@ import { useAura } from './store';
 import { connectRequest, withRealHeaders } from './config';
 import { AuraDock } from './AuraDock';
 import { agentName, PAGE_FACE, type AuraFace } from './persona';
-import { DEFAULT_LANGUAGE, LanguagePicker, type LanguageName } from './language';
+import { DEFAULT_LANGUAGE, isLanguageName, LanguagePicker, nativeName, type LanguageName } from './language';
 
 const PRIMARY = '#4F46E5';
 const ACCENT = '#8B5CF6';
@@ -152,11 +153,21 @@ const STATE_LABEL: Record<AmbientPresenceActivity, string> = {
  * bank site that gives no sign of it in its own chrome is worse than one that
  * does. It reads the same `activity` the ring and the tile read.
  */
-function LiveStatus({ name, activity }: { name: string; activity: AmbientPresenceActivity }) {
+function LiveStatus({
+  name,
+  language,
+  activity,
+}: {
+  name: string;
+  language: LanguageName;
+  activity: AmbientPresenceActivity;
+}) {
   return (
     <div className="aura-presence">
       <span className={`aura-presence-live is-${activity}`} aria-hidden />
-      <span className="aura-presence-label">Live with {name} · {STATE_LABEL[activity]}</span>
+      <span className="aura-presence-label">
+        Live with {name} · {nativeName(language)} · {STATE_LABEL[activity]}
+      </span>
     </div>
   );
 }
@@ -370,8 +381,18 @@ function AuraSession({
   useRTVIClientEvent(
     RTVIEvent.UICommand,
     useCallback(
-      ({ command, payload }: UICommandData) => handleUiCommand(command, payload),
-      [handleUiCommand],
+      ({ command, payload }: UICommandData) => {
+        // The call moved into the language the customer just spoke: the chip
+        // follows, and so does the next call's starting language. It is the
+        // page's, not the screen's, so it never reaches the store.
+        if (command === 'language_changed') {
+          const next = (payload as { language?: unknown } | undefined)?.language;
+          if (isLanguageName(next)) onPickLanguage(next);
+          return;
+        }
+        handleUiCommand(command, payload);
+      },
+      [handleUiCommand, onPickLanguage],
     ),
   );
 
@@ -441,7 +462,7 @@ function AuraSession({
   }, [error, onFailed]);
 
   const name = agentName(flags.face);
-  const presence = isConnected ? <LiveStatus name={name} activity={activity} /> : null;
+  const presence = isConnected ? <LiveStatus name={name} language={language} activity={activity} /> : null;
 
   return (
     <>

@@ -154,10 +154,10 @@ WebGL 2.
 
 `'wasm-unsafe-eval'` lets the page compile WebAssembly, and nothing else: it
 does not allow `eval` or any other script. From 0.9 the runtime draws the face
-with WebAssembly; under a policy without it the face still draws, from the
-earlier JavaScript runtime on the same host, which is a larger download, and
-the browser reports one refusal. Releases before 0.9 do not use it, so you can
-add it now, before you upgrade.
+with WebAssembly and has no other way to draw it: under a policy without
+`'wasm-unsafe-eval'` the page shows the character's still and logs a warning to
+the console. Releases before 0.9 do not use it, so add it now, before you
+upgrade.
 
 The runtime needs nothing else: no `blob:`, no workers, no inline styles and
 no `eval`. Safari before 17 and Firefox before 98 try one image from

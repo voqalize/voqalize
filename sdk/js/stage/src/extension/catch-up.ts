@@ -11,7 +11,9 @@
  * words over a still mouth (dev session 6956bc76: 10 s of a 15.5 s reply).
  *
  * So this keeps what the runtime keeps for a reconnect: the avatar's state,
- * and for each reply still being heard, where its audio sits on the stream
+ * its last stance (the runtime re-sends that only on a client-ready, which a
+ * page load is not; replayed as it came, so its `ttl_ms` runs from the replay
+ * and the face holds it a little longer than the runtime meant), and for each reply still being heard, where its audio sits on the stream
  * (`sync`), its cues and its end, in arrival order; and whether he is
  * speaking. Of the syncs it keeps only the resyncs (`at_ms` > 0), never the
  * one sent at the reply's start (`at_ms` 0): a face made mid-reply that is
@@ -41,7 +43,7 @@ interface Kept {
 }
 
 /** The avatar's command inside a server message, as the avatar unwraps it. */
-function avatarOf(data: unknown): Avatar | null {
+export function avatarOf(data: unknown): Avatar | null {
   const obj = (data ?? {}) as Record<string, unknown>;
   const inner = obj["data"] as Avatar | undefined;
   const msg = (inner && typeof inner === "object" && "type" in inner ? inner : obj) as Avatar;
@@ -50,6 +52,7 @@ function avatarOf(data: unknown): Avatar | null {
 
 export class CatchUp {
   private state: ToPage | null = null;
+  private stance: ToPage | null = null;
   private speaking: ToPage | null = null;
   private readonly contexts = new Map<string, Kept>();
 
@@ -77,15 +80,17 @@ export class CatchUp {
     const avatar = avatarOf(msg.data);
     if (!avatar) return;
     if (avatar.cmd === "state") this.state = msg;
+    else if (avatar.cmd === "stance") this.stance = msg;
     else if (avatar.cmd === "action" && avatar.id === "RESPONSE_INTERRUPTED") this.contexts.clear();
     else this.context(avatar, msg);
   }
 
-  /** What a page that has just said hello is sent: the state, then each reply
-   *  still being heard, then whether he is speaking. */
+  /** What a page that has just said hello is sent: the state, the stance, then
+   *  each reply still being heard, then whether he is speaking. */
   replay(): ToPage[] {
     const out: ToPage[] = [];
     if (this.state) out.push(this.state);
+    if (this.stance) out.push(this.stance);
     for (const kept of this.contexts.values()) out.push(...kept.sent);
     if (this.speaking) out.push(this.speaking);
     return out;
@@ -94,6 +99,7 @@ export class CatchUp {
   /** The call is over. */
   clear(): void {
     this.state = null;
+    this.stance = null;
     this.speaking = null;
     this.contexts.clear();
   }

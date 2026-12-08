@@ -46,9 +46,17 @@ __all__ = [
 
 @dataclass(frozen=True)
 class UserMessage:
-    """The human finished an utterance and the floor is yours."""
+    """The human finished an utterance and the floor is yours.
+
+    ``language`` is the BCP-47 tag the recognizer heard it in, such as
+    ``"hi"``. Under a multilingual model (:attr:`SttConfig.model`
+    ``"audira-multi"``) it can change from one turn to the next, which is how
+    you learn the caller switched; answer in it, or keep to your own. Empty
+    when the recognizer did not say, and from a Voqalize that predates it.
+    """
 
     text: str
+    language: str = ""
 
 
 @dataclass(frozen=True)
