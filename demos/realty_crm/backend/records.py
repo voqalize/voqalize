@@ -16,6 +16,7 @@ the app; the words the agent says for them live in ``LABELS`` here.
 
 from __future__ import annotations
 
+import difflib
 import re
 from dataclasses import dataclass, field
 from datetime import date
@@ -291,14 +292,49 @@ _TEXT_FIELDS: dict[Kind, tuple[str, ...]] = {
 
 
 def _has_text(kind: Kind, record: dict[str, Any], text: str | None) -> bool:
-    """Every word of ``text`` appears in one of the record's text fields."""
+    """Every word of ``text`` appears in one of the record's text fields, or a
+    word there is spelled close to it: speech to text writes "Belindur" for
+    Bellandur, and the agent still means the place."""
     if not text:
         return True
     haystack = " ".join(str(record.get(f) or "") for f in _TEXT_FIELDS[kind]).lower()
     digits = mobile(text)
     if len(digits) >= 4 and digits in re.sub(r"\D", "", haystack):
         return True
-    return all(word in haystack for word in text.lower().split())
+    words = re.findall(r"[a-z0-9]+", haystack)
+    return all(word in haystack or _near(word, words) for word in text.lower().split())
+
+
+#: How alike two spellings must be to count as one word (difflib's ratio). At
+#: this, Belindur meets Bellandur and Koramangla meets Koramangala, while
+#: Whitefield and Whitehall stay apart.
+_NEAR = 0.8
+
+
+def _near(word: str, words: list[str]) -> bool:
+    if len(word) < 5:
+        return False
+    return bool(difflib.get_close_matches(word, words, n=1, cutoff=_NEAR))
+
+
+def known_localities(*books: dict[str, dict[str, Any]]) -> list[str]:
+    """Every locality the records name, as they spell it."""
+    seen: dict[str, str] = {}
+    for book in books:
+        for r in book.values():
+            for place in str(r.get("localities") or r.get("locality") or "").split(","):
+                if place.strip():
+                    seen.setdefault(place.strip().lower(), place.strip())
+    return list(seen.values())
+
+
+def spell_locality(said: str, known: list[str]) -> str:
+    """``said`` as the records spell that locality, when one is close; else as said."""
+    by_lower = {k.lower(): k for k in known}
+    if said.lower() in by_lower:
+        return by_lower[said.lower()]
+    close = difflib.get_close_matches(said.lower(), list(by_lower), n=1, cutoff=_NEAR)
+    return by_lower[close[0]] if close else said
 
 
 def amount(record: dict[str, Any]) -> int | None:

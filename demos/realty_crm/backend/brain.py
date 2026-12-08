@@ -12,6 +12,7 @@ app's events, so every tool answers from memory, inside the tool budget.
 
 from __future__ import annotations
 
+import re
 from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
 from typing import Any, Literal
@@ -21,7 +22,7 @@ from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 from voqalize_demos import PATIENCE, FallbackLine, ScreenState, landed, screen_prose
 
-from voqalize.sdk import Action, AppEvent, AppEvents, RTVIMessage, Session, Speech
+from voqalize.sdk import Action, AppEvent, AppEvents, RTVIMessage, Session, Speech, UserMessage
 from voqalize.sdk.openai import OpenAIBrain
 from voqalize.sdk.voice import needs_result_now
 from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig
@@ -46,6 +47,10 @@ from .records import (
 )
 
 MODEL = "gpt-6.1-terra"
+#: Every reasoning token is silence on a voice turn. Low is what Emily runs on
+#: the website (marketing-website/brain/evals/MODELS.md); medium put about four
+#: seconds in front of each request on this CRM.
+REASONING = "low"
 #: Emily speaks English only; her face is the one the app shows.
 VOICE = "aurivox-1/emily"
 LANGUAGE = Language.EN
@@ -99,6 +104,10 @@ class SaveForm(Action):
     kind: Kind
 
 
+class EndCall(Action):
+    """Hang up once Emily's goodbye has played."""
+
+
 # ─── App → brain ──────────────────────────────────────────────────────────────
 
 
@@ -110,6 +119,19 @@ class RecordsLoaded(AppEvent):
 class ScreenShown(AppEvent):
     screen: Screen
     record_id: str | None = None
+
+
+class ScreenSynced(AppEvent):
+    """What the app shows as the call connects, or reconnects: the screen, the
+    open form's values as they stand, and each list's filter. Nobody did
+    anything, so the model is not told; the mirror just starts from it."""
+
+    screen: Screen
+    record_id: str | None = None
+    values: dict[str, Any] | None = None
+    dirty: bool = False
+    #: Per kind, the chip and ids the brain last put on that list, if one stands.
+    shown: dict[str, dict[str, Any] | None] = Field(default_factory=dict)
 
 
 class ListSearched(AppEvent):
@@ -134,7 +156,7 @@ class SaveRefused(AppEvent):
 
 
 CRM_EVENTS = AppEvents(
-    RecordsLoaded, ScreenShown, ListSearched, FieldEdited, RecordSaved, SaveRefused
+    RecordsLoaded, ScreenShown, ScreenSynced, ListSearched, FieldEdited, RecordSaved, SaveRefused
 )
 
 
@@ -287,7 +309,8 @@ How you work:
 - Moving to another screen drops unsaved changes on the open form. If the form has unsaved
   changes, ask whether to save first.
 - If the agent changes something by hand, you will be told. Call read_screen before you act
-  on the form or a list after that.
+  on the form or a list after that. Otherwise you already know the screen: act straight away.
+- When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.
 """
 
 
@@ -299,7 +322,11 @@ class RealtyCrmBrain(OpenAIBrain):
             client=client,
             system_instruction=_prompt(),
             model=MODEL,
-            reasoning="medium",
+            reasoning=REASONING,
+            # One key for every request of every call: the prompt and the
+            # tools are the same prefix each time, so OpenAI routes the
+            # requests to the same cache.
+            options={"prompt_cache_key": "realty_crm"},
         )
         self.leads: dict[str, dict[str, Any]] = {}
         self.properties: dict[str, dict[str, Any]] = {}
@@ -308,8 +335,9 @@ class RealtyCrmBrain(OpenAIBrain):
         self.form: Form | None = None
         #: The filter each list shows: its label and ids, or None for the whole list.
         self.shown: dict[Kind, tuple[str, list[str]] | None] = {"lead": None, "property": None}
-        self.screen_state = ScreenState(read_tool="read_screen", actor="agent")
+        self.screen_state = ScreenState(read_tool="read_screen", actor="sales agent")
         self._fallback = FallbackLine()
+        self._last_said = ""
 
     # ─── Callbacks ──────────────────────────────────────────────────────
 
@@ -324,6 +352,13 @@ class RealtyCrmBrain(OpenAIBrain):
 
     async def greet(self, session: Session) -> str:
         return GREETING
+
+    async def on_user_message(
+        self, session: Session, msg: UserMessage
+    ) -> AsyncGenerator[Speech, None]:
+        self._last_said = msg.text
+        async for event in super().on_user_message(session, msg):
+            yield event
 
     async def respond(self, session: Session) -> AsyncGenerator[Speech, None]:
         async for event in self._fallback.speak_if_silent(self, super().respond(session)):
@@ -348,7 +383,14 @@ class RealtyCrmBrain(OpenAIBrain):
                 self.properties |= {str(r["id"]): r for r in event.properties}
                 self.loaded = True
                 return None
+            case ScreenSynced():
+                self._sync(event)
+                return None
             case ScreenShown():
+                same_form = self.form is not None and self.form.id == event.record_id
+                if event.screen == self.screen and (event.record_id is None or same_form):
+                    # Already what the mirror holds: nothing moved.
+                    return None
                 self.screen = event.screen
                 if event.screen in ("lead", "property"):
                     kind: Kind = "lead" if event.screen == "lead" else "property"
@@ -361,7 +403,9 @@ class RealtyCrmBrain(OpenAIBrain):
                 self.form = None
                 return self.screen_state.moved(f"went to the {event.screen} list")
             case ListSearched():
-                self.shown[event.kind] = (f"“{event.text}”", []) if event.text else None
+                self.shown[event.kind] = (
+                    (f"“{event.text}”", self._typed(event.kind, event.text)) if event.text else None
+                )
                 where = "leads" if event.kind == "lead" else "properties"
                 if not event.text:
                     return self.screen_state.moved(f"cleared the filter on {where}")
@@ -382,18 +426,39 @@ class RealtyCrmBrain(OpenAIBrain):
                 self._records(event.kind)[rid] = event.record
                 if self.form is not None and self.form.kind == event.kind:
                     self.form = Form(event.kind, rid, dict(event.record))
-                return self.screen_state.happened(
-                    f"The {event.kind} {rec.title(event.kind, event.record)} was saved as {rid}."
-                )
+                # The saved record is what the mirror already held, so this
+                # names the id and asks for no read.
+                return f"The {event.kind} {rec.title(event.kind, event.record)} was saved as {rid}."
             case SaveRefused():
-                return self.screen_state.happened(
-                    f"The {event.kind} did not save. It still needs: {', '.join(event.missing)}."
-                )
+                if self.form is not None and self.form.kind == event.kind:
+                    self.form.dirty = True
+                return f"The {event.kind} did not save. It still needs: {', '.join(event.missing)}."
             case _:
                 return None
 
     def _records(self, kind: Kind) -> dict[str, dict[str, Any]]:
         return self.leads if kind == "lead" else self.properties
+
+    def _sync(self, event: ScreenSynced) -> None:
+        self.screen = event.screen
+        self.form = None
+        if event.screen in ("lead", "property"):
+            kind: Kind = "lead" if event.screen == "lead" else "property"
+            saved = self._records(kind).get(event.record_id or "")
+            values = event.values if event.values is not None else dict(saved or {})
+            self.form = Form(kind, event.record_id, dict(values), dirty=event.dirty)
+        for kind in ("lead", "property"):
+            shown = event.shown.get(kind)
+            if shown and isinstance(shown.get("ids"), list):
+                self.shown[kind] = (str(shown.get("label") or ""), [str(i) for i in shown["ids"]])
+            else:
+                self.shown[kind] = None
+
+    def _typed(self, kind: Kind, text: str) -> list[str]:
+        """The rows the app's own search box keeps for ``text``."""
+        if kind == "lead":
+            return rec.find_leads(self.leads, rec.LeadQuery(text=text))
+        return rec.find_properties(self.properties, rec.PropertyQuery(text=text))
 
     # ─── Tools ──────────────────────────────────────────────────────────
 
@@ -411,6 +476,7 @@ class RealtyCrmBrain(OpenAIBrain):
             self.fill_property,
             self.save,
             self.go_to,
+            self.end_call,
         ]
 
     @needs_result_now
@@ -418,7 +484,7 @@ class RealtyCrmBrain(OpenAIBrain):
         """What the agent's screen shows now: the list and its top rows, or the open
         form's fields and what it still needs to save."""
         self.screen_state.read()
-        return screen_prose(self._where(), actor="agent")
+        return screen_prose(self._where(), actor="sales agent")
 
     def _where(self) -> dict[str, Any]:
         if self.form is not None:
@@ -485,8 +551,8 @@ class RealtyCrmBrain(OpenAIBrain):
             rec.LeadQuery(**q.model_dump(exclude_none=True)),
         )
         label = _label(q.model_dump(exclude_none=True), "leads")
-        self._show("lead", label, ids)
-        return self._result("lead", label, ids)
+        dropped = self._show("lead", label, ids)
+        return self._result("lead", label, ids) + dropped
 
     @needs_result_now
     async def find_properties(self, q: PropertySearch) -> str:
@@ -497,8 +563,8 @@ class RealtyCrmBrain(OpenAIBrain):
         values = q.model_dump(exclude_none=True)
         ids = rec.find_properties(self.properties, rec.PropertyQuery(**values))
         label = _label(values, "properties")
-        self._show("property", label, ids)
-        return self._result("property", label, ids)
+        dropped = self._show("property", label, ids)
+        return self._result("property", label, ids) + dropped
 
     @needs_result_now
     async def match_properties(self, ref: LeadRef) -> str:
@@ -507,34 +573,48 @@ class RealtyCrmBrain(OpenAIBrain):
         if (why := self._not_loaded()) is not None:
             return why
         lead_id = ref.lead_id
-        if lead_id is None and self.form is not None and self.form.kind == "lead":
-            lead_id = self.form.id
-        lead = self.leads.get(lead_id or "")
+        lead: dict[str, Any] | None
+        on_form = self.form is not None and self.form.kind == "lead"
+        if on_form and lead_id in (None, self.form.id):  # type: ignore[union-attr]
+            # The form as it stands, saved or not: what the agent just said counts.
+            lead = self.form.values  # type: ignore[union-attr]
+            lead_id = self.form.id  # type: ignore[union-attr]
+        else:
+            lead = self.leads.get(lead_id or "")
         if lead is None:
             return "Which lead? Find it first, or open it."
         ids = rec.matches_for(lead, self.properties)
-        label = f"matches for {lead.get('name') or lead_id}"
-        self._show("property", label, ids)
-        return self._result("property", label, ids)
+        label = f"matches for {lead.get('name') or lead_id or 'this lead'}"
+        dropped = self._show("property", label, ids)
+        return self._result("property", label, ids) + dropped
 
-    def _show(self, kind: Kind, label: str, ids: list[str]) -> None:
+    def _show(self, kind: Kind, label: str, ids: list[str]) -> str:
+        dropped = self._drop_form()
         self.shown[kind] = (label, ids)
         self.screen = "leads" if kind == "lead" else "properties"
-        self.form = None
         action = ShowLeads if kind == "lead" else ShowProperties
         self.session.dispatch(action(ids=ids, label=label))
         landed("Here they are.", "These are on your screen.")
+        return dropped
+
+    def _drop_form(self) -> str:
+        """Close the open form; say so if that lost unsaved changes."""
+        dropped = self.form is not None and self.form.dirty
+        self.form = None
+        return " The open form's unsaved changes were dropped." if dropped else ""
 
     async def open_record(self, ref: RecordRef) -> str:
         """Open one lead or property on the agent's screen, in its form."""
         record = self._records(ref.kind).get(ref.id)
         if record is None:
             return f"There is no {ref.kind} {ref.id}. Search for it first."
+        dropped = self._drop_form()
         self.screen = ref.kind
         self.form = Form(ref.kind, ref.id, dict(record))
         self.session.dispatch(OpenRecord(kind=ref.kind, id=ref.id))
         landed("It's open.", "Here it is.")
-        return f"{ref.id} is open: {rec.title(ref.kind, record)}, {rec.summary(ref.kind, record)}."
+        summary = f"{rec.title(ref.kind, record)}, {rec.summary(ref.kind, record)}"
+        return f"{ref.id} is open: {summary}.{dropped}"
 
     async def new_lead(self, fields: LeadFields) -> str:
         """Open a blank lead capture form, filled with what the agent has said so far."""
@@ -553,17 +633,20 @@ class RealtyCrmBrain(OpenAIBrain):
         return self._fill("property", fields)
 
     def _new(self, kind: Kind, fields: LeadFields | PropertyFields) -> str:
-        values = _values(fields)
+        values = self._values(fields)
+        dropped = self._drop_form()
         self.screen = kind
-        self.form = Form(kind, None, dict(values), dirty=bool(values))
+        # The app opens a new form with its default status; the mirror does too.
+        defaults = {"status": "new" if kind == "lead" else "available"}
+        self.form = Form(kind, None, defaults | values, dirty=bool(values))
         self.session.dispatch(NewRecord(kind=kind, values=values))
         landed("I've started it.", "It's on your screen.")
-        return self._form_result()
+        return self._form_result() + dropped
 
     def _fill(self, kind: Kind, fields: LeadFields | PropertyFields) -> str:
         if self.form is None or self.form.kind != kind:
             return self._new(kind, fields)
-        values = _values(fields)
+        values = self._values(fields)
         for name in fields.clear:
             values[name] = None
         if not values:
@@ -589,8 +672,8 @@ class RealtyCrmBrain(OpenAIBrain):
         """Save the open form. Says what is missing instead, if it cannot save."""
         if self.form is None:
             return "No form is open."
-        if (why := self.screen_state.stale()) is not None:
-            return why
+        # No stale check here: saving takes what is on screen, whoever typed
+        # it, and the app validates it again and answers with the outcome.
         missing = rec.problems(self.form.kind, self.form.values)
         if missing:
             return f"Not saved. It still needs {', '.join(missing)}."
@@ -601,24 +684,51 @@ class RealtyCrmBrain(OpenAIBrain):
 
     async def go_to(self, place: Place) -> str:
         """Show the whole leads or properties list. Drops unsaved form changes."""
-        dropped = self.form is not None and self.form.dirty
+        dropped = self._drop_form()
         self.screen = place.screen
-        self.form = None
         self.shown["lead" if place.screen == "leads" else "property"] = None
         self.session.dispatch(GoTo(screen=place.screen))
         landed("Here you go.")
-        return f"The {place.screen} list is on screen." + (
-            " The open form's unsaved changes were dropped." if dropped else ""
-        )
+        return f"The {place.screen} list is on screen.{dropped}"
+
+    async def end_call(self) -> str:
+        """Hang up, only when the agent says goodbye or asks to end the call. Say your
+        goodbye in the same reply."""
+        if not _GOODBYE.search(self._last_said):
+            logger.warning(
+                "realty_crm: end_call refused; the agent said {!r}", self._last_said[:120]
+            )
+            return "Not ended: the agent did not say goodbye or ask to end. Keep helping."
+        self.session.dispatch(EndCall())
+        landed("Bye for now.")
+        return "Ending the call after your goodbye."
+
+    def _values(self, fields: LeadFields | PropertyFields) -> dict[str, Any]:
+        """The fields the model set: mobile numbers down to their ten digits, and
+        each locality spelled as the book already spells it."""
+        values = fields.model_dump(exclude_none=True, exclude={"clear"})
+        for name in ("phone", "owner_phone"):
+            if name in values:
+                values[name] = rec.mobile(values[name])
+        known = rec.known_localities(self.leads, self.properties)
+        if "locality" in values:
+            values["locality"] = rec.spell_locality(values["locality"], known)
+        if "localities" in values:
+            values["localities"] = ", ".join(
+                rec.spell_locality(p.strip(), known)
+                for p in str(values["localities"]).split(",")
+                if p.strip()
+            )
+        return values
 
 
-def _values(fields: LeadFields | PropertyFields) -> dict[str, Any]:
-    """The fields the model set, with mobile numbers down to their ten digits."""
-    values = fields.model_dump(exclude_none=True, exclude={"clear"})
-    for name in ("phone", "owner_phone"):
-        if name in values:
-            values[name] = rec.mobile(values[name])
-    return values
+#: What the agent says when they want the call over. end_call is refused unless
+#: their last words match: a model left to judge alone has hung up mid-call.
+_GOODBYE = re.compile(
+    r"\b(bye|goodbye|good night|see you|talk (to you )?later|gotta go|got to go|have to go|"
+    r"need to go|i'?m done|that'?s all|that'?s it|end (the |this )?call|hang up|disconnect)\b",
+    re.IGNORECASE,
+)
 
 
 def _label(query: dict[str, Any], noun: str) -> str:

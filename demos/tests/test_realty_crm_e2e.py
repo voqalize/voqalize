@@ -222,7 +222,7 @@ async def test_emily_finds_captures_saves_and_matches() -> None:
         # Save reads the moved screen first, then saves.
         check_turn(rig, await rig.driver.user_says(SAVE))
         assert rig.command("save_form") == {"kind": "lead"}
-        screen = next(o for o in _outputs(llm, 5) if o.startswith("The agent is on"))
+        screen = next(o for o in _outputs(llm, 5) if o.startswith("The sales agent is on"))
         assert "rahul@example.in" in screen and "still needed to save: nothing" in screen
         assert _outputs(llm, 6)[-1].startswith("Saving.")
 
@@ -237,15 +237,94 @@ async def test_emily_finds_captures_saves_and_matches() -> None:
         check_turn(rig, await rig.driver.user_says(MATCH))
         assert rig.command("show_properties")["ids"] == ["P-2001", "P-2002"]
 
-    # Every note the app's events made named the act and never the value.
-    notes = [
-        str(i.get("content"))
-        for i in llm.captured_inputs[-1]
-        if i.get("role") == "user" and "read_screen()" in str(i.get("content"))
-    ]
-    assert any("changed email on the lead form" in n for n in notes)
+    # A hand edit's note names the act, never the value, and asks for a read. The
+    # save's note names the id and asks for none: the mirror already holds it.
+    notes = [str(i.get("content")) for i in llm.captured_inputs[-1] if i.get("role") == "user"]
+    reads = [n for n in notes if "read_screen()" in n]
+    assert any("changed email on the lead form" in n for n in reads)
     assert not any("rahul@example.in" in n for n in notes)
     assert any("saved as L-1004" in n for n in notes)
+    assert not any("saved as L-1004" in n for n in reads)
+
+
+async def test_a_call_starts_from_the_screen_without_a_read() -> None:
+    """The app's state on connect reaches the mirror silently, so the first
+    request acts at once: no note, no read_screen hop, no stale refusal."""
+    llm = ScriptedOpenAI(
+        {
+            "Save it.": [reply_and_call("Saving it.", "save"), reply("Saved.")],
+        }
+    )
+    async with demo("realty_crm", llm) as rig:
+        await rig.driver.start_session()
+        await rig.driver.send_ui_event("records_loaded", {"leads": LEADS, "properties": []})
+        # Reconnected onto a new lead the agent had half typed.
+        await rig.driver.send_ui_event(
+            "screen_synced",
+            {
+                "screen": "lead",
+                "record_id": None,
+                "values": {"name": "Meena Iyer", "phone": "9845012345", "status": "new"},
+                "dirty": True,
+                "shown": {"lead": {"label": "3 BHK leads", "ids": ["L-1003"]}, "property": None},
+            },
+        )
+        # An old app still says where it is on connect; the mirror already knows.
+        await rig.driver.send_ui_event("screen_shown", {"screen": "lead", "record_id": None})
+        await asyncio.sleep(0.1)
+        brain = _brain(rig)
+        assert brain.form is not None and brain.form.values["name"] == "Meena Iyer"
+        assert brain.shown["lead"] == ("3 BHK leads", ["L-1003"])
+
+        check_turn(rig, await rig.driver.user_says("Save it."))
+        assert rig.command("save_form") == {"kind": "lead"}
+        assert not any("read_screen()" in str(i.get("content")) for i in llm.captured_inputs[0])
+
+
+async def test_match_uses_the_form_as_it_stands() -> None:
+    llm = ScriptedOpenAI(
+        {
+            "New lead, Kiran, buying a 2 BHK in Whitefeld.": reply_and_call(
+                "Starting it.",
+                "new_lead",
+                name="Kiran",
+                deal="buy",
+                bhk="2bhk",
+                city="bengaluru",
+                localities="Whitefeld",
+            ),
+            "What fits him?": [
+                reply_and_call("Let me check.", "match_properties"),
+                reply("Prestige Lakeside fits."),
+            ],
+        }
+    )
+    async with demo("realty_crm", llm) as rig:
+        await rig.driver.start_session()
+        await rig.driver.send_ui_event("records_loaded", {"leads": LEADS, "properties": PROPERTIES})
+        check_turn(rig, await rig.driver.user_says("New lead, Kiran, buying a 2 BHK in Whitefeld."))
+        # Speech to text misspelled the place; the form gets the book's spelling.
+        assert rig.command("new_record")["values"]["localities"] == "Whitefield"
+        check_turn(rig, await rig.driver.user_says("What fits him?"))
+        assert rig.command("show_properties")["ids"], "an unsaved lead still matches"
+
+
+async def test_end_call_only_on_goodbye() -> None:
+    llm = ScriptedOpenAI(
+        {
+            "Find Priya.": [
+                reply_and_call("Ending.", "end_call"),
+                reply("Sorry, what else?"),
+            ],
+            "Thanks, bye.": reply_and_call("Bye for now.", "end_call"),
+        }
+    )
+    async with demo("realty_crm", llm) as rig:
+        await rig.driver.start_session()
+        check_turn(rig, await rig.driver.user_says("Find Priya."))
+        assert "end_call" not in rig.actions()
+        check_turn(rig, await rig.driver.user_says("Thanks, bye."))
+        assert "end_call" in rig.actions()
 
 
 async def test_save_refuses_a_lead_without_a_valid_mobile() -> None:
@@ -278,3 +357,10 @@ def test_rules() -> None:
     assert rec.rupees(8500000) == "₹85 lakh"
     assert rec.rupees(12500000) == "₹1.25 crore"
     assert rec.rupees(35000) == "₹35,000"
+    # Speech-to-text spellings still find the place, and unlike places stay apart.
+    found = rec.find_properties(
+        {p["id"]: p for p in PROPERTIES}, rec.PropertyQuery(text="Whitefeld")
+    )
+    assert set(found) == {p["id"] for p in PROPERTIES if p.get("locality") == "Whitefield"}
+    assert rec.spell_locality("koramangla", ["Koramangala", "Whitefield"]) == "Koramangala"
+    assert rec.spell_locality("Whitehall", ["Whitefield"]) == "Whitehall"

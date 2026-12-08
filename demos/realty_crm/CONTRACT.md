@@ -35,6 +35,7 @@ the user does by hand as an `AppEvent`, and never echoes a move the brain made.
 | `new_record` | `kind`, `values` | opens a blank form of that kind, with `values` filled in |
 | `set_fields` | `kind`, `values` | sets `values` on the open form, and highlights each changed field briefly |
 | `save_form` | `kind` | saves the open form, then replies `record_saved` or `save_refused` |
+| `end_call` | | hangs up once Emily's goodbye has finished playing |
 
 `kind` is `lead` or `property`. `values` maps field names to wire values. A field
 set to `null` is cleared.
@@ -44,6 +45,7 @@ set to `null` is cleared.
 | event | payload | sent when |
 |---|---|---|
 | `records_loaded` | `leads`, `properties`: lists of records | the call connects, in parts if large |
+| `screen_synced` | `screen`, `record_id`, `values`, `dirty`, `shown` | the call connects or reconnects: where the app stands, so the brain starts from it without telling the model anything moved |
 | `screen_shown` | `screen`, `record_id` | the user changes screen by hand |
 | `list_searched` | `kind`, `text` | the user types in a list's search box or clears a chip |
 | `field_edited` | `kind`, `field`, `value` | the user changes a form field by hand |
@@ -52,6 +54,9 @@ set to `null` is cleared.
 
 `screen` is `leads`, `lead`, `properties` or `property`. `record_id` is null on
 a new, unsaved form.
+In `screen_synced`, `values` is the open form's fields as they stand (null with
+no form open), and `shown` maps `lead` and `property` to the chip the brain last
+put on that list, `{label, ids}`, or null.
 
 ## Fields
 
