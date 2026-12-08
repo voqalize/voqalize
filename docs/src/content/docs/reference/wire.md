@@ -515,7 +515,9 @@ message SttConfig {
   optional Language language     = 1 [deprecated = true];
   optional uint32   patience     = 2;  // 0 to 10
   optional string   language_tag = 3 [deprecated = true];
-  optional string   model        = 4;  // "audira" or "audira-multi"
+  optional string   model        = 4;  // "audira", "audira-multi"; "audira-1", "audira-1-multi" pin version 1
+  reserved 5;
+  reserved "other_language_tags";
   repeated string   languages    = 6;  // BCP-47, the primary first: ["hi", "en"]
 }
 message IdleConfig { optional uint32 timeout_ms = 1; }
