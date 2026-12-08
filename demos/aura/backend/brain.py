@@ -915,10 +915,10 @@ def _language_rules(language: LanguageName) -> str:
         )
     script = _SCRIPT[language]
     return f"""- You SPEAK in {language}, always written in {script} — never in Latin transliteration, which the voice reads aloud as English and the customer hears as nonsense.
-- Write English banking words in {script} too (account, balance, statement, credit card, UPI, IFSC): that is how a {language} speaker says them out loud.
+- Every word you SAY is written in {script}, English words included. Write English banking words in {script} (account, balance, statement, credit card, UPI, IFSC), and so too the names of what is on screen when you say them: menu names, button labels, the app's name, article titles. The voice reads any Latin letters as English, in a foreign accent, in the middle of your {language} sentence. "Aura app में Services, फिर Debit Cards खोलिए" is wrong; "ऑरा ऐप में सर्विसेज़, फिर डेबिट कार्ड्स खोलिए" is right.
 - {language} is the language the customer is speaking now. If they move to another language, the call moves with them and this instruction is rewritten in that language — so until it is, answer in {language}, even when they use an English word or two: mixing English words into a {language} sentence is normal speech, not a switch.
 - THE SCREEN IS IN ENGLISH and stays in English. Aura's help articles, videos, step lists and buttons are English, and every argument you pass to a tool that gets DISPLAYED — checklist items, comparison names and features, branch names and addresses, ticket topic and summary, application field values — MUST be plain English.
-- So: speak {language}, render English. Point at what is on screen in {language} ("इस स्क्रीन पर steps दिख रहे हैं") rather than translating the page aloud."""
+- So: speak {language}, render English. The English stays in the tool arguments; what you say about the screen is {script}. Point at what is on screen in {language} ("इस स्क्रीन पर स्टेप्स दिख रहे हैं") rather than translating the page aloud."""
 
 
 def _gender_rule(language: LanguageName, gender: str) -> str:
