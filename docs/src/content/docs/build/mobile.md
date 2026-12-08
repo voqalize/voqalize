@@ -30,9 +30,9 @@ request.
 
 ```kotlin
 dependencies {
-    implementation("com.voqalize:voqalize-android:0.1.0")
+    implementation("com.voqalize:voqalize-android:0.1.0-beta.1")
     // The agent's face, if the app shows one. Leave it out for voice only.
-    implementation("com.voqalize:voqalize-avatar:0.1.0")
+    implementation("com.voqalize:voqalize-avatar:0.1.0-beta.1")
 }
 ```
 
@@ -75,15 +75,15 @@ There is no `x86_64` build, so use an arm64 emulator image. Ship an App Bundle
 so each phone downloads only its own native code. The app asks the user for
 the microphone, and the camera for video, before it connects.
 
-The [voqalize-android README](https://github.com/voqalize/voqalize-android#readme)
-is the reference for every option.
+The [API reference](https://javadoc.io/doc/com.voqalize/voqalize-android)
+documents every option.
 
 ## Flutter
 
 ```yaml
 dependencies:
-  voqalize: ^0.1.0
-  voqalize_avatar: ^0.1.0   # the agent's face, if the app shows one
+  voqalize: ^0.1.0-beta.1
+  voqalize_avatar: ^0.1.0-beta.1   # the agent's face, if the app shows one
 ```
 
 ```dart
@@ -129,7 +129,9 @@ face cannot draw.
 - **Name the character whose voice the agent speaks in.** There is no default:
   a face that does not match the voice is worse than none.
 - **A face is downloaded the first time it is shown** and kept on the phone. It
-  is not inside the library.
+  is not inside the library. Each release of the avatar library draws the face
+  files it was released with, as a web page does with its avatar release, so a
+  face changes only when the app takes a new release.
 - **Build it before the call.** `AvatarView.preload(context, "emily")` on
   Android, `VoqalizeAvatar.preload('emily')` in Flutter, when the screen with
   the call button opens and again after each call. The face is then on screen
