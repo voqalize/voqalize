@@ -1,13 +1,13 @@
 /**
  * The language the user picks before the call exists.
  *
- * Aura is an Indian retail bank, so the language is a property of the *call*,
- * chosen the way a user picks a queue on an IVR — and it is settled here,
- * before anything connects, rather than switched mid-sentence. The name rides
- * the connect request in `init`; the brain reads it once in `on_session_start`
- * and moves all three things that have to move together (the recognizer, the
- * reference clip, and the prompt). See `backend/brain.py` → the Language
- * section: that file is the authority, and this list is its page-side mirror.
+ * Aura is an Indian retail bank, so the call starts in the language the user
+ * picks here, before anything connects: the name rides the connect request in
+ * `init`, and the brain greets in it. After that the call follows the customer:
+ * the recognizer hears every language below, and when a turn is in another one
+ * the brain moves the voice and the prompt to it and sends `language_changed`,
+ * which moves the chip here too. See `backend/brain.py` → the Language section:
+ * that file is the authority, and this list is its page-side mirror.
  *
  * **These, and exactly these.** Aurivox has voice-cloning reference clips
  * for them; `vql-stt` understands more, but naming a language TTS cannot speak is
@@ -48,6 +48,16 @@ export const LANGUAGES = [
   { name: 'Punjabi', native: 'ਪੰਜਾਬੀ' },
 ] as const;
 
+/** The brain's `language_changed` names a language; this says it is one of ours. */
+export function isLanguageName(value: unknown): value is LanguageName {
+  return LANGUAGES.some((lang) => lang.name === value);
+}
+
+/** How the chip writes `name`: in its own script. */
+export function nativeName(name: LanguageName): string {
+  return LANGUAGES.find((lang) => lang.name === name)?.native ?? name;
+}
+
 /** What an unpicked call speaks — and what the brain falls back to. */
 export const DEFAULT_LANGUAGE: LanguageName = 'English';
 
@@ -68,7 +78,7 @@ export function LanguagePicker({
 }) {
   return (
     <fieldset className="aura-lang">
-      <legend>Language for this call</legend>
+      <legend>Language to start in</legend>
       <div className="aura-lang-row">
         {LANGUAGES.map((lang) => (
           <button
@@ -82,7 +92,7 @@ export function LanguagePicker({
           </button>
         ))}
       </div>
-      <p className="aura-lang-note">{AGENT_NAME} speaks your language; the help centre stays in English.</p>
+      <p className="aura-lang-note">{AGENT_NAME} speaks your language, and follows you if you switch mid-call; the help centre stays in English.</p>
       <style>{`
         .aura-lang { border: 0; margin: 0; padding: 0; min-width: 0; }
         .aura-lang legend {
