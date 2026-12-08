@@ -89,7 +89,15 @@ from voqalize_demos import (
 )
 from voqalize_demos.silent_turn import Phrase
 
-from voqalize.sdk import Action, RTVIMessage, Session, Speech, UserIdle, UserMessage
+from voqalize.sdk import (
+    Action,
+    RequestRejected,
+    RTVIMessage,
+    Session,
+    Speech,
+    UserIdle,
+    UserMessage,
+)
 from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig
 
 from .app_events import (
@@ -317,11 +325,19 @@ def _trim(row: Any) -> Any:
 
 # ─── Language ──────────────────────────────────────────────────────────────────
 # The user picks the language on the page, before the call exists, so it rides
-# the connect request in ``init`` and this brain reads it once in
-# ``on_session_start``. There is no mid-call switch and no ``switch_language``
-# tool: the language is a property of the call, chosen the way a user picks a
-# queue on an IVR, and moving it mid-sentence would change the voice in the
-# customer's ear halfway through an answer.
+# the connect request in ``init`` and this brain reads it in
+# ``on_session_start``: the greeting is spoken in it, and it is the language the
+# call starts in.
+#
+# **Then the call follows the customer.** The recognizer is ``audira-multi``,
+# listening for every language on the page with the picked one first, and it says
+# on each turn which language it heard (``msg.language``). When that is another
+# language on the page, the turn's reply is spoken in it: both legs, the voice
+# and the prompt move before the reply is generated (``_follow``), and the page's
+# language chip moves with them (``LanguageChanged``). There is no
+# ``switch_language`` tool: speaking the language *is* the request. The change
+# lands between turns, never inside an answer — TTS takes it from the next speech
+# unit, and the reply has not started yet.
 #
 # The catalogue is exactly the languages Aurivox has reference clips for —
 # no more, because naming a language TTS cannot speak is refused at the call site
@@ -447,13 +463,53 @@ _GREETING_ROHAN: dict[LanguageName, str] = {
 _GREETINGS: dict[str, dict[LanguageName, str]] = {"ananya": _GREETING, "rohan": _GREETING_ROHAN}
 
 
-def _config(language_name: LanguageName, voice: str | None = None) -> Config:
+#: The recognizer that hears every language on the page in one call and names,
+#: per turn, the one it heard. ``audira`` hears one language per session.
+_STT_MODEL = "audira-multi"
+
+#: The fewest words a turn needs before the call follows it into another
+#: language. A one-word turn — "OK", "हाँ", "yes" — is said the same way in every
+#: language on the page, so the language the recognizer tags it with says nothing
+#: about which one the customer means to speak.
+_SWITCH_MIN_WORDS = 2
+
+#: A recognizer tag back to the page's name for the language.
+_NAME_BY_TAG: dict[str, LanguageName] = {
+    tag.value: name  # type: ignore[misc]
+    for name, tag in _LANG_BY_NAME.items()
+}
+
+
+def _listening_for(primary: LanguageName) -> tuple[Language, ...]:
+    """Every language on the page, ``primary`` first.
+
+    First matters: a short turn the recognizer cannot place is heard in the
+    primary language, so the call's current language leads the list and the rest
+    are the languages the customer may move into. Every one pairs: the page offers
+    English and languages of India, and those pair with each other."""
+    return (_LANG_BY_NAME[primary], *(t for n, t in _LANG_BY_NAME.items() if n != primary))
+
+
+def _heard_in(msg: UserMessage) -> LanguageName | None:
+    """The page language this turn was heard in, or ``None`` when it says nothing.
+
+    ``None`` for an untagged turn, a tag outside the page's list, and a turn too
+    short to be evidence of a language (``_SWITCH_MIN_WORDS``)."""
+    if len(msg.text.split()) < _SWITCH_MIN_WORDS:
+        return None
+    tag = msg.language.split("-")[0].lower()
+    return _NAME_BY_TAG.get(tag)
+
+
+def _config(language_name: LanguageName, voice: str | None = None, *, multi: bool = True) -> Config:
     """Both legs on the same language, and the idle timeout that makes a tap an answer.
 
-    The voice defaults to Aria's for the language (``_ARIA_VOICES``); the page's
-    choice of language picks it once, before the greeting, and it never moves.
-    Naming one leg and not the other is refused at the call site rather than
-    half-applied, which is why they are written together here and never apart.
+    The voice defaults to Aria's for the language (``_ARIA_VOICES``). The
+    recognizer listens for every language on the page (``_listening_for``) with
+    this one first; ``multi=False`` is the one-language recognizer, for a
+    Voqalize that predates ``audira-multi``. Naming one leg and not the other is
+    refused at the call site rather than half-applied, which is why they are
+    written together here and never apart.
     """
     language = _LANG_BY_NAME[language_name]
     if voice is None:
@@ -468,7 +524,11 @@ def _config(language_name: LanguageName, voice: str | None = None) -> Config:
         # show first, and a half-read account number is the thing to watch for.
         # If it turns up, raise this desk rather than the speech tier: the
         # mapping from the scale to frames is the tier's, and it re-tunes.
-        stt=SttConfig(language=language, patience=PATIENCE),
+        stt=(
+            SttConfig(model=_STT_MODEL, languages=_listening_for(language_name), patience=PATIENCE)
+            if multi
+            else SttConfig(language=language, patience=PATIENCE)
+        ),
         tts=TtsConfig(voice=voice, language=language),
         idle=IdleConfig(timeout_ms=_IDLE_MS),
     )
@@ -800,13 +860,14 @@ def _language_rules(language: LanguageName) -> str:
     if language == "English":
         return (
             "- You SPEAK in clear, natural English (warm Indian English is perfect). "
-            "Do NOT switch to another language unless the customer speaks one first — "
-            "and even then, keep every DISPLAYED argument in English."
+            "If the customer speaks another language, the call moves to it for you and "
+            "this instruction is rewritten in that language — so until it is, answer in "
+            "English, and keep every DISPLAYED argument in English whatever you speak."
         )
     script = _SCRIPT[language]
     return f"""- You SPEAK in {language}, always written in {script} — never in Latin transliteration, which the voice reads aloud as English and the customer hears as nonsense.
 - Write English banking words in {script} too (account, balance, statement, credit card, UPI, IFSC): that is how a {language} speaker says them out loud.
-- The customer chose {language} before the call started. Stay in it for the whole call even if they use an English word or two — mixing English words into a {language} sentence is normal speech, not a request to switch.
+- {language} is the language the customer is speaking now. If they move to another language, the call moves with them and this instruction is rewritten in that language — so until it is, answer in {language}, even when they use an English word or two: mixing English words into a {language} sentence is normal speech, not a switch.
 - THE SCREEN IS IN ENGLISH and stays in English. Aura's help articles, videos, step lists and buttons are English, and every argument you pass to a tool that gets DISPLAYED — checklist items, comparison names and features, branch names and addresses, ticket topic and summary, application field values — MUST be plain English.
 - So: speak {language}, render English. Point at what is on screen in {language} ("इस स्क्रीन पर steps दिख रहे हैं") rather than translating the page aloud."""
 
@@ -902,6 +963,14 @@ Open with a brief, warm greeting in {language}: say you are {name} from Aura Ban
 
 class OpenHome(Action):
     """Back to the Aura Bank home page."""
+
+
+class LanguageChanged(Action):
+    """The call moved into another language: the page's language chip follows.
+
+    ``language`` is the page's name for it (``LanguageName``), not the tag."""
+
+    language: str
 
 
 class OpenHelpCenter(Action):
@@ -1366,10 +1435,15 @@ class AuraBrain(GeminiBrain):
         # system prompt; it is kept because the screen half reads it.
         self.payload: dict[str, Any] = {}
 
-        # The language this call is answered in, settled once from ``init``.
+        # The language this call is answered in: from ``init`` at the start, and
+        # then whichever page language the customer last spoke (``_follow``).
         self.language: LanguageName = _DEFAULT_LANGUAGE
         self.persona = _DEFAULT_PERSONA
-        self.agent_name, _, self.gender = _PERSONAS[self.persona]
+        self.agent_name, self.voices, self.gender = _PERSONAS[self.persona]
+        # False when this Voqalize refused ``audira-multi``: the call then stays
+        # in the language the page picked, as it did before the recognizer could
+        # say which language it heard.
+        self.multi = True
 
         # What is on the customer's screen. ``view`` is the only copy of it —
         # patched by ``_mirror`` on Aria's own commands and by ``apply_event`` on
@@ -1449,14 +1523,20 @@ class AuraBrain(GeminiBrain):
         persona = str(self.payload.get("avatar", "")).strip()
         persona = _PERSONA_ALIASES.get(persona, persona)
         self.persona = persona if persona in _PERSONAS else _DEFAULT_PERSONA
-        self.agent_name, voices, self.gender = _PERSONAS[self.persona]
+        self.agent_name, self.voices, self.gender = _PERSONAS[self.persona]
 
-        # `language` moves both legs at once: the recognizer's hint, and the TTS
-        # reference clip, which is the accent. The voice is the persona's for
-        # that language (`_PERSONAS`), settled here once for the whole call. This
-        # lands before the greeting, so the opener below is spoken by the clip
-        # the customer asked for.
-        await session.configure(_config(self.language, voices[self.language]))
+        # `language` moves both legs at once: the recognizer's primary language,
+        # and the TTS reference clip, which is the accent. The voice is the
+        # persona's for that language (`_PERSONAS`). This lands before the
+        # greeting, so the opener below is spoken by the clip the customer asked
+        # for. A Voqalize older than `audira-multi` refuses the recognizer whole,
+        # and the call then keeps to the picked language.
+        try:
+            await session.configure(_config(self.language, self.voices[self.language]))
+        except RequestRejected as e:
+            logger.warning("aura: audira-multi refused ({}); one language for this call", e)
+            self.multi = False
+            await session.configure(_config(self.language, self.voices[self.language], multi=False))
 
         # And the prompt follows the voice. A model told to speak Tamil while the
         # clip reads English is the failure that looks correct in every log: the
@@ -1481,12 +1561,42 @@ class AuraBrain(GeminiBrain):
         async for event in self._fallback.speak_if_silent(self, super().respond(session)):
             yield event
 
-    def on_user_message(self, session: Session, msg: UserMessage) -> AsyncGenerator[Speech, None]:
+    async def on_user_message(
+        self, session: Session, msg: UserMessage
+    ) -> AsyncGenerator[Speech, None]:
         """The customer spoke. Whatever they last did on screen is answered by the
         reply this turn produces, so the debt is settled here and ``on_user_idle``
-        does not raise it a second time."""
+        does not raise it a second time.
+
+        And if they spoke another of the page's languages, the reply is in it:
+        the call follows them (``_follow``) before the model runs, so the prompt
+        the reply is generated under and the voice that reads it already agree."""
         self._owed_a_reply = False
-        return super().on_user_message(session, msg)
+        heard = _heard_in(msg) if self.multi else None
+        if heard is not None and heard != self.language:
+            await self._follow(session, heard)
+        async for event in super().on_user_message(session, msg):
+            yield event
+
+    async def _follow(self, session: Session, language: LanguageName) -> None:
+        """Move the call into ``language``: both legs and the voice, then the
+        prompt, then the page's chip.
+
+        In that order, and the prompt only once Voqalize has taken the change: a
+        refused change leaves the call wholly as it was, and a model told to
+        speak Tamil to an English clip is the failure that looks right in every
+        log. The recognizer keeps every language, with this one first."""
+        try:
+            await session.configure(_config(language, self.voices[language]))
+        except RequestRejected as e:
+            logger.warning("aura: could not follow the customer into {} ({})", language, e)
+            return
+        logger.info(
+            "aura: language {} -> {} (heard in the customer's turn)", self.language, language
+        )
+        self.language = language
+        self.system_instruction = _system_instruction(language, self.agent_name, self.gender)
+        session.dispatch(LanguageChanged(language=language))
 
     def on_user_idle(self, session: Session, idle: UserIdle) -> AsyncGenerator[Speech, None]:
         """The customer has gone quiet — and if the last thing they did was answer a
