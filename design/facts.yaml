@@ -246,13 +246,18 @@ facts:
       two are deliberately apart between a bump and the tag that publishes it.
 
   sdk.python.version.published:
-    value: '0.17.0'
+    value: '0.18.0'
     source: https://pypi.org/pypi/voqalize-agent-sdk/json
-    verified: 2026-12-01
+    verified: 2026-12-08
     reproduce: >-
       curl -s https://pypi.org/pypi/voqalize-agent-sdk/json
       | python3 -c "import sys,json;print(json.load(sys.stdin)['info']['version'])"
     note: >-
+      Published 2026-12-08 by the `python-sdk-v0.18.0` tag, and level with
+      sdk.python.version.tree again; the install lines across the docs, the
+      SDK README's tag links and the fastapi example moved to 0.18.0 the same
+      day. 0.18.0 adds SttConfig.model and SttConfig.languages and deprecates
+      SttConfig.language and the capabilities.
       Published 2026-12-01 by the `python-sdk-v0.17.0` tag, and level with
       sdk.python.version.tree again; the install lines across the docs, the
       SDK README's tag links and the fastapi example (left at 0.15.0) moved to
