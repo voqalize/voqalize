@@ -112,8 +112,8 @@ B→V  SpeechEnd{speech_id: 3}
 
 `UserMessage{turn_id, text}` says the human finished an utterance. `text` is the
 recognizer's committed transcript, and `turn_id` is a new turn: the floor is the
-brain's. `language_tag`, with `CAPABILITY_STT_MODEL`, is the BCP-47 tag the turn
-was heard in, empty when the recognizer did not say. After `SessionStart`, only `UserMessage` and `UserIdle` mint a turn, so
+brain's. `language_tag` is the BCP-47 tag the turn was heard in, empty when the
+recognizer did not say. After `SessionStart`, only `UserMessage` and `UserIdle` mint a turn, so
 the first thing the user says is turn 2.
 
 One turn may hold several units: a line, a pause while a tool runs, then the
@@ -322,12 +322,11 @@ Voqalize can only drop text it is sent.
 
 ### Capabilities
 
-`SpeechCancel` is the first message here that a Voqalize may not honour, and
-`SessionStart.capabilities` is how a brain knows. It lists what this Voqalize
-honours beyond the version's baseline. A message added within a version is
-skipped, not refused, by a Voqalize that predates it, so a brain that sent one
-would see nothing happen and could not tell *ignored* from *too late*. The list
-says up front.
+`SessionStart.capabilities` is **deprecated, and frozen**: no capability is
+added to it. Every Voqalize advertises the ones below, because released SDKs
+check them before sending. A field added since is found out by sending it: a
+`Request` carrying a field this Voqalize does not read is refused with
+`ERROR_CODE_UNSUPPORTED_FIELD`, and nothing in it applies.
 
 ```proto
 enum Capability {
@@ -342,18 +341,15 @@ enum Capability {
 | Capability | Means |
 |---|---|
 | `CAPABILITY_SPEECH_CANCEL` | `SpeechCancel` stops a unit and is answered by its `Finalize`. See [taking speech back](#taking-speech-back). |
-| `CAPABILITY_STRING_CONFIG` | `TtsConfig.voice_id`, `TtsConfig.language_tag` and `SttConfig.language_tag` are read. Without it they are ignored, and a request carrying only them is answered accepted with nothing changed. See [changing the call mid-session](#changing-the-call-mid-session). |
+| `CAPABILITY_STRING_CONFIG` | `TtsConfig.voice_id`, `TtsConfig.language_tag`, `SttConfig.language_tag` and `SttConfig.languages` are read. Without it they are ignored, and a request carrying only them is answered accepted with nothing changed. See [changing the call mid-session](#changing-the-call-mid-session). |
 | `CAPABILITY_TURN_STEPS` | `TurnStep` is recorded beside its turn. See [what a turn did](#what-a-turn-did). |
 | `CAPABILITY_REDIAL` | `Config.redial` is honoured: a session that turns it on is dialled again when its socket drops. See [`redial`](#redial--the-call-outlives-the-socket). |
 | `CAPABILITY_LATE` | `Config.late` is honoured: the line for a slow turn can be turned off, delayed or reworded. See [`late`](#late--the-line-for-a-slow-turn). |
-| `CAPABILITY_STT_MODEL` | `SttConfig.model` and `SttConfig.other_language_tags` are read, and `UserMessage.language_tag` is filled. Without it they are ignored, and the call listens in one language. |
 
-Check before sending an optional message, and treat a value you do not
-recognise as absent. Adding a capability is append-only and does not move the
-version. The Python SDK reads them as `session.can_cancel_speech`,
-`session.can_configure_strings`, `session.can_report_steps`,
-`session.can_redial`, `session.can_late` and `session.can_choose_stt_model`, and refuses the call locally when the one it needs is
-false.
+Treat a value you do not recognise as absent. The Python SDK reads them as
+`session.can_cancel_speech`, `session.can_configure_strings`,
+`session.can_report_steps`, `session.can_redial` and `session.can_late`, and
+refuses the call locally when the one it needs is false.
 
 ## The screen
 
@@ -444,7 +440,7 @@ dropped. The call continues; see [error codes](/reference/errors/).
 ```
 …
 V→B  UserMessage{turn_id: 10, text: "can we speak in Hindi"}
-B→V  Request{request_id: 1, configure: {tts: {language_tag: "hi"}, stt: {language_tag: "hi"}}}
+B→V  Request{request_id: 1, configure: {tts: {language_tag: "hi"}, stt: {languages: ["hi"]}}}
 V→B  Response{request_id: 1, status: STATUS_ACCEPTED}
 B→V  SpeechStart{speech_id: 12, turn_id: 10}
 B→V  SpeechChunk{speech_id: 12, text: "ज़रूर, अब हिंदी में बात करते हैं।"}
@@ -487,7 +483,9 @@ says why on a rejection and is empty otherwise, and it is written to be shown.
 |---|---|
 | `ERROR_CODE_UNSUPPORTED_VOICE` | No voice by that id is served. |
 | `ERROR_CODE_UNSUPPORTED_LANGUAGE` | The voice does not speak the language, the recognizer does not hear it, or the tag is malformed. |
-| `ERROR_CODE_INVALID_REQUEST` | Anything else: a language on one leg only, a patience off the scale, or one setting given both as a string and as an enum. |
+| `ERROR_CODE_UNSUPPORTED_MODEL` | No recognizer model by that `stt.model` name is served. |
+| `ERROR_CODE_UNSUPPORTED_FIELD` | The request carries a field this Voqalize does not read: the brain was built against a newer wire. The detail names the message and the field number. |
+| `ERROR_CODE_INVALID_REQUEST` | Anything else: a language on one leg only, a patience off the scale, or one setting given in more than one spelling. |
 
 It is unset on acceptance, and from a Voqalize that predates the field.
 
@@ -516,9 +514,9 @@ message TtsConfig {
 message SttConfig {
   optional Language language     = 1 [deprecated = true];
   optional uint32   patience     = 2;  // 0 to 10
-  optional string   language_tag = 3;  // BCP-47, "ta"; the primary language
+  optional string   language_tag = 3 [deprecated = true];
   optional string   model        = 4;  // "audira" or "audira-multi"
-  repeated string   other_language_tags = 5;  // with language_tag; "audira-multi" only
+  repeated string   languages    = 6;  // BCP-47, the primary first: ["hi", "en"]
 }
 message IdleConfig { optional uint32 timeout_ms = 1; }
 message AckConfig  { optional bool enabled = 1; }
@@ -535,21 +533,24 @@ and the brain sends the same shape in this op while the call is running. The
 agent record carries none of it. See
 [Voice and language](/build/voice-and-language/).
 
-Name a voice by `voice_id` and a language by `language_tag`, which need
-`CAPABILITY_STRING_CONFIG`. The enum fields `TtsConfig.voice`,
-`TtsConfig.language` and `SttConfig.language` are deprecated and still parse.
-Set at most one of the two spellings for a setting, or the request is rejected
-with `ERROR_CODE_INVALID_REQUEST`. A tag matches by its primary subtag,
-case-insensitively, so `en-IN` is `en`. The values are in
-[the catalog](/reference/catalog/).
+Name a voice by `voice_id` and the spoken language by `TtsConfig.language_tag`.
+The recognizer's languages are `SttConfig.languages`: every language the caller
+may speak, the primary one first, which is the one a short opening turn is heard
+in and Voqalize's acknowledgements are spoken in. The enum fields
+`TtsConfig.voice`, `TtsConfig.language` and `SttConfig.language`, and the
+single-language `SttConfig.language_tag`, are deprecated and still parse; a
+deprecated `SttConfig` field is read as a list of one. Set one spelling per
+setting, or the request is rejected with `ERROR_CODE_INVALID_REQUEST`. A tag
+matches by its primary subtag, case-insensitively, so `en-IN` is `en`. The
+values are in [the catalog](/reference/catalog/).
 
-`SttConfig.model` and `other_language_tags` need `CAPABILITY_STT_MODEL`; see
+More than one of `languages` needs a multilingual `model`; see
 [a caller who switches languages](/build/voice-and-language/#a-caller-who-switches-languages).
-`other_language_tags` is read only with `language_tag` in the same request,
-which replaces the whole list. A model that is not served is rejected with
-`ERROR_CODE_UNSUPPORTED_MODEL`; `other_language_tags` under a single-language
-model is `ERROR_CODE_INVALID_REQUEST`, and a set that pairs an Indic language
-with a language other than English is `ERROR_CODE_UNSUPPORTED_LANGUAGE`.
+A request that sets `languages` replaces the whole list. A model that is not
+served is rejected with `ERROR_CODE_UNSUPPORTED_MODEL`; more than one language
+under a single-language model is `ERROR_CODE_INVALID_REQUEST`, and a list that
+pairs an Indic language with a language other than English is
+`ERROR_CODE_UNSUPPORTED_LANGUAGE`.
 
 Unset means *leave it alone*: a `Request` carries a delta and the call is
 already running. Explicit presence is what makes that readable. Without it an
@@ -572,7 +573,7 @@ settable, and recording is fixed when the session starts.
 | Change | Effective | Why |
 |---|---|---|
 | `tts` | the next speech unit | The synthesizer locks the voice for one synthesis context and Voqalize pins one context per unit, so the sentence being spoken finishes in the old voice. |
-| `stt.language`, `stt.model`, `stt.other_language_tags` | once the open turn commits | The recognizer carries per-turn decoder state, so the turn being spoken when the change arrives still transcribes as spoken. |
+| `stt.languages`, `stt.model` | once the open turn commits | The recognizer carries per-turn decoder state, so the turn being spoken when the change arrives still transcribes as spoken. |
 | `stt.patience` | immediately | It bounds a silence counter that resets at every word, so there is nothing in flight for it to corrupt, including the pause already running. |
 | `ack` | the next turn | The acknowledgement is chosen when a turn ends, so a turn already answered keeps what it had. |
 | `redial` | immediately | It is read when the socket drops, so it covers the next drop. |
@@ -672,7 +673,7 @@ The rules that follow are enforced in different places on purpose:
 Write what you are actually getting:
 
 ```proto
-stt { language_tag: "as" }   // listen in Assamese
+stt { languages: ["as"] }    // listen in Assamese
 tts { language_tag: "hi" }   // speak in Hindi
 ```
 
@@ -851,6 +852,8 @@ error is informational, a signal the brain may act on, and the call continues.
 | `ERROR_CODE_INTERNAL` | Our side failed: a bug, or a fault in a service or provider we depend on that did not clear. Never the caller's mistake. |
 | `ERROR_CODE_UNSUPPORTED_VOICE` | A `Response` code: no voice by that id is served. |
 | `ERROR_CODE_UNSUPPORTED_LANGUAGE` | A `Response` code: the voice does not speak the language, the recognizer does not transcribe it, or the tag is malformed. |
+| `ERROR_CODE_UNSUPPORTED_MODEL` | A `Response` code: no recognizer model by that name is served. |
+| `ERROR_CODE_UNSUPPORTED_FIELD` | A `Response` code: the request carries a field this Voqalize does not read. |
 | `ERROR_CODE_INVALID_REQUEST` | A `Response` code: any other fault in a request. |
 
 What raises each one in practice, and how the SDK surfaces it, is in

@@ -51,8 +51,8 @@ advertises it today.
 
 | `stt.model` | Hears | Pinned spelling |
 |---|---|---|
-| `audira` (default) | One language, `stt.language` | `audira-1` |
-| `audira-multi` | `stt.language` and every language in `stt.other_languages`, deciding for each turn which was spoken | `audira-1-multi` |
+| `audira` (default) | One language, the one in `stt.languages` | `audira-1` |
+| `audira-multi` | Every language in `stt.languages`, deciding for each turn which was spoken | `audira-1-multi` |
 
 A bare name follows the newest version; a pinned one stays on its version. See
 [a caller who switches languages](/build/voice-and-language/#a-caller-who-switches-languages).
@@ -156,7 +156,7 @@ recording is a configuration you write down:
 from voqalize.sdk.wire import Config, SttConfig, TtsConfig
 
 Config(
-    stt=SttConfig(language="as"),   # understood in Assamese
+    stt=SttConfig(languages=["as"]),   # understood in Assamese
     tts=TtsConfig(language="hi"),   # spoken in Hindi
 )
 ```

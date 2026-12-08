@@ -1,11 +1,9 @@
-"""``SttConfig.model`` and ``other_languages``: a caller who moves between languages.
+"""``SttConfig.model`` and ``languages``: a caller who moves between languages.
 
-A brain names a multilingual recognizer and the languages the caller may speak;
-Voqalize then says, on every ``UserMessage``, which one each turn was heard in.
-Both fields are read only by a Voqalize advertising ``Capability.STT_MODEL``,
-and one that predates it would skip them and answer accepted, so the SDK
-refuses them first rather than let the brain believe a call is multilingual
-when it is not.
+A brain names a multilingual recognizer and every language the caller may
+speak, the primary one first; Voqalize then says, on every ``UserMessage``,
+which one each turn was heard in. ``languages`` is the only field the SDK sends
+for them: ``language`` is its deprecated spelling, read as a list of one.
 """
 
 from __future__ import annotations
@@ -19,22 +17,23 @@ from voqalize.conformance import (
     generate_keypair,
     mint_voqalize_token,
 )
-from voqalize.sdk import Brain, SpeechChunk, SpeechEnd, SpeechStart, Unsupported
+from voqalize.sdk import Brain, SpeechChunk, SpeechEnd, SpeechStart
 from voqalize.sdk.wire import (
-    Capability,
     Config,
     ConfigError,
+    ErrorCode,
     Language,
     SttConfig,
     TtsConfig,
 )
+from voqalize.sdk.wire import _frames_pb2 as pb
 from voqalize.sdk.wire.frames import ConfigureFrame, UserMessageFrame
-from voqalize.sdk.wire.serializer import WireSerializer
+from voqalize.sdk.wire.serializer import WireSerializer, _dec_configure, _enc_configure
 
 SESSION_ID = "stt-model-test"
 
 MULTI = Config(
-    stt=SttConfig(model="audira-multi", language="hi", other_languages=["en"]),
+    stt=SttConfig(model="audira-multi", languages=["hi", "en"]),
     tts=TtsConfig(language="hi"),
 )
 
@@ -43,20 +42,12 @@ class MultilingualBrain(Brain):
     """Asks for a multilingual recognizer before the greeting, and echoes back
     the language each turn was heard in."""
 
-    def __init__(self) -> None:
-        super().__init__()
-        self.outcome = ""
-
     async def on_session_start(self, session) -> None:
-        try:
-            await session.configure(MULTI)
-            self.outcome = f"accepted can_choose_stt_model={session.can_choose_stt_model}"
-        except Unsupported as exc:
-            self.outcome = f"unsupported {exc.capability}"
+        await session.configure(MULTI)
 
     async def on_user_message(self, session, msg):
         yield SpeechStart()
-        yield SpeechChunk(f"{self.outcome} heard={msg.language or '-'}")
+        yield SpeechChunk(f"heard={msg.language or '-'}")
         yield SpeechEnd()
 
 
@@ -90,25 +81,9 @@ async def test_the_model_and_languages_reach_voqalize_and_each_turn_says_its_lan
         await driver.aclose()
         await server.aclose()
 
-    assert _spoken(turn) == "accepted can_choose_stt_model=True heard=hi"
-    assert _spoken(english).endswith("heard=en")
+    assert _spoken(turn) == "heard=hi"
+    assert _spoken(english) == "heard=en"
     assert [f.config for f in driver.requests] == [MULTI]
-
-
-async def test_refused_here_when_voqalize_does_not_read_them() -> None:
-    # An older Voqalize skips both fields and answers accepted: the call would
-    # stay in one language while the brain believed it was multilingual.
-    driver, server = await _open(MultilingualBrain())
-    driver.capabilities.discard(Capability.STT_MODEL)
-    try:
-        await driver.start_session()
-        turn = await driver.user_says("hello")
-    finally:
-        await driver.aclose()
-        await server.aclose()
-
-    assert _spoken(turn) == f"unsupported {Capability.STT_MODEL} heard=-"
-    assert driver.requests == []
 
 
 async def _round_trip(frame):
@@ -116,41 +91,67 @@ async def _round_trip(frame):
     return await ser.deserialize(await ser.serialize(frame))
 
 
+def _stt_on_the_wire(config: Config) -> pb.SttConfig:
+    env = pb.Envelope()
+    _enc_configure(ConfigureFrame(request_id=1, config=config), env)
+    return env.request.configure.stt
+
+
 async def test_the_fields_survive_the_wire() -> None:
-    frame = ConfigureFrame(request_id=7, config=MULTI)
-    back = await _round_trip(frame)
+    back = await _round_trip(ConfigureFrame(request_id=7, config=MULTI))
     assert isinstance(back, ConfigureFrame)
     assert back.config == MULTI
-    assert back.config.stt is not None and back.config.stt.other_languages == ("en",)
+    assert back.config.stt is not None and back.config.stt.languages == ("hi", "en")
 
     heard = await _round_trip(UserMessageFrame(turn_id=3, text="namaste", language="hi"))
     assert heard == UserMessageFrame(turn_id=3, text="namaste", language="hi")
 
 
-async def test_a_language_member_goes_out_as_its_tag() -> None:
-    config = Config(
-        stt=SttConfig(model="audira-1-multi", language=Language.TA, other_languages=(Language.EN,)),
-        tts=TtsConfig(language=Language.TA),
-    )
-    back = await _round_trip(ConfigureFrame(request_id=1, config=config))
-    assert isinstance(back, ConfigureFrame) and back.config.stt is not None
-    assert back.config.stt.other_languages == ("en",)
+def test_only_languages_goes_out() -> None:
+    # The single-language fields are deprecated on the wire; the SDK never
+    # writes them, whichever spelling the brain used.
+    for stt in (
+        SttConfig(language=Language.TA),
+        SttConfig(language="ta"),
+        SttConfig(languages=["ta"]),
+    ):
+        m = _stt_on_the_wire(Config(stt=stt, tts=TtsConfig(language="ta")))
+        assert list(m.languages) == ["ta"]
+        assert not m.HasField("language") and not m.HasField("language_tag")
 
 
-def test_other_languages_need_the_primary_language() -> None:
-    with pytest.raises(ConfigError, match=r"stt\.other_languages is set but stt\.language is not"):
-        SttConfig(model="audira-multi", other_languages=("en",))
+def test_a_brain_on_an_older_sdk_is_read_as_a_list_of_one() -> None:
+    # The conformance driver decodes what a brain sends; an older SDK names one
+    # language in a deprecated field.
+    for old in (pb.SttConfig(language_tag="ta"), pb.SttConfig(language=pb.LANGUAGE_TA)):
+        req = pb.Request(request_id=1)
+        req.configure.stt.CopyFrom(old)
+        req.configure.tts.language_tag = "ta"
+        frame = _dec_configure(req)
+        assert frame.config.stt is not None
+        assert frame.config.stt.languages == ("ta",)
+
+
+def test_language_is_the_primary_one() -> None:
+    assert SttConfig(language="hi").languages == ("hi",)
+    assert SttConfig(languages=["hi", "en"]).language == "hi"
+    assert SttConfig(language="hi", languages=["hi", "en"]) == SttConfig(languages=["hi", "en"])
+    with pytest.raises(ConfigError, match=r"stt\.languages starts with 'en'"):
+        SttConfig(language="hi", languages=("en", "hi"))
+
+
+def test_the_list_pairs_with_the_spoken_language() -> None:
+    with pytest.raises(ConfigError, match=r"sets stt\.language but not tts\.language"):
+        Config(stt=SttConfig(model="audira-multi", languages=("hi", "en")))
 
 
 def test_a_bare_string_is_not_a_list() -> None:
     # ("en") is "en", and iterating it would ask for the languages "e" and "n".
     with pytest.raises(ConfigError, match="takes a list"):
-        SttConfig(language="hi", other_languages="en")  # pyright: ignore[reportArgumentType]
+        SttConfig(languages="hi")  # pyright: ignore[reportArgumentType]
 
 
-@pytest.mark.parametrize(
-    "bad", [{"model": ""}, {"model": "  "}, {"language": "hi", "other_languages": ("",)}]
-)
+@pytest.mark.parametrize("bad", [{"model": ""}, {"model": "  "}, {"languages": ("hi", "")}])
 def test_empty_names_are_refused(bad: dict[str, object]) -> None:
     with pytest.raises(ConfigError, match="empty string"):
         SttConfig(**bad)  # pyright: ignore[reportArgumentType]
@@ -160,4 +161,9 @@ def test_a_model_alone_states_no_language() -> None:
     # Choosing the recognizer is not a language change, so the two-legged
     # pairing rule has nothing to say about it.
     config = Config(stt=SttConfig(model="audira"))
-    assert config.stt is not None and config.stt.model == "audira"
+    assert config.stt is not None and config.stt.model == "audira" and config.stt.languages == ()
+
+
+def test_a_field_newer_than_voqalize_has_its_own_code() -> None:
+    assert ErrorCode.UNSUPPORTED_FIELD == "unsupported_field"
+    assert pb.ERROR_CODE_UNSUPPORTED_FIELD == 10

@@ -219,7 +219,6 @@ class VoqalizeDriver:
             Capability.TURN_STEPS,
             Capability.REDIAL,
             Capability.LATE,
-            Capability.STT_MODEL,
         }
         # Every ``SpeechCancel`` the brain sent, in wire order, honoured or not.
         self.cancels: list[SpeechCancelFrame] = []

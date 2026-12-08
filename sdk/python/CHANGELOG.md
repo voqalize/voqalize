@@ -17,18 +17,29 @@ kept for the history, and nothing installable was ever cut from them.
 
 ## Unreleased
 
-**A caller who switches languages.** `SttConfig` gains `model` and
-`other_languages`: `SttConfig(model="audira-multi", language="hi",
-other_languages=["en"])` has the recognizer decide for each turn which of the
-languages was spoken, and `UserMessage.language` says which. `language` stays
-the primary language, the one a short opening turn is heard in and Voqalize's
-acknowledgements are spoken in. Model names follow the voice convention:
-`audira` and `audira-multi` follow the newest version, `audira-1` and
-`audira-1-multi` stay on version 1. Both fields need the new
-`Capability.STT_MODEL` (`session.can_choose_stt_model`); without it,
-`configure` raises `Unsupported`. A model Voqalize does not serve is refused
-with the new `ErrorCode.UNSUPPORTED_MODEL`. The conformance driver advertises
-the capability and takes `user_says(..., language=)`.
+**A caller who switches languages.** `SttConfig` gains `languages` and
+`model`: `SttConfig(model="audira-multi", languages=["hi", "en"])` has the
+recognizer decide for each turn which of the languages was spoken, and
+`UserMessage.language` says which. `languages` is every language the caller may
+speak, the primary one first: the one a short opening turn is heard in and
+Voqalize's acknowledgements are spoken in. Model names follow the voice
+convention: `audira` and `audira-multi` follow the newest version, `audira-1`
+and `audira-1-multi` stay on version 1. A model Voqalize does not serve is
+refused with the new `ErrorCode.UNSUPPORTED_MODEL`. The conformance driver takes
+`user_says(..., language=)`.
+
+**`SttConfig.language` is deprecated.** `SttConfig(language="ta")` still works
+and means `SttConfig(languages=["ta"])`; the two compare equal. On the wire,
+`SttConfig.language` and `SttConfig.language_tag` are deprecated for
+`repeated string languages`, and the SDK sends only `languages`. **This needs a
+Voqalize that reads `languages`**: any brain that sets a recognizer language,
+one or several, sends it.
+
+**Capabilities are deprecated and frozen.** `SessionStart.capabilities` gains no
+new entries, and the `can_*` checks the SDK already makes stay, since every
+Voqalize passes them. A field newer than the Voqalize serving the session is now
+refused by Voqalize itself with the new `ErrorCode.UNSUPPORTED_FIELD`, and
+nothing in that request applies.
 
 ## 0.17.0
 

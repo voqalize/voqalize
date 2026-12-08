@@ -52,8 +52,7 @@ class UserMessage:
     ``"hi"``. Under a multilingual model (:attr:`SttConfig.model`
     ``"audira-multi"``) it can change from one turn to the next, which is how
     you learn the caller switched; answer in it, or keep to your own. Empty
-    when the recognizer did not say, and from a Voqalize without
-    :attr:`Capability.STT_MODEL`.
+    when the recognizer did not say, and from a Voqalize that predates it.
     """
 
     text: str

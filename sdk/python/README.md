@@ -170,17 +170,17 @@ module.
 leave out are untouched. Called from `on_session_start` it lands before the
 greeting, which is why a language that depends on *this* caller belongs there
 rather than in the agent record. Mid-call, acceptance is not audibility: `tts`
-takes effect on the next speech unit, `stt.language` once the open turn commits,
+takes effect on the next speech unit, `stt.languages` once the open turn commits,
 `stt.patience` and `idle` at once.
 
 ```python
-from voqalize.sdk.wire import Config, Language, SttConfig, TtsConfig
+from voqalize.sdk.wire import Config, SttConfig, TtsConfig
 
 async def on_session_start(self, session: Session) -> None:
     await session.configure(
         Config(
-            stt=SttConfig(language=Language.TA, patience=9),
-            tts=TtsConfig(language=Language.TA, voice="aurivox-1/meera"),
+            stt=SttConfig(languages=["ta"], patience=9),
+            tts=TtsConfig(language="ta", voice="aurivox-1/meera"),
         )
     )
 ```

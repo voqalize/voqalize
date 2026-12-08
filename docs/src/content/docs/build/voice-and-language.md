@@ -43,7 +43,7 @@ class MyBrain(Brain):
     async def on_session_start(self, session):
         await session.configure(
             Config(
-                stt=SttConfig(language="ta"),
+                stt=SttConfig(languages=["ta"]),
                 tts=TtsConfig(language="ta", voice="aurivox-1/aditya"),
             )
         )
@@ -68,7 +68,7 @@ to understand Assamese and answer with the Hindi voice, say exactly that:
 
 ```python
 Config(
-    stt=SttConfig(language="as"),                            # hear Assamese
+    stt=SttConfig(languages=["as"]),                         # hear Assamese
     tts=TtsConfig(language="hi", voice="aurivox-1/aditya"),   # speak Hindi
 )
 ```
@@ -94,7 +94,7 @@ class LeadQual(Brain):
         tag = STATE_LANGUAGE.get(state, "hi")
         await session.configure(
             Config(
-                stt=SttConfig(language=tag),
+                stt=SttConfig(languages=[tag]),
                 tts=TtsConfig(language=tag, voice="aurivox-1/aditya"),
             )
         )
@@ -118,7 +118,7 @@ from voqalize.sdk.wire import Config, SttConfig, TtsConfig
 
 def both_legs(tag: str) -> Config:
     return Config(
-        stt=SttConfig(language=tag),
+        stt=SttConfig(languages=[tag]),
         tts=TtsConfig(language=tag, voice="aurivox-1/aditya"),
     )
 
@@ -159,7 +159,7 @@ A change is accepted whole or not at all, and each part lands at its own point:
 |---|---|
 | `tts` (voice, language) | From the next speech unit. The sentence being spoken finishes in the old voice. |
 | `stt.language` | Once the turn in progress ends. That turn is transcribed as it was spoken. |
-| `stt.model`, `stt.other_languages` | Once the turn in progress ends, like `stt.language`. |
+| `stt.model`, `stt.languages` | Once the turn in progress ends, like `stt.language`. |
 | `stt.patience` | At once, including the pause in progress. |
 | `idle.timeout_ms` | At once; a running timer restarts on the new value. |
 | `ack.enabled` | From the next turn. |
@@ -184,7 +184,7 @@ class MyBrain(Brain):
     async def on_session_start(self, session):
         await session.configure(
             Config(
-                stt=SttConfig(model="audira-multi", language="hi", other_languages=["en"]),
+                stt=SttConfig(model="audira-multi", languages=["hi", "en"]),
                 tts=TtsConfig(language="hi", voice="aurivox-1/aditya"),
             )
         )
@@ -199,12 +199,13 @@ class MyBrain(Brain):
   version, and `audira-1` or `audira-1-multi` stays on version 1, the same
   convention as `aurivox/` and `aurivox-1/` voice ids. The catalog lists the
   models.
-- **`language`** is still the primary language. A short opening turn ("Hello?")
-  is heard in it, and Voqalize's own acknowledgements are spoken in it. Set
-  `tts.language` as usual.
-- **`other_languages`** are the rest. They go with `language` in one request,
-  which replaces the whole list; send `language` alone to go back to one
-  language. They need `audira-multi`: under `audira` they are refused.
+- **`languages`** is every language the caller may speak, the primary one
+  first. A short opening turn ("Hello?") is heard in the primary language, and
+  Voqalize's own acknowledgements are spoken in it. Set `tts.language` as usual.
+- **A request that names languages replaces the whole list**; send one
+  language to go back to one. More than one language needs `audira-multi`:
+  under `audira` it is refused. `language="ta"` is the deprecated spelling of
+  `languages=["ta"]`.
 - **An Indic language pairs with English and with other Indic languages.** A set
   such as `hi` with `es` is refused with `unsupported_language`.
 
@@ -212,9 +213,9 @@ class MyBrain(Brain):
 model can answer in the caller's language, or keep to yours. It is empty when
 the recognizer did not say.
 
-These fields need `session.can_choose_stt_model`. Without it, `configure`
-raises `Unsupported` before sending anything, because an older Voqalize would
-skip them and keep listening in one language.
+A Voqalize older than these fields refuses the request with
+`unsupported_field` rather than skip them, so a call never listens in fewer
+languages than you asked for without your brain hearing about it.
 
 ## Tune turn-taking
 
@@ -282,7 +283,7 @@ log = logging.getLogger(__name__)
 async def switch_to_tamil(session) -> None:
     try:
         await session.configure(
-            Config(stt=SttConfig(language="ta"), tts=TtsConfig(language="ta"))
+            Config(stt=SttConfig(languages=["ta"]), tts=TtsConfig(language="ta"))
         )
     except RequestRejected as e:
         log.warning("language not switched (%s): %s", e.code, e.detail)  # nothing changed
