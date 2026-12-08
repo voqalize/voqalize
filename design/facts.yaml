@@ -745,10 +745,29 @@ facts:
     source: demos/*/frontend
     verified: 2026-08-28
     note: >-
-      Every Voqalize demo client is a web frontend. Link the official Pipecat
-      guide for React Native, iOS or Android and say plainly that Voqalize does
-      not yet ship a native example; never turn upstream SDK availability into
-      a claim that we tested an example we do not have.
+      Every demo client in this repository is a web frontend; that is all this
+      fact counts. It no longer limits where agents run: since 2026-12-08
+      (founder) Voqalize agents are live in native iOS and Android apps as well,
+      see client.platforms.live below, and a page may say so. What stays true:
+      never turn upstream Pipecat SDK availability into a claim that we tested
+      an example we do not have, and do not point at a native example in this
+      repository, because there is none here.
+
+  client.platforms.live:
+    value: [web, ios, android]
+    source: founder decision 2026-12-08
+    verified: 2026-12-08
+    reproduce: gh repo view voqalize/voqalize-android && gh repo view voqalize/voqalize-flutter
+    note: >-
+      Where a Voqalize agent is live, and the claim the marketing site makes:
+      "Live on websites and in native iOS and Android apps." The web half is
+      @voqalize/client-transport above. The native half is backed by the org's
+      voqalize-android (voice and video calls to an agent from an Android app)
+      and voqalize-flutter (the same from a Flutter app, with the agent's face)
+      repositories, documented in docs build/mobile.md. On 2026-12-08 that page
+      and overview/status.md still list "Flutter on iOS, native iOS" as "Not
+      yet" for packages; reconcile those tables with this decision before a
+      developer page prints an iOS install line.
 
   brain.frameworks.built_in:
     value: [Gemini]
