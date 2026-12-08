@@ -7,6 +7,15 @@
 /** Back to the Aura Bank home page. */
 export type OpenHome = Record<string, never>;
 
+/**
+ * The call moved into another language: the page's language chip follows.
+ *
+ * `language` is the page's name for it (`LanguageName`), not the tag.
+ */
+export interface LanguageChanged {
+  language: string;
+}
+
 /** The help centre's category index. */
 export type OpenHelpCenter = Record<string, never>;
 
@@ -427,6 +436,7 @@ export interface StatementTxn {
 /** Everything the brain can put on screen, discriminated by `command`. */
 export type UiAction =
   | { command: 'open_home'; payload: OpenHome }
+  | { command: 'language_changed'; payload: LanguageChanged }
   | { command: 'open_help_center'; payload: OpenHelpCenter }
   | { command: 'open_category'; payload: OpenCategory }
   | { command: 'open_article'; payload: OpenArticle }
@@ -458,6 +468,7 @@ export type UiActionCommand = UiAction['command'];
 
 export const UI_ACTION_COMMANDS: readonly UiActionCommand[] = [
   'open_home',
+  'language_changed',
   'open_help_center',
   'open_category',
   'open_article',
