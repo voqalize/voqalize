@@ -17,6 +17,8 @@ kept for the history, and nothing installable was ever cut from them.
 
 ## Unreleased
 
+## 0.18.0
+
 **A caller who switches languages.** `SttConfig` gains `languages` and
 `model`: `SttConfig(model="audira-multi", languages=["hi", "en"])` has the
 recognizer decide for each turn which of the languages was spoken, and
