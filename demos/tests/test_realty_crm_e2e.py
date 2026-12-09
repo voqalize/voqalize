@@ -462,7 +462,7 @@ async def test_the_caller_becomes_a_lead_and_a_known_number_opens_its_lead() -> 
         assert opened["kind"] == "lead"
         assert opened["values"]["name"] == "Meena Iyer"
         assert opened["values"]["phone"] == "9900122334"
-        assert "First call today" in opened["values"]["notes"]
+        assert opened["values"]["notes"].startswith("First call ")
 
         check_turn(rig, await rig.driver.user_says("Add the one who rang last night."))
         assert rig.command("open_record") == {"kind": "lead", "id": "L-1003"}

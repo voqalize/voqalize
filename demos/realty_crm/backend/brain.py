@@ -429,8 +429,9 @@ The phone: the app reads the phone's call log and contacts.
 - "Log that call", or the agent telling you how a call went: log_call, with the outcome as
   the note, and the status and next follow-up if they said them. It saves straight away.
 - "Who called?", "any missed calls?": recent_calls.
-- "What's on today?", "brief me", "my plan": briefing. Then take the agent through it one
-  lead at a time, site visits first, a sentence each. When they say "done", "move it to
+- "What's on today?", "brief me", "my plan": briefing. Open with one sentence on the shape
+  of the day (the site visits, the follow-ups due, the missed calls), then take the agent
+  through it one lead at a time, site visits first, a sentence each. When they say "done", "move it to
   Friday" or "she's not interested", call update_lead and go on to the next.
 
 {spoken}"""
@@ -972,12 +973,11 @@ class RealtyCrmBrain(OpenAIBrain):
         if lid is not None:
             opened = await self.open_record(RecordRef(kind="lead", id=lid))
             return f"That number is already a lead, so it is open instead. {opened}"
-        when = _when(call.get("at"))
         fields = LeadFields.model_validate(
             {
                 "name": str(call["name"]) if call.get("name") else None,
                 "phone": rec.mobile(str(call.get("phone") or "")) or None,
-                "notes": f"First call {when}, {call.get('direction') or 'call'}.",
+                "notes": f"First call {_short_date(call.get('at'))}, {call.get('direction') or 'call'}.",
             }
         )
         result = self._new("lead", fields)
