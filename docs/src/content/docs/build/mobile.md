@@ -82,8 +82,8 @@ documents every option.
 
 ```yaml
 dependencies:
-  voqalize: ^0.1.0-beta.1
-  voqalize_avatar: ^0.1.0-beta.1   # the agent's face, if the app shows one
+  voqalize: ^0.1.0-beta.2
+  voqalize_avatar: ^0.1.0-beta.2   # the agent's face, if the app shows one
 ```
 
 ```dart
