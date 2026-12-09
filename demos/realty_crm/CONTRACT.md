@@ -35,6 +35,7 @@ the user does by hand as an `AppEvent`, and never echoes a move the brain made.
 | `new_record` | `kind`, `values` | opens a blank form of that kind, with `values` filled in |
 | `set_fields` | `kind`, `values` | sets `values` on the open form, and highlights each changed field briefly |
 | `save_form` | `kind` | saves the open form, then replies `record_saved` or `save_refused` |
+| `update_record` | `kind`, `id`, `values` | sets `values` on that saved record and saves it, without opening its form, then replies `record_updated`; if its form is open, the form shows them too |
 | `end_call` | | hangs up once Priya's goodbye has finished playing |
 
 `kind` is `lead` or `property`. `values` maps field names to wire values. A field
@@ -51,12 +52,30 @@ set to `null` is cleared.
 | `field_edited` | `kind`, `field`, `value` | the user changes a form field by hand |
 | `record_saved` | `kind`, `record` | a save succeeds, either by hand or after `save_form` |
 | `save_refused` | `kind`, `missing` | a save fails validation |
+| `record_updated` | `kind`, `record` | an `update_record` is saved |
+| `calls_loaded` | `calls`, `allowed` | the call connects, and again when the app comes back to the front |
+| `call_to_log` | `call` | the user taps "Log it" on a phone call that just ended |
 
 `screen` is `leads`, `lead`, `properties` or `property`. `record_id` is null on
 a new, unsaved form.
 In `screen_synced`, `values` is the open form's fields as they stand (null with
 no form open), and `shown` maps `lead` and `property` to the chip the brain last
 put on that list, `{label, ids}`, or null.
+
+## The phone
+
+The app reads the phone's call log and contacts, with the user's permission. It
+sends the latest calls of the last week, newest first, in `calls_loaded`; each
+call is `phone`, `name` (the contact's name, or null), `direction` (`incoming`,
+`outgoing`, `missed` or `rejected`), `at` (local ISO time) and `seconds`.
+`allowed` is false when the user has not given the permission, and `calls` is
+then empty. The brain matches a call to a lead by the last ten digits of the
+number.
+
+When the app comes back to the front after a call with a known number or a
+call longer than half a minute, it offers a card above the "Ask Priya" button
+to log that call. Tapping it starts Priya if she is not on the call, and sends
+`call_to_log` with that call.
 
 ## Fields
 

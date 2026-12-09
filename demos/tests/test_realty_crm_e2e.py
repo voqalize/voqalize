@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from datetime import datetime, time, timedelta
 from typing import Any
 
 from voqalize_demos.discovery import discover
@@ -382,6 +383,180 @@ async def test_save_refuses_a_lead_without_a_valid_mobile() -> None:
         check_turn(rig, await rig.driver.user_says(SAVE))
         assert "save_form" not in rig.actions()
         assert "a mobile number" in _outputs(llm, 2)[-1]
+
+
+def _calls() -> list[dict[str, Any]]:
+    """The phone's call log, newest first: a stranger who rang just now, a missed
+    call from a lead last evening, and an old outgoing call to another lead."""
+    now = datetime.combine(rec.today_ist(), time(11, 30))
+    return [
+        {
+            "phone": "+91 99001 22334",
+            "name": "Meena Iyer",
+            "direction": "incoming",
+            "at": (now - timedelta(minutes=5)).isoformat(),
+            "seconds": 240,
+        },
+        {
+            "phone": "9988776655",
+            "name": "Sneha K",
+            "direction": "missed",
+            "at": (now - timedelta(hours=16)).isoformat(),
+            "seconds": 0,
+        },
+        {
+            "phone": "9123456780",
+            "name": None,
+            "direction": "outgoing",
+            "at": (now - timedelta(days=3)).isoformat(),
+            "seconds": 75,
+        },
+    ]
+
+
+def _dated_leads() -> list[dict[str, Any]]:
+    today = rec.today_ist()
+    day = lambda n: (today + timedelta(days=n)).isoformat()  # noqa: E731
+    return [
+        LEADS[0] | {"follow_up": day(0)},
+        LEADS[1] | {"follow_up": day(-2)},
+        LEADS[2] | {"follow_up": day(0)},
+        {
+            "id": "L-1009",
+            "name": "Rahul Desai",
+            "phone": "9825098250",
+            "status": "booked",
+            "follow_up": day(-5),
+        },
+        {
+            "id": "L-1010",
+            "name": "Divya Menon",
+            "phone": "9746097460",
+            "status": "new",
+            "follow_up": day(3),
+        },
+    ]
+
+
+async def test_the_caller_becomes_a_lead_and_a_known_number_opens_its_lead() -> None:
+    llm = ScriptedOpenAI(
+        {
+            "Add the person I just spoke to.": [
+                reply_and_call("Adding them.", "add_caller"),
+                reply("Meena Iyer is in. What is she looking for?"),
+            ],
+            "Add the one who rang last night.": [
+                reply_and_call("Checking.", "add_caller", phone="99887 76655"),
+                reply("That is Sneha Kulkarni, already a lead."),
+            ],
+        }
+    )
+    async with demo("realty_crm", llm) as rig:
+        await rig.driver.start_session()
+        await rig.driver.send_ui_event("records_loaded", {"leads": LEADS, "properties": []})
+        await rig.driver.send_ui_event("calls_loaded", {"calls": _calls()})
+        await asyncio.sleep(0.1)
+
+        check_turn(rig, await rig.driver.user_says("Add the person I just spoke to."))
+        opened = rig.command("new_record")
+        assert opened["kind"] == "lead"
+        assert opened["values"]["name"] == "Meena Iyer"
+        assert opened["values"]["phone"] == "9900122334"
+        assert "First call today" in opened["values"]["notes"]
+
+        check_turn(rig, await rig.driver.user_says("Add the one who rang last night."))
+        assert rig.command("open_record") == {"kind": "lead", "id": "L-1003"}
+        assert len(_commands(rig, "new_record")) == 1
+
+
+async def test_a_call_is_logged_on_its_lead_and_saved() -> None:
+    llm = ScriptedOpenAI(
+        {
+            "Log that call with Arjun: he wants to see flats on Saturday.": [
+                reply_and_call(
+                    "Logging it.",
+                    "log_call",
+                    lead_id="L-1002",
+                    note="Wants to see flats on Saturday.",
+                    status="site_visit_scheduled",
+                    follow_up="2026-12-12",
+                ),
+                reply("Logged, site visit Saturday."),
+            ],
+        }
+    )
+    async with demo("realty_crm", llm) as rig:
+        await rig.driver.start_session()
+        await rig.driver.send_ui_event("records_loaded", {"leads": LEADS, "properties": []})
+        await rig.driver.send_ui_event("calls_loaded", {"calls": _calls()})
+        await asyncio.sleep(0.1)
+
+        check_turn(
+            rig,
+            await rig.driver.user_says(
+                "Log that call with Arjun: he wants to see flats on Saturday."
+            ),
+        )
+        update = rig.command("update_record")
+        assert update["kind"] == "lead" and update["id"] == "L-1002"
+        assert update["values"]["status"] == "site_visit_scheduled"
+        assert update["values"]["follow_up"] == "2026-12-12"
+        # The note names the call it came from: Arjun's outgoing call three days ago.
+        assert "outgoing call, 1 min: Wants to see flats on Saturday." in update["values"]["notes"]
+        assert _brain(rig).leads["L-1002"]["status"] == "site_visit_scheduled"
+
+
+async def test_the_briefing_orders_the_day_and_a_lead_moves_without_a_form() -> None:
+    friday = "2026-12-11"
+    llm = ScriptedOpenAI(
+        {
+            "What's on today?": [
+                reply_and_call("Let me look.", "briefing"),
+                reply("Sneha's site visit first."),
+            ],
+            "Move Arjun to Friday.": [
+                reply_and_call("Moving it.", "update_lead", lead_id="L-1002", follow_up=friday),
+                reply("Done."),
+            ],
+        }
+    )
+    async with demo("realty_crm", llm) as rig:
+        await rig.driver.start_session()
+        await rig.driver.send_ui_event(
+            "records_loaded", {"leads": _dated_leads(), "properties": []}
+        )
+        await rig.driver.send_ui_event("calls_loaded", {"calls": _calls()})
+        await asyncio.sleep(0.1)
+
+        check_turn(rig, await rig.driver.user_says("What's on today?"))
+        shown = rig.command("show_leads")
+        # Site visit, then overdue, then due today; booked leads are never in the plan.
+        assert shown["ids"] == ["L-1003", "L-1002", "L-1001"]
+        assert shown["label"] == "today's plan"
+        brief = _outputs(llm, 1)[-1]
+        assert "Site visits today" in brief and "Missed calls since yesterday" in brief
+        assert "missed: Sneha Kulkarni, lead L-1003" in brief
+        assert "Rahul Desai" not in brief
+
+        check_turn(rig, await rig.driver.user_says("Move Arjun to Friday."))
+        assert rig.command("update_record") == {
+            "kind": "lead",
+            "id": "L-1002",
+            "values": {"follow_up": friday},
+        }
+        assert "open_record" not in rig.actions()
+
+
+async def test_phone_tools_say_when_the_call_log_is_not_allowed() -> None:
+    llm = ScriptedOpenAI(
+        {"Who called?": [reply_and_call("Checking.", "recent_calls"), reply("I can't see them.")]}
+    )
+    async with demo("realty_crm", llm) as rig:
+        await rig.driver.start_session()
+        await rig.driver.send_ui_event("calls_loaded", {"calls": [], "allowed": False})
+        await asyncio.sleep(0.1)
+        check_turn(rig, await rig.driver.user_says("Who called?"))
+        assert "has not allowed it" in _outputs(llm, 1)[-1]
 
 
 def test_rules() -> None:

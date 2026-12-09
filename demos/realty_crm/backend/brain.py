@@ -20,6 +20,7 @@ from __future__ import annotations
 import re
 from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
 from loguru import logger
@@ -132,6 +133,14 @@ class EndCall(Action):
     """Hang up once Priya's goodbye has played."""
 
 
+class UpdateRecord(Action):
+    """Change a saved record and save it, without opening its form."""
+
+    kind: Kind
+    id: str
+    values: dict[str, Any]
+
+
 # ─── App → brain ──────────────────────────────────────────────────────────────
 
 
@@ -179,8 +188,41 @@ class SaveRefused(AppEvent):
     missing: list[str]
 
 
+class RecordUpdated(AppEvent):
+    """The app's answer to ``update_record``: the record as it now stands."""
+
+    kind: Kind
+    record: dict[str, Any]
+
+
+class CallsLoaded(AppEvent):
+    """The phone's latest calls, newest first, as the call connects. Each call is
+    ``phone``, ``name`` (from the phone's contacts, or null), ``direction``
+    (incoming, outgoing, missed or rejected), ``at`` (local ISO time) and
+    ``seconds``. ``allowed`` is false when the agent has not let the app read
+    the call log."""
+
+    calls: list[dict[str, Any]] = Field(default_factory=list)
+    allowed: bool = True
+
+
+class CallToLog(AppEvent):
+    """The agent tapped "Log it" on a call that just ended."""
+
+    call: dict[str, Any]
+
+
 CRM_EVENTS = AppEvents(
-    RecordsLoaded, ScreenShown, ScreenSynced, ListSearched, FieldEdited, RecordSaved, SaveRefused
+    RecordsLoaded,
+    ScreenShown,
+    ScreenSynced,
+    ListSearched,
+    FieldEdited,
+    RecordSaved,
+    SaveRefused,
+    RecordUpdated,
+    CallsLoaded,
+    CallToLog,
 )
 
 
@@ -232,6 +274,33 @@ class LeadRef(BaseModel):
 
 class Place(BaseModel):
     screen: Literal["leads", "properties"]
+
+
+class CallsQuery(BaseModel):
+    missed_only: bool = Field(False, description="Only the calls the agent missed.")
+
+
+class CallPick(BaseModel):
+    phone: str | None = Field(
+        None, description="The number the agent named. Omit for the call they just had."
+    )
+
+
+class CallNote(BaseModel):
+    lead_id: str | None = Field(
+        None,
+        description="Omit for the lead open on screen, or else the lead of the latest call.",
+    )
+    note: str = Field(description="What came of the call, short, in the agent's words.")
+    status: LeadStatus | None = None
+    follow_up: str | None = Field(None, description="ISO date of the next follow-up.")
+
+
+class LeadUpdate(BaseModel):
+    lead_id: str
+    status: LeadStatus | None = None
+    follow_up: str | None = Field(None, description="ISO date.")
+    note: str | None = Field(None, description="A line to add to the lead's notes.")
 
 
 class LeadFields(BaseModel):
@@ -353,6 +422,17 @@ How you work:
   on the form or a list after that. Otherwise you already know the screen: act straight away.
 - When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.
 
+The phone: the app reads the phone's call log and contacts.
+- "Add the person I just spoke to", "save that caller": add_caller. It fills the name and
+  number from the phone and opens the lead, or opens the existing lead if the number is one.
+  Then ask what they are looking for and fill the rest as the agent talks.
+- "Log that call", or the agent telling you how a call went: log_call, with the outcome as
+  the note, and the status and next follow-up if they said them. It saves straight away.
+- "Who called?", "any missed calls?": recent_calls.
+- "What's on today?", "brief me", "my plan": briefing. Then take the agent through it one
+  lead at a time, site visits first, a sentence each. When they say "done", "move it to
+  Friday" or "she's not interested", call update_lead and go on to the next.
+
 {spoken}"""
 
 
@@ -396,6 +476,9 @@ class RealtyCrmBrain(OpenAIBrain):
         self.language: Language = Language.EN
         #: A short turn heard in the other language, waiting for a second.
         self._pending: Language | None = None
+        #: The phone's latest calls, newest first; None until the app says.
+        self.calls: list[dict[str, Any]] = []
+        self.calls_allowed: bool | None = None
 
     # ─── Callbacks ──────────────────────────────────────────────────────
 
@@ -523,6 +606,25 @@ class RealtyCrmBrain(OpenAIBrain):
                 if self.form is not None and self.form.kind == event.kind:
                     self.form.dirty = True
                 return f"The {event.kind} did not save. It still needs: {', '.join(event.missing)}."
+            case RecordUpdated():
+                # What update_lead already put in the mirror, as the app saved it.
+                self._records(event.kind)[str(event.record["id"])] = event.record
+                return None
+            case CallsLoaded():
+                self.calls = list(event.calls)
+                self.calls_allowed = event.allowed
+                return None
+            case CallToLog():
+                call = event.call
+                if not any(_same_call(call, c) for c in self.calls):
+                    self.calls.insert(0, call)
+                who = self._who(call)
+                lid = self._lead_for(call.get("phone"))
+                then = "log it with log_call" if lid else "offer to add them as a lead"
+                return (
+                    f"The agent tapped Log it on their call: {self._call_line(call)}. "
+                    f"Ask how it went with {who} if they have not said, then {then}."
+                )
             case _:
                 return None
 
@@ -566,6 +668,11 @@ class RealtyCrmBrain(OpenAIBrain):
             self.fill_property,
             self.save,
             self.go_to,
+            self.recent_calls,
+            self.add_caller,
+            self.log_call,
+            self.briefing,
+            self.update_lead,
             self.end_call,
         ]
 
@@ -781,6 +888,204 @@ class RealtyCrmBrain(OpenAIBrain):
         landed("Here you go.")
         return f"The {place.screen} list is on screen.{dropped}"
 
+    # ─── The phone ──────────────────────────────────────────────────────
+
+    def _no_calls(self) -> str | None:
+        if self.calls_allowed is False:
+            return (
+                "The app cannot read the call log: the agent has not allowed it. "
+                "Ask them to allow Call logs for this app in the phone's settings."
+            )
+        if not self.calls:
+            return "There are no recent calls on the phone."
+        return None
+
+    def _lead_for(self, phone: Any) -> str | None:
+        """The lead whose mobile is ``phone``, compared on its last ten digits."""
+        digits = rec.mobile(str(phone or ""))[-10:]
+        if len(digits) < 10:
+            return None
+        for lid, lead in self.leads.items():
+            if rec.mobile(str(lead.get("phone") or ""))[-10:] == digits:
+                return lid
+        return None
+
+    def _who(self, call: dict[str, Any]) -> str:
+        lid = self._lead_for(call.get("phone"))
+        if lid is not None:
+            return f"{rec.title('lead', self.leads[lid])} ({lid})"
+        return str(call.get("name") or _spaced(str(call.get("phone") or "an unknown number")))
+
+    def _call_line(self, call: dict[str, Any]) -> str:
+        """One call, the way the agent would say it."""
+        direction = str(call.get("direction") or "")
+        line = f"{_when(call.get('at'))}, {direction or 'call'}"
+        if direction in ("incoming", "outgoing"):
+            line += f", {_duration(int(call.get('seconds') or 0))}"
+        lid = self._lead_for(call.get("phone"))
+        if lid is not None:
+            lead = self.leads[lid]
+            return f"{line}: {rec.title('lead', lead)}, lead {lid}, {rec.summary('lead', lead)}"
+        number = _spaced(rec.mobile(str(call.get("phone") or "")) or "a hidden number")
+        if call.get("name"):
+            return f"{line}: {number}, in contacts as {call['name']}, not a lead"
+        return f"{line}: {number}, not in contacts, not a lead"
+
+    def _pick_call(self, phone: str | None) -> dict[str, Any] | None:
+        """The call with ``phone``, or else the latest one the agent actually spoke on."""
+        if phone:
+            digits = rec.mobile(phone)[-10:]
+            return next(
+                (c for c in self.calls if rec.mobile(str(c.get("phone") or ""))[-10:] == digits),
+                None,
+            )
+        spoken = (c for c in self.calls if int(c.get("seconds") or 0) > 0)
+        return next(spoken, self.calls[0] if self.calls else None)
+
+    @needs_result_now
+    async def recent_calls(self, q: CallsQuery) -> str:
+        """The agent's latest phone calls, newest first, each with the lead it belongs
+        to. Missed calls from leads also show on screen."""
+        if (why := self._no_calls()) is not None:
+            return why
+        calls = [c for c in self.calls if not q.missed_only or c.get("direction") in _MISSED][
+            :_CALLS_READ
+        ]
+        if not calls:
+            return "No missed calls." if q.missed_only else "There are no recent calls."
+        if q.missed_only:
+            ids = list(dict.fromkeys(i for c in calls if (i := self._lead_for(c.get("phone")))))
+            if ids:
+                self._show("lead", "missed calls", ids)
+        return "\n".join(self._call_line(c) for c in calls)
+
+    async def add_caller(self, pick: CallPick) -> str:
+        """Start a new lead from a phone call: the person the agent just spoke to, or
+        the number they name, with the name from the phone's contacts. If the number
+        is already a lead, opens that lead instead."""
+        if (why := self._no_calls()) is not None:
+            return why
+        call = self._pick_call(pick.phone)
+        if call is None:
+            return f"No recent call from {pick.phone}."
+        lid = self._lead_for(call.get("phone"))
+        if lid is not None:
+            opened = await self.open_record(RecordRef(kind="lead", id=lid))
+            return f"That number is already a lead, so it is open instead. {opened}"
+        when = _when(call.get("at"))
+        fields = LeadFields.model_validate(
+            {
+                "name": str(call["name"]) if call.get("name") else None,
+                "phone": rec.mobile(str(call.get("phone") or "")) or None,
+                "notes": f"First call {when}, {call.get('direction') or 'call'}.",
+            }
+        )
+        result = self._new("lead", fields)
+        name = "The name is from the phone's contacts." if fields.name else "Ask for their name."
+        return f"New lead from the call {self._call_line(call)}. {name} {result}"
+
+    async def log_call(self, entry: CallNote) -> str:
+        """Log how a phone call went on its lead: adds a dated line to the notes, sets
+        the status and next follow-up if given, and saves."""
+        lid = entry.lead_id
+        if lid is None and self.form is not None and self.form.kind == "lead" and self.form.id:
+            lid = self.form.id
+        call = None
+        if lid is None:
+            call = self._pick_call(None)
+            lid = self._lead_for(call.get("phone")) if call else None
+            if lid is None:
+                if call is None:
+                    return "Which lead was the call with?"
+                return (
+                    f"The latest call was {self._call_line(call)}. "
+                    "Offer to add them as a lead with add_caller first."
+                )
+        lead = self.leads.get(lid)
+        if lead is None:
+            return f"There is no lead {lid}."
+        if call is None:
+            call = self._pick_call(str(lead.get("phone") or ""))
+        head = f"{rec.today_ist():%d %b}"
+        if call is not None:
+            direction = str(call.get("direction") or "call")
+            head = f"{_short_date(call.get('at'))}, {direction} call"
+            if direction in ("incoming", "outgoing"):
+                head += f", {_duration(int(call.get('seconds') or 0))}"
+        values = entry.model_dump(exclude_none=True, include={"status", "follow_up"})
+        return self._update(lid, values, f"{head}: {entry.note}")
+
+    async def update_lead(self, change: LeadUpdate) -> str:
+        """Change a lead's status or follow-up date, or add a note, and save, without
+        leaving the screen the agent is on. For going through the day's plan."""
+        if change.lead_id not in self.leads:
+            return f"There is no lead {change.lead_id}. Search for it first."
+        values = change.model_dump(exclude_none=True, include={"status", "follow_up"})
+        line = f"{rec.today_ist():%d %b}: {change.note}" if change.note else None
+        if not values and not line:
+            return "Nothing to change."
+        return self._update(change.lead_id, values, line)
+
+    def _update(self, lid: str, values: dict[str, Any], line: str | None) -> str:
+        lead = self.leads[lid]
+        if line:
+            values["notes"] = "\n".join(p for p in (str(lead.get("notes") or ""), line) if p)
+        self.leads[lid] = lead | values
+        if self.form is not None and self.form.kind == "lead" and self.form.id == lid:
+            self.form.values |= values
+        self.session.dispatch(UpdateRecord(kind="lead", id=lid, values=values))
+        landed("Noted.", "Logged.")
+        said = [f"status {rec.say(values['status'])}"] if "status" in values else []
+        if "follow_up" in values:
+            said.append(f"follow-up {values['follow_up']}")
+        if line:
+            said.append("the note added")
+        return f"Saved on {rec.title('lead', self.leads[lid])}: {', '.join(said)}."
+
+    @needs_result_now
+    async def briefing(self) -> str:
+        """The agent's day: site visits today, follow-ups overdue and due today, and
+        missed calls from leads. Shows those leads on screen, in that order."""
+        if (why := self._not_loaded()) is not None:
+            return why
+        today = rec.today_ist().isoformat()
+        active = {
+            lid: r for lid, r in self.leads.items() if r.get("status") not in ("booked", "lost")
+        }
+        visits = [
+            i
+            for i, r in active.items()
+            if r.get("status") == "site_visit_scheduled" and r.get("follow_up") == today
+        ]
+        overdue = [i for i, r in active.items() if r.get("follow_up") and r["follow_up"] < today]
+        due = [i for i, r in active.items() if r.get("follow_up") == today and i not in visits]
+        since = datetime.combine(rec.today_ist() - timedelta(days=1), datetime.min.time())
+        missed = [
+            c for c in self.calls if c.get("direction") in _MISSED and _at(c.get("at")) >= since
+        ]
+        missed_leads = [i for c in missed if (i := self._lead_for(c.get("phone")))]
+        overdue.sort(key=lambda i: active[i]["follow_up"])
+        ids = list(dict.fromkeys(visits + overdue + due + missed_leads))
+        parts: list[str] = []
+        for name, group in (
+            ("Site visits today", visits),
+            ("Follow-ups overdue", overdue),
+            ("Follow-ups due today", due),
+        ):
+            if group:
+                parts.append(f"{name}:\n" + "\n".join(self._rows("lead", group)))
+        if missed:
+            parts.append(
+                "Missed calls since yesterday:\n" + "\n".join(map(self._call_line, missed))
+            )
+        elif self.calls_allowed is False:
+            parts.append("Missed calls: unknown, the app may not read the call log.")
+        if not parts:
+            return "Nothing due today: no site visits, no follow-ups, no missed calls."
+        if ids:
+            self._show("lead", "today's plan", ids)
+        return "\n\n".join(parts)
+
     async def end_call(self) -> str:
         """Hang up, only when the agent says goodbye or asks to end the call. Say your
         goodbye in the same reply."""
@@ -820,6 +1125,52 @@ _GOODBYE = re.compile(
     r"alvida|call (kaat|band) (do|karo))\b|बाय|अलविदा|बस इतना ही|कॉल (काट|बंद) (दो|करो)",
     re.IGNORECASE,
 )
+
+
+#: How many calls recent_calls reads out.
+_CALLS_READ = 8
+_MISSED = ("missed", "rejected")
+
+
+def _same_call(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    return a.get("at") == b.get("at") and a.get("phone") == b.get("phone")
+
+
+def _at(value: Any) -> datetime:
+    try:
+        return datetime.fromisoformat(str(value)).replace(tzinfo=None)
+    except ValueError:
+        return datetime.min
+
+
+def _when(value: Any) -> str:
+    """A call's time as the agent would say it: "today 10:42", "yesterday 18:05"."""
+    at = _at(value)
+    if at == datetime.min:
+        return "at an unknown time"
+    day: date = at.date()
+    today = rec.today_ist()
+    if day == today:
+        return f"today {at:%H:%M}"
+    if day == today - timedelta(days=1):
+        return f"yesterday {at:%H:%M}"
+    return f"{at:%a %d %b %H:%M}"
+
+
+def _short_date(value: Any) -> str:
+    at = _at(value)
+    return f"{(at.date() if at != datetime.min else rec.today_ist()):%d %b}"
+
+
+def _duration(seconds: int) -> str:
+    if seconds < 60:
+        return f"{seconds} sec"
+    return f"{round(seconds / 60)} min"
+
+
+def _spaced(number: str) -> str:
+    """A ten-digit mobile the way it is read: 98765 43210."""
+    return f"{number[:5]} {number[5:]}" if len(number) == 10 and number.isdigit() else number
 
 
 def _label(query: dict[str, Any], noun: str) -> str:
