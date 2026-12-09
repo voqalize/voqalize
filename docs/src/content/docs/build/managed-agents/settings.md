@@ -1,6 +1,6 @@
 ---
 title: Managed agent settings
-description: The assistant's name and greeting, its avatar, languages and per-language instructions, the button's look, where and when it shows, per-page options on the tag, how visitors reach a person, what the assistant may do, and pausing. Every key, its default, and how a change goes live.
+description: The assistant's name and greeting, its avatar, languages and per-language instructions, the button's look, where and when it shows, per-page options on the tag, how visitors reach a person, what the assistant may do, what it does when a visitor goes quiet, and pausing. Every key, its default, and how a change goes live.
 ---
 
 Everything so far changed what the assistant knows, through versions. How it
@@ -49,6 +49,7 @@ agent; a managed agent takes no other change there
 | `hours` | none (always) | `{timezone, weekly: [{day, open, close}]}`, `day` `mon` to `sun`, times `HH:MM`. Outside them the button is hidden. `timezone` defaults to `Asia/Kolkata`. |
 | `human_contact` | from the study | `{phone, email, whatsapp, url}`: how the assistant tells a visitor to reach a person. |
 | `assist` | all on | What the assistant may do; below. |
+| `idle` | none (off) | What the assistant does when a visitor goes quiet, step by step, and when it ends the call; [below](#when-a-visitor-goes-quiet-idle). |
 
 The first publish of a studied version sets `assistant_name`, `greeting`,
 `colours` and `position` to what the study chose, unless a person has saved
@@ -136,6 +137,60 @@ Each switch is on unless turned off.
 | `open_actions` | Website tools that change something on the page reversibly. |
 
 `assist.tools_off` lists website tools turned off one by one.
+
+### When a visitor goes quiet: `idle`
+
+Off unless you set it: with no `idle`, the assistant waits quietly and never
+ends a call because of silence. Set it, and the assistant takes steps while a
+visitor says nothing, in order:
+
+```json
+{"idle": {"levels": [
+  {"after_s": 30, "intent": "Gently check whether they have any other question about what you were just discussing."},
+  {"after_s": 15, "intent": "Ask whether they are still there, and say you cannot hear them."},
+  {"after_s": 15, "intent": "Say you will wait a few more seconds, and then you will have to end the call."},
+  {"after_s": 10, "intent": "Thank them for visiting, say goodbye politely and end the call.", "end_call": true}
+]}}
+```
+
+| Field | Rule |
+|---|---|
+| `levels` | 1 to 6 steps, run in order. |
+| `after_s` | 5 to 300: seconds of silence before this step, counted from when the assistant last spoke, so the steps above run after 30, 45, 60 and 70 seconds. |
+| `intent` | 1 to 300 characters: what the assistant should do at this step, in your words. |
+| `end_call` | `true` on the last step only: the assistant says that step's line, then ends the call. Without it, the assistant stays quiet after the last step and the call goes on. |
+
+How it behaves:
+
+- **The words are the assistant's, not yours.** Each intent is an instruction,
+  never a line read out: the assistant writes its own sentence from it, in the
+  language of the call, from what the visitor was talking about and what it
+  knows about your business.
+- **Back to step 1** whenever the visitor speaks or opens another page, so a
+  visitor reading or clicking around is never hung up on.
+- **Words only.** At a silence step the assistant only speaks; it opens no
+  page and uses no tool.
+- **Interrupting the goodbye keeps the call.** If the visitor speaks during the
+  last step's line, the call goes on and the steps start again.
+- Live from the next call. The intents are never sent to your pages.
+
+**Keep every intent general.** A step can come during any conversation (a
+product, a refund, opening hours), so an intent that names one thing is out of
+place in all the others:
+
+| Instead of | Write |
+|---|---|
+| "Add the blue sofa to their cart." | "Offer help with the next step of what they were doing." |
+| "Tell them about our refund policy." | "Gently check whether they have any other question about what you were just discussing." |
+| "Open the contact page." | "Ask whether they are still there, and say you cannot hear them." |
+
+More intents that fit any call: "Briefly sum up where you left off and ask if
+they would like to carry on.", "Say you may not be hearing them and suggest
+they check their microphone.", "Say goodbye warmly and tell them they can start
+a new call any time."
+
+`"idle": null` turns it off. In the console it is **Settings → When a user
+goes quiet**, with these examples one click away.
 
 ## Refusals
 
