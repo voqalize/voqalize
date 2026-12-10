@@ -354,7 +354,19 @@ Frozen dataclasses, every field listed.
 class UserMessage:
     text: str
     language: str = ""  # BCP-47 tag the turn was heard in; "" when unknown
+    confidence: float | None = None  # 0 to 1; None when the recognizer gave none
+```
 
+`confidence` is how sure the recognizer is that the turn is the caller
+speaking clearly to you, from 0 (not at all) to 1. A low value means the words
+may be background speech, another person, or audio it could not make out: answer,
+ask the caller to repeat, or read the text with care. It says nothing about any
+single word. It is `None` when the recognizer gave no opinion. Most models
+give none. A short turn Voqalize could not make out never reaches you: Voqalize
+asks the caller to repeat it, in the voice of your agent, when
+acknowledgements are on.
+
+```python
 @dataclass(frozen=True)
 class UserIdle:
     level: int          # consecutive escalations, 1 is the first nudge

@@ -17,6 +17,14 @@ kept for the history, and nothing installable was ever cut from them.
 
 ## Unreleased
 
+**How sure the recognizer is of a turn.** `UserMessage.confidence` is how sure
+the recognizer is that the turn is the caller speaking clearly to you, from 0 to
+1, or `None` when it gave no opinion (most models give none). A low value means
+background speech, another person or audio it could not make out; the brain
+decides what to do with it. A short turn Voqalize could not make out never
+reaches the brain: Voqalize asks the caller to repeat it. On the wire this is
+`UserMessage.confidence`, an optional field an older SDK skips.
+
 ## 0.18.0
 
 **A caller who switches languages.** `SttConfig` gains `languages` and

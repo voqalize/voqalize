@@ -158,6 +158,9 @@ class UserMessageFrame(Frame):
     text: str = ""
     #: The BCP-47 tag the recognizer heard this utterance in; empty when unknown.
     language: str = ""
+    #: How sure the recognizer is that this is the caller speaking clearly to
+    #: the call, 0 to 1; None when it gave no opinion.
+    confidence: float | None = None
 
 
 @dataclass

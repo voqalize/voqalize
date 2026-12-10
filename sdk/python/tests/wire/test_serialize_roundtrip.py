@@ -52,6 +52,8 @@ def _frames() -> list[Frame]:
             capabilities=frozenset({Capability.SPEECH_CANCEL}),
         ),
         UserMessageFrame(turn_id=4, text="hello there"),
+        UserMessageFrame(turn_id=5, text="hello", language="en", confidence=0.25),
+        UserMessageFrame(turn_id=6, text="hi", confidence=0.0),
         UserIdleFrame(turn_id=5, level=2, idle_ms=30000),
         InterruptionFrame(through_turn=9),
         FinalizeFrame(speech_id=3, heard_text="ok, scheduled"),
@@ -139,7 +141,7 @@ def _frames() -> list[Frame]:
 
 _FIELDS: dict[type[Frame], tuple[str, ...]] = {
     SessionStartFrame: ("turn_id", "session_id", "init", "wire_version", "capabilities"),
-    UserMessageFrame: ("turn_id", "text"),
+    UserMessageFrame: ("turn_id", "text", "language", "confidence"),
     UserIdleFrame: ("turn_id", "level", "idle_ms"),
     InterruptionFrame: ("through_turn",),
     FinalizeFrame: ("speech_id", "heard_text"),
@@ -271,3 +273,12 @@ async def test_an_unset_section_stays_unset() -> None:
     assert out.config.stt is None
     assert out.config.tts is not None
     assert out.config.tts.language is None
+
+
+async def test_a_user_message_without_confidence_has_none() -> None:
+    """No opinion is not zero confidence: a message from a recognizer that
+    gave none, or from a runtime that predates the field, decodes as None."""
+    ser = WireSerializer()
+    out = await ser.deserialize(await ser.serialize(UserMessageFrame(turn_id=4, text="hi")))
+    assert isinstance(out, UserMessageFrame)
+    assert out.confidence is None
