@@ -1,0 +1,160 @@
+{
+  "questions": [
+    {
+      "id": "fx01",
+      "difficulty": 1,
+      "topic": "avengers",
+      "text": "Fixture question 1: which word is alpha?",
+      "answer": "Alpha",
+      "accept": [
+        "alpha",
+        "the word alpha"
+      ],
+      "explain": "Alpha, plainly.",
+      "source_url": "https://example.com/fixture"
+    },
+    {
+      "id": "fx02",
+      "difficulty": 2,
+      "topic": "multiverse",
+      "text": "Fixture question 2: which word is bravo?",
+      "answer": "Bravo",
+      "accept": [
+        "bravo",
+        "the word bravo"
+      ],
+      "explain": "Bravo, plainly.",
+      "source_url": "https://example.com/fixture"
+    },
+    {
+      "id": "fx03",
+      "difficulty": 3,
+      "topic": "lore",
+      "text": "Fixture question 3: which word is charlie?",
+      "answer": "Charlie",
+      "accept": [
+        "charlie",
+        "the word charlie"
+      ],
+      "explain": "Charlie, plainly.",
+      "source_url": "https://example.com/fixture"
+    },
+    {
+      "id": "fx04",
+      "difficulty": 1,
+      "topic": "doom",
+      "text": "Fixture question 4: which word is delta?",
+      "answer": "Delta",
+      "accept": [
+        "delta",
+        "the word delta"
+      ],
+      "explain": "Delta, plainly.",
+      "source_url": "https://example.com/fixture"
+    },
+    {
+      "id": "fx05",
+      "difficulty": 2,
+      "topic": "avengers",
+      "text": "Fixture question 5: which word is echo?",
+      "answer": "Echo",
+      "accept": [
+        "echo",
+        "the word echo"
+      ],
+      "explain": "Echo, plainly.",
+      "source_url": "https://example.com/fixture"
+    },
+    {
+      "id": "fx06",
+      "difficulty": 3,
+      "topic": "multiverse",
+      "text": "Fixture question 6: which word is foxtrot?",
+      "answer": "Foxtrot",
+      "accept": [
+        "foxtrot",
+        "the word foxtrot"
+      ],
+      "explain": "Foxtrot, plainly.",
+      "source_url": "https://example.com/fixture"
+    },
+    {
+      "id": "fx07",
+      "difficulty": 1,
+      "topic": "lore",
+      "text": "Fixture question 7: which word is golf?",
+      "answer": "Golf",
+      "accept": [
+        "golf",
+        "the word golf"
+      ],
+      "explain": "Golf, plainly.",
+      "source_url": "https://example.com/fixture"
+    },
+    {
+      "id": "fx08",
+      "difficulty": 2,
+      "topic": "doom",
+      "text": "Fixture question 8: which word is hotel?",
+      "answer": "Hotel",
+      "accept": [
+        "hotel",
+        "the word hotel"
+      ],
+      "explain": "Hotel, plainly.",
+      "source_url": "https://example.com/fixture"
+    },
+    {
+      "id": "fx09",
+      "difficulty": 3,
+      "topic": "avengers",
+      "text": "Fixture question 9: which word is india?",
+      "answer": "India",
+      "accept": [
+        "india",
+        "the word india"
+      ],
+      "explain": "India, plainly.",
+      "source_url": "https://example.com/fixture"
+    },
+    {
+      "id": "fx10",
+      "difficulty": 1,
+      "topic": "multiverse",
+      "text": "Fixture question 10: which word is juliet?",
+      "answer": "Juliet",
+      "accept": [
+        "juliet",
+        "the word juliet"
+      ],
+      "explain": "Juliet, plainly.",
+      "source_url": "https://example.com/fixture"
+    },
+    {
+      "id": "fx11",
+      "difficulty": 2,
+      "topic": "lore",
+      "text": "Fixture question 11: which word is kilo?",
+      "answer": "Kilo",
+      "accept": [
+        "kilo",
+        "the word kilo"
+      ],
+      "explain": "Kilo, plainly.",
+      "source_url": "https://example.com/fixture"
+    },
+    {
+      "id": "fx12",
+      "difficulty": 3,
+      "topic": "doom",
+      "text": "Fixture question 12: which word is lima?",
+      "answer": "Lima",
+      "accept": [
+        "lima",
+        "the word lima"
+      ],
+      "explain": "Lima, plainly.",
+      "source_url": "https://example.com/fixture"
+    }
+  ]
+}

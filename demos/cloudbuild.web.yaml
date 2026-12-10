@@ -98,6 +98,10 @@ substitutions:
   _BELMONTE_PK: ''
   _ETHICS_AGENT: ''
   _ETHICS_PK: ''
+  # Unlisted (manifest `"unlisted": true`): built and served at /demos/doom like
+  # the rest, with no gallery card. Its pk_ must allow the apex origin.
+  _DOOM_AGENT: ''
+  _DOOM_PK: ''
   # Empty in prod, so every prod page loads the runtime its npm release pins.
   # The dev trigger sets it to the dev host's `runtime/current.js`, the newest
   # runtime uploaded there, so an unreleased character is testable on dev
@@ -175,6 +179,8 @@ steps:
       - 'VITE_BELMONTE_PK=${_BELMONTE_PK}'
       - 'VITE_ETHICS_AGENT=${_ETHICS_AGENT}'
       - 'VITE_ETHICS_PK=${_ETHICS_PK}'
+      - 'VITE_DOOM_AGENT=${_DOOM_AGENT}'
+      - 'VITE_DOOM_PK=${_DOOM_PK}'
 
   # 2. Build the docs site (Astro Starlight, served at its own origin's root) →
   #    docs/dist. The avatar page's live session bakes in the avatar agent's
