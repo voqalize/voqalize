@@ -27,7 +27,8 @@
 #   verified   the day a human or the checker last saw value == source
 #   derive     a machine rule against a file in this repo. One of:
 #                {file, pattern}  regex, group 1 is the value
-#                {file, json_pluck} {key, field} -> the list of that field
+#                {file, json_pluck} {key, field[, skip]} -> the list of that field,
+#                                 leaving out rows whose `skip` field is true
 #                {glob}           number of paths matching
 #   reproduce  a command, for sources no local file can settle
 #   note       why the fact is sharper than it looks; read before writing prose
@@ -1200,7 +1201,7 @@ facts:
     verified: 2026-11-24
     derive:
       file: demos/manifest.json
-      json_pluck: {key: demos, field: name}
+      json_pluck: {key: demos, field: name, skip: unlisted}
     note: >-
       The roster is the fact and the count is a projection of it, which is why
       this row is a list. A count answers "is the number right"; the roster
@@ -1215,7 +1216,12 @@ facts:
       count carries no information a reader needs — nobody chooses Voqalize on
       the size of the gallery — and it is wrong the day the next demo lands. Say
       "our demos", "every demo", "the gallery"; if something genuinely must
-      enumerate them, read this roster. A dated record — a changelog entry — may
+      enumerate them, read this roster.
+
+      **An unlisted demo is not on the roster.** A manifest entry with
+      `"unlisted": true` (doom, 2026-12-10) is built and served at
+      /demos/<name> but reached only by a direct link, so no page may claim it;
+      the derive rule skips it. A dated record — a changelog entry — may
       keep the number it was true with, because it is not a claim about now.
     forbid:
       - '\b(?:[Tt]en|[Ee]leven|[Tt]welve|[Tt]hirteen|\d{1,2}) (?:shipping )?(?:demos|demo agents)\b'

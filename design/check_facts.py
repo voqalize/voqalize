@@ -89,7 +89,12 @@ def derived_value(rule: dict) -> str | list[str] | None:
     text = path.read_text()
 
     if pluck := rule.get("json_pluck"):
-        return [row[pluck["field"]] for row in json.loads(text)[pluck["key"]]]
+        # `skip` names a flag that takes a row out of the roster: the demos
+        # manifest marks an unlisted demo `"unlisted": true`, built and served
+        # but never claimed on any page.
+        skip = pluck.get("skip")
+        rows = json.loads(text)[pluck["key"]]
+        return [row[pluck["field"]] for row in rows if not (skip and row.get(skip))]
 
     # A roster, not a value. `within` first narrows the text to the one block
     # that holds it — a bare findall over a whole module collects every string

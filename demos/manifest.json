@@ -1,5 +1,5 @@
 {
-  "$comment": "The demo directory — name + title + tagline per demo. This is NOT a runtime registry: each demo is self-contained (demos/<name>/frontend + demos/<name>/backend), the backend discovers routers by scanning demos/*/backend, and each frontend declares only its connection wiring (tenant + agent id + publishable key) — voice and language belong to the brain, never to the page. This file is shipped inside the built web artifact so the marketing site can render the /demos index (the gallery) and weave the demos into its story without hardcoding the list. Adding a demo: scaffold demos/<name>/ (see demos/README.md), then add an entry here so it shows on the /demos index.",
+  "$comment": "The demo directory — name + title + tagline per demo. This is NOT a runtime registry: each demo is self-contained (demos/<name>/frontend + demos/<name>/backend), the backend discovers routers by scanning demos/*/backend, and each frontend declares only its connection wiring (tenant + agent id + publishable key) — voice and language belong to the brain, never to the page. This file is shipped inside the built web artifact so the marketing site can render the /demos index (the gallery) and weave the demos into its story without hardcoding the list. Adding a demo: scaffold demos/<name>/ (see demos/README.md), then add an entry here so it shows on the /demos index. Unlisted: an entry with \"unlisted\": true is built, deployed and reachable at /demos/<name> like every other demo, but it is not a card: anything that lists demos (the /demos gallery, a sitemap, nav, an \"all demos\" list, the demos roster in design/facts.yaml) must skip it, and only a direct link reaches it. Leave the field out for a listed demo; it is never false. The page should also carry <meta name=\"robots\" content=\"noindex, nofollow\">.",
   "demos": [
     {
       "name": "travel",
@@ -130,6 +130,12 @@
       "name": "ethics",
       "title": "Sutrava Speak-Up Helpline",
       "tagline": "A menswear company's ethics and whistleblower helpline where the agent quietly closes the customer-service calls, and for a real concern (harassment, bribery, fraud, safety, labour) asks the right follow-up questions step by step, takes evidence and files a case report the investigating officer can work from, in English or Hindi."
+    },
+    {
+      "name": "doom",
+      "title": "An Audience with Doom",
+      "tagline": "An audience with Doctor Doom on a forged throne-room screen: he chronicles his legend, puts you on trial with timed questions, and crowns or dismisses you by voice.",
+      "unlisted": true
     }
   ]
 }

@@ -42,7 +42,33 @@ const repoRoot = dirname(demosDir);
 const distDir = join(demosDir, "dist");
 
 const manifest = JSON.parse(readFileSync(join(demosDir, "manifest.json"), "utf8"));
+
+/**
+ * Every entry is built, listed or not. `"unlisted": true` keeps a demo off the
+ * gallery and every other list (the marketing site and design/facts.yaml skip
+ * it) but not out of the artifact: it still ships at /demos/<name>, and its
+ * wiring maps from `VITE_<NAME>_AGENT` / `VITE_<NAME>_PK` like any other demo.
+ * The field is `true` or absent, never `false`, so a reader can test it for
+ * truth; a typo here would otherwise list a demo the owner kept off the site.
+ */
+function checkManifest(demos) {
+  const seen = new Set();
+  for (const d of demos) {
+    for (const key of ["name", "title", "tagline"]) {
+      if (typeof d[key] !== "string" || !d[key]) throw new Error(`manifest.json: ${JSON.stringify(d.name)} needs a ${key}`);
+    }
+    const extra = Object.keys(d).filter((k) => !["name", "title", "tagline", "unlisted"].includes(k));
+    if (extra.length) throw new Error(`manifest.json: ${d.name} has unknown field(s) ${extra.join(", ")}`);
+    if ("unlisted" in d && d.unlisted !== true) {
+      throw new Error(`manifest.json: ${d.name} has "unlisted": ${JSON.stringify(d.unlisted)}; it is true or left out`);
+    }
+    if (seen.has(d.name)) throw new Error(`manifest.json: ${d.name} is listed twice`);
+    seen.add(d.name);
+  }
+}
+checkManifest(manifest.demos);
 const demoNames = manifest.demos.map((d) => d.name);
+const unlistedNames = manifest.demos.filter((d) => d.unlisted === true).map((d) => d.name);
 
 /**
  * How many demos build at once. Each one is its own `pnpm install` + `tsc` +
@@ -245,6 +271,7 @@ async function buildDemo(name) {
 }
 
 console.log(`\nbuilding ${demoNames.length} demos, ${jobs} at a time (DEMOS_BUILD_JOBS to change)`);
+if (unlistedNames.length) console.log(`unlisted (built, no gallery card): ${unlistedNames.join(", ")}`);
 // Longest first, so the slowest demo is not the last one started: a build script
 // with more steps than `tsc && vite build` (fernhollow renders its product
 // images, ~80 s; several write route shells) goes ahead of the rest. The sort is
