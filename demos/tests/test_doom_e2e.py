@@ -210,7 +210,7 @@ async def test_doom_greets_in_emilys_voice_and_opens_on_the_throne() -> None:
         check_greeting(rig, greeting)
         assert greeting is not None
         assert greeting.text == GREETING
-        check_voice_pair(rig, voice="omnivoice/emily", language="en")
+        check_voice_pair(rig, voice="aurivox-1/emily", language="en")
         assert llm.calls == [], "greet() called the model"
         scenes = [p["scene"] for p in _payloads(rig, "enter_scene")]
         assert scenes == ["summons", "throne"]

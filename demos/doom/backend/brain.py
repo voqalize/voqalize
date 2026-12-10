@@ -82,7 +82,7 @@ from .prompts import (
 from .trial import MAX_STRIKES, Trial
 
 #: Emily stands in for Doom until his own voice lands: swapping is this one id.
-VOICE = "omnivoice/emily"
+VOICE = "aurivox-1/emily"
 
 #: Seconds on each question's countdown.
 QUESTION_SECONDS = 20

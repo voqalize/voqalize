@@ -162,6 +162,10 @@ DEMOS: dict[str, Expected] = {
     # is spoken. Those switches, and the voice for each, are asserted in
     # test_kiosk_e2e.py and test_kiosk_language.py.
     "kiosk": Expected(voice="aurivox-1/ananya", language="en"),
+    # Doctor Doom, for now in Emily's voice and face (aurivox-1/emily): the
+    # character's own avatar and voice replace both in one place when they land.
+    # English only.
+    "doom": Expected(voice="aurivox-1/emily", language="en"),
     # Docket speaks with Emily's American English voice and wears her face, in
     # the dock: a Delaware-law MSA read in US commercial-contract
     # register, where a cloned Indian-English persona was the accent of nobody in
