@@ -7,6 +7,8 @@ export interface DoomLive {
   userText(text: string, final: boolean): void;
   /** Doom's audio started or stopped. */
   speaking(on: boolean): void;
+  /** The visitor started speaking (dims the "Try saying" strip). */
+  userStarted(): void;
   /** The call could not start, or dropped: the scene goes back to the gate and says so. */
   failed(message: string): void;
   connected(): void;

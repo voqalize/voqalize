@@ -8,7 +8,8 @@
  * - Brain -> screen: every `ui-command` is narrowed by the generated union and
  *   handed to `window.doom.dispatch` in the look-dev's `{ action, ...fields }`.
  * - Captions: Doom's words from the call's spoken-text events, the visitor's from
- *   their transcript. Doom's speaking state from the call's own events.
+ *   their transcript. Doom's speaking state from the call's own events; the visitor
+ *   starting to speak dims the "Try saying" strip.
  * - Screen -> brain: the scene's gestures arrive on the bus as typed `AppEvent`s
  *   and leave over `ui-event`. Muting also turns the microphone off here.
  * - Emily (the stand-in for Doom's own face) mounts in the scrying glass.
@@ -205,6 +206,7 @@ function LiveDoom({ error, onHungUp }: { error: string | null; onHungUp: () => v
     RTVIEvent.UserTranscript,
     useCallback((d: TranscriptData) => doom()?.live.userText(d.text, d.final), []),
   );
+  useRTVIClientEvent(RTVIEvent.UserStartedSpeaking, useCallback(() => doom()?.live.userStarted(), []));
   useRTVIClientEvent(RTVIEvent.UserStoppedSpeaking, useCallback(() => sessionLog.youStopped(), []));
 
   // Screen -> Doom: the visitor's gestures, typed.
