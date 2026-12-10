@@ -1,0 +1,148 @@
+{
+  "chapters": [
+    {
+      "id": "origin",
+      "title": "Fixture origin",
+      "line": "The fixture line for origin.",
+      "parts": [
+        {
+          "id": "village",
+          "label": "Village"
+        },
+        {
+          "id": "mountains",
+          "label": "Mountains"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Fixture fact one about origin.",
+          "source_url": "https://example.com/fixture"
+        }
+      ],
+      "spoken": [
+        "Doom recites the fixture fact about origin."
+      ]
+    },
+    {
+      "id": "scar",
+      "title": "Fixture scar",
+      "line": "The fixture line for scar.",
+      "parts": [
+        {
+          "id": "machine",
+          "label": "Machine"
+        },
+        {
+          "id": "flare",
+          "label": "Flare"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Fixture fact one about scar.",
+          "source_url": "https://example.com/fixture"
+        }
+      ],
+      "spoken": [
+        "Doom recites the fixture fact about scar."
+      ]
+    },
+    {
+      "id": "mask",
+      "title": "Fixture mask",
+      "line": "The fixture line for mask.",
+      "parts": [
+        {
+          "id": "mask",
+          "label": "Mask"
+        },
+        {
+          "id": "forge",
+          "label": "Forge"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Fixture fact one about mask.",
+          "source_url": "https://example.com/fixture"
+        }
+      ],
+      "spoken": [
+        "Doom recites the fixture fact about mask."
+      ]
+    },
+    {
+      "id": "latveria",
+      "title": "Fixture latveria",
+      "line": "The fixture line for latveria.",
+      "parts": [
+        {
+          "id": "castle",
+          "label": "Castle"
+        },
+        {
+          "id": "gate",
+          "label": "Gate"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Fixture fact one about latveria.",
+          "source_url": "https://example.com/fixture"
+        }
+      ],
+      "spoken": [
+        "Doom recites the fixture fact about latveria."
+      ]
+    },
+    {
+      "id": "rival",
+      "title": "Fixture rival",
+      "line": "The fixture line for rival.",
+      "parts": [
+        {
+          "id": "doom",
+          "label": "Doom"
+        },
+        {
+          "id": "rival",
+          "label": "Rival"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Fixture fact one about rival.",
+          "source_url": "https://example.com/fixture"
+        }
+      ],
+      "spoken": [
+        "Doom recites the fixture fact about rival."
+      ]
+    },
+    {
+      "id": "multiverse",
+      "title": "Fixture multiverse",
+      "line": "The fixture line for multiverse.",
+      "parts": [
+        {
+          "id": "ring",
+          "label": "Ring"
+        },
+        {
+          "id": "worlds",
+          "label": "Worlds"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Fixture fact one about multiverse.",
+          "source_url": "https://example.com/fixture"
+        }
+      ],
+      "spoken": [
+        "Doom recites the fixture fact about multiverse."
+      ]
+    }
+  ]
+}

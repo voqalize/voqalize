@@ -1,0 +1,262 @@
+{
+  "chapters": [
+    {
+      "id": "origin",
+      "title": "The Village",
+      "line": "A mountain village at the edge of a forgotten kingdom.",
+      "parts": [
+        {
+          "id": "village",
+          "label": "The Zefiro camp"
+        },
+        {
+          "id": "mountains",
+          "label": "The Latverian Alps"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Victor von Doom was born to poor Romani people in the small European nation of Latveria.",
+          "source_url": "https://www.marvel.com/characters/doctor-doom-victor-von-doom/in-comics"
+        },
+        {
+          "text": "His father Werner was a healer; his mother Cynthia practised sorcery. They belonged to the Zefiro clan, a Romani people hunted by the soldiers of King Vladimir.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "Cynthia made a pact with the demon Mephisto, and was later hunted down and slain by the King's men.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "When Werner could not cure the King's dying wife, the King ordered his death. Werner fled with his son into the Latverian Alps, wrapped the boy in his own clothes against the cold, and died soon after.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "Werner left the boy in the care of a Romani friend, Boris. Victor found his mother's trunk of mystical artifacts and spent his youth mastering both science and sorcery.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        }
+      ],
+      "spoken": [
+        "Doom was born to the Romani of Latveria. A people the king hunted.",
+        "Doom's father was a healer. Doom's mother, a sorceress.",
+        "A king took them both. In the mountain cold, Doom's father wrapped his son in his own clothes. He did not survive it.",
+        "The boy found his mother's chest of secrets. He learned science and sorcery both."
+      ]
+    },
+    {
+      "id": "scar",
+      "title": "The Machine",
+      "line": "A machine built to reach beyond death. It failed.",
+      "parts": [
+        {
+          "id": "machine",
+          "label": "The machine"
+        },
+        {
+          "id": "flare",
+          "label": "The explosion"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Victor's scientific genius won him a scholarship to State University in New York, where he met another prodigy, Reed Richards. The two became rivals at once.",
+          "source_url": "https://www.marvel.com/characters/doctor-doom-victor-von-doom/in-comics"
+        },
+        {
+          "text": "At the university Victor built a device to reach the netherworld and contact the soul of his mother, which he believed was trapped in Mephisto's realm.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "Reed Richards looked over Victor's notes and warned that some of the calculations were off. Victor's pride would not let him listen, and he ran the experiment anyway.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "The machine exploded in his face and scarred it. Victor was expelled for running the experiment in secret, and he blamed Richards for the failure.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "Marvel's own account says the explosion left only small scars, yet Victor believed his face was ruined for all time.",
+          "source_url": "https://www.marvel.com/characters/doctor-doom-victor-von-doom/in-comics"
+        }
+      ],
+      "spoken": [
+        "In America, at university, Doom built a machine to reach his mother's soul.",
+        "Richards read Doom's notes. He claimed the calculations were wrong.",
+        "Doom did not listen. The machine exploded in Doom's face.",
+        "They expelled Doom. Doom has never forgiven Richards."
+      ]
+    },
+    {
+      "id": "mask",
+      "title": "The Mask",
+      "line": "Forged in a monastery, sealed while still hot.",
+      "parts": [
+        {
+          "id": "mask",
+          "label": "The iron mask"
+        },
+        {
+          "id": "forge",
+          "label": "The monastery forge"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Disgraced, Victor travelled to Tibet, where he dominated a circle of monks and learned their secrets.",
+          "source_url": "https://www.marvel.com/characters/doctor-doom-victor-von-doom/in-comics"
+        },
+        {
+          "text": "He spent months climbing the Himalayas and collapsed near death outside the monks' hidden temple. The monks nursed him back to health.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "Within five years he had surpassed the monks, who named him their leader. There he insisted they call him Doctor Doom.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "The monks forged him a suit of armor and an iron mask to hide his face from the world.",
+          "source_url": "https://www.marvel.com/characters/doctor-doom-victor-von-doom/in-comics"
+        },
+        {
+          "text": "He put the mask on before it had cooled, ignoring the searing pain.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        }
+      ],
+      "spoken": [
+        "Doom crossed the Himalayas and found a hidden order of monks in Tibet.",
+        "In five years, Doom surpassed them all. They made him their master.",
+        "There, Victor commanded the monks to call him Doctor Doom.",
+        "The monks forged Doom's armor. Doom put on the mask while the metal still burned."
+      ]
+    },
+    {
+      "id": "latveria",
+      "title": "The Kingdom",
+      "line": "A throne taken, a nation remade in iron.",
+      "parts": [
+        {
+          "id": "castle",
+          "label": "Castle Doom"
+        },
+        {
+          "id": "gate",
+          "label": "The gates of Doomstadt"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Doom returned to Latveria with Larin, one of the monks, and built an army of robots to face King Vladimir's forces.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "A rebel army rose behind him, and many of Vladimir's own soldiers joined it. Doom sent the King an ultimatum: surrender and live, or fight and die.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "Vladimir refused. Doom caught him fleeing through a secret tunnel, killed him, and took his royal cloak.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "Doom renamed the capital Hassenstadt as Doomstadt, and Castle Sabbat as Castle Doom.",
+          "source_url": "https://en.wikipedia.org/wiki/Doctor_Doom"
+        },
+        {
+          "text": "As Latveria's absolute monarch Doom uses Doombots to keep order, and as a head of state he holds diplomatic immunity.",
+          "source_url": "https://en.wikipedia.org/wiki/Doctor_Doom"
+        }
+      ],
+      "spoken": [
+        "Doom came home with an army of machines.",
+        "Doom gave the king a choice. Surrender and live, or fight and die.",
+        "The king chose to fight. Doom took his cloak.",
+        "The capital was renamed Doomstadt. The castle, Castle Doom."
+      ]
+    },
+    {
+      "id": "rival",
+      "title": "The Rival",
+      "line": "One mind Doom will not name.",
+      "parts": [
+        {
+          "id": "doom",
+          "label": "Doom"
+        },
+        {
+          "id": "rival",
+          "label": "The rival"
+        }
+      ],
+      "facts": [
+        {
+          "text": "At university, Reed Richards and Victor saw each other as intellectual peers, and together they designed a new computer.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "Doom seeks to prove his superiority over Mister Fantastic, his old college rival and leader of the Fantastic Four, whom he blames for his disfigurement.",
+          "source_url": "https://en.wikipedia.org/wiki/Doctor_Doom"
+        },
+        {
+          "text": "Doom first appeared in The Fantastic Four #5, cover dated July 1962, created by Stan Lee and Jack Kirby, and soon became the team's archenemy.",
+          "source_url": "https://en.wikipedia.org/wiki/Doctor_Doom"
+        },
+        {
+          "text": "When Sue Richards' second pregnancy went wrong, Doom saved the child. His only price was to name her. He called her Valeria, after his lost love.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "Valeria Richards, daughter of Reed and Sue, is Doctor Doom's goddaughter.",
+          "source_url": "https://en.wikipedia.org/wiki/Valeria_Richards"
+        }
+      ],
+      "spoken": [
+        "There was one mind at that university that came near to Doom's.",
+        "Doom made Richards and his Fantastic Four Doom's enemies.",
+        "Doom saved that man's daughter. The price: Doom chose her name.",
+        "Valeria. Named for the only woman Doom ever loved."
+      ]
+    },
+    {
+      "id": "multiverse",
+      "title": "The Multiverse",
+      "line": "Every world. Every Doom. One will rule.",
+      "parts": [
+        {
+          "id": "ring",
+          "label": "Battleworld"
+        },
+        {
+          "id": "worlds",
+          "label": "The lost worlds"
+        }
+      ],
+      "facts": [
+        {
+          "text": "In the first Secret Wars (1984), the cosmic Beyonder carried heroes and villains to a planet called Battleworld. Doom led the villains, and then drained the Beyonder's own power.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "In Secret Wars (2015), as the final incursion of Earth-616 and Earth-1610 destroyed the multiverse, Doom, Doctor Strange and the Molecule Man confronted the Beyonders and took their power.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "With that power Doom built Battleworld, a patchwork planet made from the remains of many realities, and ruled it as God Emperor Doom, with Strange as his sheriff.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "Battleworld lasted eight years before Reed Richards and other survivors challenged Doom.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        },
+        {
+          "text": "When Doom and Reed each admitted they believed they could have done better with the power, the Molecule Man gave it to Reed. Battleworld ended, the multiverse was rebuilt, and Reed healed Doom's face.",
+          "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+        }
+      ],
+      "spoken": [
+        "Twice Doom has stolen the power of the Beyonders.",
+        "When the multiverse died, Doom saved what was left.",
+        "From the pieces Doom built Battleworld, and ruled it as God Emperor.",
+        "For eight years, every world answered to Doom."
+      ]
+    }
+  ]
+}

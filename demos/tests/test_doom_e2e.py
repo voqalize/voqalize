@@ -1,0 +1,651 @@
+"""An Audience with Doom, end to end over the wire: no network, no key.
+
+The real ``DoomBrain`` on a real ``brain_server`` socket, driven by the conformance
+``VoqalizeDriver``, with only the model scripted (``ScriptedGemini``) and the clock
+faked, so six minutes pass in no time. The content is the small fixture under
+``tests/fixtures/doom/``, in the same shape as the real files.
+
+What this file holds:
+
+* the act flow: Summons, Chronicle, Trial, Verdict, Unmasking, dismiss;
+* the rival refused once, then granted;
+* the Trial's scoring, a timeout (from the screen and from the clock), and the
+  three-strikes end;
+* the bargain, once;
+* the time cap;
+* and, in every test, that every action the brain dispatched validates against
+  its class (:func:`_check_actions`).
+
+Run: ``cd demos && uv run pytest tests/test_doom_*.py -q``
+"""
+
+from __future__ import annotations
+
+import asyncio
+import random
+from pathlib import Path
+from typing import Any
+
+from voqalize_demos.discovery import discover
+from voqalize_demos.testing import ScriptedGemini, reply, reply_and_call
+
+from ._harness import DemoRig, check_greeting, check_turn, check_voice_pair, demo_from
+
+discover()
+
+from voqalize_demos._loaded.doom.brain import (  # noqa: E402
+    CAP_S,
+    CHRONICLE_END_S,
+    QUESTION_SECONDS,
+    AskQuestion,
+    BargainAnswered,
+    Camera,
+    CloseBargain,
+    CrowdAnnounce,
+    Crown,
+    Dismiss,
+    DoomBrain,
+    EnterScene,
+    Focus,
+    HostReset,
+    JudgeAnswer,
+    MicMuted,
+    Mood,
+    OfferBargain,
+    QuestionTimedOut,
+    Refuse,
+    SetAddress,
+    ShowChapter,
+    ShowMap,
+    Unmask,
+)
+from voqalize_demos._loaded.doom.content import load_content  # noqa: E402
+from voqalize_demos._loaded.doom.prompts import GREETING  # noqa: E402
+from voqalize_demos._loaded.doom.trial import Trial, Verdict  # noqa: E402
+
+FIXTURE = load_content(Path(__file__).parent / "fixtures" / "doom")
+SEED = 7
+
+#: Every action the brain may send, by wire name.
+ACTIONS: dict[str, type[Any]] = {
+    cls.__voqal_action__: cls
+    for cls in (
+        EnterScene,
+        Camera,
+        SetAddress,
+        ShowChapter,
+        Focus,
+        ShowMap,
+        Refuse,
+        Mood,
+        AskQuestion,
+        JudgeAnswer,
+        OfferBargain,
+        CloseBargain,
+        Crown,
+        CrowdAnnounce,
+        Unmask,
+        Dismiss,
+    )
+}
+
+#: The pinned wire names: these must match window.doom.dispatch on the page.
+PINNED = {
+    "enter_scene",
+    "camera",
+    "set_address",
+    "show_chapter",
+    "focus",
+    "map",
+    "refuse",
+    "mood",
+    "ask_question",
+    "judge_answer",
+    "offer_bargain",
+    "close_bargain",
+    "crown",
+    "crowd_announce",
+    "unmask",
+    "dismiss",
+}
+
+
+class Clock:
+    """A clock the test moves by hand."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+    def at(self, elapsed: float) -> None:
+        """Put the clock ``elapsed`` seconds after the session started (1000.0)."""
+        self.now = 1000.0 + elapsed
+
+
+def _rig(llm: ScriptedGemini, clock: Clock):
+    return demo_from(
+        "doom",
+        lambda: DoomBrain(
+            client=llm,  # type: ignore[arg-type]
+            content=FIXTURE,
+            clock=clock,
+            rng=random.Random(SEED),
+        ),
+    )
+
+
+def _plan(verdicts: list[Verdict]) -> list[str]:
+    """The question ids the brain will ask for these verdicts, from the same seed."""
+    trial = Trial(bank=list(FIXTURE.trivia.questions), rng=random.Random(SEED))
+    ids: list[str] = []
+    for verdict in verdicts:
+        question = trial.next_question()
+        if question is None:
+            break
+        ids.append(question.id)
+        trial.judge(verdict)
+    return ids
+
+
+def _commands(rig: DemoRig) -> list[tuple[str, dict[str, Any]]]:
+    return [
+        (str(c.get("command")), dict(c.get("payload") or {}))
+        for c in rig.driver.ui_commands
+        if not str(c.get("command", "")).startswith("__")
+    ]
+
+
+def _payloads(rig: DemoRig, name: str) -> list[dict[str, Any]]:
+    return [p for n, p in _commands(rig) if n == name]
+
+
+def _check_actions(rig: DemoRig) -> None:
+    """Every dispatched action is a known one and its payload validates against
+    its class, with every declared field present (null included)."""
+    for name, payload in _commands(rig):
+        assert name in ACTIONS, f"unknown action {name!r}"
+        cls = ACTIONS[name]
+        cls.model_validate(payload)
+        assert set(payload) == set(cls.model_fields), f"{name}: fields {sorted(payload)}"
+
+
+def _results(llm: ScriptedGemini) -> list[tuple[str, str]]:
+    contents = llm.captured_contents[-1] if llm.captured_contents else []
+    return [
+        (
+            str(part.function_response.name),
+            str((part.function_response.response or {}).get("result", "")),
+        )
+        for content in contents
+        for part in content.parts or []
+        if part.function_response is not None
+    ]
+
+
+def _context(llm: ScriptedGemini) -> str:
+    contents = llm.captured_contents[-1] if llm.captured_contents else []
+    return " ".join(
+        part.text or "" for content in contents for part in content.parts or [] if part.text
+    )
+
+
+async def _settle() -> None:
+    await asyncio.sleep(0.1)
+
+
+def test_wire_names_are_pinned() -> None:
+    assert set(ACTIONS) == PINNED
+
+
+# ─── The liveness floor ───────────────────────────────────────────────────────
+
+
+async def test_doom_greets_in_emilys_voice_and_opens_on_the_throne() -> None:
+    llm = ScriptedGemini()
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        greeting = await rig.driver.start_session()
+        check_greeting(rig, greeting)
+        assert greeting is not None
+        assert greeting.text == GREETING
+        check_voice_pair(rig, voice="aurivox-1/emily", language="en")
+        assert llm.calls == [], "greet() called the model"
+        scenes = [p["scene"] for p in _payloads(rig, "enter_scene")]
+        assert scenes == ["summons", "throne"]
+        _check_actions(rig)
+
+
+# ─── The act flow ─────────────────────────────────────────────────────────────
+
+
+async def test_the_whole_audience_from_summons_to_dismiss() -> None:
+    ids = _plan(["right"] * 5)
+    q = {i: next(x for x in FIXTURE.trivia.questions if x.id == i) for i in ids}
+    script: dict[str, Any] = {
+        "Call me Ananya.": reply_and_call(
+            "Ananya. Doom will remember it. Choose a chapter of his Chronicle.",
+            "set_address",
+            args={"args": {"address_as": "Ananya"}},
+        ),
+        "Tell me about your origin.": reply_and_call(
+            "Doom recites the fixture fact about origin.",
+            "show_chapter",
+            args={"args": {"chapter_id": "origin"}},
+        ),
+        "What about the mountains?": reply_and_call(
+            "The mountains. Observe.", "focus", args={"args": {"part_id": "mountains"}}
+        ),
+        "Show me your country.": reply_and_call(
+            "Latveria. Every stone answers to Doom.",
+            "show_map",
+            args={"args": {"view": "latveria"}},
+        ),
+        "Enough, test me.": reply_and_call(
+            "Enough history. Now you prove your worth.", "begin_trial"
+        ),
+    }
+    for qid in ids:
+        script[f"My answer is {q[qid].answer}"] = reply_and_call(
+            "Correct. Doom concedes it.",
+            "judge_answer",
+            args={"args": {"question_id": qid, "verdict": "right"}},
+        )
+    script["Yes, unmask."] = reply_and_call("Very well. See how this audience was made.", "unmask")
+    script["Goodbye, Doom."] = reply_and_call("Go, Ananya.", "dismiss")
+    llm = ScriptedGemini(script)
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await rig.driver.start_session()
+
+        turn = await rig.driver.user_says("Call me Ananya.")
+        check_turn(rig, turn)
+        assert rig.command("set_address") == {"address_as": "Ananya"}
+        assert [p["scene"] for p in _payloads(rig, "enter_scene")][-1] == "chronicle"
+
+        clock.at(20)
+        await rig.driver.user_says("Tell me about your origin.")
+        assert rig.command("show_chapter") == {"chapter_id": "origin"}
+        await rig.driver.user_says("What about the mountains?")
+        assert rig.command("focus") == {"part_id": "mountains"}
+        await rig.driver.user_says("Show me your country.")
+        assert rig.command("map") == {"view": "latveria"}
+
+        clock.at(60)
+        turn = await rig.driver.user_says("Enough, test me.")
+        check_turn(rig, turn, units=2)
+        # The question is read out by the brain, word for word, after Doom's line.
+        assert turn.units[1].text == f"Question one of five. {q[ids[0]].text}"
+        asked = _payloads(rig, "ask_question")
+        assert asked[0] == {
+            "question_id": ids[0],
+            "text": q[ids[0]].text,
+            "seconds": QUESTION_SECONDS,
+            "number": 1,
+            "total": 5,
+        }
+        # The map went away when the Trial began.
+        assert _payloads(rig, "map")[-1] == {"view": "off"}
+
+        for n, qid in enumerate(ids, 1):
+            clock.at(60 + 25 * n)
+            turn = await rig.driver.user_says(f"My answer is {q[qid].answer}")
+            check_turn(rig, turn)
+            # The model was handed the answer with the question, never in the prompt.
+            assert any(q[qid].answer in result for _, result in _results(llm))
+            assert q[qid].answer not in llm.captured_system_instructions[-1]
+
+        judged = _payloads(rig, "judge_answer")
+        assert [j["verdict"] for j in judged] == ["right"] * 5
+        assert all(j["doombot_step"] == 0 and j["correct_answer"] is None for j in judged)
+        # The last turn ended with the verdict and the unmask offer, spoken by the brain.
+        assert "Doom has weighed you, Ananya. Five of five." in turn.text
+        assert "behind the mask" in turn.text
+        crown = rig.command("crown")
+        assert crown == {
+            "title": "Fixture Minister",
+            "address_as": "Ananya",
+            "score": 5,
+            "total": 5,
+        }
+        assert rig.command("crowd_announce")["address_as"] == "Ananya"
+        assert "Fixture Minister" in rig.command("crowd_announce")["text"]
+
+        await rig.driver.user_says("Yes, unmask.")
+        assert "unmask" in rig.actions()
+        assert [p["scene"] for p in _payloads(rig, "enter_scene")][-1] == "unmask"
+        await rig.driver.user_says("Goodbye, Doom.")
+        assert rig.actions()[-1] == "dismiss"
+        assert rig.brain.act == "dismissed"  # type: ignore[attr-defined]
+
+        scenes = [p["scene"] for p in _payloads(rig, "enter_scene")]
+        assert scenes == ["summons", "throne", "chronicle", "trial", "verdict", "unmask"]
+        _check_actions(rig)
+
+
+async def test_the_rival_is_refused_then_granted() -> None:
+    llm = ScriptedGemini(
+        {
+            "Call me Sam.": reply_and_call(
+                "Sam. Choose.", "set_address", args={"args": {"address_as": "Sam"}}
+            ),
+            "Show me Reed Richards.": [
+                reply_and_call("Doom will not give that man the screen.", "show_rival"),
+                reply_and_call("Very well. Look upon him, briefly.", "show_rival"),
+            ],
+        }
+    )
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await rig.driver.start_session()
+        await rig.driver.user_says("Call me Sam.")
+        await rig.driver.user_says("Show me Reed Richards.")
+        assert rig.command("refuse") == {
+            "request": "Show Reed Richards",
+            "reason": "Doom will not give that man the screen.",
+        }
+        assert "show_chapter" not in rig.actions()
+        assert _payloads(rig, "mood")[-1]["anger"] >= 0.5
+
+        await rig.driver.user_says("Please. Show me Reed Richards.")
+        assert len(_payloads(rig, "refuse")) == 1, "refused twice"
+        assert _payloads(rig, "show_chapter")[-1] == {"chapter_id": "rival"}
+        assert _payloads(rig, "focus")[-1] == {"part_id": "rival"}
+        _check_actions(rig)
+
+
+# ─── The Trial ────────────────────────────────────────────────────────────────
+
+
+async def _to_the_trial(rig: DemoRig, clock: Clock) -> None:
+    await rig.driver.start_session()
+    await rig.driver.user_says("Call me Kai.")
+    clock.at(40)
+    await rig.driver.user_says("Begin the trial.")
+
+
+def _trial_script(extra: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "Call me Kai.": reply_and_call(
+            "Kai. Choose.", "set_address", args={"args": {"address_as": "Kai"}}
+        ),
+        "Begin the trial.": reply_and_call("Prove your worth.", "begin_trial"),
+        **extra,
+    }
+
+
+async def test_three_strikes_end_the_trial_with_a_timeout_among_them() -> None:
+    ids = _plan(["wrong", "right", "timeout", "wrong"])
+    q = {x.id: x for x in FIXTURE.trivia.questions}
+    llm = ScriptedGemini(
+        _trial_script(
+            {
+                "No idea, first.": reply_and_call(
+                    f"Wrong. It is {q[ids[0]].answer}.",
+                    "judge_answer",
+                    args={"args": {"question_id": ids[0], "verdict": "wrong"}},
+                ),
+                "Second answer.": reply_and_call(
+                    "Correct.",
+                    "judge_answer",
+                    args={"args": {"question_id": ids[1], "verdict": "right"}},
+                ),
+                "Fourth answer.": reply_and_call(
+                    f"Wrong. It is {q[ids[3]].answer}.",
+                    "judge_answer",
+                    args={"args": {"question_id": ids[3], "verdict": "wrong"}},
+                ),
+            }
+        )
+    )
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await _to_the_trial(rig, clock)
+        await rig.driver.user_says("No idea, first.")
+        assert _payloads(rig, "judge_answer")[-1] == {
+            "question_id": ids[0],
+            "verdict": "wrong",
+            "doombot_step": 1,
+            "correct_answer": q[ids[0]].answer,
+        }
+        await rig.driver.user_says("Second answer.")
+        assert _payloads(rig, "judge_answer")[-1]["doombot_step"] == 1
+
+        # The third countdown runs out on screen. The event judges it at once, and
+        # speaks nothing: on_rtvi holds no floor.
+        await rig.driver.send_ui_event("question_timed_out", {"question_id": ids[2]})
+        await _settle()
+        assert _payloads(rig, "judge_answer")[-1] == {
+            "question_id": ids[2],
+            "verdict": "timeout",
+            "doombot_step": 2,
+            "correct_answer": q[ids[2]].answer,
+        }
+        assert _payloads(rig, "ask_question")[-1]["question_id"] == ids[2], (
+            "the next question went up before Doom could read it"
+        )
+        # A second timeout event for the same question changes nothing.
+        await rig.driver.send_ui_event("question_timed_out", {"question_id": ids[2]})
+        await _settle()
+        assert len(_payloads(rig, "judge_answer")) == 3
+
+        # The next silence is Doom's: the timeout line, then question four.
+        turn = await rig.driver.user_idle()
+        assert f"The answer was {q[ids[2]].answer}." in turn.text
+        assert "Question four of five." in turn.text
+        assert _payloads(rig, "ask_question")[-1]["question_id"] == ids[3]
+
+        clock.at(200)
+        turn = await rig.driver.user_says("Fourth answer.")
+        # Third strike: the Doombot's last step, and the verdict, with no fifth question.
+        assert _payloads(rig, "judge_answer")[-1]["doombot_step"] == 3
+        assert len(_payloads(rig, "ask_question")) == 4
+        assert rig.command("crown")["score"] == 1
+        assert rig.command("crown")["title"] == "Fixture Polisher"
+        assert "One of five." in turn.text
+        _check_actions(rig)
+
+
+async def test_the_brains_clock_times_out_a_question_the_screen_did_not() -> None:
+    ids = _plan(["timeout"])
+    q = {x.id: x for x in FIXTURE.trivia.questions}
+    llm = ScriptedGemini(_trial_script({}))
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await _to_the_trial(rig, clock)
+        calls = len(llm.calls)
+        # Thinking time: silence, no judgement.
+        clock.at(40 + 10)
+        turn = await rig.driver.user_idle()
+        assert not turn.text
+        assert "judge_answer" not in rig.actions()
+        # Past the countdown and its grace: Doom calls it himself.
+        clock.at(40 + QUESTION_SECONDS + 5)
+        turn = await rig.driver.user_idle()
+        assert f"The answer was {q[ids[0]].answer}." in turn.text
+        assert rig.command("judge_answer")["verdict"] == "timeout"
+        assert len(_payloads(rig, "ask_question")) == 2
+        assert len(llm.calls) == calls, "an idle tick called the model"
+        _check_actions(rig)
+
+
+async def test_a_partial_answer_scores_nothing_and_strikes_nothing() -> None:
+    ids = _plan(["partial"])
+    llm = ScriptedGemini(
+        _trial_script(
+            {
+                "Almost.": reply_and_call(
+                    "Close. Not close enough.",
+                    "judge_answer",
+                    args={"args": {"question_id": ids[0], "verdict": "partial"}},
+                ),
+                "Judge the wrong one.": reply_and_call(
+                    "Hm.",
+                    "judge_answer",
+                    args={"args": {"question_id": "not-on-screen", "verdict": "right"}},
+                ),
+            }
+        )
+    )
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await _to_the_trial(rig, clock)
+        await rig.driver.user_says("Almost.")
+        judged = rig.command("judge_answer")
+        assert judged["verdict"] == "partial"
+        assert judged["doombot_step"] == 0
+        assert judged["correct_answer"] is not None
+        brain: Any = rig.brain
+        assert brain.trial.score == 0
+        assert brain.trial.strikes == 0
+        await rig.driver.user_says("Judge the wrong one.")
+        await rig.driver.user_says("And?")
+        assert len(_payloads(rig, "judge_answer")) == 1, "judged a question not on screen"
+        assert any("judge that one" in r for n, r in _results(llm) if n == "judge_answer")
+        _check_actions(rig)
+
+
+# ─── The bargain ──────────────────────────────────────────────────────────────
+
+
+async def test_the_bargain_is_offered_once_and_never_gives_the_answer() -> None:
+    ids = _plan(["right"])
+    q = {x.id: x for x in FIXTURE.trivia.questions}
+    answer = q[ids[0]].answer
+    llm = ScriptedGemini(
+        _trial_script(
+            {
+                "Give me a hint, with the answer.": reply_and_call(
+                    "A bargain.",
+                    "offer_bargain",
+                    args={"args": {"price": "Kneel.", "hint": f"It is {answer}."}},
+                ),
+                "Give me a hint.": reply_and_call(
+                    "Doom offers a bargain.",
+                    "offer_bargain",
+                    args={
+                        "args": {
+                            "price": "Declare aloud that Doom is supreme.",
+                            "hint": "It is a word from the radio alphabet.",
+                        }
+                    },
+                ),
+            }
+        )
+    )
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await _to_the_trial(rig, clock)
+        await rig.driver.user_says("Give me a hint, with the answer.")
+        assert "offer_bargain" not in rig.actions(), "a hint that names the answer went up"
+
+        await rig.driver.user_says("Give me a hint.")
+        assert rig.command("offer_bargain") == {
+            "price": "Declare aloud that Doom is supreme.",
+            "hint": "It is a word from the radio alphabet.",
+        }
+        brain: Any = rig.brain
+        names = [t.__name__ for t in brain.tools]
+        assert "offer_bargain" not in names, "the bargain is offered once per session"
+        assert "answer_bargain" in names
+
+        await rig.driver.send_ui_event("bargain_answered", {"accepted": True})
+        await _settle()
+        assert rig.command("close_bargain") == {"accepted": True}
+        names = [t.__name__ for t in brain.tools]
+        assert "answer_bargain" not in names
+        assert "offer_bargain" not in names
+        # A second tap on a settled scroll changes nothing.
+        await rig.driver.send_ui_event("bargain_answered", {"accepted": False})
+        await _settle()
+        assert len(_payloads(rig, "close_bargain")) == 1
+        await rig.driver.user_says("Fine.")
+        assert "tapped accept" in _context(llm)
+        _check_actions(rig)
+
+
+# ─── The clock ────────────────────────────────────────────────────────────────
+
+
+async def test_the_chronicle_gives_way_to_the_trial_on_time() -> None:
+    llm = ScriptedGemini(
+        {
+            "Call me Ravi.": reply_and_call(
+                "Ravi. Choose.", "set_address", args={"args": {"address_as": "Ravi"}}
+            ),
+            "Tell me more history.": reply_and_call("Enough. The Trial.", "begin_trial"),
+        }
+    )
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await rig.driver.start_session()
+        await rig.driver.user_says("Call me Ravi.")
+        clock.at(CHRONICLE_END_S + 1)
+        turn = await rig.driver.user_says("Tell me more history.")
+        assert "call begin_trial now" in _context(llm)
+        assert "Question one of five." in turn.text
+        assert rig.brain.act == "trial"  # type: ignore[attr-defined]
+        _check_actions(rig)
+
+
+async def test_the_cap_crowns_and_dismisses() -> None:
+    llm = ScriptedGemini(
+        _trial_script(
+            {
+                "Still here.": reply_and_call("Doom names you, and dismisses you.", "dismiss"),
+            }
+        )
+    )
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await _to_the_trial(rig, clock)
+        clock.at(CAP_S + 1)
+        await rig.driver.user_says("Still here.")
+        assert "Doom's time is up" in _context(llm)
+        # The trial was cut short: the crest still goes up, before the goodbye.
+        assert rig.command("crown")["score"] == 0
+        assert rig.actions()[-1] == "dismiss"
+        # After dismissal Doom says nothing and calls nothing.
+        calls = len(llm.calls)
+        turn = await rig.driver.user_says("Hello?")
+        assert not turn.text
+        assert len(llm.calls) == calls
+        _check_actions(rig)
+
+
+async def test_the_cap_on_a_silent_visitor_says_goodbye_without_the_model() -> None:
+    llm = ScriptedGemini(_trial_script({}))
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await _to_the_trial(rig, clock)
+        calls = len(llm.calls)
+        clock.at(CAP_S + 5)
+        turn = await rig.driver.user_idle()
+        assert "Doom has weighed you, Kai." in turn.text
+        assert "remember this audience" in turn.text
+        assert rig.actions()[-1] == "dismiss"
+        assert len(llm.calls) == calls
+        _check_actions(rig)
+
+
+# ─── The other events ─────────────────────────────────────────────────────────
+
+
+async def test_mute_is_noted_and_host_reset_dismisses() -> None:
+    assert MicMuted.__voqal_event__ == "mic_muted"
+    assert HostReset.__voqal_event__ == "host_reset"
+    assert QuestionTimedOut.__voqal_event__ == "question_timed_out"
+    assert BargainAnswered.__voqal_event__ == "bargain_answered"
+    llm = ScriptedGemini({"Hi.": reply("Speak, then.")})
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await rig.driver.start_session()
+        await rig.driver.send_ui_event("mic_muted", {"muted": True})
+        await _settle()
+        await rig.driver.user_says("Hi.")
+        assert "muted their microphone" in _context(llm)
+        await rig.driver.send_ui_event("host_reset", {})
+        await _settle()
+        assert rig.actions()[-1] == "dismiss"
+        _check_actions(rig)
