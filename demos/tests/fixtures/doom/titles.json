@@ -1,0 +1,35 @@
+{
+  "total": 5,
+  "bands": [
+    {
+      "score": 5,
+      "title": "Fixture Minister",
+      "crowning": "Five of five. Doom names you Fixture Minister."
+    },
+    {
+      "score": 4,
+      "title": "Fixture Keeper",
+      "crowning": "Four of five. Doom names you Fixture Keeper."
+    },
+    {
+      "score": 3,
+      "title": "Fixture Envoy",
+      "crowning": "Three of five. Doom names you Fixture Envoy."
+    },
+    {
+      "score": 2,
+      "title": "Fixture Apprentice",
+      "crowning": "Two of five. Doom names you Fixture Apprentice."
+    },
+    {
+      "score": 1,
+      "title": "Fixture Polisher",
+      "crowning": "One of five. Doom names you Fixture Polisher."
+    },
+    {
+      "score": 0,
+      "title": "Fixture Jester",
+      "crowning": "Not one. Doom names you Fixture Jester."
+    }
+  ]
+}

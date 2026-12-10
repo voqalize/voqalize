@@ -1,0 +1,148 @@
+"""The Trial's rules and the content Doom reads, without a socket.
+
+``trial.py`` decides the next question, the score and the strikes in Python; the
+content loader holds the three files to the schema the screen and the prompt need.
+The real content is checked too, when it is in the tree.
+
+Run: ``cd demos && uv run pytest tests/test_doom_*.py -q``
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import random
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+from voqalize_demos.discovery import discover
+
+discover()
+
+from voqalize_demos._loaded.doom.content import (  # noqa: E402
+    CONTENT_DIR,
+    Chronicle,
+    Question,
+    Titles,
+    load_content,
+)
+from voqalize_demos._loaded.doom.prompts import system_instruction  # noqa: E402
+from voqalize_demos._loaded.doom.trial import Trial  # noqa: E402
+
+FIXTURE_DIR = Path(__file__).parent / "fixtures" / "doom"
+FIXTURE = load_content(FIXTURE_DIR)
+
+
+def _q(qid: str, difficulty: int, topic: str = "lore") -> Question:
+    return Question(
+        id=qid,
+        difficulty=difficulty,
+        topic=topic,  # type: ignore[arg-type]
+        text=f"{qid}?",
+        answer=qid,
+        source_url="https://example.com",
+    )
+
+
+def test_difficulty_starts_in_the_middle_and_follows_the_answers() -> None:
+    bank = [
+        _q(f"d{d}-{i}", d, t) for d in (1, 2, 3) for i, t in enumerate(("lore", "doom", "avengers"))
+    ]
+    trial = Trial(bank=bank, rng=random.Random(0))
+    first = trial.next_question()
+    assert first is not None
+    assert first.difficulty == 2
+    trial.judge("right")
+    second = trial.next_question()
+    assert second is not None
+    assert second.difficulty == 3
+    assert second.topic != first.topic or all(q.topic == first.topic for q in bank)
+    trial.judge("wrong")
+    third = trial.next_question()
+    assert third is not None
+    assert third.difficulty == 2
+    trial.judge("partial")
+    fourth = trial.next_question()
+    assert fourth is not None
+    assert fourth.difficulty == 2
+    assert len({q.id for q in trial.asked}) == 4, "a question was asked twice"
+
+
+def test_score_strikes_and_the_end() -> None:
+    trial = Trial(bank=list(FIXTURE.trivia.questions), rng=random.Random(1))
+    verdicts = ["right", "timeout", "partial", "wrong", "right"]
+    steps = []
+    for verdict in verdicts:
+        assert trial.next_question() is not None
+        steps.append(trial.judge(verdict).doombot_step)  # type: ignore[arg-type]
+    assert steps == [0, 1, 1, 2, 2]
+    assert trial.score == 2
+    assert trial.over
+    assert trial.next_question() is None
+
+
+def test_three_strikes_end_the_trial_early() -> None:
+    trial = Trial(bank=list(FIXTURE.trivia.questions), rng=random.Random(2))
+    for _ in range(3):
+        trial.next_question()
+        judged = trial.judge("wrong")
+    assert judged.over
+    assert judged.doombot_step == 3
+    assert trial.next_question() is None
+    assert len(trial.asked) == 3
+
+
+def test_one_question_open_at_a_time_and_judging_needs_one() -> None:
+    trial = Trial(bank=list(FIXTURE.trivia.questions), rng=random.Random(3))
+    with pytest.raises(ValueError, match="no question is open"):
+        trial.judge("right")
+    assert trial.next_question() is not None
+    assert trial.next_question() is None
+    trial.close()
+    trial.judge("right")
+    assert trial.over
+
+
+def test_the_fixture_matches_the_real_shapes() -> None:
+    assert len(FIXTURE.chronicle.chapters) == 6
+    assert FIXTURE.titles.for_score(0).title
+    assert FIXTURE.titles.for_score(5).crowning
+
+
+@pytest.mark.skipif(not (CONTENT_DIR / "trivia.json").is_file(), reason="content not merged yet")
+def test_the_real_content_loads() -> None:
+    content = load_content(CONTENT_DIR)
+    assert len(content.trivia.questions) >= 5
+    for score in range(6):
+        assert content.titles.for_score(score).crowning
+
+
+def test_a_chapter_with_the_wrong_parts_is_refused() -> None:
+    raw = json.loads((FIXTURE_DIR / "chronicle.json").read_text())
+    broken = copy.deepcopy(raw)
+    broken["chapters"][0]["parts"][0]["id"] = "castle"
+    with pytest.raises(ValidationError, match="the screen draws"):
+        Chronicle.model_validate(broken)
+    missing = copy.deepcopy(raw)
+    missing["chapters"].pop()
+    with pytest.raises(ValidationError, match="expected"):
+        Chronicle.model_validate(missing)
+
+
+def test_titles_need_one_band_per_score() -> None:
+    raw = json.loads((FIXTURE_DIR / "titles.json").read_text())
+    raw["bands"].pop()
+    with pytest.raises(ValidationError, match="one each"):
+        Titles.model_validate(raw)
+
+
+def test_the_prompt_carries_the_chronicle_and_no_trial_answer() -> None:
+    prompt = system_instruction(FIXTURE.chronicle)
+    for chapter in FIXTURE.chronicle.chapters:
+        for fact in chapter.facts:
+            assert fact.text in prompt
+    for question in FIXTURE.trivia.questions:
+        assert question.text not in prompt
+    assert "third person" in prompt
+    assert "never cruel" in prompt
