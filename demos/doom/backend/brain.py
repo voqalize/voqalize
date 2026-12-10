@@ -19,7 +19,17 @@ What carries it:
   words match the screen exactly and the model never paraphrases a question or
   says an answer before judging it. A *beat* pairs the screen actions with the line,
   and both wait for the end of the model's response, so the next question does not
-  replace the one being judged while Doom is still reacting to it.
+  replace the one being judged while Doom is still reacting to it. A beat is
+  checked again when its turn comes (:meth:`DoomBrain._still_due`): a countdown
+  or an answer may have overtaken it, and a stale beat is dropped, not spoken.
+
+* **One question at a time, and its clock starts when it is heard.** The question
+  goes up on screen, with its countdown, when the line reading it has played out
+  (:meth:`DoomBrain.on_finalize`), and the brain's own clock starts at that same
+  moment, so the two agree. A timeout, from the screen or from that clock, applies
+  only to the open question whose countdown is running, once; a judged question
+  is never judged again. When a timeout moves the Trial on, the model is told the
+  next question's id and answer in a note, as a tool result would have.
 
 * **The brain is the only writer of the screen,** apart from four app events, so it
   keeps its own mirror of what it dispatched (``self.screen``) and never reads a
@@ -51,6 +61,7 @@ from voqalize.sdk import (
     Action,
     AppEvent,
     AppEvents,
+    Finalize,
     RTVIMessage,
     Session,
     Speech,
@@ -224,6 +235,14 @@ class Dismiss(Action, name="dismiss"):
     """The session is over: back to the storm and the attract loop."""
 
 
+class Suggest(Action, name="suggest"):
+    """Up to three short phrases the visitor can say next, shown as on-screen
+    hints. Each is something the current act's tools handle; an empty list hides
+    the hints."""
+
+    phrases: list[str] = Field(max_length=3)
+
+
 ScreenAction = (
     EnterScene
     | Camera
@@ -241,7 +260,42 @@ ScreenAction = (
     | CrowdAnnounce
     | Unmask
     | Dismiss
+    | Suggest
 )
+
+
+# ─── What the visitor may say: the hints, each tied to the tool that handles it ──
+
+#: The phrase that opens each chapter, and the tool it reaches. The rival opens by
+#: name, so it is the refusal-then-grant tool.
+CHAPTER_HINTS: dict[str, tuple[str, str]] = {
+    "origin": ("Tell me of your birth", "show_chapter"),
+    "scar": ("How were you scarred?", "show_chapter"),
+    "mask": ("Tell me about the mask", "show_chapter"),
+    "latveria": ("Tell me of Latveria", "show_chapter"),
+    "rival": ("Who is Reed Richards?", "show_rival"),
+    "multiverse": ("Tell me of the multiverse", "show_chapter"),
+}
+#: The phrase for each chapter's two threads (``focus``). Ids are the screen's.
+PART_HINTS: dict[tuple[str, str], str] = {
+    ("origin", "village"): "Tell me of your people",
+    ("origin", "mountains"): "What happened in the mountains?",
+    ("scar", "machine"): "What was the machine for?",
+    ("scar", "flare"): "Why did it explode?",
+    ("mask", "mask"): "Why wear the iron mask?",
+    ("mask", "forge"): "Who forged your armor?",
+    ("latveria", "castle"): "How did you take the throne?",
+    ("latveria", "gate"): "What became of the capital?",
+    ("rival", "doom"): "Why do you hate Richards?",
+    ("rival", "rival"): "Who is Valeria?",
+    ("multiverse", "ring"): "What is Battleworld?",
+    ("multiverse", "worlds"): "How did Battleworld end?",
+}
+TRIAL_HINT = ("Test me, Doom", "begin_trial")
+UNMASK_HINT = ("Show me behind the mask", "unmask")
+FAREWELL_HINT = ("Farewell, Doom", "dismiss")
+#: Chapters told before the hints offer the Trial.
+CHAPTERS_BEFORE_TRIAL_HINT = 2
 
 
 # ─── Screen -> brain: the four app events ─────────────────────────────────────
@@ -329,15 +383,26 @@ class BargainAnswerArgs(BaseModel):
 # ─── Beats: screen actions with a written line, after the model's own ────────
 
 
+BeatKind = Literal["line", "question", "answer", "verdict"]
+
+
 @dataclass
 class Beat:
     """Screen actions and the line the brain speaks with them, played after the
     model's response. ``idle_only`` beats are dropped when the visitor speaks
-    first (the timeout line: the model reacts to the timeout itself then)."""
+    first (the timeout line: the model reacts to the timeout itself then).
+
+    ``kind`` and ``question_id`` say what the beat is about, so it is checked
+    again when it is played (:meth:`DoomBrain._still_due`): a ``question`` reads
+    ``question_id`` aloud (the screen shows it when the reading has played out),
+    an ``answer`` says the answer to a question whose countdown ran out, a
+    ``verdict`` pronounces the verdict."""
 
     actions: tuple[ScreenAction, ...] = ()
     line: str | None = None
     idle_only: bool = False
+    kind: BeatKind = "line"
+    question_id: str | None = None
 
 
 #: The beats of the turn under way. Per turn, not per brain: turns can overlap.
@@ -398,7 +463,7 @@ class DoomBrain(GeminiBrain):
         self.content = content if content is not None else load_content()
         super().__init__(
             client=client,
-            system_instruction=system_instruction(self.content.chronicle),
+            system_instruction=system_instruction(self.content.chronicle, PART_HINTS),
             model=model,
         )
         self._clock = clock
@@ -415,7 +480,19 @@ class DoomBrain(GeminiBrain):
         self._rival_asks = 0
         self._bargain: _Bargain | None = None
         self._bargain_used = False
-        self._asked_at: float | None = None
+        #: The question being read aloud, and the exact line, until it has played out.
+        self._reading: tuple[str, str] | None = None
+        #: The question on screen with its countdown running, and when the brain's
+        #: own clock calls it (the countdown plus a grace for the screen's event).
+        self._armed: str | None = None
+        self._deadline: float | None = None
+        #: The questions read aloud, in order.
+        self._read: list[str] = []
+        self._verdict_spoken = False
+        #: The hints on screen, each with the tool that handles it.
+        self.hints: list[tuple[str, str]] = []
+        self._hints_shown = False
+        self._chapters_told: list[str] = []
         #: Beats made outside a turn (a timeout from the screen), spoken at the next one.
         self._held: list[Beat] = []
         #: The one tool a paced turn may call, so the tool list includes it.
@@ -492,6 +569,7 @@ class DoomBrain(GeminiBrain):
         self.act = "throne"
         self._show(EnterScene(scene="throne"))
         self._show(Camera(shot="close", seconds=2.4))
+        self._suggest([])  # nothing to say for the visitor until they have an address
         return GREETING
 
     async def on_user_message(
@@ -504,6 +582,7 @@ class DoomBrain(GeminiBrain):
 
     async def respond(self, session: Session) -> AsyncGenerator[Speech, None]:
         """Pace the turn, run the model, then play the beats its tools queued."""
+        # Held beats first: they were made before anything this turn queues.
         beats: list[Beat] = [b for b in self._take_held() if not b.idle_only]
         token = _BEATS.set(beats)
         try:
@@ -535,15 +614,17 @@ class DoomBrain(GeminiBrain):
                 lines: list[str] = []
                 if self._verdict_due():
                     lines.append(self._conclude(spoken=False))
+                    self._verdict_spoken = True
                 self._take_held()  # a pending question or timeout line is moot now
                 lines.append(farewell_line(self.screen.address_as or DEFAULT_ADDRESS))
                 async for event in self.say_line(" ".join(lines), remember=True):
                     yield event
-                self._show(Dismiss())
-                self.act = "dismissed"
+                self._dismiss()
                 return
-            self._check_countdown()
+            # Held beats first (made earlier, outside a turn), then what the clock
+            # decides now, so nothing is said out of order.
             beats.extend(self._take_held())
+            self._check_countdown()
             async for event in self._play(beats):
                 yield event
         finally:
@@ -577,44 +658,63 @@ class DoomBrain(GeminiBrain):
                 )
             case HostReset():
                 if self.act != "dismissed":
-                    self._show(Dismiss())
-                    self.act = "dismissed"
+                    self._dismiss()
                 session.end(reason="host reset")
+
+    async def on_finalize(self, session: Session, fin: Finalize) -> None:
+        """A unit played out. When it is the question being read, the visitor has
+        now heard it: the question goes up on screen and its countdown starts, on
+        the screen and on the brain's clock at the same moment."""
+        await super().on_finalize(session, fin)
+        reading = self._reading
+        if reading is not None and fin.generated.strip() == reading[1].strip():
+            self._reading = None
+            self._arm(reading[0])
 
     # ─── The Summons and the Chronicle ──────────────────────────────────
 
     async def set_address(self, args: AddressArgs) -> str:
         """Record how the visitor asked Doom to address them, show it, and open the
-        Chronicle. Say their address back once, regally, and invite them to choose
-        a chapter, in the same response."""
+        Chronicle. In the same response greet them by it with ceremony and lead
+        them into the Chronicle."""
         address = " ".join(args.address_as.split())[:40]
         if not address:
-            return "No address given. Ask again, or choose one for them."
+            return "No address given. Choose one for them."
         self._set_address(address)
         if self.act in ("summons", "throne"):
             self.act = "chronicle"
             self._show(EnterScene(scene="chronicle"))
             self._show(Camera(shot="table", seconds=2.0))
             self._nudge_mood(amusement=0.2)
-        landed("So be it.")
+            self._suggest_chronicle()
+        landed("So be it. The Chronicle of Doom lies open before you.")
         chapters = ", ".join(f"{c.id} ({c.title})" for c in self.content.chronicle.chapters)
-        return f"Addressed as {address}. The Chronicle is open: {chapters}. Let them choose."
+        return (
+            f"Addressed as {address}; never ask again. The Chronicle is open: {chapters}. "
+            "If they do not choose, Doom chooses and begins."
+        )
 
     async def show_chapter(self, args: ChapterArgs) -> str:
-        """Show one chapter of the Chronicle. Speak one line from that chapter with
-        the call."""
+        """Show one chapter of the Chronicle and tell it, in the same response, in
+        three to five vivid sentences from its facts, ending with a hook that
+        names its two threads."""
         chapter = self.content.chronicle.chapter(args.chapter_id)
         if chapter is None:
             return f"No chapter {args.chapter_id!r}."
         if self.screen.map != "off":
             self._show(ShowMap(view="off"))
         self._show(ShowChapter(chapter_id=args.chapter_id))
-        landed("Observe.", "Behold.")
-        return f"Showing {chapter.title}. Parts: {', '.join(p.id for p in chapter.parts)}."
+        if args.chapter_id not in self._chapters_told:
+            self._chapters_told.append(args.chapter_id)
+        self._suggest_chronicle()
+        landed(*chapter.spoken[:1])
+        threads = "; ".join(PART_HINTS.get((chapter.id, p.id), p.label) for p in chapter.parts)
+        return f"Showing {chapter.title}. Its threads, on screen for the visitor: {threads}."
 
     async def focus(self, args: FocusArgs) -> str:
-        """Point the hologram at one of the two parts of the chapter on screen, or
-        release it with no part."""
+        """Point the hologram at one of the two threads of the chapter on screen,
+        or release it with no part. Tell that thread in the same response, and end
+        with a hook."""
         chapter = self.content.chronicle.chapter(self.screen.chapter or "")
         if chapter is None:
             return "No chapter is on screen. Show one first."
@@ -622,14 +722,16 @@ class DoomBrain(GeminiBrain):
         if args.part_id is not None and args.part_id not in parts:
             return f"{args.part_id!r} is not a part of {chapter.id}; use one of {parts}."
         self._show(Focus(part_id=args.part_id))
-        landed("Observe.")
+        self._suggest_chronicle()
+        landed("Observe, and remember.")
         return "Focused." if args.part_id else "Released."
 
     async def show_map(self, args: MapArgs) -> str:
         """Show the map of Latveria, or put it away."""
         self._show(ShowMap(view=args.view))
         if args.view == "latveria":
-            landed("Latveria.")
+            landed("Behold Latveria. Every stone of it answers to Doom.")
+        self._suggest_chronicle()
         return "The map is up." if args.view == "latveria" else "The map is away."
 
     async def show_rival(self) -> str:
@@ -645,6 +747,7 @@ class DoomBrain(GeminiBrain):
                 )
             )
             self._nudge_mood(anger=0.3)
+            self._suggest_chronicle()
             return (
                 "Refused on screen. If they ask again later, call show_rival again: it "
                 "will be granted, grudgingly."
@@ -653,8 +756,11 @@ class DoomBrain(GeminiBrain):
             self._show(ShowMap(view="off"))
         if self.screen.chapter != "rival":
             self._show(ShowChapter(chapter_id="rival"))
+        if "rival" not in self._chapters_told:
+            self._chapters_told.append("rival")
         self._show(Focus(part_id="rival"))
         self._set_mood(anger=0.4, amusement=0.3, respect=self.mood.respect)
+        self._suggest_chronicle()
         return "Granted, grudgingly: the rival is in focus. Speak with ill grace; never praise him."
 
     async def refuse(self, args: RefuseArgs) -> str:
@@ -672,8 +778,9 @@ class DoomBrain(GeminiBrain):
     # ─── The Trial ──────────────────────────────────────────────────────
 
     async def begin_trial(self) -> str:
-        """End the Chronicle and begin the Trial. Say one line with the call; the
-        first question is read out for you after it. Do not read it yourself."""
+        """End the Chronicle and begin the Trial. Say one or two lines of challenge
+        with the call; the first question is read out for you after them. Do not
+        read it yourself."""
         if self.act not in ("summons", "throne", "chronicle"):
             return "The Trial has already begun."
         if self.screen.address_as is None:
@@ -687,13 +794,24 @@ class DoomBrain(GeminiBrain):
 
     async def judge_answer(self, args: JudgeArgs) -> str:
         """Judge the visitor's answer to the question on screen. In the same
-        response react in one sentence; on wrong or partial say the correct answer.
-        The next question, or the verdict, is spoken for you after your line."""
+        response react in one to three sentences; on wrong or partial say the
+        correct answer and spur them on. The next question, or the verdict, is
+        spoken for you after your words."""
         trial = self.trial
         if self.act != "trial" or trial is None or trial.open is None:
             return "No question is waiting for a verdict."
         if args.question_id != trial.open.id:
+            if trial.was_judged(args.question_id):
+                return (
+                    f"{args.question_id} is already judged and stands. The question on "
+                    f"screen is {trial.open.id}; judge the visitor's answer to that one."
+                )
             return f"The question on screen is {trial.open.id}; judge that one."
+        if self._armed != trial.open.id and not self._is_reading(trial.open.id):
+            return (
+                f"{trial.open.id} has not been read out yet; it is read after your words. "
+                "Judge it only when the visitor answers it."
+            )
         return self._judge(args.verdict)
 
     async def offer_bargain(self, args: BargainArgs) -> str:
@@ -725,7 +843,7 @@ class DoomBrain(GeminiBrain):
 
     async def unmask(self) -> str:
         """The visitor wants to see behind the mask: play the Unmasking. Say one
-        short line with the call."""
+        or two lines with the call."""
         if self.act != "verdict":
             return "The Unmasking comes after the verdict."
         self.act = "unmask"
@@ -733,18 +851,19 @@ class DoomBrain(GeminiBrain):
         self._show(Camera(shot="wide", seconds=2.0))
         self._show(Unmask())
         self._set_mood(anger=0.1, amusement=0.4, respect=self.mood.respect)
+        self._suggest([FAREWELL_HINT])
+        landed("Then look upon what made this audience.")
         return (
             "The Unmasking plays: this conversation replayed with its actions and timings. "
-            "After a line about how the audience was made, say goodbye and dismiss."
+            "After a line about how the audience was made, a farewell and dismiss."
         )
 
     async def dismiss(self) -> str:
-        """End the audience. Say a short goodbye in the same response."""
+        """End the audience. Say a farewell worthy of a monarch in the same response."""
         if self.act == "dismissed":
             return "Already dismissed."
-        self._show(Dismiss())
-        self.act = "dismissed"
-        landed("Go.")
+        self._dismiss()
+        landed("Go now. Doom has granted you more than most.")
         return "Dismissed."
 
     # ─── Screen writes ──────────────────────────────────────────────────
@@ -768,7 +887,6 @@ class DoomBrain(GeminiBrain):
                 mirror.address_as = action.address_as
             case AskQuestion():
                 mirror.question = action.question_id
-                self._asked_at = self._clock()
             case JudgeAnswer():
                 mirror.question = None
                 mirror.doombot_step = action.doombot_step
@@ -792,6 +910,46 @@ class DoomBrain(GeminiBrain):
             anger=m.anger + anger, amusement=m.amusement + amusement, respect=m.respect + respect
         )
 
+    def _suggest(self, hints: list[tuple[str, str]]) -> None:
+        """Put up to three hints on screen, each a (phrase, tool) pair, unless the
+        same ones are already there."""
+        hints = hints[:3]
+        if self._hints_shown and hints == self.hints:
+            return
+        self._hints_shown = True
+        self.hints = hints
+        self._show(Suggest(phrases=[phrase for phrase, _ in hints]))
+
+    def _suggest_chronicle(self) -> None:
+        """The Chronicle's hints follow the story: the threads of the chapter on
+        screen that are not in focus, then a chapter not yet told, and, after a
+        few chapters, the Trial. With no chapter up, the chapter starters."""
+        hints: list[tuple[str, str]] = []
+        chapter = self.content.chronicle.chapter(self.screen.chapter or "")
+        if chapter is not None and self.screen.map == "off":
+            for part in chapter.parts:
+                hint = PART_HINTS.get((chapter.id, part.id))
+                if hint and part.id != self.screen.focus:
+                    hints.append((hint, "focus"))
+            hints = hints[:2]
+        untold = [
+            CHAPTER_HINTS[c.id]
+            for c in self.content.chronicle.chapters
+            if c.id not in self._chapters_told
+            and c.id in CHAPTER_HINTS
+            and not (c.id == "rival" and self._rival_asks == 1 and self.screen.chapter != "rival")
+        ]
+        if len(self._chapters_told) >= CHAPTERS_BEFORE_TRIAL_HINT:
+            hints = [*hints[:1], *untold[:1], TRIAL_HINT]
+        else:
+            hints = [*hints, *untold][:3]
+        self._suggest(hints)
+
+    def _dismiss(self) -> None:
+        self._suggest([])
+        self._show(Dismiss())
+        self.act = "dismissed"
+
     # ─── Beats ──────────────────────────────────────────────────────────
 
     def _queue(self, beat: Beat) -> None:
@@ -807,27 +965,62 @@ class DoomBrain(GeminiBrain):
         held, self._held = self._held, []
         return held
 
+    def _still_due(self, beat: Beat) -> bool:
+        """Whether ``beat`` still belongs in the audience now, at the moment it
+        would be played: beats wait behind the model's words, and a countdown, an
+        answer or the clock can overtake them. Nothing is said after the verdict
+        but the offer that is part of it; a question is read only while it is the
+        open one and not yet read; an answer only before the next question is read;
+        the verdict once, and never while a question is open."""
+        trial = self.trial
+        if beat.kind == "verdict":
+            return not self._verdict_spoken and (trial is None or trial.open is None)
+        if self._verdict_spoken:
+            return False
+        if beat.kind == "question":
+            return (
+                self.act == "trial"
+                and trial is not None
+                and trial.open is not None
+                and trial.open.id == beat.question_id
+                and beat.question_id not in self._read
+            )
+        if beat.kind == "answer":
+            return trial is not None and (not self._read or self._read[-1] == beat.question_id)
+        return True
+
     async def _play(self, beats: list[Beat]) -> AsyncGenerator[Speech, None]:
         while beats:
             beat = beats.pop(0)
+            if not self._still_due(beat):
+                logger.info("doom: dropped a {} beat that is no longer due", beat.kind)
+                continue
             for action in beat.actions:
                 self._show(action)
+            if beat.kind == "verdict":
+                self._verdict_spoken = True
+            if beat.kind == "question" and beat.question_id and beat.line:
+                self._read.append(beat.question_id)
+                self._reading = (beat.question_id, beat.line)
             if beat.line:
                 async for event in self.say_line(beat.line, remember=True):
                     yield event
 
     def _flush(self, beats: list[Beat]) -> None:
-        """A turn cut short (the visitor spoke) still leaves the screen right: the
-        beats it did not reach are shown, and the model is told which line went
-        unsaid."""
+        """A turn cut short (the visitor spoke) before it reached these beats: the
+        ones still due are held for the next turn, after the model's reply to what
+        the visitor said, so a question not yet heard is still read before it is
+        judged and the verdict is still spoken. A timeout's answer line is let go:
+        the model has the note and answers the visitor itself."""
         while beats:
             beat = beats.pop(0)
-            for action in beat.actions:
-                self._show(action)
-            if beat.line and not beat.idle_only:
-                self.append_note(
-                    f"(On screen, not read aloud because the visitor spoke: {beat.line})"
-                )
+            if beat.idle_only or not self._still_due(beat):
+                continue
+            if beat.line:
+                self._held.append(beat)
+            else:
+                for action in beat.actions:
+                    self._show(action)
 
     # ─── Trial mechanics ────────────────────────────────────────────────
 
@@ -839,6 +1032,7 @@ class DoomBrain(GeminiBrain):
         self._show(EnterScene(scene="trial"))
         self._show(Camera(shot="close", seconds=2.0))
         self._set_mood(anger=0.5, amusement=0.0, respect=self.mood.respect)
+        self._suggest([])  # no hints in the Trial: the answers are the visitor's
 
     def _queue_next_question(self) -> Question | None:
         trial = self.trial
@@ -849,19 +1043,38 @@ class DoomBrain(GeminiBrain):
             return None
         self._queue(
             Beat(
-                actions=(
-                    AskQuestion(
-                        question_id=question.id,
-                        text=question.text,
-                        seconds=QUESTION_SECONDS,
-                        number=trial.number,
-                        total=trial.length,
-                    ),
-                ),
                 line=question_line(trial.number, trial.length, question.text),
+                kind="question",
+                question_id=question.id,
             )
         )
         return question
+
+    def _is_reading(self, question_id: str) -> bool:
+        return self._reading is not None and self._reading[0] == question_id
+
+    def _arm(self, question_id: str) -> None:
+        """The visitor has heard ``question_id``: put it on screen with its
+        countdown, and start the brain's own clock on it at the same moment. Only
+        the open question, and only once."""
+        trial = self.trial
+        if trial is None or trial.open is None or trial.open.id != question_id:
+            return
+        if self._armed == question_id:
+            return
+        question = trial.open
+        number = next(i for i, q in enumerate(trial.asked, 1) if q.id == question_id)
+        self._show(
+            AskQuestion(
+                question_id=question.id,
+                text=question.text,
+                seconds=QUESTION_SECONDS,
+                number=number,
+                total=trial.length,
+            )
+        )
+        self._armed = question_id
+        self._deadline = self._clock() + QUESTION_SECONDS + TIMEOUT_GRACE_S
 
     def _brief(self, question: Question) -> str:
         """What the model needs to judge ``question``, and only it."""
@@ -869,10 +1082,10 @@ class DoomBrain(GeminiBrain):
         assert trial is not None
         accept = "; ".join(question.accept) or "nothing else"
         return (
-            f"Question {trial.number} of {trial.length} ({question.id}) is on screen and is read "
-            f'out for you after your line: "{question.text}" The answer: {question.answer}. '
-            f"Also accept: {accept}. After judging you may use: {question.explain} "
-            "Never say or hint the answer before calling judge_answer."
+            f"Question {trial.number} of {trial.length} (id {question.id}) is read out for you "
+            f'after your words, then shown on screen: "{question.text}" The answer: '
+            f"{question.answer}. Also accept: {accept}. After judging you may use: "
+            f"{question.explain} Never say or hint the answer before calling judge_answer."
         )
 
     def _judge(self, verdict: AnswerVerdict) -> str:
@@ -883,6 +1096,12 @@ class DoomBrain(GeminiBrain):
             trial.close()
         if self._bargain is not None:
             self._settle_bargain(False)
+        if self._armed != trial.open.id:
+            self._arm(trial.open.id)  # answered while being read: show it before judging it
+        self._armed = None
+        self._deadline = None
+        if self._is_reading(trial.open.id):
+            self._reading = None
         judged = trial.judge(verdict)
         question = judged.question
         self._show(
@@ -904,38 +1123,49 @@ class DoomBrain(GeminiBrain):
             self._conclude()
             return (
                 f"{status} The Trial is over. Doom's verdict ({self.title}) and the offer to "
-                "unmask are spoken for you after your line. If they want to see behind the mask, "
-                "call unmask; if not, a short goodbye and dismiss."
+                "unmask are spoken for you after your words; never pronounce or repeat them "
+                "yourself. If they want to see behind the mask, call unmask; if not, a "
+                "farewell and dismiss."
             )
         nxt = self._queue_next_question()
         if nxt is None:
             self._conclude()
-            return f"{status} No questions remain; the verdict is spoken for you."
+            return (
+                f"{status} No questions remain; the verdict is spoken for you. Never "
+                "pronounce or repeat it yourself."
+            )
         return f"{status} {self._brief(nxt)}"
 
     def _time_out(self, question_id: str) -> bool:
         """The countdown on ``question_id`` ran out: judge it a timeout and queue
-        what follows. Ignored for any question but the one open."""
+        what follows. Only the open question, only once its countdown is running
+        (it has been read and shown), and only once: a judged question is not open."""
         trial = self.trial
         if self.act != "trial" or trial is None or trial.open is None:
             return False
-        if trial.open.id != question_id:
+        if trial.open.id != question_id or self._armed != question_id:
             return False
         answer = trial.open.answer
-        self._queue(Beat(line=timeout_line(answer), idle_only=True))
-        self._judge("timeout")
+        # Queued before the verdict on it, so its line is said first.
+        beat = Beat(idle_only=True, kind="answer", question_id=question_id)
+        self._queue(beat)
+        result = self._judge("timeout")
+        beat.line = timeout_line(answer, more=not trial.over)
+        # The model hears what follows, the next question's id and answer included:
+        # without them it cannot judge the next answer.
         self.append_note(
             f"(The countdown on {question_id} ran out with no answer. Doom judged it a "
-            f"timeout; the answer was {answer}. Do not judge {question_id} again.)"
+            f"timeout; the answer was {answer}. Do not judge {question_id} again. {result})"
         )
         return True
 
     def _check_countdown(self) -> None:
-        """The brain's own clock, behind the screen's timeout event."""
+        """The brain's own clock, behind the screen's timeout event: the open
+        question's countdown, started when it was shown."""
         trial = self.trial
-        if trial is None or trial.open is None or self._asked_at is None:
+        if trial is None or trial.open is None or self._deadline is None:
             return
-        if self._clock() >= self._asked_at + QUESTION_SECONDS + TIMEOUT_GRACE_S:
+        if self._armed == trial.open.id and self._clock() >= self._deadline:
             self._time_out(trial.open.id)
 
     def _gives_away(self, question: Question, hint: str) -> bool:
@@ -963,13 +1193,17 @@ class DoomBrain(GeminiBrain):
         verdict and the offer to unmask as a beat (unless ``spoken`` is false, at the
         cap, where there is no time left to offer anything). Returns the verdict line."""
         trial = self.trial
+        score = trial.score if trial is not None else 0
+        band = self.content.titles.for_score(score)
+        address = self.screen.address_as or DEFAULT_ADDRESS
+        if self.screen.crowned:  # once only, whoever asks
+            return verdict_line(address, band.crowning)
         if trial is not None:
             trial.close()
             if self._bargain is not None:
                 self._settle_bargain(False)
-        score = trial.score if trial is not None else 0
-        band = self.content.titles.for_score(score)
-        address = self.screen.address_as or DEFAULT_ADDRESS
+        self._armed = None
+        self._deadline = None
         self.title = band.title
         self.act = "verdict"
         self._show(EnterScene(scene="verdict"))
@@ -981,9 +1215,10 @@ class DoomBrain(GeminiBrain):
             )
         )
         self._set_mood(anger=0.2, amusement=self.mood.amusement, respect=score / TRIAL_LENGTH)
+        self._suggest([UNMASK_HINT])
         line = verdict_line(address, band.crowning)
         if spoken:
-            self._queue(Beat(line=f"{line} {unmask_offer_line()}"))
+            self._queue(Beat(line=f"{line} {unmask_offer_line()}", kind="verdict"))
         return line
 
     # ─── Pacing ─────────────────────────────────────────────────────────

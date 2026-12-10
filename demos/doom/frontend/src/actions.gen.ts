@@ -125,6 +125,15 @@ export type Unmask = Record<string, never>;
 /** The session is over: back to the storm and the attract loop. */
 export type Dismiss = Record<string, never>;
 
+/**
+ * Up to three short phrases the visitor can say next, shown as on-screen
+ * hints. Each is something the current act's tools handle; an empty list hides
+ * the hints.
+ */
+export interface Suggest {
+  phrases: string[];
+}
+
 /** The countdown ran out on screen with no answer. */
 export interface QuestionTimedOut {
   question_id: string;
@@ -160,7 +169,8 @@ export type UiAction =
   | { command: 'crown'; payload: Crown }
   | { command: 'crowd_announce'; payload: CrowdAnnounce }
   | { command: 'unmask'; payload: Unmask }
-  | { command: 'dismiss'; payload: Dismiss };
+  | { command: 'dismiss'; payload: Dismiss }
+  | { command: 'suggest'; payload: Suggest };
 
 export type UiActionCommand = UiAction['command'];
 
@@ -181,6 +191,7 @@ export const UI_ACTION_COMMANDS: readonly UiActionCommand[] = [
   'crowd_announce',
   'unmask',
   'dismiss',
+  'suggest',
 ];
 
 const _known = new Set<string>(UI_ACTION_COMMANDS);

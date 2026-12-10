@@ -5,8 +5,8 @@ visitor got it (``right``, ``partial`` or ``wrong``); a countdown running out is
 ``timeout``, decided by the screen or the clock. Everything that follows from a
 verdict is here:
 
-* **Adaptive difficulty.** The first question is of middle difficulty; a right
-  answer moves the next one up a step, a wrong one or a timeout down a step, and a
+* **Adaptive difficulty.** The first question is a warm-up at the easiest
+  difficulty; after it, a right answer moves the next one up a step, a wrong one or a timeout down a step, and a
   partial one keeps it where it is. A question is never asked twice, and two in a
   row never share a topic when another question at that difficulty does not.
 * **Score.** A right answer is one point. A partial answer earns no point and no
@@ -28,8 +28,8 @@ Verdict = Literal["right", "wrong", "partial", "timeout"]
 
 #: How many strikes end the Trial; the Doombot's last step.
 MAX_STRIKES = 3
-#: The difficulty of the first question.
-START_DIFFICULTY = 2
+#: The difficulty of the first question: a warm-up.
+START_DIFFICULTY = 1
 
 
 @dataclass(frozen=True)
@@ -66,6 +66,10 @@ class Trial:
     def number(self) -> int:
         """The 1-based number of the question on screen (or the last one asked)."""
         return len(self.asked)
+
+    def was_judged(self, question_id: str) -> bool:
+        """Whether ``question_id`` was asked and already has its verdict."""
+        return any(q.id == question_id for q in self.asked[: len(self.verdicts)])
 
     def next_question(self) -> Question | None:
         """Put the next question up and return it, or ``None`` when the Trial is over

@@ -57,6 +57,7 @@ from voqalize_demos._loaded.doom.brain import (  # noqa: E402
     SetAddress,
     ShowChapter,
     ShowMap,
+    Suggest,
     Unmask,
 )
 from voqalize_demos._loaded.doom.content import load_content  # noqa: E402
@@ -86,6 +87,7 @@ ACTIONS: dict[str, type[Any]] = {
         CrowdAnnounce,
         Unmask,
         Dismiss,
+        Suggest,
     )
 }
 
@@ -107,6 +109,7 @@ PINNED = {
     "crowd_announce",
     "unmask",
     "dismiss",
+    "suggest",
 }
 
 
@@ -275,8 +278,10 @@ async def test_the_whole_audience_from_summons_to_dismiss() -> None:
         clock.at(60)
         turn = await rig.driver.user_says("Enough, test me.")
         check_turn(rig, turn, units=2)
-        # The question is read out by the brain, word for word, after Doom's line.
+        # The question is read out by the brain, word for word, after Doom's line,
+        # and goes up on screen, its countdown running, once it has been heard.
         assert turn.units[1].text == f"Question one of five. {q[ids[0]].text}"
+        await _settle()
         asked = _payloads(rig, "ask_question")
         assert asked[0] == {
             "question_id": ids[0],
@@ -363,6 +368,7 @@ async def _to_the_trial(rig: DemoRig, clock: Clock) -> None:
     await rig.driver.user_says("Call me Kai.")
     clock.at(40)
     await rig.driver.user_says("Begin the trial.")
+    await _settle()  # the first question is heard, shown and its countdown running
 
 
 def _trial_script(extra: dict[str, Any]) -> dict[str, Any]:
@@ -411,6 +417,7 @@ async def test_three_strikes_end_the_trial_with_a_timeout_among_them() -> None:
         }
         await rig.driver.user_says("Second answer.")
         assert _payloads(rig, "judge_answer")[-1]["doombot_step"] == 1
+        await _settle()
 
         # The third countdown runs out on screen. The event judges it at once, and
         # speaks nothing: on_rtvi holds no floor.
@@ -434,6 +441,8 @@ async def test_three_strikes_end_the_trial_with_a_timeout_among_them() -> None:
         turn = await rig.driver.user_idle()
         assert f"The answer was {q[ids[2]].answer}." in turn.text
         assert "Question four of five." in turn.text
+        assert turn.text.index("The answer was") < turn.text.index("Question four")
+        await _settle()
         assert _payloads(rig, "ask_question")[-1]["question_id"] == ids[3]
 
         clock.at(200)
@@ -465,6 +474,7 @@ async def test_the_brains_clock_times_out_a_question_the_screen_did_not() -> Non
         turn = await rig.driver.user_idle()
         assert f"The answer was {q[ids[0]].answer}." in turn.text
         assert rig.command("judge_answer")["verdict"] == "timeout"
+        await _settle()
         assert len(_payloads(rig, "ask_question")) == 2
         assert len(llm.calls) == calls, "an idle tick called the model"
         _check_actions(rig)
@@ -623,7 +633,7 @@ async def test_the_cap_on_a_silent_visitor_says_goodbye_without_the_model() -> N
         clock.at(CAP_S + 5)
         turn = await rig.driver.user_idle()
         assert "Doom has weighed you, Kai." in turn.text
-        assert "remember this audience" in turn.text
+        assert "Latveria will remember you" in turn.text
         assert rig.actions()[-1] == "dismiss"
         assert len(llm.calls) == calls
         _check_actions(rig)
@@ -647,5 +657,171 @@ async def test_mute_is_noted_and_host_reset_dismisses() -> None:
         assert "muted their microphone" in _context(llm)
         await rig.driver.send_ui_event("host_reset", {})
         await _settle()
+        assert rig.actions()[-1] == "dismiss"
+        _check_actions(rig)
+
+
+# ─── The countdown starts when the question is heard ─────────────────────────
+
+
+async def test_a_question_goes_up_once_heard_and_no_clock_runs_before() -> None:
+    ids = _plan(["wrong"])
+    llm = ScriptedGemini(
+        _trial_script(
+            {
+                "Delta!": reply_and_call(
+                    "Hm.",
+                    "judge_answer",
+                    args={"args": {"question_id": ids[0], "verdict": "right"}},
+                ),
+            }
+        )
+    )
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await rig.driver.start_session()
+        await rig.driver.user_says("Call me Kai.")
+        clock.at(40)
+        # Doom's line and the question are sent, but not yet heard.
+        turn = await rig.driver.user_says("Begin the trial.", finalize=False)
+        assert "Question one of five." in turn.text
+        await _settle()
+        assert "ask_question" not in rig.actions(), "shown before it was heard"
+        # A countdown the visitor never saw does not run out, on either clock.
+        await rig.driver.send_ui_event("question_timed_out", {"question_id": ids[0]})
+        await _settle()
+        clock.at(40 + QUESTION_SECONDS + 30)
+        await rig.driver.user_idle(finalize=False)
+        assert "judge_answer" not in rig.actions()
+        brain: Any = rig.brain
+        assert brain.trial.open.id == ids[0]
+        assert not brain.trial.verdicts
+
+
+async def test_a_judged_question_stays_judged() -> None:
+    ids = _plan(["wrong", "right"])
+    llm = ScriptedGemini(
+        _trial_script(
+            {
+                "Wrong one.": reply_and_call(
+                    "Wrong.",
+                    "judge_answer",
+                    args={"args": {"question_id": ids[0], "verdict": "wrong"}},
+                ),
+                "Actually I meant the first.": reply_and_call(
+                    "Hm.",
+                    "judge_answer",
+                    args={"args": {"question_id": ids[0], "verdict": "right"}},
+                ),
+            }
+        )
+    )
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await _to_the_trial(rig, clock)
+        await rig.driver.user_says("Wrong one.")
+        await _settle()
+        await rig.driver.user_says("Actually I meant the first.")
+        await rig.driver.user_says("And?")
+        judged = _payloads(rig, "judge_answer")
+        assert [j["question_id"] for j in judged] == [ids[0]]
+        assert any("already judged" in r for n, r in _results(llm) if n == "judge_answer")
+        brain: Any = rig.brain
+        assert brain.trial.score == 0
+        assert brain.trial.open.id == ids[1]
+        _check_actions(rig)
+
+
+# ─── The hints on screen ──────────────────────────────────────────────────────
+
+
+def _check_hints(rig: DemoRig) -> list[str]:
+    """The hints on screen are the brain's, each at most six words, at most three,
+    and each one handled by a tool of the act the audience is in now."""
+    brain: Any = rig.brain
+    shown = _payloads(rig, "suggest")[-1]["phrases"]
+    assert shown == [phrase for phrase, _ in brain.hints]
+    assert len(shown) <= 3
+    tools = {t.__name__ for t in brain.tools}
+    for phrase, tool in brain.hints:
+        assert len(phrase.split()) <= 6, phrase
+        assert tool in tools, f"{phrase!r} needs {tool}, which act {brain.act} does not have"
+    return shown
+
+
+async def test_the_hints_follow_the_audience() -> None:
+    llm = ScriptedGemini(
+        {
+            "Call me Ananya.": reply_and_call(
+                "Ananya.", "set_address", args={"args": {"address_as": "Ananya"}}
+            ),
+            "Tell me of your birth.": reply_and_call(
+                "Hear it.", "show_chapter", args={"args": {"chapter_id": "origin"}}
+            ),
+            "What happened in the mountains?": reply_and_call(
+                "The cold.", "focus", args={"args": {"part_id": "mountains"}}
+            ),
+            "How were you scarred?": reply_and_call(
+                "The machine.", "show_chapter", args={"args": {"chapter_id": "scar"}}
+            ),
+            "Test me, Doom.": reply_and_call("Then prove yourself.", "begin_trial"),
+            "Show me behind the mask.": reply_and_call("Look.", "unmask"),
+            "Farewell, Doom.": reply_and_call("Go.", "dismiss"),
+        }
+    )
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await rig.driver.start_session()
+        # No hint before the visitor has an address: Doom asks, they answer.
+        assert _check_hints(rig) == []
+
+        await rig.driver.user_says("Call me Ananya.")
+        opening = _check_hints(rig)
+        assert "Tell me of your birth" in opening
+
+        await rig.driver.user_says("Tell me of your birth.")
+        shown = _check_hints(rig)
+        assert shown[:2] == ["Tell me of your people", "What happened in the mountains?"]
+        await rig.driver.user_says("What happened in the mountains?")
+        shown = _check_hints(rig)
+        assert "What happened in the mountains?" not in shown
+        assert "Tell me of your people" in shown
+
+        await rig.driver.user_says("How were you scarred?")
+        shown = _check_hints(rig)
+        assert "Test me, Doom" in shown, "after two chapters the hints offer the Trial"
+        assert "Tell me of your birth" not in shown
+
+        await rig.driver.user_says("Test me, Doom.")
+        await _settle()
+        assert _check_hints(rig) == []
+        brain: Any = rig.brain
+        for _ in range(3):
+            assert brain.trial.open is not None
+            await rig.driver.send_ui_event(
+                "question_timed_out", {"question_id": brain.trial.open.id}
+            )
+            await _settle()
+            assert _check_hints(rig) == [] or brain.act == "verdict"
+            await rig.driver.user_idle()
+            await _settle()
+        assert brain.act == "verdict"
+        # Every hint the Trial showed was empty.
+        trial_hints = [
+            p["phrases"]
+            for n, p in _commands(rig)[
+                _commands(rig).index(("enter_scene", {"scene": "trial"})) : _commands(rig).index(
+                    ("enter_scene", {"scene": "verdict"})
+                )
+            ]
+            if n == "suggest"
+        ]
+        assert trial_hints and all(h == [] for h in trial_hints)
+        assert _check_hints(rig) == ["Show me behind the mask"]
+
+        await rig.driver.user_says("Show me behind the mask.")
+        assert _check_hints(rig) == ["Farewell, Doom"]
+        await rig.driver.user_says("Farewell, Doom.")
+        assert _payloads(rig, "suggest")[-1] == {"phrases": []}
         assert rig.actions()[-1] == "dismiss"
         _check_actions(rig)

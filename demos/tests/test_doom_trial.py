@@ -45,28 +45,34 @@ def _q(qid: str, difficulty: int, topic: str = "lore") -> Question:
     )
 
 
-def test_difficulty_starts_in_the_middle_and_follows_the_answers() -> None:
+def test_difficulty_starts_with_a_warm_up_and_follows_the_answers() -> None:
     bank = [
         _q(f"d{d}-{i}", d, t) for d in (1, 2, 3) for i, t in enumerate(("lore", "doom", "avengers"))
     ]
     trial = Trial(bank=bank, rng=random.Random(0))
     first = trial.next_question()
     assert first is not None
-    assert first.difficulty == 2
+    assert first.difficulty == 1, "the first question is the warm-up"
     trial.judge("right")
     second = trial.next_question()
     assert second is not None
-    assert second.difficulty == 3
+    assert second.difficulty == 2
     assert second.topic != first.topic or all(q.topic == first.topic for q in bank)
-    trial.judge("wrong")
+    trial.judge("right")
     third = trial.next_question()
     assert third is not None
-    assert third.difficulty == 2
-    trial.judge("partial")
+    assert third.difficulty == 3
+    trial.judge("wrong")
     fourth = trial.next_question()
     assert fourth is not None
     assert fourth.difficulty == 2
-    assert len({q.id for q in trial.asked}) == 4, "a question was asked twice"
+    trial.judge("partial")
+    fifth = trial.next_question()
+    assert fifth is not None
+    assert fifth.difficulty == 2
+    assert len({q.id for q in trial.asked}) == 5, "a question was asked twice"
+    assert trial.was_judged(first.id)
+    assert not trial.was_judged(fifth.id)
 
 
 def test_score_strikes_and_the_end() -> None:
@@ -144,5 +150,9 @@ def test_the_prompt_carries_the_chronicle_and_no_trial_answer() -> None:
             assert fact.text in prompt
     for question in FIXTURE.trivia.questions:
         assert question.text not in prompt
-    assert "third person" in prompt
+    assert 'Doom speaks of himself as "Doom"' in prompt
     assert "never cruel" in prompt
+    # Doom leads, and never asks again what he was told.
+    assert "Never ask the visitor's name again" in prompt
+    assert "ends with a hook" in prompt
+    assert '"I don\'t know", a pass or giving up is wrong' in prompt

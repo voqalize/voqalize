@@ -1,6 +1,6 @@
 // The screens the look-dev did not have, in its forged system: the address plate
 // (set_address), the bargain scroll (offer_bargain), the Verdict crest (crown), the
-// Unmasking replay (unmask) and the host's sigil. Every plate arrives the way the
+// Unmasking replay (unmask), the "Try saying" strip (suggest) and the host's sigil. Every plate arrives the way the
 // look-dev's do (slide, overshoot, lock with a strike and a seam flash) through the
 // helpers doom.js hands in.
 import { gsap } from "gsap";
@@ -182,6 +182,61 @@ export function createScreens({ hud, audio, plateIn, plateOut, flashSeam, emit, 
     peeled = false;
   }
 
+  // ---------------------------------------------------------------- suggest
+  // A small forged strip of things the visitor can SAY, just above the caption band (or in
+  // its place while captions are off). Phrases lock in one by one; a new list crossfades
+  // over the old; the visitor starting to speak dims it. Never a button: no pointer events,
+  // no key shapes, a mic glyph and the words in quotes. doom.js keeps it out of the trial,
+  // the scroll, the Verdict and the Unmasking.
+  const sgRow = $("#suggest-row"), sgEl = $("#suggest");
+  let sgShown = [];
+  function suggest(phrases, inst) {
+    const same = phrases.length === sgShown.length && phrases.every((p, i) => p === sgShown[i]);
+    if (same && (phrases.length === 0 || !sgRow.classList.contains("dim"))) return;
+    sgShown = phrases;
+    sgRow.classList.remove("dim");
+    if (same) return;   // the same list again only lifts the dim
+    // the current list is the last one; an earlier one is still fading out of a crossfade
+    const lists = [...sgEl.querySelectorAll(".sg-list")], old = lists[lists.length - 1];
+    gsap.killTweensOf([sgEl, ...sgEl.querySelectorAll(".sg-list, .sg-p")]);
+    gsap.set(sgEl, { clearProps: "width" }); gsap.set(old.querySelectorAll(".sg-p"), { opacity: 1, x: 0, clearProps: "filter" });
+    for (const l of lists) if (l !== old) l.remove();
+    if (!phrases.length) {
+      if (inst || +gsap.getProperty(sgEl, "opacity") < 0.02) { gsap.set(sgEl, { opacity: 0, y: 0 }); old.replaceChildren(); sgEl.classList.remove("live"); return; }
+      gsap.to(sgEl, { opacity: 0, y: 12, duration: 0.38, ease: "power2.in", onComplete: () => { old.replaceChildren(); sgEl.classList.remove("live"); } });
+      return;
+    }
+    const list = document.createElement("div");
+    list.className = "sg-list";
+    list.innerHTML = phrases.map(p => `<span class="sg-p"><i>\u201C</i>${esc(p)}<i>\u201D</i></span>`).join("");
+    const wasOn = sgEl.classList.contains("live") && +gsap.getProperty(sgEl, "opacity") > 0.02 && old.childElementCount > 0;
+    const w0 = sgEl.offsetWidth;
+    if (wasOn && !inst) {
+      // crossfade: the old list lifts out of the flow and fades where it stood
+      gsap.set(old, { position: "absolute", left: old.offsetLeft, top: old.offsetTop, width: old.offsetWidth, margin: 0 });
+      sgEl.appendChild(list);
+      gsap.to(old, { opacity: 0, y: -8, duration: 0.22, ease: "power2.in", onComplete: () => old.remove() });
+      if (+gsap.getProperty(sgEl, "opacity") < 1) gsap.to(sgEl, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" });   // caught mid fade-out
+      const w1 = sgEl.offsetWidth;
+      if (Math.abs(w1 - w0) > 1) gsap.fromTo(sgEl, { width: w0 }, { width: w1, duration: 0.5, ease: "power3.inOut", clearProps: "width" });
+    } else {
+      old.remove();
+      sgEl.appendChild(list);
+    }
+    sgEl.classList.add("live");
+    const ps = list.querySelectorAll(".sg-p");
+    if (inst) { gsap.set(sgEl, { opacity: 1, y: 0 }); gsap.set(ps, { opacity: 1, x: 0 }); return; }
+    if (!wasOn) {
+      gsap.fromTo(sgEl, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.4)" });
+      gsap.delayedCall(0.3, () => flashSeam(sgEl));
+    }
+    // each phrase settles in: a short slide that overshoots a little, a brief warm glow
+    gsap.fromTo(ps, { opacity: 0, x: -12, filter: "brightness(1.9)" },
+      { opacity: 1, x: 0, filter: "brightness(1)", duration: 0.55, ease: "back.out(2.2)", stagger: 0.24, delay: wasOn ? 0.18 : 0.35, clearProps: "filter" });
+  }
+  // the visitor started speaking: the hints step back until the next list
+  function dimSuggest() { if (sgShown.length) sgRow.classList.add("dim"); }
+
   // ---------------------------------------------------------------- host sigil
   // Long-press (1.2 s) on the small sigil in the top-right corner, or Escape twice within
   // a second: the host ends this audience.
@@ -209,7 +264,11 @@ export function createScreens({ hud, audio, plateIn, plateOut, flashSeam, emit, 
     closeBargain(true);
     crownSeq++; verdictEl.classList.remove("live"); gsap.set(verdictEl, { opacity: 0, x: 0, y: 0 });
     clearUnmask();
+    sgShown = []; sgRow.classList.remove("dim");
+    gsap.killTweensOf([sgEl, ...sgEl.querySelectorAll(".sg-list, .sg-p")]);
+    gsap.set(sgEl, { opacity: 0, x: 0, y: 0, clearProps: "width" }); sgEl.classList.remove("live");
+    sgEl.querySelectorAll(".sg-list").forEach((l, i) => i ? l.remove() : (l.replaceChildren(), gsap.set(l, { clearProps: "all" })));
   }
 
-  return { address, bargain, settleBargain, closeBargain, crown, uncrown, peel, unmask, clearUnmask, bindHost, reset, get bargainOpen() { return !!bargainState && bargainState.answered === null; } };
+  return { suggest, dimSuggest, get blocksSuggest() { return barg.classList.contains("live") || verdictEl.classList.contains("live") || um.classList.contains("live"); }, address, bargain, settleBargain, closeBargain, crown, uncrown, peel, unmask, clearUnmask, bindHost, reset, get bargainOpen() { return !!bargainState && bargainState.answered === null; } };
 }

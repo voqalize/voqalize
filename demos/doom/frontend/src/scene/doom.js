@@ -65,9 +65,9 @@ $("#chapter-rail").innerHTML = `<div class="fill"></div>` + CHAPTERS.map((c, i) 
 }
 for (const m of MAP_MARKERS) { const el = $(`.mk-label[data-id="${m.id}"] .name`); if (el) el.textContent = m.label; }
 
-const initial = () => ({ scene: null, chapter: null, focus: null, map: "off", mood: { anger: 0, amusement: 0, respect: 0 }, question: null, verdict: null, doombot_step: 0, caption: null, address_as: null, q_number: 0, q_total: 0, crown: null });
+const initial = () => ({ scene: null, chapter: null, focus: null, map: "off", mood: { anger: 0, amusement: 0, respect: 0 }, question: null, verdict: null, doombot_step: 0, caption: null, address_as: null, q_number: 0, q_total: 0, crown: null, suggestions: [] });
 let ST = initial();
-const PC = { mic_muted: false, captions_on: true };   // player controls survive seek()
+const PC = { mic_muted: false, captions_on: false };   // player controls survive seek()
 
 // ------------------------------------------------------------------ API first (the page's load event must find it)
 let world = null;
@@ -89,6 +89,7 @@ window.doom = {
     botText: (text) => whenWorld(liveBotText)(String(text ?? "")),
     userText: (text, final) => whenWorld(liveUserText)(String(text ?? ""), !!final),
     speaking: (on) => whenWorld(liveSpeaking)(!!on),
+    userStarted: () => whenWorld(liveUserStarted)(),
     failed: (message) => whenWorld(callFailed)(String(message ?? "")),
     connected: () => whenWorld(callConnected)(),
     get micMuted() { return PC.mic_muted; },
@@ -408,9 +409,9 @@ function zoneOf(el, pad = GAP) {
   if (!r.width || !r.height) return null;
   return { x: r.left / S - pad, y: r.top / S - pad, w: r.width / S + 2 * pad, h: r.height / S + 2 * pad };
 }
-const ZONE_EL = { controls: $("#controls"), dock: $("#chapter-dock"), avatar: $("#avatar-slot"), caption: $("#caption"), question: $("#question") };
+const ZONE_EL = { controls: $("#controls"), dock: $("#chapter-dock"), avatar: $("#avatar-slot"), caption: $("#caption"), question: $("#question"), suggest: $("#suggest") };
 const chapterPlateEl = $("#chapter-plate");
-const zoneCache = { controls: null, dock: null, avatar: null, caption: null, question: null };
+const zoneCache = { controls: null, dock: null, avatar: null, caption: null, question: null, suggest: null };
 let zoneMask = -1;
 function zoneMaskNow() {
   let m = 1;   // controls: always
@@ -418,6 +419,7 @@ function zoneMaskNow() {
   if (hud.classList.contains("sc-chronicle") || hud.classList.contains("sc-trial") || hud.classList.contains("sc-throne")) m |= 4;
   if (hud.classList.contains("cap-on") && PC.captions_on) m |= 8;
   if (+gsap.getProperty(ZONE_EL.question, "opacity") > 0.02) m |= 16;
+  if (+gsap.getProperty(ZONE_EL.suggest, "opacity") > 0.02) m |= 32;
   return m;
 }
 function reservedZones(now) {
@@ -428,6 +430,7 @@ function reservedZones(now) {
     zoneCache.avatar = m & 4 ? zoneOf(ZONE_EL.avatar) : null;
     zoneCache.caption = m & 8 ? zoneOf(ZONE_EL.caption) : null;
     zoneCache.question = m & 16 ? zoneOf(ZONE_EL.question) : null;
+    zoneCache.suggest = m & 32 ? zoneOf(ZONE_EL.suggest) : null;
     zoneMask = m; zonesStale = false;
   }
   placed.length = 0;
@@ -539,7 +542,7 @@ function placeAvatar() {
   const el = slotEl;
   const r = (ST.scene === "throne" || ST.scene === "verdict") && typeof world.avatarRect === "function" ? world.avatarRect() : null;
   if (!r || !r.visible || !(r.h > 0)) {
-    if (avLast.on) { avLast.on = false; avLast.w = avLast.h = avLast.l = avLast.b = ""; el.classList.remove("anchored"); el.style.left = el.style.bottom = el.style.width = el.style.height = ""; markLayoutDirty(1.8); }
+    if (avLast.on) { avLast.on = false; avLast.w = avLast.h = avLast.l = avLast.b = ""; el.classList.remove("anchored"); el.style.left = el.style.bottom = el.style.width = el.style.height = ""; hud.style.removeProperty("--av-l"); markLayoutDirty(1.8); }
     return;
   }
   // the world reports the seat region through the live camera; the slot sits exactly on it.
@@ -552,6 +555,7 @@ function placeAvatar() {
   if (h !== avLast.h) { avLast.h = h; el.style.height = h; moved = true; }
   if (l !== avLast.l) { avLast.l = l; el.style.left = l; moved = true; }
   if (b !== avLast.b) { avLast.b = b; el.style.bottom = b; moved = true; }
+  if (moved) hud.style.setProperty("--av-l", l);   // the suggest strip keeps left of the seat
   if (moved) zonesStale = true;
 }
 
@@ -610,6 +614,15 @@ const H = {
     screens.unmask(inst);
   },
   dismiss(a, inst) { endSession("dismiss", inst); },
+  // things the visitor can say: 0-3 short phrases, [] hides them. Never in the trial, the
+  // scroll, the Verdict or the Unmasking: a list arriving there is dropped.
+  suggest(a, inst) {
+    const list = Array.isArray(a.phrases) ? a.phrases : [];
+    const phrases = list.map(p => String(p ?? "").trim().replace(/^["'\u201C\u2018]+|["'\u201D\u2019]+$/g, "").trim().slice(0, 60)).filter(Boolean).slice(0, 3);
+    if (phrases.length && suggestBlocked()) { console.info("[doom] suggest dropped here", ST.scene); ST.suggestions = []; screens.suggest([], inst); return; }
+    ST.suggestions = phrases;
+    screens.suggest(phrases, inst);
+  },
   show_chapter(a, inst) {
     if (!CHAPTERS.some(c => c.id === a.chapter_id)) return console.warn("[doom] unknown chapter", a.chapter_id);
     ST.chapter = a.chapter_id; ST.focus = null;
@@ -665,6 +678,11 @@ const H = {
   },
   end() { player.playing = false; },
 };
+
+const NO_SUGGEST_SCENES = new Set(["trial", "verdict", "unmask"]);
+function suggestBlocked() { return NO_SUGGEST_SCENES.has(ST.scene) || screens.blocksSuggest; }
+// every frame: a list on screen when the room moves somewhere hints do not belong goes away
+function syncSuggest() { if (ST.suggestions.length && suggestBlocked()) { ST.suggestions = []; screens.suggest([], false); } }
 
 function dispatch(action, opts = {}) {
   try {
@@ -847,6 +865,7 @@ function liveBotText(text) {
   appendWords(text, sentence ? CAP_PACE.doom : null);
   if (overflowing()) { freshCaption("doom"); appendWords(text, sentence ? CAP_PACE.doom : null); }
 }
+function liveUserStarted() { if (sessionOn) screens.dimSuggest(); }
 let userShown = 0;
 function liveUserText(text, final) {
   const s = text.trim();
@@ -909,12 +928,13 @@ function buildPanel() {
     { action: "crown", title: "Iron Scholar of Latveria", address_as: "Ananya", score: 4, total: 5 },
     { action: "crowd_announce", text: "Ananya has proven worthy. Doom names her Iron Scholar.", address_as: "Ananya" },
     { action: "unmask" },
+    { action: "suggest", phrases: ["Ask about Reed Richards", "Show me Latveria", "Test me"] }, { action: "suggest", phrases: ["Tell me about the mask"] }, { action: "suggest", phrases: [] },
     { action: "dismiss" },
     { action: "end" },
   ];
   tp.innerHTML = `<h4>Beats</h4>${BEATS.map(b => `<button data-beat="${b}">${b}</button>`).join("")}<button data-play>play</button><h4>Performance</h4>` +
     `<button data-stats>stats</button>` + ["auto", "high", "low"].map(q => `<button data-q="${q}">quality: ${q}</button>`).join("") + `<h4>Actions</h4>` +
-    samples.map((s, i) => `<button data-i="${i}">${s.action}${s.scene ? " " + s.scene : s.shot ? " " + s.shot : s.chapter_id ? " " + s.chapter_id : s.view ? " " + s.view : s.speaker ? " " + s.speaker : s.verdict ? " " + s.verdict : s.accepted !== undefined ? " " + s.accepted : s.part_id !== undefined ? " " + s.part_id : s.anger !== undefined ? " " + s.anger : ""}</button>`).join("") +
+    samples.map((s, i) => `<button data-i="${i}">${s.action}${s.scene ? " " + s.scene : s.shot ? " " + s.shot : s.chapter_id ? " " + s.chapter_id : s.view ? " " + s.view : s.speaker ? " " + s.speaker : s.verdict ? " " + s.verdict : s.accepted !== undefined ? " " + s.accepted : s.part_id !== undefined ? " " + s.part_id : s.anger !== undefined ? " " + s.anger : s.phrases ? ` ${s.phrases.length}` : ""}</button>`).join("") +
     `<h4>Court</h4><button data-crowd>open crowd window</button><button data-clearboard>clear leaderboard</button><button data-hostreset>host reset</button>`;
   tp.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -1098,6 +1118,7 @@ function loop() {
   updateLabels();      // reads layout (only when tags show), then writes
   updateCaption(now);  // writes only
   layoutAvatar();      // writes only when the seat moved
+  syncSuggest();
   if (readyResolve) { live = true; readyResolve(true); readyResolve = null; while (pending.length) pending.shift()(); }
   lastFrameMs = performance.now() - t0; lastLoopAt = t0 + lastFrameMs;
   // auto quality: if the first ~60 frames (after warm-up) average under 30 fps, switch to the light profile
