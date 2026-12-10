@@ -1,0 +1,35 @@
+{
+  "total": 5,
+  "bands": [
+    {
+      "score": 5,
+      "title": "Minister of Latveria",
+      "crowning": "Five of five. Doom names you Minister of Latveria; stand at Doom's right hand."
+    },
+    {
+      "score": 4,
+      "title": "Keeper of Castle Doom",
+      "crowning": "Four of five. Doom entrusts you with the keys of Castle Doom. Do not lose them."
+    },
+    {
+      "score": 3,
+      "title": "Envoy of Doomstadt",
+      "crowning": "Three of five. You may carry Doom's word beyond the gates of Doomstadt."
+    },
+    {
+      "score": 2,
+      "title": "Apprentice of the Forge",
+      "crowning": "Two of five. The monks would have kept you at the forge. So will Doom."
+    },
+    {
+      "score": 1,
+      "title": "Polisher of Doombots",
+      "crowning": "One of five. Every Doombot needs a shine. Begin with this one."
+    },
+    {
+      "score": 0,
+      "title": "Court Jester",
+      "crowning": "Not one. Doom has not laughed in years. Today, you are the Court Jester."
+    }
+  ]
+}

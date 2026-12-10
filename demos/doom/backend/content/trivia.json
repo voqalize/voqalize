@@ -1,0 +1,623 @@
+{
+  "questions": [
+    {
+      "id": "av01",
+      "difficulty": 1,
+      "topic": "avengers",
+      "text": "In Captain America: The First Avenger, what rare metal is Captain America's round shield made of?",
+      "answer": "Vibranium",
+      "accept": [
+        "vibranium",
+        "vibranium metal"
+      ],
+      "explain": "Vibranium. Rare, and nearly indestructible.",
+      "source_url": "https://en.wikipedia.org/wiki/Captain_America:_The_First_Avenger"
+    },
+    {
+      "id": "av02",
+      "difficulty": 1,
+      "topic": "avengers",
+      "text": "What is the name of Thor's hammer?",
+      "answer": "Mjolnir",
+      "accept": [
+        "mjolnir",
+        "mjölnir",
+        "mew-mew",
+        "myeolnir",
+        "mjollnir"
+      ],
+      "explain": "Mjolnir. Only the worthy may lift it.",
+      "source_url": "https://en.wikipedia.org/wiki/Thor_(film)"
+    },
+    {
+      "id": "av03",
+      "difficulty": 1,
+      "topic": "avengers",
+      "text": "In Black Panther, T'Challa is crowned king of which African nation?",
+      "answer": "Wakanda",
+      "accept": [
+        "wakanda"
+      ],
+      "explain": "Wakanda. A kingdom built on vibranium.",
+      "source_url": "https://en.wikipedia.org/wiki/Black_Panther_(film)"
+    },
+    {
+      "id": "av04",
+      "difficulty": 1,
+      "topic": "avengers",
+      "text": "In Black Panther, what is the name of T'Challa's younger sister, the genius behind Wakanda's technology?",
+      "answer": "Shuri",
+      "accept": [
+        "shuri"
+      ],
+      "explain": "Shuri. A mind Doom would almost respect.",
+      "source_url": "https://en.wikipedia.org/wiki/Black_Panther_(film)"
+    },
+    {
+      "id": "av05",
+      "difficulty": 1,
+      "topic": "avengers",
+      "text": "How many Infinity Stones does Thanos seek in Avengers: Infinity War?",
+      "answer": "Six",
+      "accept": [
+        "six",
+        "6",
+        "all six"
+      ],
+      "explain": "Six. He wanted every one of them.",
+      "source_url": "https://en.wikipedia.org/wiki/Avengers:_Infinity_War"
+    },
+    {
+      "id": "av06",
+      "difficulty": 2,
+      "topic": "avengers",
+      "text": "In Iron Man, what is the name of Tony Stark's AI assistant, voiced by Paul Bettany?",
+      "answer": "JARVIS",
+      "accept": [
+        "jarvis",
+        "j.a.r.v.i.s.",
+        "jarvis the ai"
+      ],
+      "explain": "JARVIS. A servant that never sleeps. Doom approves.",
+      "source_url": "https://en.wikipedia.org/wiki/Iron_Man_(2008_film)"
+    },
+    {
+      "id": "av07",
+      "difficulty": 2,
+      "topic": "avengers",
+      "text": "In Avengers: Age of Ultron, in which Eastern European country do the Avengers make their final stand against Ultron?",
+      "answer": "Sokovia",
+      "accept": [
+        "sokovia"
+      ],
+      "explain": "Sokovia. A small European nation. Doom knows the type.",
+      "source_url": "https://en.wikipedia.org/wiki/Avengers:_Age_of_Ultron"
+    },
+    {
+      "id": "av08",
+      "difficulty": 2,
+      "topic": "avengers",
+      "text": "In Captain Marvel, what is the name of the cat who turns out to be a Flerken?",
+      "answer": "Goose",
+      "accept": [
+        "goose",
+        "goose the cat"
+      ],
+      "explain": "Goose. A Flerken, not a cat.",
+      "source_url": "https://en.wikipedia.org/wiki/Captain_Marvel_(film)"
+    },
+    {
+      "id": "av09",
+      "difficulty": 2,
+      "topic": "avengers",
+      "text": "In Avengers: Infinity War, what is the name of Thanos's homeworld?",
+      "answer": "Titan",
+      "accept": [
+        "titan"
+      ],
+      "explain": "Titan. A dead world, like the ones Doom has seen.",
+      "source_url": "https://en.wikipedia.org/wiki/Avengers:_Infinity_War"
+    },
+    {
+      "id": "av10",
+      "difficulty": 2,
+      "topic": "avengers",
+      "text": "In Avengers: Endgame, which Avenger besides Thor wields Mjolnir in the final battle?",
+      "answer": "Captain America",
+      "accept": [
+        "captain america",
+        "cap",
+        "steve rogers",
+        "steve",
+        "rogers"
+      ],
+      "explain": "Captain America. Worthy, it seems.",
+      "source_url": "https://en.wikipedia.org/wiki/Avengers:_Endgame"
+    },
+    {
+      "id": "av11",
+      "difficulty": 2,
+      "topic": "avengers",
+      "text": "In Avengers: Infinity War, which Infinity Stone sits in Vision's forehead?",
+      "answer": "The Mind Stone",
+      "accept": [
+        "mind stone",
+        "the mind stone",
+        "mind",
+        "the mind gem",
+        "mind gem"
+      ],
+      "explain": "The Mind Stone. Thanos tore it out.",
+      "source_url": "https://en.wikipedia.org/wiki/Avengers:_Infinity_War"
+    },
+    {
+      "id": "av12",
+      "difficulty": 3,
+      "topic": "avengers",
+      "text": "In Avengers: Infinity War, on which planet is the Soul Stone kept?",
+      "answer": "Vormir",
+      "accept": [
+        "vormir"
+      ],
+      "explain": "Vormir. A soul for a soul.",
+      "source_url": "https://en.wikipedia.org/wiki/Avengers:_Infinity_War"
+    },
+    {
+      "id": "av13",
+      "difficulty": 3,
+      "topic": "avengers",
+      "text": "In Doctor Strange, what is the name of the hidden compound in Kathmandu where Strange learns the mystic arts?",
+      "answer": "Kamar-Taj",
+      "accept": [
+        "kamar-taj",
+        "kamar taj",
+        "kamartaj"
+      ],
+      "explain": "Kamar-Taj. Doom found his own teachers in the Himalayas.",
+      "source_url": "https://en.wikipedia.org/wiki/Doctor_Strange_(2016_film)"
+    },
+    {
+      "id": "av14",
+      "difficulty": 3,
+      "topic": "avengers",
+      "text": "In The Avengers, Loki leads an army of which alien race in the invasion of New York?",
+      "answer": "The Chitauri",
+      "accept": [
+        "chitauri",
+        "the chitauri"
+      ],
+      "explain": "The Chitauri. Borrowed soldiers. Doom builds his own.",
+      "source_url": "https://en.wikipedia.org/wiki/The_Avengers_(2012_film)"
+    },
+    {
+      "id": "mv01",
+      "difficulty": 1,
+      "topic": "multiverse",
+      "text": "In Spider-Man: Into the Spider-Verse, which teenager from Brooklyn becomes the new Spider-Man?",
+      "answer": "Miles Morales",
+      "accept": [
+        "miles morales",
+        "miles"
+      ],
+      "explain": "Miles Morales. One spider among many.",
+      "source_url": "https://en.wikipedia.org/wiki/Spider-Man:_Into_the_Spider-Verse"
+    },
+    {
+      "id": "mv02",
+      "difficulty": 1,
+      "topic": "multiverse",
+      "text": "In Spider-Man: No Way Home, how many versions of Peter Parker as Spider-Man end up fighting side by side?",
+      "answer": "Three",
+      "accept": [
+        "three",
+        "3",
+        "three spider-men",
+        "three peters"
+      ],
+      "explain": "Three. Peter One, Peter Two and Peter Three.",
+      "source_url": "https://en.wikipedia.org/wiki/Spider-Man:_No_Way_Home"
+    },
+    {
+      "id": "mv03",
+      "difficulty": 2,
+      "topic": "multiverse",
+      "text": "In Doctor Strange in the Multiverse of Madness, which teenager can travel between universes by punching open doorways?",
+      "answer": "America Chavez",
+      "accept": [
+        "america chavez",
+        "america",
+        "chavez"
+      ],
+      "explain": "America Chavez. She punches holes in reality. Crude, but effective.",
+      "source_url": "https://en.wikipedia.org/wiki/Doctor_Strange_in_the_Multiverse_of_Madness"
+    },
+    {
+      "id": "mv04",
+      "difficulty": 2,
+      "topic": "multiverse",
+      "text": "In Deadpool and Wolverine, which organisation outside of time captures Wade Wilson?",
+      "answer": "The Time Variance Authority",
+      "accept": [
+        "time variance authority",
+        "the time variance authority",
+        "tva",
+        "the tva",
+        "t.v.a."
+      ],
+      "explain": "The Time Variance Authority. Bureaucrats of time.",
+      "source_url": "https://en.wikipedia.org/wiki/Deadpool_%26_Wolverine"
+    },
+    {
+      "id": "mv05",
+      "difficulty": 2,
+      "topic": "multiverse",
+      "text": "In Marvel Comics, what is the designation of the main Marvel universe, where most of the comics take place?",
+      "answer": "Earth-616",
+      "accept": [
+        "earth-616",
+        "earth 616",
+        "616",
+        "six one six",
+        "six sixteen"
+      ],
+      "explain": "Earth-616. Doom's home.",
+      "source_url": "https://en.wikipedia.org/wiki/Earth-616"
+    },
+    {
+      "id": "mv06",
+      "difficulty": 2,
+      "topic": "multiverse",
+      "text": "In the 1984 comic Secret Wars, what is the name of the planet where the heroes and villains are forced to fight?",
+      "answer": "Battleworld",
+      "accept": [
+        "battleworld",
+        "battle world"
+      ],
+      "explain": "Battleworld. Doom later built one of his own.",
+      "source_url": "https://en.wikipedia.org/wiki/Secret_Wars"
+    },
+    {
+      "id": "mv07",
+      "difficulty": 2,
+      "topic": "multiverse",
+      "text": "Which cosmic entity kidnaps Earth's heroes and villains in the 1984 Secret Wars?",
+      "answer": "The Beyonder",
+      "accept": [
+        "beyonder",
+        "the beyonder"
+      ],
+      "explain": "The Beyonder. Doom drained his power.",
+      "source_url": "https://en.wikipedia.org/wiki/Secret_Wars"
+    },
+    {
+      "id": "mv08",
+      "difficulty": 3,
+      "topic": "multiverse",
+      "text": "In Deadpool and Wolverine, what is the name of the wasteland at the end of time?",
+      "answer": "The Void",
+      "accept": [
+        "the void",
+        "void"
+      ],
+      "explain": "The Void. Ruled, briefly, by Cassandra Nova.",
+      "source_url": "https://en.wikipedia.org/wiki/Deadpool_%26_Wolverine"
+    },
+    {
+      "id": "mv09",
+      "difficulty": 3,
+      "topic": "multiverse",
+      "text": "In The Fantastic Four: First Steps, what is the designation of the team's home Earth?",
+      "answer": "Earth-828",
+      "accept": [
+        "earth-828",
+        "earth 828",
+        "828",
+        "eight two eight",
+        "eight twenty eight"
+      ],
+      "explain": "Earth-828. Another world, another Reed.",
+      "source_url": "https://en.wikipedia.org/wiki/The_Fantastic_Four:_First_Steps"
+    },
+    {
+      "id": "mv10",
+      "difficulty": 3,
+      "topic": "multiverse",
+      "text": "In the 2015 comic Secret Wars, the final incursion destroys Earth-616 and which other universe, home of the Ultimate Marvel line?",
+      "answer": "Earth-1610",
+      "accept": [
+        "earth-1610",
+        "earth 1610",
+        "1610",
+        "sixteen ten",
+        "the ultimate universe",
+        "ultimate universe"
+      ],
+      "explain": "Earth-1610. Both worlds ended. Doom kept the pieces.",
+      "source_url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+    },
+    {
+      "id": "lo01",
+      "difficulty": 1,
+      "topic": "lore",
+      "text": "What gave the Fantastic Four their powers in the comics?",
+      "answer": "Cosmic rays",
+      "accept": [
+        "cosmic rays",
+        "cosmic radiation",
+        "cosmic ray",
+        "radiation from space"
+      ],
+      "explain": "Cosmic rays, on a flight Richards insisted on.",
+      "source_url": "https://en.wikipedia.org/wiki/Fantastic_Four"
+    },
+    {
+      "id": "lo02",
+      "difficulty": 1,
+      "topic": "lore",
+      "text": "What is Reed Richards' superhero name?",
+      "answer": "Mister Fantastic",
+      "accept": [
+        "mister fantastic",
+        "mr fantastic",
+        "mr. fantastic"
+      ],
+      "explain": "Mister Fantastic. Doom has other names for him.",
+      "source_url": "https://en.wikipedia.org/wiki/Fantastic_Four"
+    },
+    {
+      "id": "lo03",
+      "difficulty": 1,
+      "topic": "lore",
+      "text": "The Silver Surfer serves as herald to which planet-devouring being?",
+      "answer": "Galactus",
+      "accept": [
+        "galactus"
+      ],
+      "explain": "Galactus. Devourer of worlds.",
+      "source_url": "https://en.wikipedia.org/wiki/Silver_Surfer"
+    },
+    {
+      "id": "lo04",
+      "difficulty": 2,
+      "topic": "lore",
+      "text": "What is the real name of the Fantastic Four's rocky member, the Thing?",
+      "answer": "Ben Grimm",
+      "accept": [
+        "ben grimm",
+        "benjamin grimm",
+        "grimm",
+        "ben"
+      ],
+      "explain": "Ben Grimm. Richards' pilot.",
+      "source_url": "https://en.wikipedia.org/wiki/Fantastic_Four"
+    },
+    {
+      "id": "lo05",
+      "difficulty": 2,
+      "topic": "lore",
+      "text": "In which year did the Fantastic Four make their comic book debut?",
+      "answer": "1961",
+      "accept": [
+        "1961",
+        "nineteen sixty one",
+        "nineteen sixty-one",
+        "sixty one"
+      ],
+      "explain": "1961. Doom arrived the next year.",
+      "source_url": "https://en.wikipedia.org/wiki/Fantastic_Four"
+    },
+    {
+      "id": "lo06",
+      "difficulty": 2,
+      "topic": "lore",
+      "text": "Which artist co-created Doctor Doom with Stan Lee?",
+      "answer": "Jack Kirby",
+      "accept": [
+        "jack kirby",
+        "kirby"
+      ],
+      "explain": "Jack Kirby. Doom's first sculptor.",
+      "source_url": "https://en.wikipedia.org/wiki/Doctor_Doom"
+    },
+    {
+      "id": "lo07",
+      "difficulty": 2,
+      "topic": "lore",
+      "text": "Which heroine, with an army of squirrels, defeated Doctor Doom in her very first appearance?",
+      "answer": "Squirrel Girl",
+      "accept": [
+        "squirrel girl",
+        "the unbeatable squirrel girl",
+        "doreen green",
+        "doreen"
+      ],
+      "explain": "Squirrel Girl. Doom does not speak of it.",
+      "source_url": "https://en.wikipedia.org/wiki/Squirrel_Girl"
+    },
+    {
+      "id": "lo08",
+      "difficulty": 3,
+      "topic": "lore",
+      "text": "What is the Silver Surfer's real name?",
+      "answer": "Norrin Radd",
+      "accept": [
+        "norrin radd",
+        "norrin",
+        "radd"
+      ],
+      "explain": "Norrin Radd, of the planet Zenn-La.",
+      "source_url": "https://en.wikipedia.org/wiki/Silver_Surfer"
+    },
+    {
+      "id": "dm01",
+      "difficulty": 1,
+      "topic": "doom",
+      "text": "What is Doctor Doom's first name?",
+      "answer": "Victor",
+      "accept": [
+        "victor",
+        "victor von doom",
+        "victor werner von doom"
+      ],
+      "explain": "Victor. Victor von Doom.",
+      "source_url": "https://en.wikipedia.org/wiki/Doctor_Doom"
+    },
+    {
+      "id": "dm02",
+      "difficulty": 1,
+      "topic": "doom",
+      "text": "Which country does Doctor Doom rule?",
+      "answer": "Latveria",
+      "accept": [
+        "latveria"
+      ],
+      "explain": "Latveria. Every stone of it.",
+      "source_url": "https://en.wikipedia.org/wiki/Doctor_Doom"
+    },
+    {
+      "id": "dm03",
+      "difficulty": 1,
+      "topic": "doom",
+      "text": "What are Doom's robot duplicates of himself called?",
+      "answer": "Doombots",
+      "accept": [
+        "doombots",
+        "doombot",
+        "doom bots",
+        "doom bot"
+      ],
+      "explain": "Doombots. You may be speaking to one now.",
+      "source_url": "https://www.marvel.com/characters/doctor-doom-victor-von-doom/in-comics"
+    },
+    {
+      "id": "dm04",
+      "difficulty": 1,
+      "topic": "doom",
+      "text": "Which member of the Fantastic Four does Doom blame for scarring his face?",
+      "answer": "Reed Richards",
+      "accept": [
+        "reed richards",
+        "reed",
+        "richards",
+        "mister fantastic",
+        "mr fantastic",
+        "mr. fantastic"
+      ],
+      "explain": "Richards. Doom will say no more.",
+      "source_url": "https://en.wikipedia.org/wiki/Doctor_Doom"
+    },
+    {
+      "id": "dm05",
+      "difficulty": 2,
+      "topic": "doom",
+      "text": "In which land did a circle of monks forge Doom's armor and mask?",
+      "answer": "Tibet",
+      "accept": [
+        "tibet",
+        "the himalayas",
+        "himalayas"
+      ],
+      "explain": "Tibet. High in the Himalayas.",
+      "source_url": "https://www.marvel.com/characters/doctor-doom-victor-von-doom/in-comics"
+    },
+    {
+      "id": "dm06",
+      "difficulty": 2,
+      "topic": "doom",
+      "text": "What did Doom rename the capital of Latveria?",
+      "answer": "Doomstadt",
+      "accept": [
+        "doomstadt",
+        "doom stadt",
+        "doomstad"
+      ],
+      "explain": "Doomstadt. What else would it be called?",
+      "source_url": "https://www.marvel.com/characters/doctor-doom-victor-von-doom/in-comics"
+    },
+    {
+      "id": "dm07",
+      "difficulty": 2,
+      "topic": "doom",
+      "text": "Whose cosmic power did Doom steal in Fantastic Four issue 57?",
+      "answer": "The Silver Surfer",
+      "accept": [
+        "silver surfer",
+        "the silver surfer",
+        "norrin radd",
+        "surfer"
+      ],
+      "explain": "The Silver Surfer's. Doom rode his board.",
+      "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+    },
+    {
+      "id": "dm08",
+      "difficulty": 2,
+      "topic": "doom",
+      "text": "In the 2016 series by Brian Michael Bendis, which hero's identity did Doom take up?",
+      "answer": "Iron Man",
+      "accept": [
+        "iron man",
+        "infamous iron man",
+        "ironman"
+      ],
+      "explain": "Iron Man. The Infamous Iron Man.",
+      "source_url": "https://en.wikipedia.org/wiki/Infamous_Iron_Man"
+    },
+    {
+      "id": "dm09",
+      "difficulty": 3,
+      "topic": "doom",
+      "text": "In which comic book issue did Doctor Doom first appear?",
+      "answer": "The Fantastic Four #5",
+      "accept": [
+        "fantastic four 5",
+        "fantastic four #5",
+        "fantastic four number 5",
+        "fantastic four issue 5",
+        "fantastic four five",
+        "issue 5",
+        "number five"
+      ],
+      "explain": "Fantastic Four number five. July 1962.",
+      "source_url": "https://en.wikipedia.org/wiki/Doctor_Doom"
+    },
+    {
+      "id": "dm10",
+      "difficulty": 3,
+      "topic": "doom",
+      "text": "Doom saved Sue Richards' baby daughter, and his price was to name her. What name did he choose?",
+      "answer": "Valeria",
+      "accept": [
+        "valeria",
+        "valeria richards"
+      ],
+      "explain": "Valeria. After the only woman Doom ever loved.",
+      "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+    },
+    {
+      "id": "dm11",
+      "difficulty": 3,
+      "topic": "doom",
+      "text": "Doom's mother made a pact with which demon?",
+      "answer": "Mephisto",
+      "accept": [
+        "mephisto"
+      ],
+      "explain": "Mephisto. Doom's oldest debt.",
+      "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+    },
+    {
+      "id": "dm12",
+      "difficulty": 3,
+      "topic": "doom",
+      "text": "In the 2024 event Blood Hunt, which title did Doom take from Doctor Strange?",
+      "answer": "Sorcerer Supreme",
+      "accept": [
+        "sorcerer supreme",
+        "the sorcerer supreme"
+      ],
+      "explain": "Sorcerer Supreme. Strange wanted it back. Doom declined.",
+      "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
+    }
+  ]
+}
