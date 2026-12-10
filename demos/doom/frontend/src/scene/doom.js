@@ -67,7 +67,7 @@ for (const m of MAP_MARKERS) { const el = $(`.mk-label[data-id="${m.id}"] .name`
 
 const initial = () => ({ scene: null, chapter: null, focus: null, map: "off", mood: { anger: 0, amusement: 0, respect: 0 }, question: null, verdict: null, doombot_step: 0, caption: null, address_as: null, q_number: 0, q_total: 0, crown: null });
 let ST = initial();
-const PC = { mic_muted: false, captions_on: true };   // player controls survive seek()
+const PC = { mic_muted: false, captions_on: false };   // player controls survive seek()
 
 // ------------------------------------------------------------------ API first (the page's load event must find it)
 let world = null;
