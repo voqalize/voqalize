@@ -154,6 +154,8 @@ def _enc_user_message(f: UserMessageFrame, env: pb.Envelope) -> None:
     m.turn_id = f.turn_id
     m.text = f.text
     m.language_tag = f.language
+    if f.confidence is not None:
+        m.confidence = f.confidence
 
 
 def _enc_user_idle(f: UserIdleFrame, env: pb.Envelope) -> None:
@@ -333,7 +335,12 @@ def _dec_session_start(env: pb.Envelope) -> SessionStartFrame:
 
 def _dec_user_message(env: pb.Envelope) -> UserMessageFrame:
     m = env.user_message
-    return UserMessageFrame(turn_id=m.turn_id, text=m.text, language=m.language_tag)
+    return UserMessageFrame(
+        turn_id=m.turn_id,
+        text=m.text,
+        language=m.language_tag,
+        confidence=m.confidence if m.HasField("confidence") else None,
+    )
 
 
 def _dec_user_idle(env: pb.Envelope) -> UserIdleFrame:

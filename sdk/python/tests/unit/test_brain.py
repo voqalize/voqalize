@@ -256,6 +256,31 @@ async def test_the_watermark_is_never_echoed() -> None:
     assert not [f for f in rec.frames if isinstance(f, InterruptionFrame)]
 
 
+class Heard(Brain):
+    def __init__(self) -> None:
+        self.heard: list[UserMessage] = []
+
+    async def on_user_message(
+        self, session: Session, msg: UserMessage
+    ) -> AsyncGenerator[object, None]:
+        self.heard.append(msg)
+        return
+        yield
+
+
+async def test_the_brain_hears_the_turns_confidence() -> None:
+    """The recognizer's confidence in the turn reaches the brain as it came,
+    and a turn with none arrives with None, not 0."""
+    brain = Heard()
+    adapter, _ = await _open(brain)
+    await adapter.handle_frame(
+        UserMessageFrame(turn_id=2, text="hi", language="en", confidence=0.25)
+    )
+    await adapter.handle_frame(UserMessageFrame(turn_id=3, text="hello"))
+    await asyncio.sleep(0.05)
+    assert brain.heard == [UserMessage("hi", "en", 0.25), UserMessage("hello")]
+
+
 # ─── on_rtvi acts, but never speaks ──────────────────────────────────────────
 
 

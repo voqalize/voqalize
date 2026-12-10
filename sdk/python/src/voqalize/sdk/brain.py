@@ -958,7 +958,9 @@ class _BrainAdapter:
                 session,
                 frame.turn_id,
                 _speech(
-                    self._brain.on_user_message(session, UserMessage(frame.text, frame.language))
+                    self._brain.on_user_message(
+                        session, UserMessage(frame.text, frame.language, frame.confidence)
+                    )
                 ),
             )
         elif isinstance(frame, UserIdleFrame):

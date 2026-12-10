@@ -158,6 +158,17 @@ message UserMessage {
   // model it is that language. Empty when the recognizer did not say, and
   // from a runtime that predates this field.
   string language_tag = 3;
+
+  // How sure the recognizer is that this utterance is the caller speaking
+  // clearly to the call, from 0 (not at all) to 1. A low value means the
+  // words may be background speech, another person, or audio the
+  // recognizer could not make out, and the brain decides what to do: answer,
+  // ask the caller to repeat, or read the text with care. It says nothing
+  // about any single word. Unset when the recognizer gives no opinion (most
+  // models give none) and from a runtime that predates this field. A short
+  // utterance the runtime could not make out never reaches the brain: the
+  // runtime asks the caller to repeat it.
+  optional float confidence = 4;
 }
 
 // The caller has been silent past the idle timeout and the brain has the floor

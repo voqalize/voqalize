@@ -113,7 +113,11 @@ B→V  SpeechEnd{speech_id: 3}
 `UserMessage{turn_id, text}` says the human finished an utterance. `text` is the
 recognizer's committed transcript, and `turn_id` is a new turn: the floor is the
 brain's. `language_tag` is the BCP-47 tag the turn was heard in, empty when the
-recognizer did not say. After `SessionStart`, only `UserMessage` and `UserIdle` mint a turn, so
+recognizer did not say. `confidence`, when set, is how sure the recognizer is
+that the turn is the caller speaking clearly to the call, from 0 to 1: a low
+value means background speech, another person or audio it could not make out,
+and the brain decides what to do with it. It is unset when the recognizer gives
+no opinion. A short turn Voqalize could not make out is not sent at all. After `SessionStart`, only `UserMessage` and `UserIdle` mint a turn, so
 the first thing the user says is turn 2.
 
 One turn may hold several units: a line, a pause while a tool runs, then the

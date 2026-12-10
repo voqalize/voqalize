@@ -53,10 +53,20 @@ class UserMessage:
     ``"audira-multi"``) it can change from one turn to the next, which is how
     you learn the caller switched; answer in it, or keep to your own. Empty
     when the recognizer did not say, and from a Voqalize that predates it.
+
+    ``confidence`` is how sure the recognizer is that this is the caller
+    speaking clearly to you, from 0 (not at all) to 1. A low value means the
+    words may be background speech, another person, or audio it could not
+    make out: answer, ask the caller to repeat, or read the text with care.
+    It says nothing about any single word. ``None`` when the recognizer gave
+    no opinion, which most models do not, and from a Voqalize that predates
+    it. A short utterance Voqalize could not make out never reaches you:
+    it asks the caller to repeat it itself.
     """
 
     text: str
     language: str = ""
+    confidence: float | None = None
 
 
 @dataclass(frozen=True)
