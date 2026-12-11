@@ -973,8 +973,8 @@ async def test_the_hints_follow_the_audience() -> None:
 
 async def test_the_chosen_character_speaks_in_its_own_voice() -> None:
     for init, voice in (
-        ({"avatar": "vincent"}, "aurivox-1/marcus"),
-        ({"avatar": "Vincent"}, "aurivox-1/marcus"),
+        ({"avatar": "vincent"}, "aurivox-1/vincent"),
+        ({"avatar": "Vincent"}, "aurivox-1/vincent"),
         ({"avatar": "emily"}, "aurivox-1/emily"),
         ({"avatar": "somebody-else"}, "aurivox-1/emily"),
         ({}, "aurivox-1/emily"),
