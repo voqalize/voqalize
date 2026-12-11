@@ -5,7 +5,9 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { EMERALD, GOLD, bindVisibility, setOwn } from "./holo.js";
 
-let LOW = new URLSearchParams(location.search).get("quality") === "low";
+// the light profile (fewer sparks and fragments): from the device profile at createTrial, and
+// from world.setLow at runtime
+let LOW = false;
 const TAU = Math.PI * 2;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -251,7 +253,8 @@ void main(){ float r = length(vUv - 0.5) * 2.0;
 #include <fog_fragment>
 }`;
 
-export function createTrial(scene, root, ironMat, pr) {
+export function createTrial(scene, root, ironMat, pr, { low = false } = {}) {
+  LOW = !!low;
   const ptsPR = { value: pr };
   const rimMats = [];
   // virtual lights: view-space positions, colour x intensity, cut-off distances (decay 2)
