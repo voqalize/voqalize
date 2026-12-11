@@ -472,15 +472,44 @@ void main(){
 };
 
 // ---------------------------------------------------------------- world
+/** iPhone/iPad (every browser there is WebKit; iPadOS reports itself as a Mac with touch) and
+ *  macOS (Safari, or Chrome on Metal ANGLE). */
+function applePlatform() {
+  const ua = navigator.userAgent || "", plat = navigator.userAgentData?.platform || navigator.platform || "";
+  const mobile = /iPad|iPhone|iPod/.test(ua) || (/Mac/.test(plat) && navigator.maxTouchPoints > 1);
+  const mac = !mobile && /Mac/.test(plat);
+  return { mobile, mac, any: mobile || mac };
+}
+
+/** What the GPU says of itself, for the one startup line and the software check. */
+function gpuInfo(gl) {
+  const out = { renderer: "", vendor: "", webgl2: false, maxTexture: 0, maxFragUniforms: 0 };
+  try {
+    out.webgl2 = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext;
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    out.renderer = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    out.vendor = String(ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR));
+    out.maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    out.maxFragUniforms = gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS);
+  } catch {}
+  return out;
+}
+
 export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS, fx = {} }) {
   const low = quality === "low";
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", alpha: false });
+  const apple = applePlatform();
+  // Apple (Safari/WebKit and Metal ANGLE) advise against "high-performance": it is reported to
+  // run worse there. Elsewhere it asks a dual-GPU laptop (Windows) for the discrete GPU.
+  const powerPreference = apple.any ? "default" : "high-performance";
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference, alpha: false });
   // software rasterisers (headless verification) get a reduced internal resolution so a frame
   // stays near a second; the look is otherwise identical. Real GPUs never take this path.
   let soft = false;
-  try { const gl = renderer.getContext(); const ext = gl.getExtension("WEBGL_debug_renderer_info"); const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); soft = /swiftshader|llvmpipe|software/i.test(String(name)); } catch {}
-  // real GPUs: pixel ratio capped at 1.25 (1 on the light profile); setResolutionScale scales it
-  const basePR = soft ? 0.6 : Math.min(window.devicePixelRatio || 1, low ? 1 : 1.25);
+  const gpu = gpuInfo(renderer.getContext());
+  soft = /swiftshader|llvmpipe|software/i.test(gpu.renderer);
+  // real GPUs: pixel ratio capped at 1.25 (1 on the light profile, and on iPhone/iPad, where GPU
+  // memory pressure loses the context); setResolutionScale scales it
+  const basePR = soft ? 0.6 : Math.min(window.devicePixelRatio || 1, low || apple.mobile ? 1 : 1.25);
   const pr = basePR;
   let resScale = 1;
   renderer.setPixelRatio(pr);
@@ -921,7 +950,12 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
   const post = new ShaderPass(POST);
   post.material.toneMapped = false;   // it does the tone mapping itself
   {
-    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: low || soft ? 0 : pr > 1.2 ? 2 : 4 });
+    // no MSAA on iPhone/iPad: the multisampled half-float targets are the memory that loses the context
+    const samples = low || soft || apple.mobile ? 0 : pr > 1.2 ? 2 : 4;
+    console.info(`[doom/gpu] renderer=${JSON.stringify(gpu.renderer)} vendor=${JSON.stringify(gpu.vendor)} webgl2=${gpu.webgl2 ? "yes" : "no"} ` +
+      `maxTexture=${gpu.maxTexture} maxFragmentUniformVectors=${gpu.maxFragUniforms} pixelRatio=${pr} (device ${window.devicePixelRatio || 1}) ` +
+      `msaa=${samples} quality=${low ? "low" : "high"}${soft ? " soft" : ""} power=${powerPreference} apple=${apple.mobile ? "mobile" : apple.mac ? "mac" : "no"}`);
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples });
     composer = new EffectComposer(renderer, rt);
     composer.setPixelRatio(pr);
     composer.addPass(new RenderPass(scene, camera));
@@ -1197,7 +1231,26 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
   const camState = { roll: 0, prev: V3(0, 0, 0), vel: V3(0, 0, 0), first: true };
   const RIM_STEEL = new THREE.Color(0.62, 0.75, 0.88), RIM_RED = new THREE.Color(1.0, 0.16, 0.08), RIM_WARM = new THREE.Color(0.85, 0.78, 0.6);
   const camRight = V3(0, 0, 0);
+  // A lost context (iOS under memory pressure, a GPU reset) would leave a black canvas for good.
+  // three.js prevents the default and rebuilds its GL state on restore; frames are skipped while
+  // it is lost, and listeners (the page's notice) hear of both.
+  let contextLost = false;
+  const contextListeners = [];
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    contextLost = true;
+    console.warn("[doom/gpu] webglcontextlost: rendering paused");
+    for (const fn of contextListeners) { try { fn(true); } catch {} }
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    contextLost = false;
+    console.warn("[doom/gpu] webglcontextrestored: rebuilding and rendering again");
+    // the composer's targets were made on the old context: three re-creates them on next use
+    for (const fn of contextListeners) { try { fn(false); } catch {} }
+  });
+
   function frame() {
+    if (contextLost) return;
     const now = performance.now() / 1000;
     const dt = Math.min(0.5, now - lastT); lastT = now;
     const t = now;
@@ -1415,6 +1468,9 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
     // register a lit material made after load so it gets the fake lights (braziers, rims, key...)
     addFakeLights(material) { injectFakes(material); },
     // register a callback for the runtime switch to the light profile (called once; at once if already low)
+    // the WebGL context: lost now?, and a listener called with true on loss, false on restore
+    get contextLost() { return contextLost; },
+    onContext(fn) { if (typeof fn === "function") contextListeners.push(fn); },
     onLow(fn) { if (typeof fn !== "function") return; if (isLow) { try { fn(); } catch {} } else lowListeners.push(fn); },
   };
 }

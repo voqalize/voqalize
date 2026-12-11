@@ -133,6 +133,32 @@ world = await createWorld($("#gl"), {
 
 progStage(0.3, 0.65, 2500);
 if (Q.get("debug") === "1") window.__world = world;
+
+// A lost WebGL context: a small notice instead of a silent black hall. The world skips frames
+// until the browser restores it (three.js rebuilds its GL state, the hall draws again). If it
+// is not back within a few seconds, the page reloads when no call is running; during a call
+// the call goes on, and the page reloads once it has ended.
+if (typeof world.onContext === "function") {
+  const notice = document.createElement("div");
+  notice.id = "gpu-notice"; notice.setAttribute("role", "status");
+  notice.textContent = "The hall flickers\u2026 restoring";
+  document.body.appendChild(notice);
+  let lostTimer = null;
+  world.onContext((lost) => {
+    notice.classList.toggle("on", lost);
+    clearInterval(lostTimer); lostTimer = null;
+    if (!lost) return;
+    const t0 = performance.now();
+    lostTimer = setInterval(() => {
+      if (!world.contextLost) { clearInterval(lostTimer); lostTimer = null; return; }
+      let inCall = false;
+      try { inCall = LIVE && sessionOn; } catch {}
+      if (performance.now() - t0 < 6000 || inCall) return;
+      console.warn("[doom/gpu] context not restored; reloading the page (no call running)");
+      clearInterval(lostTimer); location.reload();
+    }, 1000);
+  });
+}
 // ------------------------------------------------------------------ state
 const cap = { text: "", speaker: null, start: 0, end: 0, shown: 0, done: 0, words: [], at: [] };
 let rail = { seen: new Set(), on: null };

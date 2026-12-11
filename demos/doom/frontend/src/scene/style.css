@@ -301,3 +301,7 @@ html, body { margin: 0; width: 100%; height: 100%; height: 100dvh; overflow: hid
 #testpanel button.on { border-color: var(--em2); color: var(--em); }
 #testpanel h4 { margin: 8px 0 6px; font: 600 11px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--em2); }
 #testpanel button { margin: 2px; padding: 7px 9px; background: #151b1d; color: #dfe; border: 1px solid #334; font: 12px var(--sans); cursor: pointer; touch-action: manipulation; }
+
+/* a lost WebGL context: one quiet line while the hall comes back (doom.js) */
+#gpu-notice { position: fixed; left: 50%; bottom: 48px; transform: translate(-50%, 8px); z-index: 60; padding: 10px 20px; border: 1px solid var(--emdim); background: rgba(4, 10, 8, .82); color: var(--ink2); font: 500 var(--t1)/1 var(--sans); letter-spacing: .28em; text-transform: uppercase; opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s; }
+#gpu-notice.on { opacity: 1; transform: translate(-50%, 0); }
