@@ -172,3 +172,19 @@ def test_the_prompt_teaches_every_cue_and_the_say_argument() -> None:
         for part in chapter.parts:
             assert f"{{focus: {part.id.capitalize()}}}" in prompt
     assert "It does not begin the Trial" in prompt
+
+
+def test_the_prompt_teaches_doom_s_five_sarcastic_habits() -> None:
+    prompt = system_instruction(FIXTURE.chronicle)
+    for habit in (
+        "Insults disguised as observations",
+        "Deliberately provokes Reed Richards",
+        "Refuses to acknowledge defeat",
+        "Turns compliments into insults",
+        "Makes everything about Doom",
+    ):
+        assert habit in prompt, habit
+    # The calibration: amused, never cruel, never about who the visitor is.
+    assert "never cruel" in prompt
+    assert "never on the visitor's looks, name, accent or identity" in prompt
+    assert "entertained, not hurt" in prompt
