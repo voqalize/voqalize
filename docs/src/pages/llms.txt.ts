@@ -31,10 +31,11 @@ import { APEX, markdownPages, markdownUrl } from "../markdown-pages";
  * into the preamble here instead.
  */
 
-// The same sentence the site's `description`, the apex's hero and the MCP
-// server's `instructions` open with. Three surfaces, one claim.
+// The apex's own `description`, and the site's: the claim the MCP server's
+// `instructions` open with too. Since 2026-12-11 it leads with the brain, the
+// half the reader writes; until then it led with voice added to an app.
 const TAGLINE =
-  "Voqalize adds voice to an existing web or mobile app. The user talks, the agent talks back and acts on the screen alongside them — and what they do in the app flows back as context.";
+  "Voqalize puts an agent in your app that users talk to. You write its brain, one WebSocket endpoint that turns each user turn into speech and screen actions, and Voqalize runs the rest of the conversation.";
 
 /** The sidebar is a tree; a section of `llms.txt` is a list. */
 const slugs = (items: readonly any[]): string[] =>

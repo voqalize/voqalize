@@ -86,11 +86,11 @@ export default defineConfig({
           attrs: { name: "twitter:image", content: "https://docs.voqalize.com/og.png" },
         },
       ],
-      // One sentence, and it is the same sentence the MCP server opens with and
-      // the apex's hero carries. A reader who meets us three ways meets one
-      // claim. Capability first, mechanism second — the mechanism is the half
-      // they do not have to build.
-      description: "Voqalize adds voice to an existing web or mobile app. The user talks, the agent talks back and acts on the screen alongside them — and what they do in the app flows back as context.",
+      // The apex's `description`, word for word, and the claim the MCP server
+      // opens with: a reader who meets us more than one way meets one claim.
+      // Since 2026-12-11 it names the brain, the half the reader writes, right
+      // after what the agent is (the docs follow the agent that has a brain).
+      description: "Voqalize puts an agent in your app that users talk to. You write its brain, one WebSocket endpoint that turns each user turn into speech and screen actions, and Voqalize runs the rest of the conversation.",
       tagline: "Add voice to an existing web or mobile app. The user talks, the agent talks back and acts on the screen alongside them.",
       components: { Head: "./src/components/Head.astro" },
       customCss: ["./src/styles/theme.css"],
