@@ -1,6 +1,6 @@
 ---
 title: The wire
-description: One WebSocket per session between Voqalize and your brain, told as a call in the order its messages appear, from the opening envelope to failure, with the full reference tables at the end.
+description: One WebSocket per session carries protobuf envelopes between Voqalize and your brain; every message, in the order a call uses them, with the tables at the end.
 ---
 
 Voqalize runs the call. Your brain decides what it says and what it shows. Between
@@ -58,7 +58,7 @@ body has everything, and there is no second place to look.
 - `capabilities`: what this Voqalize honours beyond the version's baseline;
   see [capabilities](#capabilities).
 
-If your brain reaches Voqalize through the [Cortex relay](/build/hosting/#a-brain-that-dials-out),
+If your brain reaches Voqalize through [Cortex, the relay your brain dials out to](/build/hosting/#a-brain-that-dials-out),
 Cortex relays these bytes without reading them. The ends of the wire are
 Voqalize and the brain; nothing in between interprets the schema.
 
@@ -271,7 +271,7 @@ after the `Interruption`: match each `Finalize` to its unit by `speech_id`.
 
 ```
 …
-V→B  SessionStart{…, capabilities: [CAPABILITY_SPEECH_CANCEL, CAPABILITY_STRING_CONFIG, CAPABILITY_TURN_STEPS]}
+V→B  SessionStart{…, capabilities: [CAPABILITY_SPEECH_CANCEL, CAPABILITY_STRING_CONFIG, CAPABILITY_TURN_STEPS, CAPABILITY_REDIAL, CAPABILITY_LATE]}
 …
 V→B  UserMessage{turn_id: 7, text: "how do I find a number in a sorted list"}
 B→V  SpeechStart{speech_id: 9, turn_id: 7}
@@ -335,6 +335,7 @@ enum Capability {
   CAPABILITY_STRING_CONFIG = 2;  // voice_id and language_tag are read
   CAPABILITY_TURN_STEPS = 3;     // TurnStep is recorded
   CAPABILITY_REDIAL = 4;         // Config.redial is honoured
+  CAPABILITY_LATE = 5;           // Config.late is honoured
 }
 ```
 
@@ -584,20 +585,21 @@ settable, and recording is fixed when the session starts.
 ### `ack` — Voqalize acknowledges while the brain thinks
 
 When the user's turn ends and the brain has not started its reply, Voqalize can
-say a short line of its own, such as "Let me check." or "Sure.", chosen from
-what the user said. Where nothing fits, or the call's language has no
-acknowledgement vocabulary, it says nothing. This line is not on the wire: the
+say a short line of its own, matched to what the user asked: "Let me check.",
+"Let's add it.", "Comparing them." Where nothing fits, or the call's language
+has no acknowledgement vocabulary, it says nothing. This line is not on the wire: the
 brain sees no message for it.
 
 **It is on unless the session turns it off.** `enabled: false` at
 `sessions.connect` turns it off for one call; the brain can turn it off, or back
 on, with this op at any time. A brain that opens its replies with its own nod
-should turn it off, or the user hears two. When to turn it off is in
+should turn it off, or the user hears two; start a reply with substance, because
+the acknowledgement already covered the opener. When to turn it off is in
 [Voice and language](/build/voice-and-language/).
 
 The same switch covers the **continuer**. When the user stops in the middle of
 a turn and Voqalize cannot yet tell whether they are done, the avatar nods, and
-at some of those pauses Voqalize also says "Mm-hm." in every language. The nod
+at some of those pauses Voqalize also says "Hmm…" in every language. The nod
 comes with the avatar and does not follow ack. The turn stays open, and the brain still
 receives one `UserMessage` for it. Like the acknowledgement, the continuer is
 not on the wire.
@@ -648,14 +650,14 @@ sets it again; `""` goes back to Voqalize's own line.
 
 Set it at `sessions.connect` or with this op at any time; it applies from the
 next turn. It needs `CAPABILITY_LATE`: a Voqalize without it ignores the section
-and speaks its own line, after 10 seconds.
+and speaks its own line, after 15 seconds.
 
 ### Both legs carry a language, and both must be set
 
 A language appears on `TtsConfig` and on `SttConfig`, and that is not
-duplication. The recognizer serves English, the European languages and the
-Indic languages; a voice speaks the subset it was recorded or trained for,
-which is smaller and differs from voice to voice. So the legs genuinely differ
+duplication. The recognizer hears the languages the catalog's `languages` list names; a
+voice speaks the subset it was recorded or trained for, which is smaller and
+differs from voice to voice. So the legs genuinely differ
 (a call understood in Assamese is spoken in the voice's Hindi) and one field could
 not say so.
 
@@ -687,10 +689,10 @@ rule.
 `patience` is a scale from 0 to 10, not a duration. It sets how long the
 recognizer waits through a pause the turn model is not sure about: `0` the least,
 `10` long enough for a user to finish a sentence they are still assembling. A
-pause the model is confident ends the turn is answered at once at any patience.
-Unset runs the deployment's calibration, which is patience 3; nothing writes a
-`3` onto the wire. What a step is worth belongs to the speech tier and moves with
-it; today the wait runs from 1.5 seconds at 0 to 3.5 seconds at 10.
+pause the model is confident ends the turn is answered after about 300 ms at any
+patience. Unset runs the deployment's calibration, which is patience 3; nothing
+writes a `3` onto the wire. What a step is worth belongs to Voqalize and moves
+with it; today the wait runs from 1.5 seconds at 0 to 3.5 seconds at 10.
 
 A patience off the scale is refused at whichever door it arrives at, in the same
 words: `invalid_config` at `sessions.connect`, so the call never starts, and a
@@ -708,8 +710,8 @@ wire release; one it does not serve is refused.
 The deprecated `Voice` and `Language` enums are frozen. Each `Voice` value
 carries its id as the `voice_id` option, and each `Language` value carries its
 tag as the `iso_code` option. `Voice` names each voice twice under one number:
-`VOICE_OMNIVOICE_<NAME>`, deprecated, and its alias `VOICE_AURIVOX_<NAME>`,
-whose id is `aurivox-1/<name>`. A lookup by number returns the older name, so
+an older, deprecated name and its alias `VOICE_AURIVOX_<NAME>`, whose id is
+`aurivox-1/<name>`. A lookup by number returns the older name, so
 send the id in `voice_id` instead:
 
 ```proto
@@ -726,7 +728,10 @@ enum Language {
 }
 ```
 
-Which voice speaks which language is Voqalize's to say, not the wire's. See
+Which voice speaks which language is Voqalize's to say, not the wire's. A
+`language_tag` with a region matches only a voice that lists that exact locale
+(`es-AR` is refused for a voice that lists `es-419`); a bare code takes the
+voice's own locale for the language. See
 [the catalog](/reference/catalog/), which is also public JSON at
 `GET https://app.voqalize.com/api/v1/catalog.get`.
 
@@ -740,11 +745,11 @@ B→V  SpeechChunk{speech_id: 13, text: "Opening pricing."}
 B→V  SpeechEnd{speech_id: 13}
 B→V  RTVIFrame{type: RTVI_TYPE_UI_COMMAND, data: "{\"command\":\"open_section\",…}", turn_id: 11}
 B→V  TurnStep{turn_id: 11, kind: "tool", name: "open_section", start_ms: 610, duration_ms: 40}
-B→V  TurnStep{turn_id: 11, kind: "model", name: "gpt-6-sol", provider: "openai", start_ms: 0, duration_ms: 900, counts: {…}}
+B→V  TurnStep{turn_id: 11, kind: "model", name: "gpt-6.1-terra", provider: "openai", start_ms: 0, duration_ms: 900, counts: {…}}
 B→V  SpeechStart{speech_id: 14, turn_id: 11}
 B→V  SpeechChunk{speech_id: 14, text: "There are monthly and yearly plans."}
 B→V  SpeechEnd{speech_id: 14}
-B→V  TurnStep{turn_id: 11, kind: "model", name: "gpt-6-sol", provider: "openai", start_ms: 900, duration_ms: 600, counts: {…}}
+B→V  TurnStep{turn_id: 11, kind: "model", name: "gpt-6.1-terra", provider: "openai", start_ms: 900, duration_ms: 600, counts: {…}}
 ```
 
 **There is no tool-call message.** Your model, its tools and its prompts live in
@@ -764,7 +769,7 @@ of it. A brain that sends none loses nothing but the record.
 message TurnStep {
   uint64              turn_id         = 1;
   string              kind            = 2;  // "model", "tool", or the brain's own word
-  string              name            = 3;  // "gpt-6-sol", "open_section", "orders"
+  string              name            = 3;  // "gpt-6.1-terra", "open_section", "orders"
   string              provider        = 4;  // the company whose meter ran; empty for the brain's own work
   uint32              start_ms        = 5;  // after the brain received the turn's stimulus
   uint32              duration_ms     = 6;
@@ -781,8 +786,8 @@ again with the result and speaks. Those are the steps below, all on one
 | `kind` | `name` | `start_ms` | `duration_ms` |
 |---|---|---|---|
 | `tool` | `open_section` | 610 | 40 |
-| `model` | `gpt-6-sol` | 0 | 900 |
-| `model` | `gpt-6-sol` | 900 | 600 |
+| `model` | `gpt-6.1-terra` | 0 | 900 |
+| `model` | `gpt-6.1-terra` | 900 | 600 |
 
 Each is sent when it ends, so they arrive in the order they finished, and a
 reader orders them by `start_ms`. Steps may overlap: the tool above ran while the
@@ -848,7 +853,7 @@ error is informational, a signal the brain may act on, and the call continues.
 |---|---|
 | `ERROR_CODE_UNSPECIFIED` | Never sent; proto3 requires a zero value. |
 | `ERROR_CODE_PROTOCOL` | A malformed or unexpected message: a type the brain may not send on the RTVI plane, a payload over 64 KiB, a `SpeechCancel` naming a unit the session never opened. Voqalize drops it and the call continues. |
-| `ERROR_CODE_WIRE_VERSION` | The two ends do not speak the same wire. Fatal; see [version](#version). |
+| `ERROR_CODE_WIRE_VERSION` | The ends do not speak the same wire. Fatal; see [version](#version). |
 | `ERROR_CODE_REJECTED` | Defined as "not permitted on the RTVI plane, or oversized". Nothing sends it today: those come back as `ERROR_CODE_PROTOCOL`. |
 | `ERROR_CODE_OVERLOAD` | Dropped under congestion. The Python SDK raises it to its own `on_error` when its queue sheds frames; it does not cross the wire. |
 | `ERROR_CODE_INTERNAL` | Our side failed: a bug, or a fault in a service or provider we depend on that did not clear. Never the caller's mistake. |
@@ -894,7 +899,7 @@ Binary WebSocket messages only; a text message is an error.
 | Leg | Layout |
 |---|---|
 | Your inbound server, at `{brain_url}?session_id={session_id}` | `[Envelope]` |
-| The Cortex relay, at `/agent` | `[16-byte session_id][Envelope]` |
+| Cortex, the relay your brain dials out to, at `/agent` | `[16-byte session_id][Envelope]` |
 
 One message carries one envelope and nothing around it. Nothing frames it,
 lengths it, or tags it: the WebSocket already delimits messages, and the
@@ -909,7 +914,7 @@ between the legs: the same brain code serves both.
 Voqalize dials `{brain_url}?session_id={session_id}`, presenting **the
 brain-connection token**: a short-lived RS256 JWT, sent as a bare token or as
 `Authorization: Bearer <jwt>` and verified against Voqalize's public key.
-Required claims: `iss="pygato"`, `aud="brain"`, `sub == session_id`, and `exp`.
+Required claims: `iss` (a fixed issuer string the SDK checks for you), `aud="brain"`, `sub == session_id`, and `exp`. A brain not on the Python SDK takes the issuer string from `voqalize/sdk/session.py` in the public repo.
 `agent_id` and `organization_id` are informational: the recipient decides from
 `agent_id` whether it serves this agent. From 0.16.0 the Python SDK identifies
 a call by `agent_id` and does not expose the organization. A brain on 0.15.0 or

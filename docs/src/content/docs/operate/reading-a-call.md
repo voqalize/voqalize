@@ -1,10 +1,35 @@
 ---
 title: Reading a call back
-description: Read a finished session back by session_id. The call record says what happened and is the contract; logs say why; milestones say how far it got. Check availability before concluding a session was silent.
+description: "Read a call back by session_id: get_session_health if nobody connected, then the call record for what happened, the logs for why, and the events for how far it got."
 ---
 
-A call is over and something was wrong with it. The reads below are different
-kinds of thing, and the order matters.
+Read the call record first, then the logs, then the events, and check that each
+file arrived before concluding a call was silent. If users clicked join and no
+session ever connected, start with `get_session_health` instead. The reads are
+different kinds of thing, and the order matters.
+
+## Is it just you? Start with health
+
+`get_session_health(organization, agent_id="", since=None, until=None)` answers
+for a whole window, by default the last day and at most a week. A **failed join**
+is a session your server created with an `sk_` key that nobody connected to
+before its token expired. Voqalize never heard from that browser, so there is no
+log and no recording for it.
+
+- `joins_failed`, `joins_started` and `failed_share` cover the window, and
+  `hours` breaks them down by UTC hour.
+- `stuck_callers` groups failed joins by the labels your client sent (`metadata`
+  and the scalar fields of `init`) and says whether a later session under the
+  label got in. Failed joins with no labels are `unlabelled_failed_joins`, so
+  label your sessions.
+- Sessions minted with a `pk_` are not joins, because an embed mints on page
+  load; their expiries count as `page_load_expired`.
+- `truncated` means the window held more sessions than one read scans; narrow it.
+
+The usual cause is on the user's machine: a lockdown or kiosk browser whose
+allowlist misses the connect host, an extension, or a corporate filter. Read
+a stuck caller's sessions with `get_session` and `get_session_events`.
+[Health first](/rules/health-first/) says why this comes before the logs.
 
 **`get_call_record` is the contract.** Versioned, additive-only, organization-scoped,
 safe to assert on in a test. It answers *what happened*: what was said, what the
@@ -64,6 +89,10 @@ database query, with `session.report_step`.
 it was computed over. `meta` is what is true of the file itself, including
 `closed_by`: `recovery` means the record was salvaged after the session's voice
 died and may be incomplete.
+
+`unturned` counts the raw records that carry no turn. It is usually most of
+them, because recognition, synthesis and transport records are not stamped with
+a turn; it is not an error.
 
 `include_events=True` adds the raw records underneath the turns — every message
 in both directions, which is a lot of them. `limit` bounds those and never the
@@ -130,6 +159,10 @@ speech in and out, the brain WebSocket, teardown.
 `level` is a floor — start at `INFO`, drop to `DEBUG` once you know roughly where
 the problem is. `service` narrows to one surface; take its value from a line you
 have read rather than hard-coding it, because the names can change.
+
+To find a turn that said nothing, look in your brain's own logs for the `turn:`
+lines and filter for `speechless=yes`: the model acted and sent no speech. That
+is the turn behind the "taking longer than I expected" line.
 
 Do not write assertions against their wording. That is what the record is
 for.

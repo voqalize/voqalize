@@ -1,16 +1,11 @@
 ---
 title: Edit a managed agent's knowledge
-description: Change what a managed agent knows and may do yourself. What a version holds, notes in the console, and knowledge edits over MCP with the draft lifecycle, every edit operation, the checks, and how to prove a changed website tool.
+description: Correct what a managed agent knows with a note at once, or with a checked draft that becomes a new version for review.
 ---
 
-Every version so far was written by a study
-([Refreshes and review](/build/managed-agents/refresh/)). When the assistant has
-something wrong, or you want it to know or do something the study missed, you
-can change it yourself, with a **note** in the
-console, which corrects the assistant at once, or with a **knowledge edit**, a
-checked draft that becomes a new version.
+When the assistant has something wrong, or should know or do something a study missed, change it yourself: a **note** corrects it at once, and a **knowledge edit**, a checked draft, becomes a new version for [review](/managed/refresh/).
 
-The agent's look, avatar and languages are [settings](/build/managed-agents/settings/),
+The agent's look, avatar and languages are [settings](/managed/settings/),
 not knowledge.
 
 ## What a version holds
@@ -31,9 +26,9 @@ A version's knowledge is read part by part with `read_knowledge`:
 Beside the knowledge, a version holds its website tools: the actions the
 assistant may run on your pages, each with its proof.
 
-## Notes in the console
+## Notes
 
-A **note** is one line of plain text from the business, added in the console by
+A **note** is one line of plain text from the business, added in the console or over MCP by
 an owner or admin, optionally aimed at one fact or one part of what the
 assistant always knows. It is not a new version. It is merged into what the
 assistant always knows, marked as the business's own words with its date, in
@@ -45,15 +40,15 @@ call. Every later version carries it too.
   the page during a call, never kept.
 - **The next study checks it.** Where a page now says otherwise, that study
   shows the two as a conflict for review.
-- **Notes are console-only.** There is no MCP tool for them.
+- **Over MCP,** `list_knowledge_notes`, `add_knowledge_note` and `remove_knowledge_note` do the same ([MCP tools](/managed/mcp/#knowledge-notes)).
 
 ## Knowledge edits
 
 A knowledge edit changes a stored version through a draft: open it, apply
 operations, read the checks, prove any changed website tool, submit. The submit
 makes a new version that waits for
-[review](/build/managed-agents/refresh/#review-in-full). Edits run over
-[MCP](/reference/mcp/#managed-agent-tools), by an owner or admin; nothing a draft
+[review](/managed/refresh/#review-in-full). Edits run over
+[MCP](/managed/mcp/), by an owner or admin; nothing a draft
 holds reaches visitors.
 
 ### Read before you edit

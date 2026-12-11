@@ -1,12 +1,13 @@
 ---
 title: Transcripts and heard truth
-description: Record what the user heard, not what you generated. How on_finalize reports each speech unit, how to pair it with the unit that produced it, and what the user's transcript is.
+description: Write fin.heard from on_finalize into history, never what you generated; a unit nobody heard leaves history, and a user turn left with no reply joins the next one.
 ---
 
-A reply that generated three sentences and was cut after one is remembered as
+A reply that generated several sentences and was cut after one is remembered as
 one. After each speech unit plays, Voqalize tells your brain what the user
 actually **heard**, and that, not what your model produced, is what goes into
-history. Get it wrong and the next turn refers to things the user was never told.
+history. Get it wrong and the next turn refers to things the user was never told
+([History is what the user heard](/rules/history-is-heard/)).
 
 ## `on_finalize` runs once per unit, after playout
 
@@ -66,7 +67,10 @@ class Concierge(Brain):
         self._awaiting: deque[dict[str, str]] = deque()
 
     async def on_user_message(self, session: Session, msg: UserMessage):
-        self.history.append({"role": "user", "text": msg.text})
+        if self.history and self.history[-1]["role"] == "user":
+            self.history[-1]["text"] += " " + msg.text  # nothing answered it: join them
+        else:
+            self.history.append({"role": "user", "text": msg.text})
 
         unit: dict[str, str] | None = None
         async for piece in self.model.stream(self.history):
@@ -89,19 +93,34 @@ class Concierge(Brain):
             return
         unit = self._awaiting.popleft()
         if fin.heard:
-            unit["text"] = fin.heard
+            unit["text"] = fin.heard            # cut to what played
         else:                                   # nobody heard it, so it is not a turn
             self.history = [c for c in self.history if c is not unit]
 ```
 
-The shipped model brains (`GeminiBrain`, `OpenAIBrain`, `LiteLLMBrain`) do
-exactly this for you. The [conformance driver](/build/testing/) reports every
+The shipped model brains (`GeminiBrain`, `OpenAIBrain`, `LiteLLMBrain`) do this
+for you, with one difference: a unit with `heard == ""` leaves the history
+entirely (its function calls and their results stay, so a turn that only called
+a tool is untouched), and a unit that played in part is cut to `heard`. The [conformance driver](/build/testing/) reports every
 unit too, so a brain that opens one and forgets to queue it fails there rather
 than in a call.
 
 **Keep the callback short.** Frames are handled one at a time, so a slow database
 write in `on_finalize` delays everything queued behind it, including the next
 `on_user_message`. Write into memory here and flush from your own task.
+
+### When nobody heard a unit
+
+A unit with nothing heard leaves the history, and the user's words before it
+stay, so history can hold two user turns in a row. The sample joins them into
+one, keeping the user's words verbatim, so roles still alternate. The shipped
+brains drop the unit but do not join the turns around it. Either way, test it:
+cancel a turn before any reply, then check that the next model request ends with
+the user's words and nothing the user never heard
+([History is what the user heard](/rules/history-is-heard/)).
+One production call reached the model with several user turns in a row and no
+reply between them, and the model went on to speak the caller's lines; the cause
+was never proven, so test for the shape.
 
 ## A wrong record is invisible until the next turn
 

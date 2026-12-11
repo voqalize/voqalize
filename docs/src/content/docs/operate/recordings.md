@@ -1,10 +1,11 @@
 ---
 title: Recordings
-description: Recording is off by default and decided per session. Who may turn it on (not a publishable key), the files you get back per role, what each state means, and the short-lived download URL.
+description: Recording is off unless the agent's default or the connect config.record turns it on, and a publishable key cannot turn it on; get_recordings returns one file per role with a short-lived URL.
 ---
 
-Recording is **off by default** and is decided for each call, at the moment the
-session is minted. Most calls have none, and an empty list from `get_recordings`
+Recording is **off unless the agent's default or the connect `config.record`
+turns it on**, and it is decided for each call, at the moment the session is
+minted. Most calls have none, and an empty list from `get_recordings`
 is a real answer rather than a missing one.
 
 ## Who decides
@@ -114,8 +115,7 @@ durable: not a ticket, a log line or a spreadsheet.
 A download that starts before the URL expires runs to the end. Ask for a fresh
 URL rather than holding one, including to resume a download.
 
-The URL lifetime is not the retention period, which is on
-[Status and support](/overview/status/). Download anything you need to keep.
+Download a file you need to keep, and store it in your own system.
 
 ## Which rule decided, after the fact
 

@@ -1,13 +1,14 @@
 ---
 title: Actions
-description: The brain's second output. A typed message that renders on the page and is never spoken, declared as a pydantic model and dispatched from anywhere.
+description: An action is a pydantic model your page renders and nobody speaks; call session.dispatch from any callback, and keep each one to one row and one change.
 ---
 
 An **action** is a typed command to your app: it renders, and it never speaks.
 It holds no place on the audio timeline, so it is not yielded; you call
 `session.dispatch(...)` from inside a turn, from any other callback, or from work
 that finished after the turn ended. A number the user would have to hold in their
-head belongs on the screen.
+head belongs on the screen. Keep each action small: it names one row and one
+change, and is safe to apply twice ([Actions are small and repeatable](/rules/small-actions/)).
 
 ```python
 from voqalize.sdk import Action
@@ -35,6 +36,9 @@ a `date`, a nested model or a list of them.
 - **A typo raises at the call site.** Unknown fields are refused:
 
 ```python
+from voqalize.sdk import Action
+
+
 class OpenItinerary(Action):
     name: str
 
@@ -119,11 +123,20 @@ An action is a pydantic model, so it is also a valid parameter model for a
 renders, declared once. This sample is illustrative:
 
 ```python
-async def highlight_feature(self, action: Highlight) -> str:
-    """Highlight and scroll to one spec section on the open product page,
-    so the shopper's eye follows what you are describing."""
-    self.session.dispatch(action)
-    return "highlighted"
+from voqalize.sdk import Action
+from voqalize.sdk.openai import OpenAIBrain
+
+
+class Highlight(Action):
+    section: str
+
+
+class Shopper(OpenAIBrain):
+    async def highlight_feature(self, action: Highlight) -> str:
+        """Highlight and scroll to one spec section on the open product page,
+        so the shopper's eye follows what you are describing."""
+        self.session.dispatch(action)
+        return "highlighted"
 ```
 
 It goes unmarked because it only moves the screen. If its result carried data the
@@ -195,7 +208,9 @@ See [error codes](/reference/errors/).
 
 An action gets no reply. When it asks the user something, the answer arrives
 later as an ordinary `ui-event` at `on_rtvi`, correlated by whatever your app put
-in it: [Context and history](/build/brain/context/).
+in it: [Context and history](/build/brain/context/). The page shows what your
+backend says, so the action carries the row and the backend stays the source of
+truth ([State comes from your backend](/rules/state-from-backend/)).
 
 ## Read next
 

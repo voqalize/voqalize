@@ -1,6 +1,6 @@
 ---
 title: Speaking
-description: Speech is the only thing you yield. The frames that carry it, why a turn is many units, when Voqalize acknowledges for you, and how to stop your own speech.
+description: Yield SpeechStart, SpeechChunk and SpeechEnd and Voqalize speaks while you generate; it acknowledges the turn for you, so open on the answer.
 ---
 
 You yield `SpeechStart()`, one or more `SpeechChunk(text)`, then `SpeechEnd()`,
@@ -88,16 +88,21 @@ which is why it must be quick ([Tools](/build/brain/tools/#a-tool-returns-within
 
 ## Voqalize covers the wait before your first word
 
-With **ack** on (the default), Voqalize says a short acknowledgement such as
-"Sure." or "Let me check." when the user's turn ends, before your reply begins.
-So:
+With **ack** on (the default), Voqalize says a short line matched to what was
+asked ("Let me check.", "Let's add it.", "Comparing them.") when the user's turn
+ends, before your reply begins. It is not a stock word, so your reply starts with
+substance. So:
 
-- **Do slow work before you first speak, and open on the answer.**
+- **Do slow work before you first speak, and open on the answer**
+  ([Start with substance](/rules/start-with-substance/)).
 - **Never add a filler line of your own** ("Let me check", "Pulling that up"):
   the user would hear two.
 - **When a turn calls a tool, say the substantive line in the same response as
-  the call**: what you are doing or showing. [Tools](/build/brain/tools/#speak-first-and-call-in-the-same-response)
-  owns that rule.
+  the call**: what you are doing or showing ([Speak with every action](/rules/speak-with-the-action/)).
+  [Tools](/build/brain/tools/#speak-first-and-call-in-the-same-response) shows how.
+- **Write for the ear.** End every sentence with punctuation, because text with
+  no sentence boundary waits; spell out ids, digits, prices and units
+  ([Write for the ear](/rules/write-for-the-ear/)).
 
 ```python
 async def on_user_message(self, session, msg):
@@ -125,15 +130,15 @@ class MyBrain(Brain):
 
 Acknowledgements are said only in the languages Voqalize has a vocabulary for.
 
-### Voqalize nods, and may say "Mm-hm.", while the user pauses
+### Voqalize nods, and may say "Hmm…", while the user pauses
 
 When the user stops in the middle of a thought ("I was thinking we could go
 to… umm…") and Voqalize cannot yet tell whether they are done, the avatar nods,
 so the user knows they are still being heard. At some of those pauses Voqalize
-also says "Mm-hm.", not at every one: a hum at every pause is too many. The line
+also says "Hmm…", not at every one: a hum at every pause is too many. The line
 is the same in every language. Neither reaches your brain: the turn stays open,
 your `on_user_message` receives the whole turn once it ends, and that turn's
-`heard_text` never contains the "Mm-hm.". The "Mm-hm." belongs to ack, so
+`UserMessage.text` never contains the "Hmm…". The "Hmm…" belongs to ack, so
 turning ack off turns it off; the nod comes with the avatar.
 [Voice and language](/build/voice-and-language/) covers the rest of the session
 settings.
@@ -157,7 +162,7 @@ async def on_session_start(self, session):
         await session.configure(Config(late=LateConfig(after_ms=25000)))
 ```
 
-`LateConfig(enabled=False)` turns it off, and `text="…"` is spoken in place of
+The default wait is 15 s (`Config.late`). `LateConfig(enabled=False)` turns it off, and `text="…"` is spoken in place of
 Voqalize's line. See [`late`](/reference/wire/#late--the-line-for-a-slow-turn).
 
 After your first chunk nothing covers a wait. An `await` between units is
@@ -237,7 +242,7 @@ id is what you cancel. The call returns the unit's `Finalize` (the same one
   nothing cut. A second cancel does the same.
 - **Check `session.can_cancel_speech` first.** Without it the SDK raises
   `Unsupported` before sending. An id this session never opened raises
-  `ValueError`. No `Finalize` within ten seconds raises `TimeoutError`, and the
+  `ValueError`. No `Finalize` within ten seconds (`REQUEST_TIMEOUT_S`) raises `TimeoutError`, and the
   unit still counts as open, so close it with `SpeechEnd`.
 - **The cut stops every unit still playing or queued**, not only the one you
   named. Each gets its own `Finalize`. A unit you open after the cancel is
@@ -251,4 +256,5 @@ would wait for is queued behind it.
 
 - [Transcripts and heard truth](/build/brain/transcripts/): record what the user heard.
 - [Actions](/build/brain/actions/): the channel that does not speak.
+- [Cover a turn that came back silent](/rules/silent-turn/): when the model acts and says nothing.
 - [The turn budget](/design/#the-turn-budget): how long a unit may be.

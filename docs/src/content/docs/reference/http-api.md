@@ -1,9 +1,9 @@
 ---
 title: HTTP API
-description: The one route that takes an API key, sessions.connect, which starts a session, with its request body, response, errors and rate limit; and catalog.get, the public catalog of voices, languages and characters. Management is on the MCP server.
+description: Only sessions.connect takes an API key, and it starts a session; catalog.get is public; everything else is on the MCP server.
 ---
 
-One route accepts an API key, and it starts a session:
+Only `sessions.connect` takes an API key, and it starts a session:
 
 ```
 POST https://signal.voqalize.com/api/v1/sessions.connect
@@ -15,7 +15,7 @@ One more route is public and takes no key at all:
 [`catalog.get`](#the-catalog-catalogget), the values a session's `config`
 accepts. Everything else (creating an agent, setting its `brain_url`, minting
 and revoking keys, reading sessions, logs and usage) is on
-[the MCP server](/reference/mcp/), authenticated with OAuth.
+[the MCP server](/reference/mcp/), authenticated as a person, with approval of each client.
 
 ## The request body
 
@@ -25,9 +25,18 @@ The body is **strict**: an undeclared top-level key is a `422` naming it.
 |---|---|---|
 | `agent_id` | required | Which agent answers. The key is scoped to it. |
 | `init` | optional | An opaque JSON object your brain reads as `session.init`. It is stored on the session, so send identifiers, not personal data; see [Context and history](/build/brain/context/). |
-| `config` | optional | This session's `tts`, `stt`, `idle` and `ack`, plus `record`. Parsed as canonical proto3 JSON; the values are in [the catalog](/reference/catalog/). |
+| `config` | optional | This session's `tts`, `stt`, `idle`, `ack`, `redial` and `late`, plus `record`. Parsed as canonical proto3 JSON; the values are in [the catalog](/reference/catalog/). |
 | `display_name` | optional | A label for your own console and lists. |
 | `metadata` | optional | A flat string map for correlating the session with your systems. At most **10 keys**, each value at most **256 characters**. |
+
+- **`redial`** is `{"enabled": bool}`. Off unless set: a dropped brain socket ends
+  the call. On, Voqalize dials `brain_url` again. See
+  [Surviving a redeploy](/build/hosting/#surviving-a-redeploy).
+- **`late`** is `{"enabled": bool, "after_ms": 5000–120000, "text": string}`: the
+  line spoken when a turn has produced no audio for `after_ms`. On by default,
+  15000 ms, and `text` is at most 200 characters.
+- **`ack`** is `{"enabled": bool}`, on by default. **`idle`** is
+  `{"timeout_ms": n}`, and `0` turns idle detection off.
 
 Which key to hold, and what a `pk_` may and may not set, is in
 [Connect your app](/build/connect/) and [Recordings](/operate/recordings/).
@@ -46,6 +55,14 @@ Pass it to the client's `connect` with the one `Headers` line in
 [Connect your app](/build/connect/#the-one-line-you-write-yourself), not to
 `startBotAndConnect`, which leaves nowhere to add that line. To read the session
 afterwards, use `get_session` on the MCP server.
+
+## How a session ends
+
+`sessions.connect` does not report the end. Read it later with `get_session`:
+`end_reason` is one of `user_hung_up`, `user_dropped`, `agent_hung_up`,
+`idle_timeout`, `max_duration` (the one-hour cap), `brain_disconnected`,
+`brain_unreachable`, `never_connected`, `runtime_error` and `drain_timeout` (the
+voice node was restarting and the call outlasted the drain).
 
 ## Errors and the rate limit
 
@@ -84,7 +101,7 @@ Every field, and the tables rendered from it, is in
 
 Every API key names one agent, so no key can create an agent or mint another
 key. Management therefore runs on [the MCP server](/reference/mcp/), where your
-coding agent signs in with OAuth and no long-lived organization-wide credential sits in
+coding agent signs in as a person, you approve each client, and no long-lived organization-wide credential sits in
 an environment variable.
 
 If your integration cannot hold an OAuth client (a CI job that provisions

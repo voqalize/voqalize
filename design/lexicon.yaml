@@ -88,9 +88,15 @@ terms:
     word: managed agent
     retired: [Site Agent, site]
 
+  # Owner, 2026-12-11: the docs follow the API and the MCP tools, and the reader
+  # builds "an agent that has a brain". So the agent whose brain the customer
+  # writes is just an agent; the API's `type: "custom"` stays in code and in
+  # the reference, explained once. "custom agent" is marketing's word, and
+  # marketing is independent of the docs — it is enforced below, in
+  # retired_words.
   - concept: An agent running a brain the customer writes and hosts
-    word: custom agent
-    retired: []
+    word: agent
+    retired: [custom agent]
 
   - concept: The person on the call
     word: user
@@ -273,6 +279,8 @@ retired_words:
   - next-gen
   - AI-powered
   - cutting-edge
+  # Not hype, but never right in the docs either: see the agent term above.
+  - custom agent
 
 # Retired grammar. The ban is contrast against an alternative — another product,
 # another vendor, or the reader's prior experience. Contrast between two things

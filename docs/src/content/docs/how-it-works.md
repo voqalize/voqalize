@@ -1,22 +1,70 @@
 ---
 title: How Voqalize works
-description: The one conceptual introduction. The four parts of an integration, what happens during a session frame by frame, how Voqalize reaches your brain, where each setting comes from, and a glossary of every term these docs use.
+description: Every agent has a brain you write — one WebSocket endpoint that gets each user turn as text and streams back speech and screen actions — and Voqalize runs the rest of the conversation.
 ---
 
-An integration has four parts. You own three of them, and you create one record
-that joins them:
+Voqalize puts an agent in your app that users talk to. Every agent has a
+**brain**, which decides what the agent says and what it shows on screen. You
+write the brain: one WebSocket endpoint, usually a Python class on our SDK, that
+receives each finished user turn as text and streams back speech and screen
+actions. Voqalize runs the rest of the conversation, so your code never touches
+audio.
+
+## The parts
 
 | Part | What it is | Who runs it |
 |---|---|---|
-| **Your page** | Your client on `@voqalize/client-transport`. It asks your server for a session and connects to it. | You |
+| **Your brain** | One WebSocket endpoint. It receives each finished user turn as text and returns speech and [actions](#glossary). Your model, prompts, tools and data live here. | You |
 | **Your server** | One HTTP request, `sessions.connect`, that decides who may start a session and with what. | You |
-| **Your brain** | One WebSocket endpoint. It receives each finished user turn as text and returns speech and [actions](#glossary). | You |
-| **Voqalize** | WebRTC, recognition, synthesis, turn-taking, interruption, the avatar and recording. | Voqalize |
+| **Your page** | Your client on `@voqalize/client-transport`. It asks your server for a session and connects to it. | You |
 | **The agent** | A record that says how Voqalize reaches your brain, and whether its sessions record by default. | You create it; Voqalize stores it |
+| **Voqalize** | Everything between the microphone and your brain's text. | Voqalize |
 
 Your page and your brain never talk to each other directly. Everything between
 them crosses Voqalize, and none of it is audio on your side: your brain sees
-text in and text out.
+text in and text out. Your model credentials stay in your brain; Voqalize never
+sees them.
+
+## What Voqalize already does
+
+Don't rebuild any of these in the brain. Each one already runs on every call,
+and a second copy in your code fights the first.
+
+- **Listening.** Voqalize recognizes speech, decides when the user has finished
+  a turn, and sends the brain the text and the language it heard. Don't add
+  your own voice detection or end-of-turn timer.
+- **Acknowledging.** While your brain works, Voqalize says a short line matched
+  to the turn, such as "Let me check." or "Let's add it.". Start your reply with
+  substance, not an opener. [Start with substance](/rules/start-with-substance/).
+- **Covering a slow turn.** If a turn goes 15 seconds with nothing said,
+  Voqalize says, once, that it is taking longer. Don't add your own timer; set
+  your own words or turn it off with `late` in `Config`.
+- **Speaking.** Voqalize synthesizes your text as it streams in; the user hears
+  the first sentence while you generate the rest. Don't buffer the whole reply.
+- **Interruption.** When the user talks over the agent, Voqalize stops the audio
+  and tells your brain exactly what the user heard. Don't track playback.
+- **The record.** Every session has events and logs, and a recording when
+  recording is on, all readable by `session_id`. Don't record audio yourself.
+
+## What your brain owes the call
+
+Voice punishes mistakes a chat interface forgives: silence reads as a dropped
+call, and a wrong word cannot be scrolled back. The brain's side of the
+contract:
+
+- **Greet at once,** with a fixed line or a template over what you already
+  know. [Greet with a fixed line](/rules/fixed-greeting/).
+- **Say something every turn,** and speak with each action you take.
+  [Speak with every action](/rules/speak-with-the-action/).
+- **Keep tools fast.** A tool returns within 20 ms; slow work runs in its own
+  task. [Tools return in 20 ms](/rules/tool-budget/).
+- **Keep history as heard,** not as generated.
+  [History is what the user heard](/rules/history-is-heard/).
+- **Survive a cancelled turn.** A turn can be cancelled and asked again, so
+  side effects must be safe to repeat. [Make turns cancel-safe](/rules/cancel-safe/).
+
+[Rules for a voice brain](/rules/) has every rule we learned in production,
+one line each. Read it before you write a prompt or a tool.
 
 ## What happens in a session
 
@@ -50,36 +98,37 @@ sequenceDiagram
   B-->>V: End
 ```
 
-1. **Your page asks your server.** How that request is authenticated is yours: a
+- **Your page asks your server.** How that request is authenticated is yours: a
    session cookie, a bearer token, whatever your app already does. A public page
    can skip this hop and call Voqalize with a publishable `pk_` key instead.
-2. **Your server calls `sessions.connect`** with the agent's secret `sk_` key. The
+- **Your server calls `sessions.connect`** with the agent's secret `sk_` key. The
    body names the agent and may carry `config` (how this session sounds and
    listens, and whether it records) and `init` (anything your brain should know
    about this user). [Connect your app](/build/connect/) has the request.
-3. **Your page connects.** It hands the response, unchanged, to
+- **Your page connects.** It hands the response, unchanged, to
    `client.connect`. Media then flows directly between the browser and the
    Voqalize machine running the session.
-4. **Voqalize dials your brain** at `{brain_url}?session_id={session_id}` and sends
+- **Voqalize dials your brain** at `{brain_url}?session_id={session_id}` and sends
    `SessionStart` with `init`. Your `on_session_start` runs, then `greet` returns
    the first line. The greeting is a fixed string or a template over `init`,
    because the user is already listening and a model call here is silence.
-5. **The user speaks.** Voqalize decides when the turn is finished and sends it to
+- **The user speaks.** Voqalize decides when the turn is finished and sends it to
    your brain as `UserMessage` text. With acknowledgements on (the default),
-   Voqalize says a short line such as "Sure." while your brain works.
-6. **Your brain answers in speech units.** It yields `SpeechStart`, one or more
+   Voqalize says a short line matched to the turn, such as "Let me check.",
+   while your brain works.
+- **Your brain answers in speech units.** It yields `SpeechStart`, one or more
    `SpeechChunk`s and `SpeechEnd`. Speaking starts on the first chunk, so the reply
    plays while it is still being generated. During a turn it can also dispatch
    actions to the page, call tools, or change the voice and language with
    `session.configure(...)`.
-7. **The user may interrupt.** Voqalize stops the audio and sends `Interruption`.
+- **The user may interrupt.** Voqalize stops the audio and sends `Interruption`.
    For every unit, `Finalize` says what the user actually heard. Keep that in your
    history, not what you generated: [Transcripts and heard truth](/build/brain/transcripts/)
    explains how.
-8. **The page talks back.** A click or a form submitted in your page reaches the
+- **The page talks back.** A click or a form submitted in your page reaches the
    brain as an app event at `on_rtvi`. It does not take a turn, so the agent
    never talks over a user who just clicked.
-9. **The session ends** when the user hangs up, the brain calls `session.end()`,
+- **The session ends** when the user hangs up, the brain calls `session.end()`,
    or the session reaches the one-hour cap. The session record,
    events, logs and any recording are then readable by `session_id`;
    [Reading a call back](/operate/reading-a-call/) shows how.
@@ -106,12 +155,12 @@ The agent record holds no voice, language or turn-taking settings, because the
 right language usually depends on the user, who does not exist until the
 session starts. Each layer below overrides the one before it:
 
-1. **Voqalize's defaults:** English on both legs, acknowledgements on, no idle
+- **Voqalize's defaults:** English on both legs, acknowledgements on, no idle
    timeout.
-2. **The session creator's `config`** at `sessions.connect`: your server with an
+- **The session creator's `config`** at `sessions.connect`: your server with an
    `sk_`, or a page with a `pk_`. Use it when your server already knows the
    user's language.
-3. **The brain**, with `await session.configure(Config(...))`, from
+- **The brain**, with `await session.configure(Config(...))`, from
    `on_session_start` (in time for the greeting) or at any point during the
    session.
 
@@ -139,13 +188,13 @@ None of these is needed for a first session, and each is a change to one side:
 | Term | Meaning |
 |---|---|
 | **Brain** | Your code: one WebSocket endpoint that receives user turns as text and returns speech and actions. In Python, a `Brain` subclass. [Build the brain](/build/brain/). |
-| **Agent** | The Voqalize record that names how to reach a brain (`mode` and `brain_url`) and its recording default. Configuration, not intelligence. Your own "agent" is the brain. |
+| **Agent** | What your users talk to. Every agent has a brain; the agent record names how Voqalize reaches it (`mode` and `brain_url`) and its recording default. |
 | **Organization** | The account that owns your agents, keys, sessions and members. |
 | **Session** | One conversation: one connect, one WebSocket to the brain, one record. It lasts at most one hour. |
 | **Turn** | One finished utterance from the user, delivered as `UserMessage` text, and the brain's reply to it. |
 | **Speech unit** | One `SpeechStart` … `SpeechEnd` span of the brain's reply. Speaking starts on its first chunk, and it is the piece a user can be interrupted out of. [Speaking](/build/brain/speaking/). |
 | **Heard text** | What the user actually heard of a unit, delivered in `Finalize`. Shorter than what you generated when the user interrupted. [Transcripts and heard truth](/build/brain/transcripts/). |
-| **Acknowledgement (ack)** | The short line Voqalize says while your brain works on a reply. On by default. [Voice and language](/build/voice-and-language/). |
+| **Acknowledgement (ack)** | The short line, matched to the turn, that Voqalize says while your brain works on a reply ("Let me check.", "Comparing them."). On by default. [Voice and language](/build/voice-and-language/). |
 | **Action** | A typed message from the brain to the page (`session.dispatch(...)`), delivered as an RTVI `ui-command`. It renders and is never spoken. [Actions](/build/brain/actions/). |
 | **App event** | A typed message from the page to the brain (`AppEvent`), arriving at `on_rtvi`. It informs the brain and does not take a turn. [Context and history](/build/brain/context/). |
 | **Tool** | A function your model calls during a turn. It runs in your process. [Tools](/build/brain/tools/). |
@@ -167,6 +216,7 @@ None of these is needed for a first session, and each is a change to one side:
 
 ## Read next
 
-- [Quickstart](/build/quickstart/): hear an agent you wrote.
+- [Quickstart](/build/quickstart/): a brain on a real model, tested in text, then heard.
+- [Rules for a voice brain](/rules/): what production taught us, one line each.
 - [Build an agent](/build/): every step, in order.
 - [Examples](/overview/examples/): complete apps that use each part.

@@ -141,8 +141,11 @@ Markdown renders the id rather than 17. -->
     human edits between turns. The cure is not a better reconciliation; it is the
     human's edit arriving as a fact. — *agreed, restated.*
 22. **Never redo what the human already did themselves.** — *agreed.*
-23. **An action carries the whole row, not a patch.** Idempotent re-render; a
-    dropped message cannot leave the screen holding a half-applied diff. — *agreed.*
+23. **An action carries one change to one row, as a value.** `RowQuantity(row_id,
+    quantity=3)`, never the cart and never "one more": applied twice it is still right,
+    and a late one cannot undo what the user did by hand. Until 2026-12-11 this said
+    "the whole row, not a patch"; the published rule (`rules/small-actions`) went finer
+    after a demo's cart needed guards against its own brain. — *agreed.*
 24. **Keep the raw heard phrase beside the resolved value.** `spoken_text` next to
     `sku`. The evidence for a mistake must survive the resolution. — *agreed.*
 25. **Uncertainty is a status, not a null.** `resolving` / `multi_*` / `matched` /

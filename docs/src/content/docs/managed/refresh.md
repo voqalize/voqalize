@@ -1,13 +1,9 @@
 ---
 title: Managed agent refreshes and review
-description: Keeping a managed agent current after its first version. Refreshes, which versions publish themselves, every state a version can be in, the published, preview and latest versions, and review and publish in full.
+description: A refresh writes a new version and a review decides whether visitors get it; this page names every state a version can be in.
 ---
 
-Your managed agent is live on its first studied version
-([Managed agents](/build/managed-agents/)). Your website will change after that. This
-page is how the assistant keeps up: a refresh writes a new version, and a
-review decides whether visitors get it. Along the way it names every state a
-version can be in.
+A refresh studies your website again and writes a new version, and a review decides whether visitors get it. Your website changes after the first studied version ([the first call](/managed/first-call/)); this is how the assistant keeps up. It also names every state a version can be in.
 
 ## Refresh
 
@@ -17,11 +13,11 @@ new version.
 
 - **Start one with Refresh** in the console, or with
   `start_study(organization, agent_id, kind="refresh")` over
-  [MCP](/reference/mcp/#managed-agent-tools). It starts from the published
+  [MCP](/managed/mcp/). It starts from the published
   version unless that is a quick first read, else from the newest stored
   version; when that too is a quick first read, it is refused with
   `no_version_to_refresh`. Your coding agent can also run a
-  [self study](/build/managed-agents/self-study/) instead.
+  [self study](/managed/self-study/) instead.
 - **Re-check** on chosen website tools in the console is a shorter refresh that
   proves just those again, in about 10 minutes.
 - **An agent may run 4 such studies a calendar month**, the full study,
@@ -48,7 +44,7 @@ version records `approved_by` `system:first_full_study`.
 
 An `invalid` or `blocked` version never publishes itself. A version that ran
 while the robots agreement was turned off
-([robots.txt](/build/managed-agents/security/#robotstxt)), a knowledge edit and a
+([robots.txt](/managed/security/#robotstxt)), a knowledge edit and a
 self study wait for review, first or not.
 
 Once a studied version has been published, a refresh waits for review when it:
@@ -61,7 +57,7 @@ Once a studied version has been published, a refresh waits for review when it:
   show on the visitor's screen;
 - carries a conflict between facts, or did not pass every check;
 - ran while the robots agreement was turned off
-  ([robots.txt](/build/managed-agents/security/#robotstxt)).
+  ([robots.txt](/managed/security/#robotstxt)).
 
 A refresh that does none of these is approved and published on its own, and
 visitors get it on their next page load. That includes a refresh that rewords
@@ -81,10 +77,10 @@ Each version has a `status`:
 | `partial` | Stored, but some checks failed; `partial_failures` lists them. Approving and publishing it needs every one named. |
 | `approved` | A person approved it. Visitors do not get it until it is published. |
 | `published` | What visitors are served now. |
-| `superseded` | Was published, then replaced. Publishing it again is a [rollback](/build/managed-agents/manage/#roll-back). |
+| `superseded` | Was published, then replaced. Publishing it again is a [rollback](/managed/manage/#roll-back). |
 | `rejected` | A person rejected it. A fix is a new version. |
 | `invalid` | The study's output failed validation. It cannot be approved. |
-| `blocked` | The website turned the reader away; see [bot protection](/build/managed-agents/security/#if-your-website-blocks-automated-visitors). It cannot be approved. |
+| `blocked` | The website turned the reader away; see [bot protection](/managed/security/#if-your-website-blocks-automated-visitors). It cannot be approved. |
 
 Each version also records its `origin`, what wrote it:
 
@@ -93,8 +89,8 @@ Each version also records its `origin`, what wrote it:
 | `quick_study` | The quick first read, a few minutes after the agent is created. Published at once. |
 | `starter` | A simpler first read, made when the quick study ends without a version; also the first version of an agent created before the quick study existed. Published at once. |
 | `managed_study` | A study Voqalize ran: the first, a refresh or a re-check. |
-| `knowledge_edit` | A draft someone submitted ([Edit the knowledge](/build/managed-agents/knowledge/)). |
-| `self_study` | A study your own coding agent ran ([Self studies](/build/managed-agents/self-study/)). |
+| `knowledge_edit` | A draft someone submitted ([Edit the knowledge](/managed/knowledge/)). |
+| `self_study` | A study your own coding agent ran ([Self studies](/managed/self-study/)). |
 | `conflict_resolution` | Conflict choices saved on the published version: a copy of it with the choices in, published at once. `based_on_version` names the version it copied. |
 
 ## Published, preview and latest
@@ -103,7 +99,7 @@ A managed agent points at its versions by role, each a field of the `website`
 object `get_agent` shows:
 
 - **`published_version`** is what visitors are served.
-- **`preview_version`** is what a [preview](/build/managed-agents/preview/) and the
+- **`preview_version`** is what a [preview](/managed/preview/) and the
   console's preview show: the newest version that is waiting for review,
   approved or published. A new version becomes the preview as soon as it is
   stored, unless it is `invalid` or `blocked`. Rejecting the preview sends it
@@ -114,13 +110,13 @@ object `get_agent` shows:
 ## Review in full
 
 Review is open to an organization owner or admin, in the console or over
-[MCP](/reference/mcp/#managed-agent-tools).
+[MCP](/managed/mcp/).
 
 `get_knowledge_version(organization, agent_id, version)` returns the version with its
 review state, its checks, its conflicts and its `review_flags`: what the checks
 kept but want a person to look at. Read the knowledge itself with
-`read_knowledge` ([parts](/build/managed-agents/knowledge/#what-a-version-holds)),
-or try it on your live website with a [preview](/build/managed-agents/preview/).
+`read_knowledge` ([parts](/managed/knowledge/#what-a-version-holds)),
+or try it on your live website with a [preview](/managed/preview/).
 
 `review_knowledge_version(organization, agent_id, version, decision=None, resolutions=None, notes="", publish_anyway=None)`,
 with `decision` `approve` or `reject`:

@@ -108,7 +108,7 @@ export VOQALIZE_CORTEX_URL=...        # cortex_url, exactly as returned
 python brain.py
 ```
 
-The two variable names are yours; `brain.py` reads them. Leave the process
+The variable names are yours; `brain.py` reads them. Leave the process
 running: it is your brain, connected and waiting for sessions.
 
 ### 5. Talk to it
@@ -127,7 +127,7 @@ If the session does not start, check that `brain.py` is still running and that
 
 ## Put it in your page
 
-The Playground is a page Voqalize hosts. Yours needs two pieces: a route on your
+The Playground is a page Voqalize hosts. Yours needs a route on your
 server that calls `sessions.connect` with an `sk_` key, and your client on
 `@voqalize/client-transport` in the page. [Connect your app](/build/connect/) has
 both, complete.

@@ -1,11 +1,10 @@
 ---
 title: Managed agent limits
-description: Every bound on managed agents, studies, uploads, drafts, knowledge, settings and preview invites, with what happens past it.
+description: Every bound on managed agents, studies, uploads, drafts, knowledge, settings and preview invites, and what happens past it.
 ---
 
-The last page of the section gathers every bound the earlier pages mention:
-each limit, where it applies, and what happens at it. The page that explains
-the feature is linked from each group.
+These are the bounds on managed agents: each limit, where it applies and what
+happens past it. The page that explains the feature is linked from each group.
 
 ## Agents and keys
 
@@ -14,7 +13,7 @@ the feature is linked from each group.
 | Managed agents per primary origin, per organization | One | `site_origin_exists`, naming the agent that has it. |
 | Previous live key after **Rotate key** or `rotate_live_key` | Works for `grace_hours`: 0 to 168, 24 by default | Refused. |
 
-See [Roll back, roles and the console](/build/managed-agents/manage/#replace-the-key).
+See [Roll back, roles and the console](/managed/manage/#replace-the-key).
 
 ## Studies
 
@@ -31,7 +30,7 @@ See [Roll back, roles and the console](/build/managed-agents/manage/#replace-the
 | Grader revision rounds | 3 | Recorded only, never a gate. |
 | Study kit link | One hour | Fetch a new one. |
 
-See [Refreshes and review](/build/managed-agents/refresh/#refresh) and [Self studies](/build/managed-agents/self-study/).
+See [Refreshes and review](/managed/refresh/#refresh) and [Self studies](/managed/self-study/).
 
 ## Drafts and knowledge
 
@@ -48,7 +47,7 @@ See [Refreshes and review](/build/managed-agents/refresh/#refresh) and [Self stu
 | Website tools per agent | 48 | Refused |
 | `read_knowledge` page | 12,000 characters by default, 1,000 to 40,000 | Smaller asks are raised to the floor. |
 
-See [Edit the knowledge](/build/managed-agents/knowledge/).
+See [Edit the knowledge](/managed/knowledge/).
 
 ## Settings and notes
 
@@ -60,7 +59,7 @@ See [Edit the knowledge](/build/managed-agents/knowledge/).
 | `voice.instructions`, per language | 500 characters |
 | Notes | 50, of at most 300 characters each |
 
-See [Settings](/build/managed-agents/settings/) and [Notes in the console](/build/managed-agents/knowledge/#notes-in-the-console).
+See [Settings](/managed/settings/) and [Notes](/managed/knowledge/#notes).
 
 ## Previews
 
@@ -73,7 +72,7 @@ See [Settings](/build/managed-agents/settings/) and [Notes in the console](/buil
 | Preview key | 24 hours, refreshed from the invite until it ends |
 | **Try it live** token | 10 minutes, one use |
 
-See [Previews and invites](/build/managed-agents/preview/).
+See [Previews and invites](/managed/preview/).
 
 ## MCP reads
 

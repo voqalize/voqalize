@@ -1,16 +1,13 @@
 ---
 title: Managed agent previews and invites
-description: Trying an unpublished version of a managed agent on your live website before visitors get it, and letting others try it. Client and member invites, the Voqalize Preview extension, minutes, revoking, and the console's Try it live.
+description: A preview lets a person try an unpublished version on your live website through the Voqalize Preview extension, with no sign-in.
 ---
 
-Every version so far reached visitors only once it was published
-([Refreshes and review](/build/managed-agents/refresh/)). A **preview** lets a
-person try a version on your live website first: before it is published, and
-before the snippet is on any page. There is no sign-in.
+A **preview** lets a person try a version on your live website before it is published, and before the snippet is on any page. There is no sign-in. Without one, a version reaches visitors only once published ([Refreshes and review](/managed/refresh/)).
 
 A preview always shows the agent's `preview_version`: the newest version that
 is waiting for review, approved or published
-([Published, preview and latest](/build/managed-agents/refresh/#published-preview-and-latest)).
+([Published, preview and latest](/managed/refresh/#published-preview-and-latest)).
 
 ```text
   owner or admin                     the person invited               your website
@@ -25,7 +22,7 @@ is waiting for review, approved or published
 ## Share a preview
 
 An owner or admin creates a **client invite**, in the console or with
-`create_preview_invite` over [MCP](/reference/mcp/#managed-agent-tools):
+`create_preview_invite` over [MCP](/managed/mcp/):
 
 - a label saying who it is for;
 - how many days it works;
@@ -51,7 +48,7 @@ then opens the website.
 - **It asks Chrome for access to the website's own origins only.**
 - **On the page** the button carries a **Voqalize Preview** badge and follows
   the same rules as the installed snippet
-  ([where the button shows](/build/managed-agents/settings/#where-the-button-shows)).
+  ([where the button shows](/managed/settings/#where-the-button-shows)).
   A page that already runs the snippet is left alone.
 
 ## Minutes, keys and revoking
@@ -63,7 +60,7 @@ then opens the website.
 - **Revoking an invite also revokes every key made from it**, so the next call
   from that browser is refused.
 - **A paused agent still previews.** Pausing stops the live key, not previews
-  ([Pause](/build/managed-agents/settings/#pause-the-assistant)).
+  ([Pause](/managed/settings/#pause-the-assistant)).
 
 ## Try a website tool live
 

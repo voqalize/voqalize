@@ -1,16 +1,18 @@
 ---
 title: Brain API
-description: Every callback a brain may implement, its signature, and what it is handed. Which one is required, and which are generators.
+description: "Every Brain callback and Session method in voqalize-agent-sdk 0.18.0, with signatures: only on_user_message is required, and it and on_user_idle are the generators."
 ---
+
+Only `on_user_message` is required. `on_user_message` and `on_user_idle` are
+async generators, and they are the only moments the floor is yours. Everything
+that is not speech is a method on `session`, callable from any callback and from
+work that outlives one.
 
 A brain is a subclass of `Brain`. Voqalize opens one WebSocket per session, and
 what arrives on it reaches your code as a callback, each handed the `Session`
 for that call. This page is every signature on that surface,
-read out of `voqalize-agent-sdk` 0.18.0 and speaking wire version 3.
-
-Only `on_user_message` is required. `on_user_message` and `on_user_idle` are
-async generators, and they are the only moments the floor is yours. Everything that is not speech is a method on `session`, callable
-from any callback and from work that outlives one.
+read out of `voqalize-agent-sdk` 0.18.0 and speaking wire version 3. The
+practices behind them are in [the rules](/rules/).
 
 ## The import surface
 
@@ -140,7 +142,7 @@ first turn, so a user who talks over the greeting interrupts it like any other
 turn.
 
 Return a fixed line or a template over `session.init`, never a model call
-([why](/build/brain/#the-greeting-is-a-string-not-a-model-call)).
+([why](/rules/fixed-greeting/)).
 
 ### Failure in `on_session_start` or `greet`
 
@@ -232,8 +234,10 @@ await session.configure(
 ```
 
 `Config` has optional `tts` (`voice`, `language`), `stt` (`languages`,
-`model`, `patience`), `idle` (`timeout_ms`), `ack` (`enabled`) and `redial` (`enabled`)
-sections. A section
+`model`, `patience`, and the deprecated `language`), `idle` (`timeout_ms`), `ack`
+(`enabled`), `late` (`enabled`, `after_ms`, `text`) and `redial` (`enabled`)
+sections. `late` is Voqalize's line for a slow turn: on at 15 s unless you change
+it ([Speaking](/build/brain/speaking/#the-line-for-a-slow-turn)). A section
 left `None` is untouched, and so is a field left `None` inside a section that is
 present. `voice` takes a voice id such as `"aurivox-1/aditya"` and `language` a
 BCP-47 tag such as `"ta"`; the values are in [the catalog](/reference/catalog/).
@@ -548,7 +552,7 @@ working, and every one of those fields is computed and thrown away. The
 
 ## The shipped adapters
 
-Three model-backed brains ship with the SDK, one per model API, and they are one
+The model-backed brains that ship with the SDK, one per model API, are one
 brain underneath. The voice core, `voqalize.sdk.voice`, holds everything about a
 voice turn that is not about one model: speech opened on the first word, tools
 run mid-sentence after the words before them, results filed for the next request
@@ -565,14 +569,14 @@ Subclass a layer, never the core.
 | `LiteLLMBrain` | `voqalize.sdk.litellm` | `litellm` | Any model LiteLLM reaches, as chat messages. |
 
 ```python
-from voqalize.sdk.gemini import GeminiBrain
 from voqalize.sdk.openai import OpenAIBrain
+from voqalize.sdk.gemini import GeminiBrain
 from voqalize.sdk.litellm import LiteLLMBrain
 from voqalize.sdk.voice import TOOL_BUDGET_MS, ToolChoice, needs_result_now
 ```
 
-`GeminiBrain` is installed with `pip install "voqalize-agent-sdk[gemini]==0.18.0"`;
-the other two take the `openai` and `litellm` extras the same way. All three are
+`OpenAIBrain` is installed with `pip install "voqalize-agent-sdk[openai]==0.18.0"`;
+the others take the `gemini` and `litellm` extras the same way. All of them are
 hosted exactly like any other brain.
 
 ### The constructors
@@ -634,7 +638,7 @@ class LiteLLMBrain:
 **Reasoning is silence.** On a voice turn every reasoning token is spent before
 the first word, and none of it is spoken. `GeminiBrain` defaults to the model's
 minimum thinking level; raise it with `thinking` only after measuring on a real
-call. On the other two, start `reasoning` low and measure.
+call. On `OpenAIBrain` and `LiteLLMBrain`, set `reasoning` to `"medium"` and measure before you go lower ([Reasoning changes what the agent does](/rules/model-reasoning/)).
 
 `DEFAULT_MODEL` reads `VOQAL_GEMINI_MODEL` from the environment, falling back to
 `gemini-3.5-flash`. Moving models means re-measuring both the thinking knob and
@@ -654,13 +658,13 @@ What each layer does differently:
   been spoken. GPT-6 with tools and a reasoning effort needs the Responses
   bridge, `"openai/responses/<model>"`.
 - **`GeminiBrain` declares tools through google-genai**, which validates one
-  pydantic model parameter and nothing else. The other two declare a tool from
+  pydantic model parameter and nothing else. `OpenAIBrain` and `LiteLLMBrain` declare a tool from
   its signature and validate plain parameters too. See
   [Tools](/build/brain/tools/#one-pydantic-model-or-no-parameters).
 
 ### The members
 
-All three offer the same members to override, read or call:
+Each offers the same members to override, read or call:
 
 | Member | Kind | What it does |
 |---|---|---|

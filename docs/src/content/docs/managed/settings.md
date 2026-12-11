@@ -1,17 +1,14 @@
 ---
 title: Managed agent settings
-description: The assistant's name and greeting, its avatar, languages and per-language instructions, the button's look, where and when it shows, per-page options on the tag, how visitors reach a person, what the assistant may do, what it does when a visitor goes quiet, and pausing. Every key, its default, and how a change goes live.
+description: "Settings change how the assistant looks and behaves, not what it knows: every key, its default, and how a save goes live on the next page load."
 ---
 
-Everything so far changed what the assistant knows, through versions. How it
-looks and behaves on your pages is set separately, in the agent's **settings**,
-which the first studied publish filled in for you
-([Managed agents](/build/managed-agents/#the-first-studied-version-goes-live)).
+How the assistant looks and behaves on your pages is set in the agent's **settings**, separately from what it knows, which is in versions. The first studied publish filled them in for you ([the first call](/managed/first-call/#the-first-studied-version-goes-live)).
 
 Settings belong to the agent, not to a version: a save is live on the next
 page load, with no new version and no review. An owner or admin changes them
 in the console or with `update_agent_settings` over
-[MCP](/reference/mcp/#managed-agent-tools).
+[MCP](/managed/mcp/).
 
 ## Change settings over MCP
 
@@ -29,7 +26,7 @@ in the console or with `update_agent_settings` over
 The agent's name and description are not settings. Change them, and its
 [recording](/operate/recordings/) default, with `update_agent`, as for any
 agent; a managed agent takes no other change there
-([Managed agents](/build/managed-agents/)).
+([Managed agents](/managed/first-call/)).
 
 ## Keys
 
@@ -42,7 +39,7 @@ agent; a managed agent takes no other change there
 | `voice.languages` | English | The languages the assistant speaks, each a [locale](#languages-are-locales), such as `en-IN`, `hi-IN`, `es-MX` or `es-419`. |
 | `voice.default_language` | the first language chosen when the agent is created | The one calls start in; one of `voice.languages`. |
 | `voice.instructions` | none | Per language, plain text the assistant follows when it speaks that language, such as the currency to say prices in: `{"hi-IN": "…"}`. Each key one of `voice.languages`, spelled as it is stored there; each text at most 500 characters. |
-| `colours.accent`, `.background`, `.text` | derived | The button's colours, each `#rrggbb`. |
+| `colours.accent`, `.background`, `.text` | derived | The button's colors, each `#rrggbb`. |
 | `position` | `bottom-right` | `bottom-right` or `bottom-left`. |
 | `show_on.include` | `["/**"]` | Path globs where the button shows. |
 | `show_on.exclude` | `[]` | Path globs where it never shows; these always win. |
@@ -202,7 +199,7 @@ Nothing is saved when a patch is refused:
 | `character_language_unsupported` | No voice of that character speaks every one of the agent's languages. |
 | `character_required` | The agent is created without a character. Every agent stores one; there is no default. |
 | `character_retired` | That character is retired and no longer offered. |
-| `accent_low_contrast` | The accent colour is hidden by the background; the message names one to use. |
+| `accent_low_contrast` | The accent color is hidden by the background; the message names one to use. |
 | `site_archived` | The agent's website is archived, and takes no changes. |
 | `site_changed` | The agent's website changed since `expected_updated_at`. |
 
@@ -257,7 +254,7 @@ Your own `show_on` exclusions always win.
 **Pause** in the console, or `pause_agent(organization, agent_id)` over MCP,
 turns the agent's live key off: the button no longer shows on your pages and
 no visitor call starts, while the snippet stays where it is. Nothing stored
-changes. [Previews](/build/managed-agents/preview/) still work and a refresh
+changes. [Previews](/managed/preview/) still work and a refresh
 can still run; the full study cannot start and no new preview invite can be
 made. **Resume** or `resume_agent(organization, agent_id)` turns it back on.
 Pausing a paused agent, or resuming one that is not paused, changes nothing.
@@ -266,7 +263,5 @@ Pausing a paused agent, or resuming one that is not paused, changes nothing.
 
 - **Goals:** what the assistant leads visitors towards. A patch over MCP never
   changes them.
-- **Notes:** one-line corrections to what the assistant knows; see
-  [Notes in the console](/build/managed-agents/knowledge/#notes-in-the-console).
 - **The robots agreement:** whether the reader may read pages `robots.txt`
-  asks crawlers to skip ([robots.txt](/build/managed-agents/security/#robotstxt)).
+  asks crawlers to skip ([robots.txt](/managed/security/#robotstxt)).

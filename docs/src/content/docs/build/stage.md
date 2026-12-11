@@ -1,6 +1,6 @@
 ---
 title: Stage
-description: Stage lets the agent show and do things on a page while it talks. Declare moves once in a Stage Spec; cues in the agent's reply fire as the voice reaches their words, and every move is ringed by the spotlight and answered with one result.
+description: "Stage lets the agent act on a page as it speaks: declare moves once in a Stage Spec, and cues in the reply fire as the voice reaches their words, each ringed and answered with one result."
 ---
 
 [Actions](/build/brain/actions/) move a screen when a tool runs. Stage moves it
@@ -8,7 +8,7 @@ description: Stage lets the agent show and do things on a page while it talks. D
 king-size filter is ringed and pressed as those words are heard. A whole tour of
 a page is one reply, with no tool round trip between its parts.
 
-Stage ships in two packages, one per half. Pin both:
+Stage ships as a Python package for the brain and an npm package for the page. Pin both:
 
 ```bash
 pip install voqalize-agent-sdk==0.18.0      # the brain: voqalize.sdk.stage
@@ -85,18 +85,23 @@ would be held back fails the build instead of a call. Run it in CI, with
 ## Wire Stage into the brain
 
 ```python
-from google import genai
+from openai import AsyncOpenAI
 
 from voqalize.sdk import RTVIMessage, Session
-from voqalize.sdk.gemini import GeminiBrain
+from voqalize.sdk.openai import OpenAIBrain
 from voqalize.sdk.stage import Mirror, Stage, StagePageEvents
 
 from .stage_gen import MOVES, SPEC
 
 
-class Shop(GeminiBrain):
+class Shop(OpenAIBrain):
     def __init__(self) -> None:
-        super().__init__(client=genai.Client(), system_instruction="You run the shop.")
+        super().__init__(
+            client=AsyncOpenAI(),
+            system_instruction="You run the shop.",
+            model="gpt-6.1-terra",
+            reasoning="medium",
+        )
         self.stage = Stage(
             dispatch=lambda action: self.session.dispatch(action),
             moves=MOVES,

@@ -24,7 +24,7 @@ export const redirects = {
   "/build/brain/stage": "/build/stage",
 
   // Start dissolved into Build — it was the prologue of the next section.
-  "/start/session-end-to-end": "/build/session",
+  "/start/session-end-to-end": "/how-it-works",
   "/start/pipecat": "/build/client",
   "/start/what-voqalize-is": "/",
 
@@ -91,13 +91,27 @@ export const redirects = {
   // customers" (2026-11-30): the Site Agent became the managed agent, the one
   // Voqalize builds from your website, and the word "site" left the public
   // surface. Each page kept its slug under the new section.
-  "/build/site-agent": "/build/managed-agents",
-  "/build/site-agent/refresh": "/build/managed-agents/refresh",
-  "/build/site-agent/knowledge": "/build/managed-agents/knowledge",
-  "/build/site-agent/self-study": "/build/managed-agents/self-study",
-  "/build/site-agent/preview": "/build/managed-agents/preview",
-  "/build/site-agent/settings": "/build/managed-agents/settings",
-  "/build/site-agent/security": "/build/managed-agents/security",
-  "/build/site-agent/manage": "/build/managed-agents/manage",
-  "/build/site-agent/limits": "/build/managed-agents/limits",
+  "/build/site-agent": "/managed",
+  "/build/site-agent/refresh": "/managed/refresh",
+  "/build/site-agent/knowledge": "/managed/knowledge",
+  "/build/site-agent/self-study": "/managed/self-study",
+  "/build/site-agent/preview": "/managed/preview",
+  "/build/site-agent/settings": "/managed/settings",
+  "/build/site-agent/security": "/managed/security",
+  "/build/site-agent/manage": "/managed/manage",
+  "/build/site-agent/limits": "/managed/limits",
+  // 2026-12-11 (owner): the docs were rebuilt top-down for a coding agent.
+  // The concept page moved to the root, and managed agents became a chapter of
+  // their own at /managed/, outside the build section about agents whose brain
+  // you write. Each managed page kept its slug.
+  "/build/session": "/how-it-works",
+  "/build/managed-agents": "/managed",
+  "/build/managed-agents/refresh": "/managed/refresh",
+  "/build/managed-agents/knowledge": "/managed/knowledge",
+  "/build/managed-agents/self-study": "/managed/self-study",
+  "/build/managed-agents/preview": "/managed/preview",
+  "/build/managed-agents/settings": "/managed/settings",
+  "/build/managed-agents/security": "/managed/security",
+  "/build/managed-agents/manage": "/managed/manage",
+  "/build/managed-agents/limits": "/managed/limits",
 };

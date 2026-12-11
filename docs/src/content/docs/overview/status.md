@@ -1,9 +1,10 @@
 ---
 title: Status and support
-description: What is available today, what Voqalize fits, SDK and client versions, where the brain runs, region, stored session data and its 30-day retention, limits, pricing and support.
+description: What Voqalize fits and does not do today, the current SDK, client and avatar versions, the clients and platforms supported, where the brain runs, the region and what is stored.
 ---
 
-This page says what is available today and what is planned. PyPI's
+Voqalize runs the voice for an app that has a screen and users, in India only, and
+this page says what else is available today. PyPI's
 [`voqalize-agent-sdk`](https://pypi.org/project/voqalize-agent-sdk/) page and the
 `@voqalize/client-transport`
 [CHANGELOG](https://github.com/voqalize/voqalize-client-transport/blob/main/CHANGELOG.md)
@@ -38,8 +39,9 @@ Another framework or language connects through the published protobuf
 
 ## App clients
 
-The page side is your client on `@voqalize/client-transport@0.4.1`, which
-handles the media. See [Client libraries](/build/client/).
+The page side is your client on `@voqalize/client-transport@0.5.0`, which
+handles the media. See [Client libraries](/build/client/). The talking-head
+avatar is `@voqalize/avatar@0.9.1` on npm; see [The avatar](/build/avatar/).
 
 | Environment | Client | Voqalize example |
 |---|---|---|
@@ -63,21 +65,22 @@ A native app starts sessions from your backend with an `sk_` key, because a
 
 Both connections are supported and run the same brain code. An inbound
 WebSocket route in your app is the production default. The outbound
-[Cortex](/build/session/#glossary) relay is the local-development default, and
+[Cortex](/how-it-works/#glossary) relay is the local-development default, and
 suits serverless and egress-only networks. See
 [Deploy the brain](/build/hosting/).
 
 ## Region and limits
 
 There is one Voqalize environment, `app.voqalize.com`, and you use it for local
-development and testing as well as for production. Sessions are processed and stored in India today. A United States region is
+development and testing as well as for production.
+
+Sessions are processed and stored in India today. A United States region is
 planned and cannot be selected yet.
 
 A session lasts at most one hour. Every other limit, and what happens at it, is
-in [Usage and limits](/operate/usage/#limits); included minutes and storage are
-set by your plan ([pricing](https://voqalize.com/pricing)).
+in [Usage and limits](/operate/usage/#limits).
 
-## Stored session data
+## What Voqalize stores
 
 | Data | Stored by Voqalize |
 |---|---|
@@ -88,19 +91,14 @@ set by your plan ([pricing](https://voqalize.com/pricing)).
 | Audio, and camera and screen video | Only when the session records; video only for a lane the page turned on |
 | Your brain's model history and logs | No; they stay in your environment |
 
-**Stored session data, recordings included, is retained for 30 days.** Send
-identifiers rather than personal data in `init`, and resolve them against your
-own store.
+Logs are kept according to our data policy. Send identifiers rather than
+personal data in `init`, and resolve them against your own store.
 
 ## Pricing and support
 
-Voqalize is priced per conversation minute. The minute includes speech
-recognition, speech synthesis, turn-taking, WebRTC, the avatar and
-observability. Your brain's model usage stays on your own model-provider
-account.
-
-Plans, included minutes, the free signup credit, support and uptime commitments
-are on the [pricing page](https://voqalize.com/pricing).
+Pricing, plans and support commitments are on the
+[pricing page](https://voqalize.com/pricing). Your brain's model usage stays on
+your own model-provider account.
 
 ## Read next
 
