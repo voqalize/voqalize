@@ -1254,7 +1254,7 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
     const br = 0.03 * rig.drift;
     camera.position.x += nz(t * 0.23) * br + nz(t * 0.61 + 17) * br * 0.35;
     camera.position.y += nz(t * 0.19 + 5) * br * 0.7;
-    const sh = Math.max(0, mood.a - 0.45) * 0.07 + shake.impulse;
+    const sh = Math.max(0, mood.a - 0.45) * 0.012 + shake.impulse;   // anger: a faint tremor, not a shake
     if (sh > 0.0005) {
       camera.position.x += (Math.sin(t * 41.3) * 0.6 + Math.sin(t * 67.1) * 0.4) * sh;
       camera.position.y += (Math.sin(t * 53.7) * 0.6 + Math.sin(t * 31.9) * 0.4) * sh;
@@ -1383,7 +1383,7 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
       const tl = gsap.timeline();
       tl.to(light.glitch, { v: 1, duration: 0.5, ease: "power2.in" });
       tl.add(() => { const f = camera.getWorldDirection(V3(0, 0, 0)); moveTo(rig.pos.clone().addScaledVector(f, 1.2), rig.look.clone(), 0.5, false, { ease: "power2.in" }); }, 0.1);
-      tl.add(() => { light.glitch.v = 0; shake.impulse = 0.18; light.aberr.v = 0.02; light.flash.v = 0.5; gsap.to(light.aberr, { v: 0, duration: 1.2, ease: "power2.out" }); gsap.to(light.flash, { v: 0, duration: 0.6, ease: "power2.out" }); }, 0.98);
+      tl.add(() => { light.glitch.v = 0; shake.impulse = 0.06; light.aberr.v = 0.02; light.flash.v = 0.5; gsap.to(light.aberr, { v: 0, duration: 1.2, ease: "power2.out" }); gsap.to(light.flash, { v: 0, duration: 0.6, ease: "power2.out" }); }, 0.98);
       tl.add(() => { if (sceneName === "chronicle" && !holoState.mapOn) shot("table", 2.4, false, { ease: "power2.inOut" }); }, 1.6);
       tl.to(light.exposure, { v: 0.5, duration: 0.8, ease: "power2.in" }, 0.2);
       tl.to(light.exposure, { v: 1, duration: 1.4, ease: "power2.inOut" }, 5.4);
@@ -1391,8 +1391,8 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
     ask(seconds, inst, onLock) { trial.ask(seconds, inst, onLock); setPresence(1, inst); },
     judge(verdict, step, inst) {
       trial.judge(verdict, step, inst, {
-        shatter: () => { shake.impulse = 0.12; light.aberr.v = 0.015; light.flash.v = 0; gsap.to(light.aberr, { v: 0, duration: 1 }); fx.shatter && fx.shatter(); },
-        step: (last) => { shake.impulse = Math.max(shake.impulse, last ? 0.12 : 0.06); fx.step && fx.step(last ? 1 : 0.7); },
+        shatter: () => { shake.impulse = 0.045; light.aberr.v = 0.015; light.flash.v = 0; gsap.to(light.aberr, { v: 0, duration: 1 }); fx.shatter && fx.shatter(); },
+        step: (last) => { shake.impulse = Math.max(shake.impulse, last ? 0.045 : 0.022); fx.step && fx.step(last ? 1 : 0.7); },
       });
       if (!inst && verdict === "wrong") { light.flash.v = 0; gsap.fromTo(light.red, { v: 2.2 }, { v: 1, duration: 1.6, delay: 0.25 }); strike(0.9); }
       if (verdict === "right" && !inst) gsap.fromTo(light.gold, { v: 1 }, { v: 0, duration: 3 });

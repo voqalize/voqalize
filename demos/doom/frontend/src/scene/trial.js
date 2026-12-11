@@ -1042,7 +1042,7 @@ export function createTrial(scene, root, ironMat, pr) {
       if (!track.visible) return;
       plates.forEach((p, i) => {
         p.shake *= Math.exp(-dt * 6);
-        p.g.position.y = (p.rise.v - 1) * 0.5 - p.shake * 0.035 * (0.55 + 0.45 * Math.sin(t * 60));
+        p.g.position.y = (p.rise.v - 1) * 0.5 - p.shake * 0.018 * (0.55 + 0.45 * Math.sin(t * 60));
         p.red.emissiveIntensity = p.lit.v * (1 + (p.lit.v > 1 ? 0.12 * Math.sin(t * 3.2 + i) : 0));
         if (p.flares.length) flareU.uOp.value[i] = clamp((p.lit.v - 0.1) * 0.45, 0.04, 1);
         flareU.uPY.value[i] = p.g.position.y;

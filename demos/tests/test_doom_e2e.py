@@ -904,13 +904,14 @@ async def test_a_bare_tool_call_without_say_still_speaks() -> None:
     async with _rig(llm, clock) as rig:
         await rig.driver.start_session()
         turn = await rig.driver.user_says("Call me Kai.")
-        assert turn.text.startswith("Kai. A name Doom will remember."), turn.text
+        assert turn.text.startswith("Kai. A modest name"), turn.text
         turn = await rig.driver.user_says("Test me.")
         assert turn.units[0].text.startswith("Enough, Kai."), turn.text
         assert turn.units[1].text.startswith("Question one of five.")
         await _settle()
         turn = await rig.driver.user_says("Pass.")
-        assert turn.units[0].text.startswith(f"No. The answer was {q[ids[0]].answer}."), turn.text
+        assert f"The answer was {q[ids[0]].answer}." in turn.units[0].text, turn.text
+        assert turn.units[0].text.startswith("No. A brave answer, and a wrong one.")
         assert turn.units[1].text.startswith("Question two of five.")
         await _settle()
         # A rejected call, with too short a say: Doom still speaks.
