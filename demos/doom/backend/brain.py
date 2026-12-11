@@ -1,8 +1,8 @@
 """DoomBrain: An Audience with Doom.
 
 A :class:`voqalize_demos.GeminiBrain`. A visitor puts on headphones and talks to
-Doctor Doom for about six minutes, in five acts: the Summons (Doom asks how to
-address them), the Chronicle (they steer his history by voice), the Trial (five
+Doctor Doom for about six minutes, in five acts: the Summons (Doom greets the
+visitor as "Petitioner" and asks nothing about them), the Chronicle (they steer his history by voice), the Trial (five
 questions of adaptive difficulty), the Verdict (a title by score) and the Unmasking
 (the session replayed, to show how it was made).
 
@@ -12,7 +12,7 @@ What carries it:
   cues (``frontend/src/stage/scene.json``): the model writes ``{chapter: mask}``
   or ``{focus: Forge}`` inside the words it speaks, and the page moves as the
   voice reaches them, so telling the Chronicle needs no tool at all and the
-  answer is the reply. What changes the audience's state (the address, the
+  answer is the reply. What changes the audience's state (the
   Trial, a verdict, the bargain, the Unmasking, the goodbye) is a typed tool,
   and every one of those takes ``say``: Doom's words for that moment, spoken by
   the brain as the turn's speech (cues in it fire too), with a written line of
@@ -95,7 +95,6 @@ from voqalize.sdk.wire import (
 from .content import TRIAL_LENGTH, Content, Question, load_content
 from .prompts import (
     GREETING,
-    address_line,
     crowd_text,
     farewell_line,
     floor_line,
@@ -130,7 +129,7 @@ def voice_for(init: object) -> str:
 
 
 #: Seconds on each question's countdown.
-QUESTION_SECONDS = 20
+QUESTION_SECONDS = 30
 #: How long past a countdown the brain waits for the screen's timeout event before
 #: deciding the timeout from its own clock.
 TIMEOUT_GRACE_S = 2.0
@@ -144,8 +143,15 @@ CHRONICLE_END_S = 150.0  # the Trial begins on the next turn, whatever was asked
 TRIAL_END_S = 300.0  # the answer being judged is the last one
 CAP_S = 360.0  # the next turn says goodbye and dismisses
 
-#: The address Doom chooses for a visitor who never gave one.
-DEFAULT_ADDRESS = "Challenger"
+#: Words that are not an answer: an `answer` made only of these is no answer.
+UNCOMMITTED = re.compile(
+    r"\b(?:u+m+|u+h+|h+m+|e+r+m*|a+h+|wait|hold on|let me think|thinking|"
+    r"one (?:sec|second|moment)|hang on|repeat|again|sorry|what)\b|[^\w\s]",
+    re.IGNORECASE,
+)
+
+#: How Doom addresses every visitor: he never asks their name.
+DEFAULT_ADDRESS = "Petitioner"
 
 
 # ─── Brain -> screen: the typed actions (wire names pinned to window.doom) ──────
@@ -338,13 +344,6 @@ DOOM_EVENTS = AppEvents(QuestionTimedOut, BargainAnswered, MicMuted, HostReset)
 # without it still runs; an empty one is spoken as Doom's written line.
 
 
-class AddressArgs(BaseModel):
-    say: str = Field(default="", description="Doom's words greeting the visitor by it.")
-    address_as: str = Field(
-        description="Exactly how the visitor asked to be addressed, e.g. 'Ananya' or 'Captain'."
-    )
-
-
 class SayArgs(BaseModel):
     say: str = Field(default="", description="Doom's words for this moment.")
 
@@ -356,6 +355,12 @@ _NO_SAY = SayArgs()
 class JudgeArgs(BaseModel):
     say: str = Field(default="", description="Doom's reaction, spoken before the next question.")
     question_id: str = Field(description="The id of the question on screen.")
+    answer: str = Field(
+        description=(
+            "The one answer the visitor committed to, in their words (e.g. 'Wakanda', "
+            "'I don't know'). Only call judge_answer when there is exactly one."
+        )
+    )
     verdict: Literal["right", "partial", "wrong"] = Field(
         description="right, partial (close but incomplete) or wrong (including 'I don't know')."
     )
@@ -512,10 +517,9 @@ class DoomBrain(GeminiBrain):
         """The state tools of the act. The Chronicle needs none to be told: Doom
         tells it in his reply, with cues for the hologram."""
         by_act: dict[Act, list[Callable[..., Any]]] = {
-            "summons": [self.set_address, self.dismiss],
-            "throne": [self.set_address, self.dismiss],
+            "summons": [self.dismiss],
+            "throne": [self.dismiss],
             "chronicle": [
-                self.set_address,
                 *([self.begin_trial] if self.trial_may_begin() else []),
                 self.dismiss,
             ],
@@ -578,11 +582,14 @@ class DoomBrain(GeminiBrain):
         logger.info("doom: session start, voice {}", voice)
 
     async def greet(self, session: Session) -> str:
-        """The Summons' question, written: Doom turns to the visitor and asks it."""
-        self.act = "throne"
-        self._show(EnterScene(scene="throne"))
-        self._move("doom.camera", shot="close")
-        self._suggest([])  # nothing to say for the visitor until they have an address
+        """The Summons, written: Doom greets the petitioner and opens the Chronicle.
+        He asks nothing about them; every visitor is addressed as Petitioner."""
+        self._set_address(DEFAULT_ADDRESS)
+        self.act = "chronicle"
+        self._show(EnterScene(scene="chronicle"))
+        self._move("doom.camera", shot="table")
+        self._set_mood("amused")
+        self._suggest_chronicle()
         return GREETING
 
     async def on_user_message(
@@ -754,28 +761,6 @@ class DoomBrain(GeminiBrain):
             return
         says.append((fit, written))
 
-    async def set_address(self, args: AddressArgs) -> str:
-        """Record how the visitor asked Doom to address them, show it, and open the
-        Chronicle. `say`: Doom's words, spoken for you: greet them by it with
-        ceremony and lead them into the Chronicle (one or two short sentences)."""
-        address = " ".join(args.address_as.split())[:40]
-        if not address:
-            self._say(args.say, address_line(DEFAULT_ADDRESS))
-            address = DEFAULT_ADDRESS
-        else:
-            self._say(args.say, address_line(address))
-        self._set_address(address)
-        if self.act in ("summons", "throne"):
-            self.act = "chronicle"
-            self._show(EnterScene(scene="chronicle"))
-            self._move("doom.camera", shot="table")
-            self._set_mood("amused")
-        chapters = ", ".join(f"{c.id} ({c.title})" for c in self.content.chronicle.chapters)
-        return (
-            f"Addressed as {address}; never ask again. The Chronicle is open: {chapters}. "
-            "If they do not choose, Doom chooses and begins."
-        )
-
     # ─── The Trial ──────────────────────────────────────────────────────
 
     async def begin_trial(self, args: SayArgs = _NO_SAY) -> str:
@@ -798,11 +783,15 @@ class DoomBrain(GeminiBrain):
         return self._brief(question)
 
     async def judge_answer(self, args: JudgeArgs) -> str:
-        """Judge the visitor's answer to the question on screen. `say`: Doom's
-        reaction, spoken for you before the next question: on right, grudging but
-        warm praise; on wrong, partial or "I don't know", the correct answer and a
-        spur onward (one or two short sentences). The next question, or the verdict,
-        follows by itself."""
+        """Judge the visitor's answer to the question on screen, once they have
+        committed to one: said it plainly, or confirmed it when Doom asked. Never
+        for thinking aloud, explaining, talk to someone else, a request to repeat,
+        cut-off or garbled words, or two answers at once: then reply without this
+        tool. `answer`: the one answer they gave. `say`: Doom's reaction, spoken
+        for you before the next question: on right, grudging but warm praise; on
+        wrong, partial or "I don't know", the correct answer and a spur onward (one
+        or two short sentences). The next question, or the verdict, follows by
+        itself."""
         trial = self.trial
         if self.act != "trial" or trial is None or trial.open is None:
             return "No question is waiting for a verdict."
@@ -818,7 +807,13 @@ class DoomBrain(GeminiBrain):
                 f"{trial.open.id} has not been read out yet; it is read after your words. "
                 "Judge it only when the visitor answers it."
             )
+        if not UNCOMMITTED.sub("", args.answer).strip():
+            return (
+                "No answer was committed, so nothing is judged. Ask in one short line "
+                "for their answer; judge when they give one."
+            )
         question = trial.open
+        logger.info("doom: judged {} {} on answer {!r}", question.id, args.verdict, args.answer)
         more = trial.strikes + (args.verdict == "wrong") < MAX_STRIKES and (
             len(trial.verdicts) + 1 < trial.length
         )

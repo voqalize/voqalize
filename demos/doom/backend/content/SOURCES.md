@@ -73,6 +73,9 @@ Database) where it is consistent with Marvel.com's own biography. Points of disa
 - Loki (TV series) TVA / He Who Remains questions: TV, not film. The TVA question uses Deadpool &
   Wolverine instead.
 - The Silver Surfer in The Fantastic Four: First Steps is Shalla-Bal, not Norrin Radd, so no
-  film question asks who the Surfer is; lo08 (Norrin Radd) is about the comics.
+  film question asks who the Surfer is.
+- Answers that are hard to say aloud or that speech recognition mishears (2026-12-11): Mjolnir,
+  Sokovia, Vormir, Kamar-Taj, the Chitauri, Norrin Radd, Doomstadt, Mephisto. Every answer in
+  the bank is a word a visitor can say plainly and a recognizer can catch.
 - Who Doom is in the MCU (Robert Downey Jr., cameos): left out entirely, per the no-Doomsday rule.
 - "Doom's college" and "how did Doom's mother die" trivia: continuities disagree (above).

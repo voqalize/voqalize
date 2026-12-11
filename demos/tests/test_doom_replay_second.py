@@ -102,12 +102,13 @@ def _visual(tool: str, args: dict[str, Any], answer: str) -> Step:
     return step
 
 
-def _judge(verdict: str, say: str) -> Step:
+def _judge(verdict: str, say: str, answer: str) -> Step:
     def step(declared: set[str], qid: str | None) -> Reply:
         if "judge_answer" not in declared or qid is None:
             return reply(say or "Hm.")
         return call(
-            "judge_answer", args={"args": {"question_id": qid, "verdict": verdict, "say": say}}
+            "judge_answer",
+            args={"args": {"question_id": qid, "answer": answer, "verdict": verdict, "say": say}},
         )
 
     return step
@@ -160,14 +161,16 @@ async def _settle() -> None:
 async def test_the_second_dev_session_replayed() -> None:
     llm = RecordedModel(
         {
-            "Yeah, my name is Abhishek.": lambda declared, _q: call(
+            # The record's set_address, where a brain still offers it; this brain
+            # asks no name, so the visitor's name is a Chronicle turn told in words.
+            "Yeah, my name is Abhishek.": _visual(
                 "set_address",
-                args={
-                    "args": {
-                        "address_as": "Abhishek",
-                        "say": "Abhishek. Doom will remember it. The Chronicle lies open.",
-                    }
+                {
+                    "address_as": "Abhishek",
+                    "say": "Abhishek. Doom will remember it. The Chronicle lies open.",
                 },
+                "Doom did not ask, petitioner. The Chronicle lies open: his birth, his scar, "
+                "his mask.",
             ),
             "Tell me about the mask.": _visual("show_chapter", {"chapter_id": "mask"}, MASK),
             "Who forged your armor?": _visual("focus", {"part_id": "forge"}, FORGE),
@@ -175,13 +178,19 @@ async def test_the_second_dev_session_replayed() -> None:
             "How were you scarred?": _visual("show_chapter", {"chapter_id": "scar"}, SCAR),
             "How would you start?": _begin("", START),
             "Fine. Test me, Doom.": _begin(TRANSITION, "Doom is listening."),
-            "five infinity stones": _judge("wrong", "No. Doom expected more. Rise."),
-            "I don't know.": _judge("wrong", ""),
+            "five infinity stones": _judge(
+                "wrong", "No. Doom expected more. Rise.", "five infinity stones"
+            ),
+            "I don't know.": _judge("wrong", "", "I don't know"),
             "They went to a different universe, and where they were, uh, kind of, uh, hit "
             "with radiation and they gained their powers.": _judge(
-                "right", "Correct. Doom did not expect that, and Doom is rarely surprised."
+                "right",
+                "Correct. Doom did not expect that, and Doom is rarely surprised.",
+                "a different universe, hit with radiation",
             ),
-            "the brainstorm.": _judge("wrong", "No, and that is your third failure."),
+            "the brainstorm.": _judge(
+                "wrong", "No, and that is your third failure.", "the brainstorm"
+            ),
         }
     )
     clock = Clock()
