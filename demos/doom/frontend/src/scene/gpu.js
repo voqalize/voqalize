@@ -9,6 +9,12 @@
 //               a target configured like the composer's (MSAA N, half-float or 8-bit), resolved,
 //               sampled and read back. The first step of the ladder whose pixels come out right
 //               is the route the hall renders with.
+//  5. real-frame once the hall is compiled, world.js draws the real chapter surfaces through the
+//               route and the MSAA-free routes (frameGreen below) and drops MSAA if it lost them;
+//               a renderer caught that way is remembered, and runs without MSAA from the start.
+//
+// A tier that wanted MSAA and runs without it gets pixel ratio 1 and the quarter-size bloom
+// (noMsaaLook): without MSAA, full bloom turns crawling edges into flicker.
 //
 // OS and user-agent hints only seed the first guess where the context cannot say: the power
 // preference (needed before a context exists) and the iOS memory limit (no probe sees it).
@@ -229,6 +235,9 @@ export function buildProfile(renderer, hints, opts = {}) {
   if (tier !== "ultra" && pixelRatio > 1.2) msaaCap = Math.min(msaaCap, 2);
   if (hints.ios && msaaCap > 0) { msaaCap = 0; why.push("iOS: no multisampled targets (memory)"); }
   if (soft) msaaCap = 0;
+  // a GPU the real-frame check (world.js) once caught losing the holograms through MSAA: remembered
+  // per renderer string, so later visits start on the route that worked
+  if (msaaCap > 0 && rememberedNoMsaa(probe.renderer)) { msaaCap = 0; why.push("real-frame check on an earlier visit: no MSAA"); }
   if (opts.msaa != null && Number.isFinite(opts.msaa)) { msaaCap = Math.min(Math.max(0, opts.msaa | 0), probe.maxSamples); why.push(`msaa=${msaaCap} forced`); }
   const ladder = buildLadder(msaaCap, probe);
   let test;
@@ -246,8 +255,14 @@ export function buildProfile(renderer, hints, opts = {}) {
     if (!probe.halfFloat) why.push("no float colour buffer: 8-bit target");
     if (route.blend === "additive") why.push("MAX blending failed: holograms blend additively");
   }
+  // Without MSAA, hard hologram edges crawl from frame to frame, and the full bloom chain spreads
+  // that into visible flicker (seen on an M4 Mac at ultra). A tier that wanted MSAA and lost it
+  // renders the way the medium tier does there: pixel ratio 1 at most, the quarter-size bloom.
+  let calm = null;
+  if (route.samples === 0 && base.msaa > 0 && !soft) calm = noMsaaLook(base, pixelRatio);
+  if (calm) { pixelRatio = calm.pixelRatio; why.push("no MSAA: pixel ratio 1 and half bloom (less edge flicker)"); }
   const settings = {
-    ...base, pixelRatio: +pixelRatio.toFixed(3), msaa: route.samples, target: route.type === THREE.HalfFloatType ? "half-float" : "8-bit",
+    ...base, ...(calm ? { bloom: calm.bloom } : {}), pixelRatio: +pixelRatio.toFixed(3), msaa: route.samples, target: route.type === THREE.HalfFloatType ? "half-float" : "8-bit",
     targetType: route.type, holoBlend: route.blend,
   };
   // software GL keeps the look the headless verifier was approved with (unless a tier was forced)
@@ -268,3 +283,48 @@ export function describeProfile(p, powerPreference) {
     `bloom=${s.bloom} haze=${s.haze} particles=${s.dust}/${s.ember} shadow=${s.shadow ? "on" : "off"} fakeLights=${s.lights.length + 5} | ` +
     `why: ${p.why.join("; ")} | ${p.ms}ms`;
 }
+
+// ---------------------------------------------------------------- real-frame check
+// The self-test draws synthetic quads, and a GPU can pass it and still lose the real holograms
+// (an M4 Mac in Chrome passed msaa4 and drew no village). So once the hall is compiled the
+// world draws the REAL scene, with a real chapter built, through each route below, and compares
+// how much emerald each one shows. greenOf: the mean green channel (0..1) of the frame drawn
+// through { samples, type }, resolved and copied to 8 bits like the composer's output.
+export function frameGreen(renderer, scene, camera, routes, size = 96) {
+  const prevRT = renderer.getRenderTarget(), prevCol = renderer.getClearColor(new THREE.Color()), prevA = renderer.getClearAlpha();
+  const quad = new THREE.PlaneGeometry(2, 2);
+  const copyMat = new THREE.ShaderMaterial({ uniforms: { tSrc: { value: null } }, vertexShader: COPY_V, fragmentShader: COPY_F, depthTest: false, depthWrite: false });
+  const copyScene = new THREE.Scene(); const cm = new THREE.Mesh(quad, copyMat); cm.frustumCulled = false; copyScene.add(cm);
+  const cam = new THREE.Camera();
+  const readRT = new THREE.WebGLRenderTarget(size, size, { type: THREE.UnsignedByteType, depthBuffer: false });
+  const px = new Uint8Array(size * size * 4);
+  const out = [];
+  try {
+    renderer.setClearColor(0x000000, 1);
+    for (const r of routes) {
+      const rt = new THREE.WebGLRenderTarget(size, size, { type: r.type, samples: r.samples });
+      try {
+        renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera);
+        copyMat.uniforms.tSrc.value = rt.texture;
+        renderer.setRenderTarget(readRT); renderer.clear(); renderer.render(copyScene, cam);
+        renderer.readRenderTargetPixels(readRT, 0, 0, size, size, px);
+        let g = 0; for (let i = 1; i < px.length; i += 4) g += px[i];
+        out.push(g / (255 * size * size));
+      } catch { out.push(NaN); }
+      rt.dispose();
+    }
+  } finally {
+    renderer.setRenderTarget(prevRT); renderer.setClearColor(prevCol, prevA);
+    readRT.dispose(); quad.dispose(); copyMat.dispose();
+  }
+  return out;
+}
+
+/** The calmer look a tier gets when it runs without MSAA (see buildProfile). */
+export function noMsaaLook(base, pixelRatio) {
+  return { pixelRatio: Math.min(pixelRatio, 1), bloom: base.bloom === "full" ? "half" : base.bloom };
+}
+
+const routeKey = (renderer) => `doom.noMsaa:${renderer}`;
+export function rememberedNoMsaa(renderer) { try { return localStorage.getItem(routeKey(renderer)) === "1"; } catch { return false; } }
+export function rememberNoMsaa(renderer) { try { localStorage.setItem(routeKey(renderer), "1"); } catch {} }

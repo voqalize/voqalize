@@ -9,7 +9,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { G, EMERALD, GOLD, createChapters, createTerrain, lancetShape, lancetPts, terrainHeight, setHoloQuality } from "./holo.js";
 import { createTrial } from "./trial.js";
 import { drawSigil } from "./sigil.js";
-import { buildProfile, describeProfile, platformHints, TIERS } from "./gpu.js";
+import { buildProfile, describeProfile, platformHints, TIERS, frameGreen, noMsaaLook, rememberNoMsaa } from "./gpu.js";
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const TABLE = V3(0, 0, -6);
@@ -478,7 +478,7 @@ void main(){
  * overrides it. msaa: a sample count that overrides the tier's (diagnostics). selfTest: false
  * takes the best route untested (diagnostics: shows what the self-test protects against).
  */
-export async function createWorld(canvas, { quality = "auto", msaa = null, selfTest = true, chapters: CHAPTERS, fx = {} }) {
+export async function createWorld(canvas, { quality = "auto", msaa = null, selfTest = true, frameCheck = true, chapters: CHAPTERS, fx = {} }) {
   const hints = platformHints();
   // The power preference has to be chosen before a context exists, so no probe can inform it:
   // Apple (Safari/WebKit and Metal ANGLE) advise against "high-performance" (reported to run
@@ -500,7 +500,7 @@ export async function createWorld(canvas, { quality = "auto", msaa = null, selfT
   const low = Q.low;
   setHoloQuality({ detail: Q.holoDetail, blend: Q.holoBlend });
   // pixel ratio = the tier's cap (setResolutionScale scales it)
-  const basePR = Q.pixelRatio;
+  let basePR = Q.pixelRatio;
   const pr = basePR;
   let resScale = 1;
   renderer.setPixelRatio(pr);
@@ -1373,6 +1373,64 @@ export async function createWorld(canvas, { quality = "auto", msaa = null, selfT
   // Every program of every scene (holograms, map, trial included) compiles here, with everything
   // made visible for the duration; one full composer frame then uploads every texture and builds
   // the post programs. main.js awaits it while the enter gate shows.
+  // The real-frame check (after the self-test, which only draws synthetic quads): the first
+  // chapter's MAX-blended surfaces, fully built, are drawn with the whole hall through the chosen
+  // route and through the multisample-free routes, from a close camera on the table. The emerald
+  // a route shows over the same frame without them is its hologram signal; a route showing under half of the
+  // best one's has lost the holograms, so the composer drops to the best route (MSAA off, and
+  // 8-bit if half-float lost them too). Inconclusive (no route shows the hologram) changes nothing.
+  function checkRealFrame() {
+    const HF = THREE.HalfFloatType, UB = THREE.UnsignedByteType;
+    const cur = { samples: Q.msaa, type: Q.targetType };
+    const routes = [cur];
+    if (cur.samples > 0) routes.push({ samples: 0, type: cur.type });
+    if (cur.type === HF) routes.push({ samples: 0, type: UB });
+    if (routes.length < 2) return;
+    const c = chapters[CHAPTERS[0].id]; if (!c) return;
+    const U = c.U, saved = { vis: c.group.visible, build: U.uBuild.value, op: U.uOpacity.value, dis: U.uDis.value, disP: U.uDisP.value, f0: U.uFront0.value };
+    const t0 = performance.now();
+    const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    cam.position.copy(holoRoot.position).add(V3(0, 2.6, 6.2)); cam.lookAt(holoRoot.position.clone().add(V3(0, 1.3, 0))); cam.updateMatrixWorld();
+    if (Q.holoBlend !== "max") return;
+    let base, withHolo; const hid = [];
+    try {
+      U.uOpacity.value = 0; c.group.visible = false;
+      base = frameGreen(renderer, scene, cam, routes);
+      c.group.visible = true; U.uBuild.value = 1; U.uOpacity.value = 1;
+      // only the MAX-blended surfaces: the lines and motes are additive and survive the routes
+      // that lose the surfaces, so they would hide the loss in the average
+      c.group.traverse(o => { if (o.isMesh || o.isLine || o.isPoints) { hid.push([o, o.visible]); o.visible = !!o.material && o.material.blendEquation === THREE.MaxEquation && o.material.blending === THREE.CustomBlending; } });
+      withHolo = frameGreen(renderer, scene, cam, routes);
+    } finally {
+      for (const [o, v] of hid) o.visible = v;
+      U.uBuild.value = saved.build; U.uDis.value = saved.dis; U.uDisP.value = saved.disP; U.uFront0.value = saved.f0;
+      U.uOpacity.value = saved.op; c.group.visible = saved.vis;
+    }
+    const sig = withHolo.map((g, i) => (Number.isFinite(g) && Number.isFinite(base[i]) ? g - base[i] : 0));
+    const name = (r) => `msaa${r.samples}/${r.type === HF ? "half-float" : "8-bit"}`;
+    // the best route = the first (highest quality) one within 10% of the strongest signal
+    const top = Math.max(...sig); const best = Math.max(0, sig.findIndex(v => v >= 0.9 * top));
+    let verdict;
+    if (top < 0.004) verdict = "inconclusive: keep";
+    else if (sig[0] >= 0.5 * sig[best]) verdict = "keep";
+    else {
+      const r = routes[best];
+      for (const rt of [composer.renderTarget1, composer.renderTarget2]) { rt.samples = r.samples; rt.texture.type = r.type; rt.dispose(); }
+      Object.assign(Q, { msaa: r.samples, targetType: r.type, target: r.type === HF ? "half-float" : "8-bit" });
+      profile.why.push(`real-frame check: ${name(cur)} lost the holograms -> ${name(r)}`);
+      if (cur.samples > 0 && r.samples === 0) {
+        rememberNoMsaa(profile.probe.renderer);
+        // the calmer no-MSAA look (gpu.js noMsaaLook), applied to the hall already built
+        const calm = noMsaaLook({ bloom: Q.bloom }, basePR);
+        if (bloom && Q.bloom === "full" && calm.bloom === "half") { const setSize = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => setSize(Math.max(2, w / 2), Math.max(2, h / 2)); }
+        Object.assign(Q, { bloom: calm.bloom, pixelRatio: calm.pixelRatio });
+        basePR = calm.pixelRatio; applyPixelRatio(); fitCamera();
+      }
+      verdict = `switched to ${name(r)}`;
+    }
+    console.info(`[doom/gpu] real-frame check ${routes.map((r, i) => `${name(r)}=${sig[i].toFixed(4)}`).join(" ")} -> ${verdict} | ${(performance.now() - t0).toFixed(1)}ms`);
+  }
+
   let warm = null;
   function warmup(onProgress) {
     if (warm) return warm;
@@ -1392,6 +1450,7 @@ export async function createWorld(canvas, { quality = "auto", msaa = null, selfT
       prog(0.85);
       composer.render(0.016);
       hidden.forEach(o => (o.visible = false));
+      if (frameCheck && !soft) { try { checkRealFrame(); } catch (e) { console.warn("[doom/gpu] real-frame check threw", e); } }
       prog(1);
     })();
     return warm;

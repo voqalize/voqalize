@@ -8,13 +8,18 @@
  * - #crowd    the court's screen: who is before the throne, Doom's
  *             proclamations, the leaderboard. A second window on this device.
  * - #crest?…  a phone that scanned the Verdict's QR: the crest, drawn here.
+ * - #diag     any of the above with an on-screen diagnostics panel (diag.ts).
  */
 
+import { installDiag } from './diag';
 import './scene/style.css';
 import './scene/screens.css';
 import { consent } from './consent';
 import { bootCrowd } from './crowd';
 import { crestFontsReady, crestFromHash, drawCrest } from './crest';
+
+// first, so a failure while the hall is built is on the #diag panel too
+installDiag();
 
 const hash = location.hash;
 const crest = crestFromHash(hash);

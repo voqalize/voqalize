@@ -126,7 +126,7 @@ function gateWarm() {
 // ------------------------------------------------------------------ world
 world = await createWorld($("#gl"), {
   quality: QUALITY, chapters: CHAPTERS,
-  msaa: Q.has("msaa") ? Number(Q.get("msaa")) : null, selfTest: Q.get("selftest") !== "0",
+  msaa: Q.has("msaa") ? Number(Q.get("msaa")) : null, selfTest: Q.get("selftest") !== "0", frameCheck: Q.get("framecheck") !== "0",
   fx: {
     thunder: (i, d) => audio.thunder(i, d),
     build: (l) => audio.build(l),
