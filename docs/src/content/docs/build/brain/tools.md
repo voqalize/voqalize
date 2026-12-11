@@ -1,16 +1,17 @@
 ---
 title: Tools
-description: Tools on the shipped model brains are local async functions. How to declare them, speak first and call in the same response, mark the reads the model needs now, and return within 20 ms.
+description: A tool is an async method on your brain that must return within 20 ms; say a line with the call, mark the reads the model needs now, and prefetch the rest.
 ---
 
-A tool is an ordinary async function in the process you deploy, so it keeps your
-stack traces, connection pools and secrets. What voice changes is the clock:
-every tool runs while the user waits for the agent's next word.
+A tool is an ordinary async method in the process you deploy, and it must return
+within 20 ms, because every tool runs while the user waits for the agent's next
+word ([Tools return in 20 ms](/rules/tool-budget/)). It keeps your stack traces,
+connection pools and secrets; what voice changes is the clock.
 
 ## Which brains have tools
 
 `tools` is a member of the shipped model brains, `GeminiBrain`, `OpenAIBrain` and
-`LiteLLMBrain`. All three run one tool loop, so everything on this page applies
+`LiteLLMBrain`. They run one tool loop, so everything on this page applies
 to each, and a brain moves between them by changing only its constructor
 ([the constructors](/reference/brain/#the-constructors)). Install the extra for
 your model:
@@ -33,11 +34,11 @@ registry:
 from datetime import UTC, datetime
 from typing import Literal
 
-from google import genai
+from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
 from voqalize.sdk import Action
-from voqalize.sdk.gemini import GeminiBrain, needs_result_now
+from voqalize.sdk.openai import OpenAIBrain, needs_result_now
 
 
 class ShowSection(Action):
@@ -50,17 +51,19 @@ class Section(BaseModel):
     name: Literal["glucose", "meals"] = Field(description="Section to show.")
 
 
-class Coach(GeminiBrain):
+class Coach(OpenAIBrain):
     def __init__(self) -> None:
         super().__init__(
-            client=genai.Client(),
+            client=AsyncOpenAI(),
+            model="gpt-6.1-terra",  # no default: always pass one
+            reasoning="medium",
             system_instruction=(
                 "You are a diabetes coach. Answer in a sentence or two. "
                 "When you use a tool, say what you are doing or showing "
                 "in the same response as the call."
             ),
         )
-        self.readings: list[float] = []  # this user's week, loaded in on_session_start
+        self.readings: list[float] = []  # this user's week, prefetched in on_session_start
         self.meals: list[datetime] = []
 
     @property
@@ -87,6 +90,8 @@ class Coach(GeminiBrain):
 
 **The method is the declaration.** Its name is what the model calls, its
 docstring is the description the model reads, and its parameter is the schema.
+The model brains differ in what a parameter may be; `OpenAIBrain` and
+`LiteLLMBrain` are the more forgiving (below).
 
 ### `async def` is required
 
@@ -122,6 +127,7 @@ session.
 on the user and on what has happened so far:
 
 ```python
+class Bank(OpenAIBrain):
     @property
     def tools(self):
         if self.authenticated:
@@ -149,22 +155,70 @@ the prompt and the tool's docstring:
 - **Say the substantive line in the same response as the call**: what you are
   doing or showing ("Opening your meals now", "It's on your screen to confirm").
 - **Never add a filler line** ("Let me check"). With ack on (the default),
-  Voqalize already acknowledged the user when their turn ended
-  ([Speaking](/build/brain/speaking/#voqalize-covers-the-wait-before-your-first-word)).
-  A brain that writes its own acknowledgements turns ack off with
+  Voqalize already acknowledged the user when their turn ended, with a short line
+  matched to what they asked ([Start with substance](/rules/start-with-substance/),
+  [Speaking](/build/brain/speaking/#voqalize-covers-the-wait-before-your-first-word)).
+  A brain that writes its own openers turns ack off with
   `await session.configure(Config(ack=AckConfig(enabled=False)))`.
 
-A response that calls a tool and says nothing leaves the user in silence until
-they speak again, and after ten seconds Voqalize says *"Sorry — that's taking
-longer than I expected."* The `turn:` log line reports `speechless=yes` for those
-turns. Fix the prompt, or give the brain a floor: speak a written line with
-`say_line`, or ask once more with tools off,
-`respond_with(session, tools=ToolChoice.NONE)`
-([the members](/reference/brain/#the-members)).
+A reply that calls a tool and says nothing leaves the user in silence until they
+speak again ([Speak with every action](/rules/speak-with-the-action/)). After 15
+seconds Voqalize says its own line about the wait (`Config.late`; see
+[Speaking](/build/brain/speaking/#the-line-for-a-slow-turn)). The `turn:` log line
+reports `speechless=yes` for those turns.
+
+### Filling a turn that came back silent
+
+Fix the prompt first. When a turn can still end with an action and no words, give
+the brain a floor. Choose either way; neither is the default: choose by what the turn can
+afford ([Cover a turn that came back silent](/rules/silent-turn/)).
+
+- **A written line built from what the action did**, spoken with
+  `say_line(remember=False)`. It is instant.
+- **Ask the model once more with tools off**, `respond_with(session, tools=ToolChoice.NONE)`.
+  It sounds more natural and costs a model round trip: 1.3–3.4 s measured.
+
+Either way, the fallback line is in the voice's language and out of history.
+
+```python
+from voqalize.sdk import SpeechStart
+from voqalize.sdk.openai import OpenAIBrain
+from voqalize.sdk.voice import ToolChoice
+
+
+class WrittenLine(OpenAIBrain):
+    shown: str | None = None  # a tool sets this when it moves the screen
+
+    async def respond(self, session):
+        spoke = False
+        async for event in super().respond(session):
+            spoke = spoke or isinstance(event, SpeechStart)
+            yield event
+        if not spoke and self.shown:
+            async for event in self.say_line(f"Here is {self.shown}."):
+                yield event
+
+
+class AskAgain(OpenAIBrain):
+    async def respond(self, session):
+        spoke = False
+        async for event in super().respond(session):
+            spoke = spoke or isinstance(event, SpeechStart)
+            yield event
+        if not spoke:
+            async for event in self.respond_with(session, tools=ToolChoice.NONE):
+                yield event
+```
+
+The members are in the [Brain API](/reference/brain/#the-members). `say_line` keeps the line out of
+the context unless you pass `remember=True`, so the model never reads words it did
+not choose.
 
 ## Mark the reads the model needs now
 
-Some results *are* the reply: the balance the user asked for, the cart, what is
+Mark a tool `@needs_result_now` when its result is what the user is waiting to
+hear ([A read the user waits on owes an answer](/rules/needs-result-now/)). Some
+results *are* the reply: the balance the user asked for, the cart, what is
 on screen. Mark those with `@needs_result_now`, and the brain asks the model again
 as soon as the response that called it finishes, with every result that response
 produced, so the model answers in the same turn. In the example above,
@@ -203,16 +257,30 @@ Every tool is timed. Over budget, one warning is logged and nothing is cancelled
 tool Coach.weekly_average took 412ms, over the 20ms budget; the user waited for it
 ```
 
-Work that takes longer (a search, a payment, a report) is two pieces: a tool
-that starts it and returns a note the model can speak about, and the result
-arriving later as context. `session.dispatch(...)` never blocks, so a tool can
+### Reading your database or an API
+
+Do not query inside the tool. Prefetch in `on_session_start`, which runs before
+the greeting, so the tool reads memory. Take the customer id from
+`session.init`, which your server set when it created the session, and never from
+anything the model says ([Identity comes from init](/rules/identity-from-init/)).
+
+```python
+class Coach(OpenAIBrain):
+    async def on_session_start(self, session):
+        self.customer_id = session.init.get("customer_id")
+        self.readings = await self.store.week(self.customer_id)  # your store
+```
+
+Work that takes longer (a search, a payment, a report) splits in the same way: a tool
+that starts it in its own task and returns a note the model can speak about, and
+the result arriving later as context. `session.dispatch(...)` never blocks, so a tool can
 move the screen while the voice carries on ([Actions](/build/brain/actions/)).
 [Parallel workstreams](/design/#parallel-workstreams) shows where the slow half
 goes.
 
 ## A tool that needs a person announces and returns
 
-No tool waits for the user. For a confirmation, a sign-in or a choice, the tool
+No tool waits for the user ([Never block on the UI or a person](/rules/never-block/)). For a confirmation, a sign-in or a choice, the tool
 puts it on the screen and returns at once. The user's answer reaches the brain
 later as an app event at `on_rtvi`, which adds it to the context. A tap never
 starts the agent talking ([RTVI](/reference/rtvi/#to-your-brain)).
@@ -221,11 +289,11 @@ starts the agent talking ([RTVI](/reference/rtvi/#to-your-brain)).
 import uuid
 from typing import Literal
 
-from google import genai
+from openai import AsyncOpenAI
 from pydantic import BaseModel
 
 from voqalize.sdk import Action, AppEvent, AppEvents
-from voqalize.sdk.gemini import GeminiBrain
+from voqalize.sdk.openai import OpenAIBrain
 
 
 class OpenConfirm(Action):
@@ -247,10 +315,12 @@ class ConfirmArgs(BaseModel):
     summary: str
 
 
-class Booking(GeminiBrain):
+class Booking(OpenAIBrain):
     def __init__(self) -> None:
         super().__init__(
-            client=genai.Client(),
+            client=AsyncOpenAI(),
+            model="gpt-6.1-terra",
+            reasoning="medium",
             system_instruction=(
                 "You book appointments. The user confirms a booking on screen; "
                 "you never confirm one yourself."
@@ -287,6 +357,8 @@ class Booking(GeminiBrain):
 - **The decline path** (a `"no"` your app sends when the user dismisses the
   sheet) tells the model the question is closed.
 - **The commit belongs to the tap**, in your app, not to the model.
+- **Small actions.** One action names one row and one change, and is safe to
+  apply twice ([Actions are small and repeatable](/rules/small-actions/)).
 
 `append_note` adds one sentence to the context without starting a turn. The
 model reads it with the user's next message, or with a marked tool's second
@@ -314,6 +386,9 @@ the driver.
 
 ## Write results for the model, not the ear
 
+A result should say what happened, so the model says only that
+([The tool result is the script](/rules/result-is-the-script/)).
+
 No shipped brain speaks a return value. It goes into the context, and the model
 decides what to say about it. So a tool that finds eleven rows puts them on the
 screen with `session.dispatch(...)` and returns what the model needs to speak
@@ -336,5 +411,6 @@ brain with `report_steps=False` to keep steps off the wire
 ## Read next
 
 - [Tool design for voice](/design/#tool-design-for-voice): the argument, at length.
+- [Rules](/rules/): every practice on this page, with the failure behind it.
 - [Context and history](/build/brain/context/): app events, and making state readable.
 - [Test the brain](/build/testing/): drive tools over the real wire.

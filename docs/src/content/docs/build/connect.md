@@ -1,10 +1,11 @@
 ---
 title: Connect your app
-description: Start a Voqalize session from your page. One sessions.connect request (from your server with an sk_ key, or from the browser with a pk_), then your client on @voqalize/client-transport. The request, the response, the one line of glue, failures, rejoining after a page load, and recording consent.
+description: Start a session with one sessions.connect request from your server (sk_) or your page (pk_), then pass the response, unchanged, to the client's connect.
 ---
 
-A session starts with one HTTP request, `sessions.connect`, which returns the
-connect params. Your page hands those to the client, and the browser then
+Start a session with one HTTP request, `sessions.connect`, from your server with
+an `sk_` key or from the page with a `pk_` key, and pass the response unchanged to
+the client's `connect`. Your page hands the connect params to the client, and the browser then
 negotiates WebRTC **directly with the Voqalize machine that runs the session**.
 Audio is direct UDP; transcripts, actions and your page's events ride RTVI on the
 same peer connection's data channel.
@@ -27,6 +28,8 @@ Content-Type: application/json
   "config": {
     "tts": { "voice": "aurivox-1/aditya", "language": "ta" },
     "stt": { "language": "ta" },
+    "redial": { "enabled": true },
+    "late": { "after_ms": 20000 },
     "record": false
   },
   "init": { "order_id": "A-1183" }
@@ -40,7 +43,8 @@ session in English with the agent's recording default.
   It is stored on the session, so send identifiers and look them up in your own
   store. [Context and history](/build/brain/context/) shows how a brain reads it.
 - **`config`** is how this session sounds and listens (`tts`, `stt`, `idle`,
-  `ack`) and whether it records (`record`). Set the voice and language here when
+  `ack`), what happens when the brain's socket drops (`redial`), what it says when
+  a turn is slow (`late`), and whether it records (`record`). Set the voice and language here when
   your server already knows the user's language; the brain can still change them
   with `session.configure(...)`, and it has the last word.
   [Voice and language](/build/voice-and-language/) has the rules, including why a
@@ -49,6 +53,19 @@ session in English with the agent's recording default.
   session reads. [HTTP API](/reference/http-api/) has their limits.
 
 The body is strict: an undeclared key is refused with `422`, naming it.
+
+These sections need a note. The brain can change either mid-call with
+`session.configure(...)`.
+
+- **`redial`** (`{"enabled": true}`) makes Voqalize dial your `brain_url` again
+  when the brain's socket drops, instead of ending the call. It is off by
+  default. Turn it on only for a brain that keeps its state where a new
+  instance can read it: [Turn on redial before you redeploy](/rules/redial/),
+  [Surviving a redeploy](/build/hosting/#surviving-a-redeploy).
+- **`late`** is the line Voqalize speaks when a turn has produced no audio after
+  `after_ms` (5000 to 120000, default 15000): `enabled` turns it off, `text`
+  replaces it (200 characters at most, spoken as given, in the session's
+  language). It is on by default.
 
 ## The response
 
@@ -91,7 +108,7 @@ native mobile apps, which send no `Origin` header.
 3. Your backend returns the response body and status to the page unchanged.
 
 ```ts
-// your server: the only place the sk_ key exists
+// Express. Your server is the only place the sk_ key exists.
 app.post("/api/voice/start", requireLogin, async (req, res) => {
   const r = await fetch("https://signal.voqalize.com/api/v1/sessions.connect", {
     method: "POST",
@@ -107,6 +124,39 @@ app.post("/api/voice/start", requireLogin, async (req, res) => {
   });
   res.status(r.status).json(await r.json()); // relay the body and the status
 });
+```
+
+The same route in FastAPI:
+
+```python
+import os
+
+import httpx
+from fastapi import Depends, FastAPI, Request, Response
+
+app = FastAPI()
+
+
+async def require_login(request: Request) -> dict:
+    """Your own auth. Return the user, or raise HTTPException(401)."""
+    return {"id": "u_123"}
+
+
+@app.post("/api/voice/start")
+async def start_voice(request: Request, user: dict = Depends(require_login)) -> Response:
+    body = await request.json() if await request.body() else {}
+    async with httpx.AsyncClient(timeout=15) as http:
+        r = await http.post(
+            "https://signal.voqalize.com/api/v1/sessions.connect",
+            headers={"Authorization": f"Bearer {os.environ['VOQALIZE_SECRET_KEY']}"},
+            json={
+                "agent_id": os.environ["VOQALIZE_AGENT_ID"],
+                "init": {"customer_id": user["id"]},
+                "config": {"record": body.get("consented") is True},
+            },
+        )
+    # Relay the body and the status unchanged.
+    return Response(r.content, status_code=r.status_code, media_type="application/json")
 ```
 
 Renaming or dropping a field breaks the page's connect, so relay it whole.

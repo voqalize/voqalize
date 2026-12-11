@@ -1,6 +1,6 @@
 ---
 title: Context and history
-description: What the user does in your app reaches the brain as typed app events at on_rtvi. How to declare them, what crosses in each direction, what session.init carries, and where history lives.
+description: The user's clicks reach the brain as typed app events at on_rtvi; send the act, not the screen, and put ids, not personal data, in session.init.
 ---
 
 A voice agent that cannot see what the user just clicked talks past them. Your
@@ -57,7 +57,9 @@ on `sendClientMessage`) and warns once per process.
 `voqalize types` generates the TypeScript for both directions from the same
 module ([TypeScript types](/build/brain/typescript/)).
 
-**Do not push whole-screen snapshots.** A snapshot names no change, so the brain
+**Do not push whole-screen snapshots**, and do not make the brain remember the
+screen: ask the page for its state when you need it
+([Read the screen, don't remember it](/rules/read-the-screen/)). A snapshot names no change, so the brain
 has to diff pictures and guess which act produced the difference, and a model
 handed many snapshots reasons from whichever it notices. One named act needs no
 diff. The trade: an act your page does not send is one your brain never learns
@@ -76,7 +78,7 @@ Everything else is a session method, callable from here:
 ```python
 from voqalize.sdk import RTVIType
 
-session.dispatch(ShowCart(items=list(self.cart)))                       # render
+session.dispatch(RowQuantity(row_id="r2", quantity=3))                  # one row, one change
 session.send_rtvi(RTVIType.SERVER_RESPONSE, {"ok": True}, id=msg.id)     # answer a request
 session.end(reason="user tapped hang up")                               # hang up
 ```
@@ -118,8 +120,8 @@ What each type is for: [RTVI messages](/reference/rtvi/).
   congestion episode per direction.
 
 Make the current state **readable**, not only remembered: give the model a tool
-that returns what is on screen now, from the state your `on_rtvi` handler already
-holds. Mark it `@needs_result_now`, because the model reads it to answer this
+that returns what is on screen now ([Read the screen, don't remember it](/rules/read-the-screen/)),
+from the state your `on_rtvi` handler already holds. Mark it `@needs_result_now`, because the model reads it to answer this
 turn ([Tools](/build/brain/tools/#mark-the-reads-the-model-needs-now)).
 
 ## `session.init`: send identifiers, not personal data
@@ -133,6 +135,9 @@ async def on_session_start(self, session: Session) -> None:
     self.history = await self.store.load(self.customer_id)
 ```
 
+Rebuild each session's state from your own systems with it, never from what the
+page sends ([State comes from your backend](/rules/state-from-backend/)), and take
+the customer id from here and nowhere else ([Identity comes from init](/rules/identity-from-init/)).
 It is a `dict`, empty when the request carried no `init`, and the SDK never reads
 a key of it. `on_session_start` runs before `greet`, so a greeting can be a
 template over it.

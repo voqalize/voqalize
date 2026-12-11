@@ -10,7 +10,7 @@
  * import it, and neither has to think about how the other's toolchain handles
  * TypeScript.
  *
- * Five sections, and each one owns its URLs
+ * Each section owns its URLs
  *
  * **A URL is navigation that survives being copied.** Until 2026-08-25 ours did
  * not: pages grouped under "Build" lived at `/deploy/`, `/client/`, `/brain/`
@@ -19,10 +19,12 @@
  * noticed. An agent reading `llms.txt` has no sidebar — the path is the only
  * structure it sees, and we had made the path lie.
  *
- * So: five sections, five namespaces, and their names describe the reader's
+ * So each section has its own namespace, and its name describes the reader's
  * next decision.
  *
- *   Overview /overview/   evaluation, examples, support and current status
+ *   (root)   /how-it-works/ the one conceptual page: brain, Voqalize, the call
+ *   Rules    /rules/      what production taught us, one rule per page
+ *   Overview /overview/   examples, support and current status
  *   Build    /build/      everything you write, from ten minutes to the whole
  *                         SDK surface — including the capabilities you add to
  *                         an agent that already works (voice and language,
@@ -30,7 +32,17 @@
  *                         as "Add capabilities" without a namespace of their own
  *   Design   /design/     what changes when the output is spoken
  *   Operate  /operate/    keeping it working: troubleshooting, production
- *   Reference /reference/ the contracts, consulted from all three
+ *   Reference /reference/ the contracts, consulted from every section
+ *   Managed  /managed/    agents whose brain Voqalize writes; a chapter of its
+ *                         own, last in the list and linked once from the apex
+ *
+ * 2026-12-11 (owner): the tree was rebuilt top-down for a coding agent reading
+ * from the MCP handshake. `build/session` became `how-it-works` at the root,
+ * the rules got their own section, and managed agents moved to `/managed/` as
+ * a self-contained chapter at the end. Every index page (the apex, each hub,
+ * `/rules/`) is a list of one-line entries whose hook is the point itself;
+ * every leaf opens with its point. A page's `description:` is its index line,
+ * and it is what `llms.txt` prints.
  *
  * 2026-11-04: "Start here" leads with the concept page (`build/session`, "How
  * Voqalize works") and the quickstart, so the first two clicks are the model
@@ -109,7 +121,7 @@
  * the other six before it could start, because none of them stands up alone.
  * Splitting an argument across seven URLs made the sidebar look like a
  * curriculum and made the writing repeat itself. So the section is one page
- * with seven headings, each old URL redirects to the heading it became
+ * with a heading for each, each old URL redirects to the heading it became
  * (`src/redirects.mjs`), and the sidebar entry is the page rather than a hub
  * over pages.
  *
@@ -122,10 +134,45 @@ export const sidebar = [
   {
     label: "Start here",
     items: [
-      { label: "How Voqalize works", slug: "build/session" },
+      { label: "How Voqalize works", slug: "how-it-works" },
       { label: "Quickstart", slug: "build/quickstart" },
+      { label: "Work with a coding agent", slug: "build/coding-agent" },
       { label: "Examples", slug: "overview/examples" },
-      { label: "Status and support", slug: "overview/status" },
+    ],
+  },
+  {
+    label: "Rules for a voice brain",
+    collapsed: true,
+    items: [
+      { label: "All the rules", slug: "rules" },
+      { label: "Speak with every action", slug: "rules/speak-with-the-action" },
+      { label: "Cover a turn that came back silent", slug: "rules/silent-turn" },
+      { label: "Start with substance", slug: "rules/start-with-substance" },
+      { label: "The greeting is a fixed line", slug: "rules/fixed-greeting" },
+      { label: "Write for the ear", slug: "rules/write-for-the-ear" },
+      { label: "Answer first, then stop", slug: "rules/answer-first" },
+      { label: "Tools return in 20 ms", slug: "rules/tool-budget" },
+      { label: "Identity comes from init", slug: "rules/identity-from-init" },
+      { label: "A read the user waits on owes an answer", slug: "rules/needs-result-now" },
+      { label: "The tool result is the script", slug: "rules/result-is-the-script" },
+      { label: "Short handles, never tokens", slug: "rules/short-handles" },
+      { label: "The model never hears a secret", slug: "rules/no-secrets-to-the-model" },
+      { label: "State comes from your backend", slug: "rules/state-from-backend" },
+      { label: "Read the screen, don't remember it", slug: "rules/read-the-screen" },
+      { label: "Never block on the UI or a person", slug: "rules/never-block" },
+      { label: "Actions are small and repeatable", slug: "rules/small-actions" },
+      { label: "Survive a cancelled turn", slug: "rules/cancel-safe" },
+      { label: "History is what the user heard", slug: "rules/history-is-heard" },
+      { label: "Expect false interruptions", slug: "rules/false-interruptions" },
+      { label: "Patience is a trade-off", slug: "rules/patience" },
+      { label: "Switch language only on evidence", slug: "rules/language-evidence" },
+      { label: "End only after goodbye", slug: "rules/end-on-goodbye" },
+      { label: "Reasoning changes what the agent does", slug: "rules/model-reasoning" },
+      { label: "Size your brain's host", slug: "rules/size-the-host" },
+      { label: "Turn on redial before you redeploy", slug: "rules/redial" },
+      { label: "Health first", slug: "rules/health-first" },
+      { label: "Test in text, then dial", slug: "rules/test-in-text" },
+      { label: "On mobile, check the network first", slug: "rules/mobile-network" },
     ],
   },
   {
@@ -146,12 +193,17 @@ export const sidebar = [
       },
       { label: "Test the brain", slug: "build/testing" },
       { label: "Use another agent framework", slug: "build/existing-agent" },
-      { label: "Deploy the brain", slug: "build/hosting" },
-      { label: "Keys and authentication", slug: "build/keys" },
-      { label: "Connect your app", slug: "build/connect" },
-      { label: "Client libraries", slug: "build/client" },
-      { label: "Android and Flutter apps", slug: "build/mobile" },
-      { label: "Work with a coding agent", slug: "build/coding-agent" },
+      { label: "Designing for voice", slug: "design" },
+      {
+        label: "Ship it",
+        items: [
+          { label: "Deploy the brain", slug: "build/hosting" },
+          { label: "Keys and authentication", slug: "build/keys" },
+          { label: "Connect your app", slug: "build/connect" },
+          { label: "Client libraries", slug: "build/client" },
+          { label: "Android and Flutter apps", slug: "build/mobile" },
+        ],
+      },
     ],
   },
   {
@@ -161,26 +213,6 @@ export const sidebar = [
       { label: "Stage", slug: "build/stage" },
       { label: "The avatar", slug: "build/avatar" },
       { label: "Camera and screen", slug: "build/video" },
-    ],
-  },
-  {
-    label: "Managed agents",
-    items: [
-      { label: "Overview", slug: "build/managed-agents" },
-      { label: "Refreshes and review", slug: "build/managed-agents/refresh" },
-      { label: "Edit the knowledge", slug: "build/managed-agents/knowledge" },
-      { label: "Self studies", slug: "build/managed-agents/self-study" },
-      { label: "Previews and invites", slug: "build/managed-agents/preview" },
-      { label: "Settings", slug: "build/managed-agents/settings" },
-      { label: "CSP, bot protection and data", slug: "build/managed-agents/security" },
-      { label: "Roll back, roles and the console", slug: "build/managed-agents/manage" },
-      { label: "Limits", slug: "build/managed-agents/limits" },
-    ],
-  },
-  {
-    label: "Improve the agent",
-    items: [
-      { label: "Designing for voice", slug: "design" },
     ],
   },
   {
@@ -205,6 +237,24 @@ export const sidebar = [
       { label: "Error codes", slug: "reference/errors" },
       { label: "HTTP API", slug: "reference/http-api" },
       { label: "MCP server", slug: "reference/mcp" },
+      { label: "Status and support", slug: "overview/status" },
+    ],
+  },
+  {
+    label: "Managed agents",
+    collapsed: true,
+    items: [
+      { label: "Overview", slug: "managed" },
+      { label: "First call, end to end", slug: "managed/first-call" },
+      { label: "Refreshes and review", slug: "managed/refresh" },
+      { label: "Edit the knowledge", slug: "managed/knowledge" },
+      { label: "Self studies", slug: "managed/self-study" },
+      { label: "Previews and invites", slug: "managed/preview" },
+      { label: "Settings", slug: "managed/settings" },
+      { label: "CSP, bot protection and data", slug: "managed/security" },
+      { label: "Roll back, roles and the console", slug: "managed/manage" },
+      { label: "Limits", slug: "managed/limits" },
+      { label: "MCP tools for managed agents", slug: "managed/mcp" },
     ],
   },
 ];

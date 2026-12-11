@@ -1,6 +1,6 @@
 ---
 title: RTVI messages
-description: A whitelist of message types carried verbatim between your brain and your page. What crosses, what does not, and why the exclusions are the security property.
+description: Only whitelisted RTVI message types cross between your brain and your page, verbatim; everything else is dropped, and that exclusion is the security property.
 ---
 
 Your brain and your page talk to each other over RTVI, the message format they
@@ -42,6 +42,11 @@ which is the contract of record.
 **The `avatar` name is reserved.** A `client-message` whose `t` is `avatar` is
 the avatar library talking to Voqalize: Voqalize consumes every one, whatever it
 carries, and your brain never receives one. Give your own messages another name.
+
+The same goes for a `server-message` from your brain shaped exactly
+`{"type": "avatar", "cmd": "state", …}`: Voqalize consumes it as avatar state
+and it never reaches the page as a message. Send gestures rather than
+state; see [the avatar](/build/avatar/#gestures-from-your-brain).
 
 `ui-command` and `ui-event` are the ones with a Voqalize method behind them:
 `ui-command` is what `session.dispatch` rides, and `ui-event` is what
@@ -133,7 +138,7 @@ there: read `connection.uplink` from call health instead.
 
 ## What does not cross, and why that is the point
 
-`bot-*` and `llm-*` are absent from both lists. They are the voice tier's own
+`bot-*` and `llm-*` are absent from both lists. They are Voqalize's own
 assertions about the media and the model — that speech started, that the model is
 thinking, that playout stopped — and a brain must not be able to forge one.
 

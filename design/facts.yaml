@@ -546,9 +546,9 @@ facts:
       - 'no client library of ours'
 
   client.transport.version:
-    value: '0.4.1'
+    value: '0.5.0'
     source: https://registry.npmjs.org/@voqalize/client-transport
-    verified: 2026-11-04
+    verified: 2026-12-11
     reproduce: npm view @voqalize/client-transport version
     note: >-
       The version every install line pins, exactly, and every demo here
@@ -556,14 +556,16 @@ facts:
       both in their own commit once npm serves the next release.
 
   client.transport.pipecat_floor:
-    value: 'client-js >=1.13.0 <2, small-webrtc-transport >=1.10.7 <2'
+    value: 'client-js >=1.13.0 <2'
     source: voqalize-client-transport/package.json peerDependencies
-    verified: 2026-11-04
+    verified: 2026-12-11
     reproduce: grep -A3 peerDependencies ../voqalize-client-transport/package.json
     note: >-
       What a page must clear, printed in the Versions table of build/client.md.
       pipecat.client.floor was the lower floor of the stock path; that path
-      left the docs on 2026-11-04, and the floor with it.
+      left the docs on 2026-11-04, and the floor with it. Until 0.5.0 the
+      small-webrtc transport was a second peer (>=1.10.7 <2); 0.5.0 bundles it
+      at an exact pin, so a page installs only client-js beside us.
 
   repo.voqalize.licence:
     value: Apache-2.0
@@ -596,12 +598,13 @@ facts:
     reproduce: grep '"name"' ../avatar-public/packages/avatar/package.json
 
   avatar.npm.version:
-    value: '0.7.5'
+    value: '0.9.1'
     source: avatar-public/packages/avatar/package.json
-    verified: 2026-11-24
+    verified: 2026-12-11
     reproduce: npm view @voqalize/avatar version
     note: >-
-      The latest release on npm. The owner's rule (2026-11-24) is that a demo
+      The latest release on npm (0.9.1 since 2026-12-10; the note below is
+      as of 2026-11-24, when it was 0.7.5). The owner's rule (2026-11-24) is that a demo
       uses the latest avatar runtime: the demos from fernhollow on (fernhollow,
       payroll_site, payroll_app, bank, insurance, dental, university, holidays,
       property, belmonte) and the avatar demo depend on ^0.7.5, which loads from cdn.voqalize.com. The older
@@ -1139,8 +1142,10 @@ facts:
       bitrate cap below video.max_kbps.min) stops at the first 400 and
       surfaces our `info` sentence. 1.10.6 — the floor the demos declare —
       resends the offer and rejects with no message. 1.10.7 carries the 4xx
-      check, and @voqalize/client-transport 0.4.1 makes it the transport's
-      floor, so it is the number we print.
+      check, and @voqalize/client-transport 0.4.1 made it the transport's
+      floor, so it is the number we print. Since 0.5.0 the transport bundles
+      small-webrtc-transport at 1.10.8, so a page on it clears this floor
+      without installing anything.
 
   session.max_duration_secs:
     value: 3600
@@ -1229,14 +1234,18 @@ facts:
       - '**/changelog.astro'
 
   docs.pages:
-    value: 49
+    value: 80
     source: docs/src/content/docs/
-    verified: 2026-12-04
+    verified: 2026-12-11
     derive:
       glob: docs/src/content/docs/**/*.md*
     note: >-
       Each page is served twice — rendered, and as the `.md` twin an agent
-      reads — plus llms.txt and 404.html. It was 46 until 2026-11-04, when the
+      reads — plus llms.txt and 404.html. It was 49 until 2026-12-11, when the
+      docs were rebuilt top-down: how-it-works moved to the root, the rules for
+      a voice brain became a section of one page per rule (`rules/`), and
+      managed agents moved to `managed/` with their own MCP page and a
+      first-call walkthrough. It was 46 until 2026-11-04, when the
       Site Agent section was restructured into one story in reading order
       (study, publish and install were folded into refresh, self-study,
       preview, security and manage). It was 39 until 2026-11-04, when the

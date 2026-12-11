@@ -1,12 +1,9 @@
 ---
 title: Managed agent self studies
-description: Running a managed agent's study with your own coding agent over MCP. What the machine needs, the run step by step, the upload and its limits, what the checks refuse, and the states a self study passes through.
+description: A self study has your own coding agent run the study on your machine and upload the result, which waits for review like any version.
 ---
 
-So far Voqalize has run every study on its servers
-([Refreshes and review](/build/managed-agents/refresh/)), and you have edited the
-knowledge by hand ([Edit the knowledge](/build/managed-agents/knowledge/)). A
-**self study** is the third way to write a version: your own coding agent runs
+A **self study** is a study your own coding agent runs on your machine, instead of Voqalize on its servers ([Refreshes and review](/managed/refresh/)) or you by hand ([Edit the knowledge](/managed/knowledge/)): your own coding agent runs
 the study on your machine, with your own model account, using Voqalize's study
 kit. Voqalize checks the result and stores it as a `self_study` version that
 waits for review like any other. A self study is never published on its own,
@@ -33,7 +30,7 @@ Windows, use WSL2. The kit's preflight says in plain words what is missing.
 ## The run, over MCP
 
 An owner or admin's coding agent, connected to the
-[MCP server](/reference/mcp/#managed-agent-tools):
+[MCP server](/managed/mcp/):
 
 - **Calls `start_self_study(organization, agent_id)`.** It is refused with
   `run_in_progress` while any other study of the agent runs. The study is
@@ -69,7 +66,7 @@ The kit is also a Claude Code plugin, `voqalize-study`. Start Claude Code with
 `claude --plugin-dir <kit>`, with the Voqalize MCP server connected, and run
 `/study <organization> <agent_id>` for a self study or
 `/knowledge-edit <organization> <agent_id>` for a
-[knowledge edit](/build/managed-agents/knowledge/#knowledge-edits).
+[knowledge edit](/managed/knowledge/#knowledge-edits).
 To find the agent id, call `list_agents` with no filter and take a row whose
 `type` is `managed`. Other coding agents follow the kit's `AGENTS.md`.
 
@@ -131,4 +128,4 @@ stay; the upload URL stops taking uploads.
 The version records the grader's rounds, and each website tool your kit proved is
 listed in its `review_flags`: its requests were reported by your run, not
 watched by Voqalize's, so the reviewer confirms them before
-[approving](/build/managed-agents/refresh/#review-in-full).
+[approving](/managed/refresh/#review-in-full).

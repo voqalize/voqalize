@@ -1,27 +1,25 @@
 ---
 title: Designing for voice
-description: What changes when the output is spoken, the user can interrupt, and the screen is right there. The durable half of the problem.
+description: Voice points and the screen holds the detail; speech has no scrollback and can be interrupted, so design for that. The long argument behind the one-line rules at /rules/.
 ---
 
-Getting a call working is the quick part. Getting one people use twice is the
-rest of the work, and almost none of it is about the API. Speech has no scrollback. A user
-can interrupt you mid-word. The screen is right there and it holds detail the ear
-cannot.
-
-What follows is the whole argument, written from running production voice agents
-rather than from first principles. It is one page because each of these ideas is the same idea from another side,
-and reading them apart made that harder to see.
+Speech has no scrollback, the user can interrupt mid-word, and the screen is
+right there holding what the ear cannot. Design for those facts and most of
+a voice agent follows. The one-line rules, each with its Why and How to apply,
+are at [Rules for a voice brain](/rules/); this page is the reasoning behind them,
+written from running production voice agents.
 
 ## Voice points, the screen holds
 
 Speech is serial, it cannot be skimmed, and it is gone the moment it is played.
-Nine product codes read aloud are nine things the user has forgotten by the
-time the tenth arrives. The screen is random-access and it persists, and it
+A list of product codes read aloud is forgotten by the time the last one arrives. The screen is random-access and it persists, and it
 cannot direct attention on its own.
 
 So the division: **voice carries intent, acknowledgement, and the one number that
 matters. The screen carries the record.** A number the user must hold in their
 head belongs on the screen.
+
+→ [Answer first, then stop](/rules/answer-first/) · [Speak with every action](/rules/speak-with-the-action/)
 
 ### Speech holds the floor; an action does not
 
@@ -76,6 +74,21 @@ Inside a turn, a dispatch reaches the wire in the order it runs, so it cannot
 jump ahead of speech already yielded. An action that belongs with a sentence goes
 next to that sentence.
 
+### An action names one row and one change
+
+Total shape does not mean total state. A class has a fixed set of fields, and
+each *action* carries one change to one thing: the row it names, and what
+happened to it. Do not send the whole screen after every edit. A whole-state
+push bloats the model's context, and it makes every update a rewrite that can
+undo what the user did by hand a moment earlier. A `RowQuestion` that carries
+only a question cannot un-match a row, however stale it is.
+
+The same holds from the page to the brain: send the gesture ("quantity of this
+row is now 3"), not a snapshot. Make each action safe to apply twice, so a
+repeated or late delivery changes nothing it should not.
+
+→ [Actions are small and repeatable](/rules/small-actions/) · [Read the screen, don't remember it](/rules/read-the-screen/)
+
 ### The failure this prevents is invisible
 
 An agent that narrates its own screen produces a correct transcript, a completed
@@ -109,12 +122,14 @@ listening to nothing.
 
 A model round trip in `greet` is the most expensive latency in the product: the
 user is connected and hearing nothing. Return a fixed line or a template
-([The greeting is a string](/build/brain/#the-greeting-is-a-string-not-a-model-call)),
+([The greeting is a string](/rules/fixed-greeting/)),
 or `None` to open silently, which is what an ambient agent wants.
 
-The demos open with a one-word hello in the session's language followed by a
-written opener, so the user hears a syllable the moment the session connects.
-Anything that needs a model belongs in the first turn.
+The demos open with a written hello in the session's language, so the user
+hears something the moment the session connects. Anything that needs a model
+belongs in the first turn.
+
+→ [The greeting is a fixed line](/rules/fixed-greeting/)
 
 ### Where your half actually goes
 
@@ -127,7 +142,8 @@ which is normally the user's next message, so a tool costs the turn nothing but
 its own run time. A tool marked `@needs_result_now` costs a whole model round
 trip: the model is asked again, in silence, before it can finish its reply. A
 network call inside a tool is a round trip the user waits through — start it in
-the background instead. See [tool design](#tool-design-for-voice).
+the background instead. See [tool design](#tool-design-for-voice) and
+[Tools return in 20 ms](/rules/tool-budget/).
 
 **Retrieval as a serial hop**, unless it was started before it was needed — see
 [parallel workstreams](#parallel-workstreams).
@@ -146,7 +162,9 @@ SDK's `VOICE_THINKING` asks for the least thinking the default model allows.
 The right setting is model-specific: models differ in which thinking levels
 they accept, whether their lowest level still spends thought tokens, and how
 reliably they call tools at a low level. Measure on real turns whenever you
-change the model.
+change the model. Low is not free of cost to behavior: in one measurement a
+model at low reasoning skipped a promised screen action on a large share of
+turns, and at medium on none. → [Reasoning changes what the agent does](/rules/model-reasoning/)
 
 ### Speak first, and call in the same response
 
@@ -159,19 +177,32 @@ it has been sent, so the screen changes while the line is playing.
 So the line said with the call is the reply, not a promise to report back:
 nothing after the call is spoken unless the tool is marked `@needs_result_now`.
 The wait before that line is already covered: with ack on (the default),
-Voqalize acknowledges the user when their turn ends, so the line carries
-substance (what you are doing or showing) and never filler like "Let me check".
+Voqalize acknowledges the user when their turn ends, with a short line matched
+to what was asked ("Let me check.", "Let's add it.", "Comparing them."). The
+ack was the opener, so your reply starts with substance (what you are doing or
+showing) and never repeats it. A brain that writes its own openers should turn
+ack off.
 `legal` puts it in its prompt: *"EVERY RESPONSE STARTS WITH WORDS. Write your one
 short line first, then make the call, in that same response"*. The rule is
 written down once, in [Tools](/build/brain/tools/#speak-first-and-call-in-the-same-response).
 
 A model that calls a tool and says nothing leaves the user listening to silence
-until they speak again. If a user turn sends no `SpeechChunk` within 15 seconds,
-Voqalize says [a line of its own](/build/brain/speaking/#the-line-for-a-slow-turn)
-about the wait. The fix is the prompt, or a line your brain speaks itself when a
-call arrives with no speech ahead of it; the SDK does not fill the silence for
-you, because a silent call can be the right answer when the screen already is
-one.
+until they speak again. If a user turn sends no `SpeechChunk` within 15 seconds
+(`Config.late`), Voqalize says
+[a line of its own](/build/brain/speaking/#the-line-for-a-slow-turn)
+about the wait. Prompt first; then cover the turn that still comes back silent.
+Choose either; neither is the default:
+
+- **A written line** built from what the action did, spoken with
+  `say_line(remember=False)`. It is instant.
+- **Ask the model once more with tools off**, `respond_with(tools=ToolChoice.NONE)`.
+  It sounds more natural and costs a model round trip: 1.3–3.4 s measured.
+
+Either way the line is in the voice's language and kept out of history. The SDK
+does not choose for you, because a silent call can be the right answer when the
+screen already is one.
+
+→ [Speak with every action](/rules/speak-with-the-action/) · [Cover a turn that came back silent](/rules/silent-turn/) · [Start with substance](/rules/start-with-substance/)
 
 ### Instruments you already have
 
@@ -259,6 +290,8 @@ The same lie twice:
 
 The downstream record is worse, because by then the recording is gone.
 
+→ [History is what the user heard](/rules/history-is-heard/)
+
 ### Not everything that makes noise is an interruption
 
 A user who says "mm-hm" while your agent is talking is agreeing, not cutting
@@ -267,9 +300,11 @@ is gated on **sustained voiced speech**: while the agent is speaking, the user
 must speak for about 600 ms before the agent stops. A cough, a phantom detection
 or an "mm-hm" stays under the bar; a real interruption crosses it.
 
-The bar drops to zero in two cases: when nothing is playing, and for the first
-three seconds after the user's own turn ended, so a user who pauses and carries
-on is heard as continuing rather than as interrupting.
+When nothing is playing there is no bar at all. For the first seconds after the
+user's own turn ended, a user who pauses and carries on should be heard as
+continuing, not as interrupting. The bar there is not zero. In the first second
+any word that is not a backchannel cuts in. After that, and until the window
+closes, it takes two content words and about 600 ms of voiced speech.
 
 What follows are design constraints on what you write rather than knobs you can
 turn:
@@ -282,6 +317,13 @@ shout it down.
 **An idle user is a different case.** When your agent is not speaking, any
 speech starts a turn instantly — the bar applies only to cutting off speech in
 progress.
+
+**Background speech can still cut the agent off.** A television, a second
+voice or a cough that sounds like speech can cross the bar. The agent is cut
+and then waits for a user who never spoke. Keep turns short, and expect the
+idle callback to re-engage.
+
+→ [Expect false interruptions](/rules/false-interruptions/)
 
 **A tool call is invisible to Voqalize.** Your brain's tools run in your process,
 between the speech it sends, so nothing mutes the user while one runs and a
@@ -296,6 +338,10 @@ that number as a watermark, and every turn at or below it is dead: its task is
 cancelled, and any chunk still in flight from it is discarded rather than spoken.
 
 Consequences worth knowing:
+
+**A cut turn may be asked again.** A turn can be cancelled before the user hears
+a word, and then asked again. A side effect that is not safe to repeat should
+wait for the first word. → [Survive a cancelled turn](/rules/cancel-safe/)
 
 **Your `finally` runs.** The generator is closed, not abandoned — the SDK calls
 `aclose()`, so cleanup, span exits and released locks all execute on an
@@ -317,6 +363,26 @@ awaiting inside it stops at that await — one more reason a tool returns at onc
 and hands slow work to a task of its own. If that work must not outlive its turn,
 that is a decision for your code to make, and it needs its own idempotency rather
 than a hope about timing.
+
+### Turn ends, language and the network
+
+These also cut across a call, and none is yours to control from the brain;
+know what they do.
+
+**Patience trades speed for cut-offs.** Lower patience answers sooner and ends
+the user's turn more often while they are still thinking. At 0, more than half
+of turn ends were false. When the user holds the floor with a pause, Voqalize
+says a continuer ("Hmm…") rather than an answer.
+→ [Patience is a trade-off](/rules/patience/)
+
+**Switch language only on evidence.** Short turns keep the call's language;
+noise can be heard as another language, and one false switch moves both the
+recognizer and the voice. Spanish speaks as `es-419`.
+→ [Switch language only on evidence](/rules/language-evidence/)
+
+**On mobile, the network comes first.** A weak uplink makes Voqalize mishear, and
+no change to your prompt fixes a sentence that never arrived whole.
+→ [On mobile, check the network first](/rules/mobile-network/)
 
 ### Testing it without a microphone
 
@@ -392,8 +458,8 @@ By voice, correction is a taxonomy of tools rather than one re-add:
 | picking from options | `choose` | the row |
 
 The shared property is identity. The row stays where it is, so the user's eye
-does not have to re-find it. `orderdesk`'s prompt gives the reason in five words:
-remove and re-add, and "he loses his place on the screen."
+does not have to re-find it. `orderdesk`'s prompt gives the reason: remove and
+re-add, and "he loses his place on the screen."
 
 By hand, correction is the same event arriving from the other side. The pharmacist
 taps a variant pill, edits a quantity, deletes a row, adds something from the
@@ -488,6 +554,8 @@ that the case is under way, and the headline of what it found. The model reads
 the return value with the advisor's next message, by which time it has already
 said that line and carried on.
 
+→ [Never block on the UI or a person](/rules/never-block/)
+
 What makes this safe:
 
 `session.dispatch(...)` never blocks and is callable from anywhere, including from
@@ -499,7 +567,7 @@ agent is mid-sentence, and neither one waits for the other.
 
 ### The real design question is how a result comes back
 
-Voice is one serial channel and there are now three finished jobs to report.
+Voice is one serial channel and several finished jobs to report.
 Reading them out is almost never the answer. The ways back are not equally
 priced:
 
@@ -533,11 +601,11 @@ shape is in [tool design](#no-tool-waits-for-the-user).
 
 ### Ordering and failure are yours to decide
 
-**Ordering.** Three background jobs finishing at once produce three dispatches in
-the order they completed. `orderdesk` makes each action name one row and one
-change to it (`RowMatched`, `RowQuantity`, `RowQuestion`), so a late action
-changes only what it names and arrival order between rows stops mattering. That
-is the convention to copy.
+**Ordering.** Background jobs finishing at once produce dispatches in the order
+they completed. `orderdesk` makes each action name one row and one change to it
+(`RowMatched`, `RowQuantity`, `RowQuestion`), so a late action changes only what
+it names and arrival order between rows stops mattering. That is the convention
+to copy: [an action names one row and one change](#an-action-names-one-row-and-one-change).
 
 **Failure.** Every worked example here succeeds. A fan-out where one branch fails
 is the case you will hit first in production, and the failed row still has to
@@ -614,6 +682,8 @@ rather than as a fallback paragraph at the end — see
 
 ### Never leave silence, in the shipped prompts
 
+(The rule: [Speak with every action](/rules/speak-with-the-action/).)
+
 - `legal`: "nothing a tool returns reaches you before your turn ends, and you
   get no further word until they speak again. So the line you say with the call
   is the whole of your reply: make it the substance, not a promise to report
@@ -670,7 +740,7 @@ around it.
 
 ### A tool returns immediately
 
-A tool returns within 20 ms. The model-backed brains time every call, and one that runs
+A tool returns within 20 ms ([Tools return in 20 ms](/rules/tool-budget/)). The model-backed brains time every call, and one that runs
 longer is logged as a warning that the user waited for it. Nothing is cancelled
 or timed out; the warning is how you find it.
 
@@ -714,6 +784,7 @@ the cart, what is on the screen, an eligibility check — from memory your brain
 already holds. Leave it off actions, screen changes, sign-in prompts, language
 switches, and a tool whose result only repeats what the model already said.
 Unmarked is the default, and the right answer for most tools.
+→ [A read the user waits on owes an answer](/rules/needs-result-now/)
 
 A marked tool makes the model answer again as soon as it returns, so it costs the
 user a model round trip of silence. The mark does not make a slow tool
@@ -745,7 +816,8 @@ the screen is the thing the user is reading.
 ### A tool is undone by another tool
 
 The undo for a voice tool is a compensating call, and the compensating calls are
-worth enumerating separately rather than collapsing into a re-add. `orderdesk`
+worth enumerating separately rather than collapsing into a re-add. Each is a
+fine-grained, typed operation that names one row and one change. `orderdesk`
 gives the model an edit tool per operation and shouts why:
 
 > A QUANTITY TWEAK IS NEVER A RE-ADD. An absolute number (…) is set_quantity; a
@@ -829,6 +901,7 @@ missing step.
 - Typed arguments; bad ones come back as an error the model can read.
 - Has an undo that is another tool call.
 - Preserves the identity of what it touched, so the screen does not jump.
+- Names one row and one change, and is safe to apply twice.
 - Holds no authority over anything irreversible.
 - Never waits on the user; the user's answer arrives as an event.
 

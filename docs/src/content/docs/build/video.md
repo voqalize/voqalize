@@ -1,12 +1,12 @@
 ---
 title: Camera and screen
-description: Record a session's camera and screen share. Turn lanes on with the client's enableCam and enableScreenShare, optionally cap each lane's bitrate, and read the files back on one timeline.
+description: A recorded session can carry the user's camera and screen; turn each lane on with enableCam and enableScreenShare, and read the files back on the audio's timeline.
 ---
 
-A recorded session can carry video as well as audio: the user's camera, their
-screen, or both. Nothing new is installed for it: the transport already
-negotiates a camera lane and a screen lane on every connection, and your page
-turns them on and off with the client's `enableCam` and `enableScreenShare`.
+A recorded session can carry the user's camera, their screen, or both, with the
+audio. Your page turns each lane on and off with the client's `enableCam` and
+`enableScreenShare`; nothing new is installed, because the transport already
+negotiates a camera lane and a screen lane on every connection.
 
 What you get back, beside the audio, on a session with recording on:
 

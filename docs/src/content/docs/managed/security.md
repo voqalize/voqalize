@@ -1,12 +1,9 @@
 ---
 title: Managed agent CSP, bot protection and data
-description: What your website must allow for a managed agent to work, and what crosses when Voqalize reads your website and when a visitor calls. The Content-Security-Policy sources, letting the reader past bot protection, the robots.txt agreement, and exactly what is sent.
+description: Add the Content-Security-Policy sources, let the reader past bot protection, agree to the robots.txt notice, and see exactly what is sent.
 ---
 
-The earlier pages assumed the snippet loads on your pages and the reader can
-reach them ([Managed agents](/build/managed-agents/)). This page covers websites
-where one of those needs a change on your side, then lists exactly what is
-sent: when Voqalize reads your website, and when a visitor calls.
+Some websites need a change on your side before the snippet loads or the reader can reach their pages: a Content-Security-Policy source, or a bot-protection exception. This page covers both, then lists exactly what is sent when Voqalize reads your website and when a visitor calls.
 
 ## If your website sets a Content-Security-Policy
 
@@ -101,7 +98,7 @@ to skip. Without it, studies obey `robots.txt`, and the reader matches
   owner or admin can turn it back on.
 - **Turned off while a study runs**, the study's version must be approved by a
   person, even where it would otherwise have published itself
-  ([Which versions publish themselves](/build/managed-agents/refresh/#which-versions-publish-themselves)).
+  ([Which versions publish themselves](/managed/refresh/#which-versions-publish-themselves)).
 
 ## What is sent
 
@@ -152,7 +149,6 @@ assistant's judgment.
 
 ### What is kept
 
-Each call is a session in your organization, kept for 30 days like any other: its
-events, its transcript and Voqalize's logs. Managed agent calls are not recorded
+Each call is a session in your organization, with its events and its transcript. Logs are kept according to our data policy. Managed agent calls are not recorded
 by default: a managed agent is created with recording off, and the snippet does
 not ask for it.

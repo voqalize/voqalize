@@ -1,17 +1,17 @@
 ---
 title: Client libraries
-description: The page side of a Voqalize session is your client on @voqalize/client-transport. What to install, the transport's options, the client calls a Voqalize page uses, mobile clients, and the versions to pin.
+description: In the browser, install `@pipecat-ai/client-js` and `@voqalize/client-transport`, which bundles the WebRTC transport and owns the microphone, camera and audio.
 ---
 
-In the browser, a Voqalize session runs on your client and
-`@voqalize/client-transport`, which handles the microphone, camera, screen share
-and the agent's audio. Your server installs neither: the Python SDK depends on
-none of it.
+In the browser, install `@pipecat-ai/client-js` and `@voqalize/client-transport`.
+The transport handles the microphone, camera, screen share and the agent's audio,
+and bundles `SmallWebRTCTransport`, so there is nothing else to
+install. Your server installs neither: the Python SDK depends on none of it.
 
 ## Install
 
 ```bash
-pnpm add @pipecat-ai/client-js @pipecat-ai/small-webrtc-transport @voqalize/client-transport@0.4.1
+pnpm add @pipecat-ai/client-js @voqalize/client-transport@0.5.0
 ```
 
 ```ts
@@ -24,7 +24,10 @@ const client = new PipecatClient({
 });
 ```
 
-`client.connect(params)` takes the body `sessions.connect` returns.
+Do not also install `@pipecat-ai/small-webrtc-transport`: a second copy conflicts
+with the one the transport bundles, which it re-exports as
+`SmallWebRTCTransport`. `client.connect(params)` takes the body
+`sessions.connect` returns.
 [Connect your app](/build/connect/) has that request and the one line of glue
 around it.
 
@@ -51,6 +54,33 @@ these of its own:
 |---|---|---|
 | `mediaManager` | A new `VoqalizeMediaManager` | Pass your own instance when your app needs a reference to it, for example to bind an audio element before the transport exists. |
 | `keepAcrossPageLoads` | `false` | Remember this tab's session so `connect()` with no arguments rejoins it after a reload. Adds the read-only `transport.hasLiveCall`. |
+
+## Tell the user what is wrong with the call
+
+`onCallHealthChanged` on the media manager reports a blocked or silent
+microphone, a dead camera, the speaker, the screen share and the connection,
+with the fixes a UI can offer. It calls the listener at once with the current
+state and again on every change, and works before `connect()`, so a join screen
+can catch a blocked microphone before the greeting.
+
+```ts
+import { VoqalizeMediaManager, createVoqalizeTransport } from "@voqalize/client-transport";
+
+const mediaManager = new VoqalizeMediaManager();
+const transport = createVoqalizeTransport({ mediaManager });
+
+const stop = mediaManager.onCallHealthChanged(({ mic, connection }) => {
+  if (mic.state === "failed") showMicHelp(mic.problem, mic.fixes);
+  if (connection.state === "disconnected" && connection.reason === "unreachable") {
+    showNetworkHelp();
+  }
+});
+```
+
+The lists of states and problems are open: give each `switch` a default that
+shows something generic. The package's
+[README](https://github.com/voqalize/voqalize-client-transport#know-what-is-wrong-with-the-call)
+has every state.
 
 ## The client
 
@@ -92,9 +122,8 @@ and `keepAcrossPageLoads` are web only.
 
 | Package | Version |
 |---|---|
-| `@voqalize/client-transport` | `0.4.1`, pinned exactly ([CHANGELOG](https://github.com/voqalize/voqalize-client-transport/blob/main/CHANGELOG.md)) |
-| `@pipecat-ai/client-js` | `>=1.13.0 <2` (peer of our transport) |
-| `@pipecat-ai/small-webrtc-transport` | `>=1.10.7 <2` (peer of our transport) |
+| `@voqalize/client-transport` | `0.5.0`, pinned exactly ([CHANGELOG](https://github.com/voqalize/voqalize-client-transport/blob/main/CHANGELOG.md)); bundles `@pipecat-ai/small-webrtc-transport` |
+| `@pipecat-ai/client-js` | `>=1.13.0 <2` (the transport's only peer) |
 | `voqalize-agent-sdk` (your server) | `==0.18.0`; installs websockets, protobuf, pydantic, a JWT library and loguru |
 
 ## Read next

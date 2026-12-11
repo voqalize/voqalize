@@ -1,12 +1,15 @@
 ---
 title: The avatar
-description: An animated character drawn in the user's browser and lip-synced to the agent, from the session's own data channel. Talk to one on this page, then add it with one package and your client.
+description: An animated character drawn in the user's browser and lip-synced to the agent from the session's own data channel; one package and your client add it, and a strict CSP must allow wasm-unsafe-eval.
 ---
 
-The avatar is an animated character drawn in the user's browser, in WebGL 2,
-lip-synced to the agent's voice. Voqalize sends it what it needs on the session's
-data channel, so there is no video track, no second media path and no extra
-service. Adding it is a change to your page only.
+The avatar is an animated character drawn in the user's browser with WebAssembly
+and WebGL 2, lip-synced to the agent's voice. Voqalize sends it what it needs on
+the session's data channel, so there is no video track, no second media path and
+no extra service. Adding it is a change to your page only. A page whose
+Content-Security-Policy lacks `'wasm-unsafe-eval'` shows only the character's
+still image and a console warning, so [allow the avatar host](#allow-the-avatar-host)
+first.
 
 Talk to one now. Pick a character, press **Talk to it**, and ask it how it
 works: it answers out loud and scrolls this page to the section it is answering
@@ -148,39 +151,34 @@ connect-src https://cdn.voqalize.com
 img-src     https://cdn.voqalize.com
 ```
 
-The runtime is a module imported from that host, and it fetches the character
-from it. The `img-src` host serves the still shown where a browser has no
-WebGL 2.
+The runtime is a module imported from that host, and it fetches its
+WebAssembly and the character from it. The `img-src` host serves the still
+shown where the face cannot be drawn: a browser with no WebGL 2, or a policy
+without `'wasm-unsafe-eval'`. Without `img-src` that tile is an empty circle.
 
 `'wasm-unsafe-eval'` lets the page compile WebAssembly, and nothing else: it
 does not allow `eval` or any other script. From 0.9 the runtime draws the face
 with WebAssembly and has no other way to draw it: under a policy without
-`'wasm-unsafe-eval'` the page shows the character's still and logs a warning to
-the console. Releases before 0.9 do not use it, so add it now, before you
-upgrade.
+`'wasm-unsafe-eval'` the page shows only the character's still image and logs
+one warning to the console that names the directive. The browser also reports
+one refusal for the WebAssembly. Releases before 0.9 do not use it, and adding
+it changes nothing on 0.8, so add it before you upgrade.
 
 The runtime needs nothing else: no `blob:`, no workers, no inline styles and
 no `eval`. Safari before 17 and Firefox before 98 try one image from
 a `blob:` URL first; the policy refuses it, the face draws all the same, and a
 policy with a `report-to` gets one report from each such page.
 
-**Before 0.7:**
-
-```text
-script-src  https://avatar.voqalize.com
-connect-src https://avatar.voqalize.com blob:
-img-src     https://avatar.voqalize.com blob:
-```
-
-These releases also decode the character's textures from `blob:` URLs, and
-`img-src blob:` is needed on Safari before 17 and Firefox before 98.
-
-**Upgrading to 0.7:** upgrade the package first, then change the policy,
-because a release before 0.7 imports its runtime only from
-`avatar.voqalize.com`. The old policy keeps working with 0.7:
-`avatar.voqalize.com` is another name for the same host, and a face refused on
-one name loads from the other. To trial the new policy, send it as
-`Content-Security-Policy-Report-Only` beside your current one.
+**Before 0.7** the runtime loaded from `https://avatar.voqalize.com` and the
+policy also needed `blob:` in `connect-src` and `img-src`. That host still
+serves the same files, so a policy written for it keeps loading a current
+release, but it draws the face only once it adds `'wasm-unsafe-eval'` to
+`script-src`; until then the page shows the character's still and the console
+says what to add. Change the policy after you upgrade the package, not before:
+a package older than 0.7 under the new policy is refused its runtime. To try a
+new policy first, send it as `Content-Security-Policy-Report-Only` beside your
+current one. Once every page runs 0.7 or later, drop `avatar.voqalize.com` and
+`blob:`.
 
 ## Choosing a character
 
@@ -290,9 +288,10 @@ stops when the agent stops speaking.
   Voqalize. There is no standalone player and no browser-only lipsync.
 - **The page must reach the avatar host**, `cdn.voqalize.com` from 0.7. The
   runtime and the characters are fetched from there when the face mounts, and
-  a strict Content-Security-Policy has to allow it.
-- **It needs WebGL 2.** Without it, the tile shows a still photograph of the
-  character, like a session whose other side has turned their camera off.
+  a strict Content-Security-Policy has to allow it, `'wasm-unsafe-eval'` included.
+- **It needs WebGL 2 and `'wasm-unsafe-eval'`.** Without either, the tile shows
+  a still photograph of the character, like a session whose other side has
+  turned their camera off.
 
 The [package README](https://github.com/voqalize/avatar/tree/main/packages/avatar#readme)
 is the reference for every option.

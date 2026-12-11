@@ -1,30 +1,25 @@
 ---
 title: Operate
-description: Run an agent in production. Troubleshoot a bad session, go live with the checklist, read a session back by session_id, retrieve recordings, and check usage and limits.
+description: When users click join and nothing happens, call get_session_health first; then read a call back by session_id, check usage and limits, and work the production checklist.
 ---
 
-Start here when something went wrong, or before you launch.
+When users click join and nothing happens, call the `get_session_health` MCP
+tool first: it counts failed joins over a window and names who was stuck, before
+any log exists. Every other read starts from a `session_id`, the same string in
+your connect response, in the URL Voqalize dials your brain at, and in your
+brain's logs.
 
-- [Troubleshooting](/operate/troubleshooting/): a symptom, its usual cause, and the fix.
-- [Reading a call back](/operate/reading-a-call/): one session, by its `session_id`.
-- [Recordings](/operate/recordings/): turning them on, and what you get back.
-- [Going to production](/operate/production/): the checklist before real users arrive.
-- [Usage and limits](/operate/usage/): what is counted, and the limits that apply.
+**Something is wrong now**
+- [Health first](/rules/health-first/) — When users click join and nothing happens, call get_session_health before reading any log; it counts failed joins, shows them by hour and names the callers who never got in
+- [Troubleshooting](/operate/troubleshooting/) — Find the symptom, check the cause, apply the fix; rows cover sessions that will not start, every end_reason, a silent agent, wrong words or language, and a screen that does not move
+- [Reading a call back](/operate/reading-a-call/) — Read a call back by session_id: get_session_health if nobody connected, then the call record for what happened, the logs for why, and the events for how far it got
 
-Every session has a `session_id`, the same string in your connect response, in
-the URL Voqalize dials your brain at, and in your brain's logs. Start every
-investigation from it: [Reading a call back](/operate/reading-a-call/) has the
-reads and the order to take them in. How long Voqalize keeps session data is on
-[Status and support](/overview/status/).
+**Before and after launch**
+- [Going to production](/operate/production/) — Work this checklist before real users arrive: keys, an inbound route with redial on, a sized host, tests in text, consent for recording, the one-hour cap and what to read each day
+- [Usage and limits](/operate/usage/) — get_usage counts sessions and duration per month; the limits the code enforces are the one-hour session, 120 MCP calls a minute and the metadata bounds; a wide created-to-started gap means a broken embed
+- [Recordings](/operate/recordings/) — Recording is off unless the agent's default or the connect config.record turns it on, and a publishable key cannot turn it on; get_recordings returns one file per role with a short-lived URL
 
-## From your editor
-
-The session reads are tools on [the MCP server](/reference/mcp/), so your
-coding agent can list sessions, read one back and check an agent's
-configuration without leaving the editor. The console shows the same sessions.
-
-## Read next
-
-- [Troubleshooting](/operate/troubleshooting/): start from the symptom.
-- [Reading a call back](/operate/reading-a-call/): the record first, then the logs.
-- [Error codes](/reference/errors/): what a code means and whether it ended the session.
+**Reference**
+- [MCP server](/reference/mcp/) — The hosted MCP endpoint your coding agent uses to create an agent, mint keys, set its brain URL and read back sessions, call records, logs, recordings and usage. Every tool, with signatures
+- [Error codes](/reference/errors/) — Each error code on the wire and whether the call survives it, the exceptions the SDK raises, the refusals at sessions.connect, and the lines your user hears when your brain fails
+- [Status and support](/overview/status/) — What Voqalize fits and does not do today, the current SDK, client and avatar versions, the clients and platforms supported, where the brain runs, the region and what is stored

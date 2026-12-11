@@ -1,12 +1,14 @@
 ---
 title: Deploy the brain
-description: The brain_url is one WebSocket URL. In production, expose an inbound route Voqalize dials; for local development and egress-only hosts, dial out to the Cortex relay. The brain code is the same either way.
+description: In production, expose one inbound wss:// route that Voqalize dials; from a laptop or an outbound-only host, dial out to Cortex instead. The brain code is the same either way.
 ---
 
-An agent reaches its brain through one setting, `deployment.brain_url`, a single
-WebSocket URL. When a session starts, Voqalize dials
-`{brain_url}?session_id={session_id}`: one connection per session, opened when the
-session starts and closed when it ends.
+Deploy the brain as one `wss://` route Voqalize dials, or dial out to Cortex, the
+relay your brain connects to, from a laptop or a host that takes no inbound
+connections. An agent reaches its brain
+through one setting, `deployment.brain_url`, a single WebSocket URL. When a
+session starts, Voqalize dials `{brain_url}?session_id={session_id}`: one
+connection per session, opened when the session starts and closed when it ends.
 
 What you choose is **who dials whom**. Your `Brain` class is the same either way;
 only the entrypoint changes.
@@ -15,7 +17,8 @@ only the entrypoint changes.
 |---|---|---|
 | Your production backend, which can accept an authenticated WebSocket | [An inbound route](#a-route-voqalize-dials) (the default) | `run_session` |
 | Your laptop, during development | [Cortex](#a-brain-that-dials-out): no tunnel, no public route | `serve` |
-| A serverless function, or a network that allows only outbound connections | [Cortex](#a-brain-that-dials-out) | `serve` |
+| A host that can take a WebSocket but scales to zero, such as Cloud Run | [An inbound route, sized for it](#serverless-and-cloud-run) | `run_session` |
+| A network that allows only outbound connections | [Cortex](#a-brain-that-dials-out) | `serve` |
 
 Cortex is Voqalize's WebSocket relay: your brain dials out to it, and Voqalize
 reaches your brain through it. It adds a hop, so in production prefer an inbound
@@ -135,13 +138,29 @@ on.
 rejoin a call it did not start (below):
 
 ```python
+from voqalize.sdk import Brain, SpeechChunk, SpeechEnd, SpeechStart
 from voqalize.sdk.wire import Config, RedialConfig
+
+# Your own store, keyed by session id. In production use one that every instance
+# behind your URL can read (Redis, a database). A dict survives a redial only
+# when it lands on the same process.
+CALLS: dict[str, list[str]] = {}
+
 
 class MyBrain(Brain):
     async def on_session_start(self, session):
         if session.can_redial:
             await session.configure(Config(redial=RedialConfig(enabled=True)))
-        self.state = await load_or_create(session.id)  # your own store
+        self.turns = CALLS.setdefault(session.id, [])  # empty: a new call; else a rejoin
+
+    async def greet(self, session):
+        return "Hi, how can I help?"  # not spoken again on a redial
+
+    async def on_user_message(self, session, msg):
+        self.turns.append(msg.text)
+        yield SpeechStart()
+        yield SpeechChunk(f"That is turn {len(self.turns)} of this call.")
+        yield SpeechEnd()
 ```
 
 It is off by default, applies at once, and lasts the call: a redialled brain
@@ -189,6 +208,34 @@ seconds in all. A socket that dies within 10 seconds of opening, three times
 in a row, ends the call: a brain that crashes on every rejoin is not redialled
 for ever. A redial answered with a refusal, such as `401`, `403` or `410`, ends the
 call at once, since asking again gets the same answer.
+
+## Serverless and Cloud Run
+
+A brain on Cloud Run, or any host that scales instances up and down, works as an
+inbound route once the settings below are set; at their defaults, the host
+breaks calls.
+
+- **Request timeout.** A WebSocket is one request, and a session lasts up to one
+  hour. Set the service's request timeout to its maximum (`--timeout=3600` on
+  Cloud Run). At the default of five minutes the host closes every call that
+  long, and without [redial](#surviving-a-redeploy) that ends the call.
+- **Concurrency.** One session is one open socket. Set the concurrency per
+  instance to the number of calls one instance can hold in memory, not the
+  platform's default. A burst of `brain_disconnected` on one agent usually means
+  the instance died first: [Size your brain's host](/rules/size-the-host/).
+- **Memory.** Size it for your busiest instance: concurrent sessions times what
+  one session holds (history, prefetched data, the model client), plus the
+  process itself. A container killed for memory ends every call on it at once.
+- **Minimum instances.** Keep at least one warm. Voqalize retries opening the
+  socket for 10 seconds from the start of a session, each attempt waiting up to
+  10 seconds. A cold start that does not finish inside that window ends the
+  session as `brain_unreachable`, before the user has heard a word. A warm
+  instance answers at once; a scale-from-zero service must boot, import your
+  code and accept the socket inside the window.
+
+Instances are replaced on every deploy and every scale-down. Turn on
+[redial](/rules/redial/) if a call must survive that, and keep its state in a
+store every instance can read.
 
 ## A brain that dials out
 

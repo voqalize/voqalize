@@ -1,40 +1,32 @@
 ---
 title: Build an agent
-description: The order to build a Voqalize agent in, from the brain to the page, each step linked to the page that covers it.
+description: Write the brain, test it, deploy it, create the agent, then connect your page; each step is one page below.
 ---
 
-This page builds a **custom agent**, one that runs a brain you write. For a
-voice assistant on a website you already run, with no brain to write, use a
-[managed agent](/build/managed-agents/) instead.
+Write the brain, test it, deploy it, create the agent, connect your page: that
+is the order. The [Quickstart](/build/quickstart/) runs all of it once in ten
+minutes, and [How Voqalize works](/how-it-works/) says which part is yours.
+Read [the rules](/rules/) before the brain pages: each is something that failed
+in production.
 
-You write two things: a brain behind one WebSocket in your backend, and a page
-that starts a session with one request and your client. An agent record
-joins them. [How Voqalize works](/build/session/) explains the parts; the
-[Quickstart](/build/quickstart/) gets you to a first session in ten minutes.
+**Build the brain**
+- [Write the brain](/build/brain/) — A brain is a Brain subclass whose on_user_message yields speech and screen actions; its pages cover speaking, actions, tools, context and the history the user heard
+- [Test the brain](/build/testing/) — Test a brain without a microphone: the SDK drives it over the real wire in text, you assert on what it said, heard and sent the model, and the conformance suite runs in CI
+- [Use another agent framework](/build/existing-agent/) — Give an existing agent a voice by calling its streamed runner from on_user_message; history must be what the user heard, and tools must return in 20 ms
+- [Designing for voice](/design/) — Voice points and the screen holds the detail; speech has no scrollback and can be interrupted, so design for that. The long argument behind the one-line rules at /rules/
 
-## The order of work
+**Ship it**
+- [Deploy the brain](/build/hosting/) — In production, expose one inbound wss:// route that Voqalize dials; from a laptop or an outbound-only host, dial out to Cortex instead. The brain code is the same either way
+- [Keys and authentication](/build/keys/) — Use an sk_ key on your server and for the brain's Cortex connection; use a pk_ key only on a public page, locked to origins. Each names one agent and never expires
+- [Connect your app](/build/connect/) — Start a session with one sessions.connect request from your server (sk_) or your page (pk_), then pass the response, unchanged, to the client's connect
+- [Client libraries](/build/client/) — In the browser, install `@pipecat-ai/client-js` and `@voqalize/client-transport`, which bundles the WebRTC transport and owns the microphone, camera and audio
+- [Android and Flutter apps](/build/mobile/) — Android and Flutter apps call a Voqalize agent with one VoqalizeClient, from a session your backend starts with an sk_ key; iOS is not supported yet
+- [Work with a coding agent](/build/coding-agent/) — Add the hosted Voqalize MCP server to your coding agent, and it can create the agent, mint keys, run the brain and read sessions back from your editor
 
-1. **[Write the brain](/build/brain/).** Speech, screen actions, tools, context
-   and history. Bringing logic from another framework instead:
-   [Use another agent framework](/build/existing-agent/).
-2. **[Test the brain](/build/testing/).** Drive it over the real wire with no
-   microphone and no model, before any session is live.
-3. **[Create the agent and say how it is reached](/build/hosting/).** An inbound
-   `wss://` route in production, or the Cortex relay from a laptop or a
-   serverless function.
-4. **[Mint keys](/build/keys/).** An `sk_` for your server; a `pk_` only for a
-   public page.
-5. **[Connect your app](/build/connect/).** The `sessions.connect` request, the
-   response, and the one line of glue.
-6. **[Pick client libraries](/build/client/).** Your client with
-   `@voqalize/client-transport`, or [Android and Flutter](/build/mobile/).
+**Add capabilities**
+- [Voice and language](/build/voice-and-language/) — Voice, language and turn-taking are set per session, always on both legs: at connect or from the brain with Config. Switch mid-call, listen for a caller who mixes languages, tune patience, idle and ack
+- [Stage](/build/stage/) — Stage lets the agent act on a page as it speaks: declare moves once in a Stage Spec, and cues in the reply fire as the voice reaches their words, each ringed and answered with one result
+- [The avatar](/build/avatar/) — An animated character drawn in the user's browser and lip-synced to the agent from the session's own data channel; one package and your client add it, and a strict CSP must allow wasm-unsafe-eval
+- [Camera and screen](/build/video/) — A recorded session can carry the user's camera and screen; turn each lane on with enableCam and enableScreenShare, and read the files back on the audio's timeline
 
-[Work with a coding agent](/build/coding-agent/) does these steps from your
-editor through the Voqalize MCP server.
-
-## Once it works
-
-- Add [voice and language](/build/voice-and-language/), [Stage](/build/stage/),
-  [the avatar](/build/avatar/) or [camera and screen](/build/video/).
-- Improve the conversation with [Designing for voice](/design/).
-- Read sessions back and prepare for launch in [Operate](/operate/).
+For a website where Voqalize writes and runs the brain, see [managed agents](/managed/).

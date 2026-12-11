@@ -55,6 +55,26 @@ SITE = "https://docs.voqalize.com"
 LINK = re.compile(r"\]\((/[^)\s]*)\)")
 LLMS_LINK = re.compile(r"\]\((https?://[^)\s]+)\)")
 LIST_ITEM = re.compile(r"^\s*(?:[-*]|\d+\.)\s")
+# `- [Title](/path.md) — hook`: an index line. Its hook is the page's own
+# `description` (owner, 2026-12-11: every docs page is laid out like a memory
+# index, one line per page, and that line is the page's description, so the
+# section indexes and llms.txt say the same thing). A hook written by hand is a
+# second copy of the description, and the copy is the one nobody updates.
+INDEX_LINE = re.compile(r"^\s*- \[[^\]]+\]\((/[^)#\s]+\.md)\) — (.+)$")
+DESCRIPTION = re.compile(r"^description: (.*)$", re.M)
+
+
+def description_of(twin: str) -> str | None:
+    """A twin's `description`, unquoted, without its closing full stop."""
+    match = DESCRIPTION.search(twin.partition("\n---\n")[0])
+    if not match:
+        return None
+    text = match.group(1).strip()
+    if text[:1] in "\"'" and text[-1:] == text[:1]:
+        text = text[1:-1].replace('\\"', '"').replace("''", "'")
+    return text.rstrip(".")
+
+
 # The keys of `src/redirects.mjs`, read rather than restated: this file has to
 # know which paths are stubs, and a second copy of that list is a second thing
 # to forget.
@@ -150,6 +170,17 @@ def main() -> int:
             for href in {h for h in run if run.count(h) > 1}:
                 problems.append(f"{path} names {href} twice in one list")
             run = []
+
+        for line in rest.splitlines():
+            index_line = INDEX_LINE.match(line)
+            if not index_line or index_line.group(1).lstrip("/") not in twins:
+                continue
+            want = description_of((dist / index_line.group(1).lstrip("/")).read_text())
+            if want is not None and index_line.group(2).rstrip(".") != want:
+                problems.append(
+                    f"{path}: the line for {index_line.group(1)} is not that page's "
+                    "description — copy the description in, or change it at its page"
+                )
 
         for href in LINK.findall(rest):
             target = href.split("#", 1)[0].lstrip("/")

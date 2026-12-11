@@ -1,10 +1,11 @@
 ---
 title: Keys and authentication
-description: The secret key (sk_) for your backend and the brain's Cortex connection, and the origin-locked publishable key (pk_) for a browser page. Both name one agent. How to mint, restrict, rotate and revoke them.
+description: Use an sk_ key on your server and for the brain's Cortex connection; use a pk_ key only on a public page, locked to origins. Each names one agent and never expires.
 ---
 
-Every key names exactly one agent and starts sessions for that agent only. There
-is no organization-wide key. Keys never expire; you revoke them.
+Use an `sk_` key on your server and a `pk_` key only on a public page. Every key
+names exactly one agent and starts sessions for that agent only. There is no
+organization-wide key. Keys never expire; you revoke them.
 
 | Kind | Prefix | Held by | Used for |
 |---|---|---|---|
@@ -20,8 +21,8 @@ A native or mobile app uses this path too. It sends no `Origin` header, so a
 `pk_` cannot work from it: the app asks your backend, and your backend calls
 `sessions.connect` with an `sk_` ([Connect your app](/build/connect/)).
 
-The raw value is shown once, when it is minted. Voqalize stores only a hash, so a
-lost key is replaced, not recovered.
+The raw value is shown once, when it is minted. Voqalize stores only a hash of a
+secret key, so a lost one is replaced, not recovered.
 
 ### Rotating a key
 
@@ -55,6 +56,10 @@ at all, with `403 origin_not_allowed`.
 A publishable key needs at least one origin: an empty list is refused when it is
 minted.
 
+A publishable key is not secret, so `list_api_keys` returns its full value in
+`key` for as long as it is active. Keys minted before 2026-12-01 show no `key`:
+mint a new one. A secret key never has one.
+
 A `pk_` may turn recording off for a session, never on; see
 [Recordings](/operate/recordings/). Move to an `sk_` on your server as soon as
 anything decides who may have a session.
@@ -73,19 +78,21 @@ list_api_keys(organization="acme", agent_id="06a2…")
 revoke_api_key(organization="acme", key_id="…")
 ```
 
-- `create_agent` returns the agent's first `sk_` as `session_key`. An organization's
-  starter agent has no key you were shown, so mint one with `create_api_key`.
+- `create_agent` returns the agent's first `sk_` as `session_key`. Mint any
+  further key with `create_api_key`.
 - `update_api_key_origins` **replaces** the whole list. Read the current list from
   `list_api_keys`, change it, and send all of it back; an origin you leave out is
   refused from the next page load.
-- `list_api_keys` returns metadata only: the prefix (`sk_live_AbC12…`), the agent
-  it names, its origins and its status. `revoke_api_key` takes the key's `id`.
+- `list_api_keys` returns metadata: the prefix (`sk_live_AbC12…`), the agent it
+  names, its origins, its status, its `purpose` and, for a publishable key, `key`.
+  `revoke_api_key` takes the key's `id`.
 
 In the console, an agent's **Connect** tab mints an `sk_` beside the snippets that
 use it, and **Settings → API keys** mints either kind.
 
 Managing agents and keys uses neither kind of key: the MCP server and the console
-sign you in with OAuth.
+sign you in as a person, and the MCP server asks you to approve each client when
+it connects.
 
 ## Read next
 

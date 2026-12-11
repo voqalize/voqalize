@@ -1,12 +1,13 @@
 ---
 title: Android and Flutter apps
-description: Voice and video calls to a Voqalize agent from an Android or Flutter app, with the agent's animated face. What to install, how a call starts, the avatar on a phone, and what is not supported yet.
+description: Android and Flutter apps call a Voqalize agent with one VoqalizeClient, from a session your backend starts with an sk_ key; iOS is not supported yet.
 ---
 
-An Android app calls a Voqalize agent with `com.voqalize:voqalize-android`, and a
-Flutter app with the `voqalize` package, which runs the same library
-underneath. Both carry the call to the Voqalize voice runtime over WebRTC and
-give the app one object, `VoqalizeClient`, with the same states, events and
+Call an agent from Android with `com.voqalize:voqalize-android`, or from Flutter
+with `voqalize`, using a session your backend starts with an `sk_` key. iOS is
+not supported yet. The Flutter package runs the Android library underneath. Both
+carry the call to the Voqalize voice runtime over WebRTC and give the app one
+object, `VoqalizeClient`, with the same states, events and
 errors on each. The agent's face is a separate library, so a voice-only app
 carries none of it.
 
@@ -82,7 +83,7 @@ documents every option.
 
 ```yaml
 dependencies:
-  voqalize: ^0.1.0-beta.2
+  voqalize: ^0.1.0-beta.3
   voqalize_avatar: ^0.1.0-beta.2   # the agent's face, if the app shows one
 ```
 
