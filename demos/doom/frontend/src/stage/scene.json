@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../../../sdk/js/stage/stage.schema.json",
+  "stage": 1,
+  "id": "doom",
+  "languages": ["en"],
+  "moves": [
+    {
+      "id": "doom.chapter",
+      "verb": "chapter",
+      "class": "look",
+      "args": [
+        {
+          "name": "chapter",
+          "enum": ["origin", "scar", "mask", "latveria", "rival", "multiverse"],
+          "doc": "The Chronicle chapter the hologram rebuilds as."
+        }
+      ],
+      "say": "{chapter: mask} at the start of the sentence that begins telling that chapter; the table's hologram rebuilds as it.",
+      "doc": "Rebuild the Chronicle hologram as one chapter."
+    },
+    {
+      "id": "doom.focus",
+      "verb": "focus",
+      "class": "look",
+      "args": [
+        {
+          "name": "part",
+          "doc": "A part of the chapter on the table, by its spoken label: Machine, Flare, Mask, Forge, Castle, Gate, Village, Mountains, Doom, Rival, Ring, Worlds. Release with: none."
+        }
+      ],
+      "say": "{focus: Mask} right before the sentence about that part; the camera pushes in and labels it. {focus: none} releases it.",
+      "doc": "Push in on one part of the current chapter, or release the focus."
+    },
+    {
+      "id": "doom.map",
+      "verb": "map",
+      "class": "look",
+      "args": [
+        { "name": "view", "enum": ["latveria", "off"], "doc": "Show the map of Latveria, or put it away." }
+      ],
+      "say": "{map: latveria} as Doom begins to describe his country; {map: off} when he returns to the Chronicle.",
+      "doc": "Raise the terrain map of Latveria with its three markers, or lower it."
+    },
+    {
+      "id": "doom.camera",
+      "verb": "camera",
+      "class": "look",
+      "args": [
+        { "name": "shot", "enum": ["wide", "close", "table", "orbit"], "doc": "The camera shot." }
+      ],
+      "say": "{camera: close} before a line Doom delivers to the visitor's face; {camera: wide} to take in the hall.",
+      "doc": "Move the camera to one shot."
+    },
+    {
+      "id": "doom.mood",
+      "verb": "mood",
+      "class": "look",
+      "args": [
+        { "name": "tone", "enum": ["calm", "amused", "wrath", "respect"], "doc": "Doom's mood, which the whole hall takes on: light, storm, music." }
+      ],
+      "say": "{mood: wrath} at the start of a sentence spoken in anger; {mood: amused} when the visitor entertains him.",
+      "doc": "Shift the hall to one of Doom's moods."
+    },
+    {
+      "id": "doom.refuse",
+      "verb": "refuse",
+      "class": "look",
+      "args": [
+        { "name": "request", "doc": "What the visitor asked to see that Doom refuses, in a few words: Reed Richards." }
+      ],
+      "say": "{refuse: Reed Richards} at the start of the sentence in which Doom refuses; iron shutters slam over the hologram.",
+      "doc": "Slam the shutters on a request Doom will not grant."
+    }
+  ]
+}

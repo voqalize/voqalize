@@ -114,21 +114,15 @@ async def test_the_first_dev_session_replayed() -> None:
                 "set_address",
                 args={"args": {"address_as": "Abhishek"}},
             ),
-            "Can you choose one for me?": reply_and_call(
-                "Then Doom begins at the beginning.",
-                "show_chapter",
-                args={"args": {"chapter_id": "origin"}},
+            "Can you choose one for me?": reply(
+                "{chapter: origin} Then Doom begins at the beginning."
             ),
-            "Can you tell me more about this?": reply_and_call(
-                "The mountains, then.", "focus", args={"args": {"part_id": "mountains"}}
-            ),
+            "Can you tell me more about this?": reply("{focus: Mountains} The mountains, then."),
             "Okay, that's all.": reply_and_call(
                 "Enough history, Abhishek. Now you prove your worth.", "begin_trial"
             ),
-            "Sorry, Doom. I don't know the answer.": reply_and_call(
-                "Time waits for no one, Abhishek.",
-                "set_mood",
-                args={"args": {"anger": 0.2, "amusement": 0.1, "respect": 0.0}},
+            "Sorry, Doom. I don't know the answer.": reply(
+                "{mood: amused} Time waits for no one, Abhishek."
             ),
             "Yes, I would like to see what lies behind the mask.": reply_and_call(
                 "Then look.", "unmask"

@@ -28,6 +28,7 @@ from voqalize_demos._loaded.doom.content import (  # noqa: E402
     load_content,
 )
 from voqalize_demos._loaded.doom.prompts import system_instruction  # noqa: E402
+from voqalize_demos._loaded.doom.stage_gen import SPEC  # noqa: E402
 from voqalize_demos._loaded.doom.trial import Trial  # noqa: E402
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures" / "doom"
@@ -156,3 +157,18 @@ def test_the_prompt_carries_the_chronicle_and_no_trial_answer() -> None:
     assert "Never ask the visitor's name again" in prompt
     assert "ends with a hook" in prompt
     assert '"I don\'t know", a pass or giving up is wrong' in prompt
+
+
+def test_the_prompt_teaches_every_cue_and_the_say_argument() -> None:
+    prompt = system_instruction(FIXTURE.chronicle, None, SPEC.prompt_lines())
+    for line in SPEC.prompt_lines():
+        assert line in prompt
+    assert "Never answer with a tool call alone" in prompt
+    assert "Answering a question needs no tool" in prompt
+    assert "`say`" in prompt
+    # Each chapter and thread is named with its exact cue.
+    for chapter in FIXTURE.chronicle.chapters:
+        assert f"{{chapter: {chapter.id}}}" in prompt
+        for part in chapter.parts:
+            assert f"{{focus: {part.id.capitalize()}}}" in prompt
+    assert "It does not begin the Trial" in prompt

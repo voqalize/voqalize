@@ -4,14 +4,24 @@ A :class:`voqalize_demos.GeminiBrain`. A visitor puts on headphones and talks to
 Doctor Doom for about six minutes, in five acts: the Summons (Doom asks how to
 address them), the Chronicle (they steer his history by voice), the Trial (five
 questions of adaptive difficulty), the Verdict (a title by score) and the Unmasking
-(the session replayed, to show how it was made). Every act is a set of typed screen
-actions; the page plays them.
+(the session replayed, to show how it was made).
 
 What carries it:
 
+* **Doom always speaks, in one model request per turn.** The visuals are Stage
+  cues (``frontend/src/stage/scene.json``): the model writes ``{chapter: mask}``
+  or ``{focus: Forge}`` inside the words it speaks, and the page moves as the
+  voice reaches them, so telling the Chronicle needs no tool at all and the
+  answer is the reply. What changes the audience's state (the address, the
+  Trial, a verdict, the bargain, the Unmasking, the goodbye) is a typed tool,
+  and every one of those takes ``say``: Doom's words for that moment, spoken by
+  the brain as the turn's speech (cues in it fire too), with a written line of
+  his when ``say`` is empty or too short. A turn that calls a tool and writes
+  nothing therefore still speaks, and no second request is ever made for it.
+
 * **Python owns the structure; the model owns the voice.** Which question comes
-  next, the score, the strikes, the Doombot's step, the title, the time cap and the
-  rival's refusal-then-grant are all decided here (``trial.py`` and the tools
+  next, the score, the strikes, the Doombot's step, the title, the time cap and
+  when the Trial may begin are all decided here (``trial.py`` and the tools
   below). The model says whether an answer was right and speaks in character.
 
 * **The fixed beats are written lines.** Each question is read out, and the verdict
@@ -31,9 +41,10 @@ What carries it:
   is never judged again. When a timeout moves the Trial on, the model is told the
   next question's id and answer in a note, as a tool result would have.
 
-* **The brain is the only writer of the screen,** apart from four app events, so it
-  keeps its own mirror of what it dispatched (``self.screen``) and never reads a
-  snapshot.
+* **The brain keeps a mirror of the screen** (``self.screen``), folded from the
+  typed actions it dispatched and, for Stage moves (the model's cues and its own),
+  from the page's results once a move is applied; a cue the page could not make
+  is told to the model in one line, and nothing waits on it.
 
 * **Time is Python's.** :meth:`_pace` runs before every model request: at the
   Chronicle's end the turn may only call ``begin_trial``, after the Trial's end no
@@ -55,7 +66,7 @@ from typing import Any, Literal
 from google import genai
 from loguru import logger
 from pydantic import BaseModel, Field
-from voqalize_demos import DEFAULT_MODEL, PATIENCE, FallbackLine, GeminiBrain, landed
+from voqalize_demos import DEFAULT_MODEL, PATIENCE, GeminiBrain
 
 from voqalize.sdk import (
     Action,
@@ -65,9 +76,11 @@ from voqalize.sdk import (
     RTVIMessage,
     Session,
     Speech,
+    SpeechChunk,
     UserIdle,
     UserMessage,
 )
+from voqalize.sdk.stage import Mirror, Stage, StageCue, StageMove, StagePageEvents, StageResult
 from voqalize.sdk.voice import ToolChoice
 from voqalize.sdk.wire import (
     AckConfig,
@@ -79,21 +92,42 @@ from voqalize.sdk.wire import (
     TtsConfig,
 )
 
-from .content import TRIAL_LENGTH, ChapterId, Content, Question, load_content
+from .content import TRIAL_LENGTH, Content, Question, load_content
 from .prompts import (
     GREETING,
+    address_line,
     crowd_text,
     farewell_line,
+    floor_line,
+    judge_line,
     question_line,
     system_instruction,
     timeout_line,
+    transition_line,
+    unmask_line,
     unmask_offer_line,
     verdict_line,
 )
+from .stage_gen import SPEC
 from .trial import MAX_STRIKES, Trial
 
-#: Emily stands in for Doom until his own voice lands: swapping is this one id.
-VOICE = "aurivox-1/emily"
+#: The avatar character the page shows, and the voice that speaks for it. The page
+#: names the character in the connect request's init (``{"avatar": "vincent"}``);
+#: anything else, or nothing, is Emily.
+VOICES: dict[str, str] = {
+    "emily": "aurivox-1/emily",
+    "vincent": "aurivox-1/marcus",
+}
+DEFAULT_AVATAR = "emily"
+#: The default voice.
+VOICE = VOICES[DEFAULT_AVATAR]
+
+
+def voice_for(init: object) -> str:
+    """The voice for the character the page chose, from the allowlist only."""
+    avatar = init.get("avatar") if isinstance(init, dict) else None  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+    return VOICES.get(str(avatar).strip().lower(), VOICE) if avatar else VOICE
+
 
 #: Seconds on each question's countdown.
 QUESTION_SECONDS = 20
@@ -118,6 +152,7 @@ DEFAULT_ADDRESS = "Challenger"
 
 Scene = Literal["summons", "throne", "chronicle", "trial", "verdict", "unmask"]
 Shot = Literal["wide", "close", "table", "orbit"]
+Tone = Literal["calm", "amused", "wrath", "respect"]
 MapView = Literal["latveria", "off"]
 AnswerVerdict = Literal["right", "wrong", "partial", "timeout"]
 
@@ -128,51 +163,11 @@ class EnterScene(Action, name="enter_scene"):
     scene: Scene
 
 
-class Camera(Action, name="camera"):
-    """A camera move over ``seconds``."""
-
-    shot: Shot
-    seconds: float
-
-
 class SetAddress(Action, name="set_address"):
     """The plate reading how Doom will address the visitor; also used on the
     crest and the leaderboard."""
 
     address_as: str
-
-
-class ShowChapter(Action, name="show_chapter"):
-    """One chapter of the Chronicle on the hologram."""
-
-    chapter_id: ChapterId
-
-
-class Focus(Action, name="focus"):
-    """Focus one part of the chapter on the hologram; ``null`` releases it."""
-
-    part_id: str | None
-
-
-class ShowMap(Action, name="map"):
-    """The map of Latveria, or off."""
-
-    view: MapView
-
-
-class Refuse(Action, name="refuse"):
-    """Shutters and Denied: Doom refuses a request."""
-
-    request: str
-    reason: str
-
-
-class Mood(Action, name="mood"):
-    """Doom's mood, each 0 to 1."""
-
-    anger: float = Field(ge=0, le=1)
-    amusement: float = Field(ge=0, le=1)
-    respect: float = Field(ge=0, le=1)
 
 
 class AskQuestion(Action, name="ask_question"):
@@ -245,13 +240,7 @@ class Suggest(Action, name="suggest"):
 
 ScreenAction = (
     EnterScene
-    | Camera
     | SetAddress
-    | ShowChapter
-    | Focus
-    | ShowMap
-    | Refuse
-    | Mood
     | AskQuestion
     | JudgeAnswer
     | OfferBargain
@@ -264,19 +253,21 @@ ScreenAction = (
 )
 
 
-# ─── What the visitor may say: the hints, each tied to the tool that handles it ──
+# ─── What the visitor may say: the hints, each tied to what handles it ────────
+# A hint is handled by a tool of the act, or by Doom telling the Chronicle with a
+# Stage cue (the move's id), or, for the Trial, by begin_trial once the visitor
+# says they are ready, which the hint itself does.
 
-#: The phrase that opens each chapter, and the tool it reaches. The rival opens by
-#: name, so it is the refusal-then-grant tool.
+#: The phrase that opens each chapter, and the cue that shows it.
 CHAPTER_HINTS: dict[str, tuple[str, str]] = {
-    "origin": ("Tell me of your birth", "show_chapter"),
-    "scar": ("How were you scarred?", "show_chapter"),
-    "mask": ("Tell me about the mask", "show_chapter"),
-    "latveria": ("Tell me of Latveria", "show_chapter"),
-    "rival": ("Who is Reed Richards?", "show_rival"),
-    "multiverse": ("Tell me of the multiverse", "show_chapter"),
+    "origin": ("Tell me of your birth", "doom.chapter"),
+    "scar": ("How were you scarred?", "doom.chapter"),
+    "mask": ("Tell me about the mask", "doom.chapter"),
+    "latveria": ("Tell me of Latveria", "doom.chapter"),
+    "rival": ("Who is Reed Richards?", "doom.chapter"),
+    "multiverse": ("Tell me of the multiverse", "doom.chapter"),
 }
-#: The phrase for each chapter's two threads (``focus``). Ids are the screen's.
+#: The phrase for each chapter's two threads (the ``focus`` cue). Ids are the screen's.
 PART_HINTS: dict[tuple[str, str], str] = {
     ("origin", "village"): "Tell me of your people",
     ("origin", "mountains"): "What happened in the mountains?",
@@ -296,6 +287,18 @@ UNMASK_HINT = ("Show me behind the mask", "unmask")
 FAREWELL_HINT = ("Farewell, Doom", "dismiss")
 #: Chapters told before the hints offer the Trial.
 CHAPTERS_BEFORE_TRIAL_HINT = 2
+#: Chapters told after which Doom may begin the Trial on his own.
+CHAPTERS_BEFORE_TRIAL = 3
+#: Words that say the visitor is ready for the Trial. A question about it ("How
+#: would you start?") is not readiness, so the bare verbs are not here.
+READY = re.compile(
+    r"\b(test me|quiz me|judge me|challenge me|ask me|i'?m ready|i am ready|ready|"
+    r"(begin|start) the (trial|test|quiz)|let'?s (begin|start|go|do it)|bring it on|"
+    r"enough (history|stories|of this)|that'?s (all|enough)|i'?m done|move on)\b",
+    re.IGNORECASE,
+)
+#: A ``say`` shorter than this many words is replaced by Doom's written line.
+MIN_SAY_WORDS = 3
 
 
 # ─── Screen -> brain: the four app events ─────────────────────────────────────
@@ -329,42 +332,29 @@ DOOM_EVENTS = AppEvents(QuestionTimedOut, BargainAnswered, MicMuted, HostReset)
 
 # ─── Tool parameters ───────────────────────────────────────────────────────────
 # A bare Literal fails google-genai's argument check, so each closed vocabulary
-# travels inside a model, where it is validated.
+# travels inside a model, where it is validated. Field descriptions do not reach
+# the model (google-genai drops them from the declaration): each tool's docstring
+# and the prompt say what goes in ``say``. ``say`` defaults to empty so a call
+# without it still runs; an empty one is spoken as Doom's written line.
 
 
 class AddressArgs(BaseModel):
+    say: str = Field(default="", description="Doom's words greeting the visitor by it.")
     address_as: str = Field(
         description="Exactly how the visitor asked to be addressed, e.g. 'Ananya' or 'Captain'."
     )
 
 
-class ChapterArgs(BaseModel):
-    chapter_id: ChapterId = Field(description="The Chronicle chapter to show.")
+class SayArgs(BaseModel):
+    say: str = Field(default="", description="Doom's words for this moment.")
 
 
-class FocusArgs(BaseModel):
-    part_id: str | None = Field(
-        default=None,
-        description="One of the two part ids of the chapter on screen, or null to release.",
-    )
-
-
-class MapArgs(BaseModel):
-    view: MapView = Field(description="'latveria' to show the map, 'off' to put it away.")
-
-
-class RefuseArgs(BaseModel):
-    request: str = Field(description="What the visitor asked for, in a few words.")
-    reason: str = Field(description="Doom's reason, one short sentence in his voice.")
-
-
-class MoodArgs(BaseModel):
-    anger: float = Field(ge=0, le=1, description="0 calm to 1 furious.")
-    amusement: float = Field(ge=0, le=1, description="0 stone to 1 amused.")
-    respect: float = Field(ge=0, le=1, description="0 contempt to 1 grudging respect.")
+#: A call with no arguments at all still runs, and speaks Doom's written line.
+_NO_SAY = SayArgs()
 
 
 class JudgeArgs(BaseModel):
+    say: str = Field(default="", description="Doom's reaction, spoken before the next question.")
     question_id: str = Field(description="The id of the question on screen.")
     verdict: Literal["right", "partial", "wrong"] = Field(
         description="right, partial (close but incomplete) or wrong (including 'I don't know')."
@@ -372,11 +362,13 @@ class JudgeArgs(BaseModel):
 
 
 class BargainArgs(BaseModel):
+    say: str = Field(default="", description="Doom's offer, spoken.")
     price: str = Field(description="Doom's playful price, one short sentence. Costs nothing real.")
     hint: str = Field(description="A hint toward the answer that does not contain it.")
 
 
 class BargainAnswerArgs(BaseModel):
+    say: str = Field(default="", description="Doom's words; the hint, if accepted.")
     accepted: bool = Field(description="True if they accepted Doom's terms.")
 
 
@@ -407,13 +399,9 @@ class Beat:
 
 #: The beats of the turn under way. Per turn, not per brain: turns can overlap.
 _BEATS: ContextVar[list[Beat] | None] = ContextVar("doom_beats", default=None)
-
-
-@dataclass
-class _MoodState:
-    anger: float = 0.2
-    amusement: float = 0.0
-    respect: float = 0.0
+#: What the tools of the turn under way gave Doom to say, in call order: the
+#: model's ``say`` (empty when it gave none fit to speak) and Doom's written line.
+_SAYS: ContextVar[list[tuple[str, str]] | None] = ContextVar("doom_says", default=None)
 
 
 @dataclass
@@ -434,7 +422,9 @@ class _Mirror:
     doombot_step: int = 0
     address_as: str | None = None
     crowned: bool = False
-    dispatched: list[ScreenAction] = field(default_factory=list[ScreenAction])
+    #: The chapters the hologram has shown, in order.
+    chapters: list[str] = field(default_factory=list[str])
+    dispatched: list[Action] = field(default_factory=list[Action])
 
 
 Act = Literal["summons", "throne", "chronicle", "trial", "verdict", "unmask", "dismissed"]
@@ -444,8 +434,8 @@ def _norm(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
 
 
-def _clamp(value: float) -> float:
-    return round(min(1.0, max(0.0, value)), 2)
+def _words(text: str) -> int:
+    return len(re.sub(r"\{[^}]*\}", " ", text).split())
 
 
 class DoomBrain(GeminiBrain):
@@ -463,21 +453,32 @@ class DoomBrain(GeminiBrain):
         self.content = content if content is not None else load_content()
         super().__init__(
             client=client,
-            system_instruction=system_instruction(self.content.chronicle, PART_HINTS),
+            system_instruction=system_instruction(
+                self.content.chronicle, PART_HINTS, SPEC.prompt_lines()
+            ),
             model=model,
         )
         self._clock = clock
         self._rng = rng if rng is not None else random.Random()
-        self._fallback = FallbackLine()
         self._started_at: float | None = None
+        #: The visuals: cues the model writes, and the moves the brain makes itself.
+        self.stage = Stage(
+            dispatch=self._stage_dispatch,
+            moves=SPEC.move_set(),
+            mirror=Mirror(SPEC),
+            clock=clock,
+        )
 
         self.act: Act = "summons"
         self.screen = _Mirror()
-        self.mood = _MoodState()
+        self.mood: Tone = "calm"
         self.trial: Trial | None = None
         self.title: str | None = None
         self.mic_muted = False
-        self._rival_asks = 0
+        #: What the visitor said last: the Trial begins only when they are ready.
+        self._heard = ""
+        #: Stage moves sent and not yet answered: (move, its value, a model's cue).
+        self._pending: dict[str, tuple[str, str, bool]] = {}
         self._bargain: _Bargain | None = None
         self._bargain_used = False
         #: The question being read aloud, and the exact line, until it has played out.
@@ -492,7 +493,6 @@ class DoomBrain(GeminiBrain):
         #: The hints on screen, each with the tool that handles it.
         self.hints: list[tuple[str, str]] = []
         self._hints_shown = False
-        self._chapters_told: list[str] = []
         #: Beats made outside a turn (a timeout from the screen), spoken at the next one.
         self._held: list[Beat] = []
         #: The one tool a paced turn may call, so the tool list includes it.
@@ -509,30 +509,24 @@ class DoomBrain(GeminiBrain):
 
     @property
     def tools(self) -> list[Callable[..., Any]]:
+        """The state tools of the act. The Chronicle needs none to be told: Doom
+        tells it in his reply, with cues for the hologram."""
         by_act: dict[Act, list[Callable[..., Any]]] = {
-            "summons": [self.set_address, self.refuse, self.set_mood, self.dismiss],
-            "throne": [self.set_address, self.refuse, self.set_mood, self.dismiss],
+            "summons": [self.set_address, self.dismiss],
+            "throne": [self.set_address, self.dismiss],
             "chronicle": [
                 self.set_address,
-                self.show_chapter,
-                self.focus,
-                self.show_map,
-                self.show_rival,
-                self.begin_trial,
-                self.refuse,
-                self.set_mood,
+                *([self.begin_trial] if self.trial_may_begin() else []),
                 self.dismiss,
             ],
             "trial": [
                 self.judge_answer,
                 *([] if self._bargain_used else [self.offer_bargain]),
                 *([self.answer_bargain] if self._bargain else []),
-                self.refuse,
-                self.set_mood,
                 self.dismiss,
             ],
-            "verdict": [self.unmask, self.refuse, self.set_mood, self.dismiss],
-            "unmask": [self.set_mood, self.dismiss],
+            "verdict": [self.unmask, self.dismiss],
+            "unmask": [self.dismiss],
             "dismissed": [],
         }
         tools = by_act[self.act]
@@ -542,15 +536,34 @@ class DoomBrain(GeminiBrain):
                 tools = [*tools, forced]
         return tools
 
+    def trial_may_begin(self) -> bool:
+        """The Trial begins when the visitor says they are ready, once they have
+        heard enough of the Chronicle, or when time runs short (:meth:`_pace`)."""
+        if self.act not in ("summons", "throne", "chronicle"):
+            return False
+        return (
+            bool(READY.search(self._heard))
+            or len(self.screen.chapters) >= CHAPTERS_BEFORE_TRIAL
+            or self.elapsed() >= CHRONICLE_END_S
+        )
+
+    def handles(self, handler: str) -> bool:
+        """Whether a hint's handler works now: a tool of this act, a Stage move,
+        or the Trial, which the hint's own words ask for."""
+        names = {t.__name__ for t in self.tools}
+        return handler in names or handler in self.stage.moves or handler == "begin_trial"
+
     # ─── Callbacks ──────────────────────────────────────────────────────
 
     async def on_session_start(self, session: Session) -> None:
-        """Emily's voice in English on both legs, before the first word. Ack is off:
-        a "Sure." in front of Doom's reply is not something Doom would say."""
+        """The chosen character's voice in English on both legs, before the first
+        word. Ack is off: a "Sure." in front of Doom's reply is not something Doom
+        would say."""
+        voice = voice_for(session.init)
         await session.configure(
             Config(
                 stt=SttConfig(language=Language.EN, patience=PATIENCE),
-                tts=TtsConfig(voice=VOICE, language=Language.EN),
+                tts=TtsConfig(voice=voice, language=Language.EN),
                 idle=IdleConfig(timeout_ms=IDLE_MS),
                 ack=AckConfig(enabled=False),
             )
@@ -560,15 +573,15 @@ class DoomBrain(GeminiBrain):
                 await session.configure(Config(late=LateConfig(text="Doom is considering.")))
         self._started_at = self._clock()
         self._show(EnterScene(scene="summons"))
-        self._show(Camera(shot="wide", seconds=0.0))
-        self._set_mood(anger=0.2, amusement=0.0, respect=0.0)
-        logger.info("doom: session start")
+        self._move("doom.camera", shot="wide")
+        self._set_mood("calm")
+        logger.info("doom: session start, voice {}", voice)
 
     async def greet(self, session: Session) -> str:
         """The Summons' question, written: Doom turns to the visitor and asks it."""
         self.act = "throne"
         self._show(EnterScene(scene="throne"))
-        self._show(Camera(shot="close", seconds=2.4))
+        self._move("doom.camera", shot="close")
         self._suggest([])  # nothing to say for the visitor until they have an address
         return GREETING
 
@@ -577,14 +590,21 @@ class DoomBrain(GeminiBrain):
     ) -> AsyncGenerator[Speech, None]:
         if self.act == "dismissed":
             return  # the audience is over; whatever is said now is not to Doom
+        self._heard = msg.text
+        self.stage.visitor_spoke()
         async for event in super().on_user_message(session, msg):
             yield event
 
     async def respond(self, session: Session) -> AsyncGenerator[Speech, None]:
-        """Pace the turn, run the model, then play the beats its tools queued."""
+        """One model request, and everything the turn says, in order: the model's
+        own words, then the ``say`` of each tool it called (or Doom's written
+        line for it), then the beats its tools queued (the next question, the
+        verdict). Cues anywhere in it go to the page as their words are spoken."""
         # Held beats first: they were made before anything this turn queues.
         beats: list[Beat] = [b for b in self._take_held() if not b.idle_only]
+        says: list[tuple[str, str]] = []
         token = _BEATS.set(beats)
+        said = _SAYS.set(says)
         try:
             choice = self._pace()
             turn = (
@@ -592,15 +612,57 @@ class DoomBrain(GeminiBrain):
                 if choice is None
                 else self.respond_with(session, tools=choice)
             )
-            async for event in self._fallback.speak_if_silent(self, turn):
-                yield event
-            async for event in self._play(beats):
+            async for event in self.stage.cued(self._spoken(turn, says, beats)):
                 yield event
         finally:
             self._forced = None
             self._flush(beats)
+            self.stage.end_turn()
+            if self.act == "chronicle":
+                self._suggest_chronicle()
             with contextlib.suppress(ValueError):
                 _BEATS.reset(token)
+            with contextlib.suppress(ValueError):
+                _SAYS.reset(said)
+
+    async def _spoken(
+        self,
+        turn: AsyncGenerator[Speech, None],
+        says: list[tuple[str, str]],
+        beats: list[Beat],
+    ) -> AsyncGenerator[Speech, None]:
+        """The model's words, then each tool's ``say`` not already among them, then
+        the beats. A call whose ``say`` was empty or too short is spoken as Doom's
+        written line, unless the model spoke words of its own this turn. A turn
+        that came to nothing at all still says Doom's line."""
+        text: list[str] = []
+        try:
+            async for event in turn:
+                if isinstance(event, SpeechChunk):
+                    text.append(event.text)
+                yield event
+        finally:
+            await turn.aclose()
+        heard = _norm("".join(text))
+        spoke = bool(heard)
+        for said, written in says:
+            if said and heard and _norm(said) in heard:
+                continue  # the model said it as text as well
+            if not said and heard:
+                continue  # no say, but the model spoke: its words stand
+            say = said or written
+            if not said:
+                logger.info("doom: a call without words; Doom says {!r}", say)
+            spoke = True
+            async for event in self.say_line(say):
+                yield event
+        if not spoke and not any(b.line for b in beats) and self.act != "dismissed":
+            line = floor_line(self.act)
+            logger.warning("doom: the turn said nothing; Doom says {!r}", line)
+            async for event in self.say_line(line):
+                yield event
+        async for event in self._play(beats):
+            yield event
 
     async def on_user_idle(self, session: Session, idle: UserIdle) -> AsyncGenerator[Speech, None]:
         """Silence, unless a countdown has run out or Doom's time is spent. The
@@ -633,7 +695,14 @@ class DoomBrain(GeminiBrain):
                 _BEATS.reset(token)
 
     async def on_rtvi(self, session: Session, msg: RTVIMessage) -> None:
-        """One of the four things the screen tells Doom. None of them speaks."""
+        """What the screen tells Doom: a Stage result for a cue, or one of its four
+        events. None of them speaks."""
+        staged = StagePageEvents.parse(msg)
+        if staged is not None:
+            folded = self.stage.handle(staged)  # pyright: ignore[reportCallIssue, reportArgumentType]
+            if isinstance(folded, StageResult) and (note := self._applied(folded)):
+                self.append_note(note)
+            return
         event = DOOM_EVENTS.parse(msg)
         if event is None:
             return
@@ -671,120 +740,56 @@ class DoomBrain(GeminiBrain):
             self._reading = None
             self._arm(reading[0])
 
-    # ─── The Summons and the Chronicle ──────────────────────────────────
+    # ─── The Summons ────────────────────────────────────────────────────
+
+    def _say(self, said: str, written: str) -> None:
+        """What this tool call says: the model's ``say``, or, when it is empty or
+        too short to be an answer, Doom's written line for it."""
+        says = _SAYS.get()
+        fit = said.strip() if _words(said) >= MIN_SAY_WORDS else ""
+        if said.strip() and not fit:
+            logger.info("doom: say {!r} too short for Doom", said)
+        if says is None:
+            logger.warning("doom: a say outside a turn is not spoken: {!r}", fit or written)
+            return
+        says.append((fit, written))
 
     async def set_address(self, args: AddressArgs) -> str:
         """Record how the visitor asked Doom to address them, show it, and open the
-        Chronicle. In the same response greet them by it with ceremony and lead
-        them into the Chronicle."""
+        Chronicle. `say`: Doom's words, spoken for you: greet them by it with
+        ceremony and lead them into the Chronicle (two or three sentences)."""
         address = " ".join(args.address_as.split())[:40]
         if not address:
-            return "No address given. Choose one for them."
+            self._say(args.say, address_line(DEFAULT_ADDRESS))
+            address = DEFAULT_ADDRESS
+        else:
+            self._say(args.say, address_line(address))
         self._set_address(address)
         if self.act in ("summons", "throne"):
             self.act = "chronicle"
             self._show(EnterScene(scene="chronicle"))
-            self._show(Camera(shot="table", seconds=2.0))
-            self._nudge_mood(amusement=0.2)
-            self._suggest_chronicle()
-        landed("So be it. The Chronicle of Doom lies open before you.")
+            self._move("doom.camera", shot="table")
+            self._set_mood("amused")
         chapters = ", ".join(f"{c.id} ({c.title})" for c in self.content.chronicle.chapters)
         return (
             f"Addressed as {address}; never ask again. The Chronicle is open: {chapters}. "
             "If they do not choose, Doom chooses and begins."
         )
 
-    async def show_chapter(self, args: ChapterArgs) -> str:
-        """Show one chapter of the Chronicle and tell it, in the same response, in
-        three to five vivid sentences from its facts, ending with a hook that
-        names its two threads."""
-        chapter = self.content.chronicle.chapter(args.chapter_id)
-        if chapter is None:
-            return f"No chapter {args.chapter_id!r}."
-        if self.screen.map != "off":
-            self._show(ShowMap(view="off"))
-        self._show(ShowChapter(chapter_id=args.chapter_id))
-        if args.chapter_id not in self._chapters_told:
-            self._chapters_told.append(args.chapter_id)
-        self._suggest_chronicle()
-        landed(*chapter.spoken[:1])
-        threads = "; ".join(PART_HINTS.get((chapter.id, p.id), p.label) for p in chapter.parts)
-        return f"Showing {chapter.title}. Its threads, on screen for the visitor: {threads}."
-
-    async def focus(self, args: FocusArgs) -> str:
-        """Point the hologram at one of the two threads of the chapter on screen,
-        or release it with no part. Tell that thread in the same response, and end
-        with a hook."""
-        chapter = self.content.chronicle.chapter(self.screen.chapter or "")
-        if chapter is None:
-            return "No chapter is on screen. Show one first."
-        parts = [p.id for p in chapter.parts]
-        if args.part_id is not None and args.part_id not in parts:
-            return f"{args.part_id!r} is not a part of {chapter.id}; use one of {parts}."
-        self._show(Focus(part_id=args.part_id))
-        self._suggest_chronicle()
-        landed("Observe, and remember.")
-        return "Focused." if args.part_id else "Released."
-
-    async def show_map(self, args: MapArgs) -> str:
-        """Show the map of Latveria, or put it away."""
-        self._show(ShowMap(view=args.view))
-        if args.view == "latveria":
-            landed("Behold Latveria. Every stone of it answers to Doom.")
-        self._suggest_chronicle()
-        return "The map is up." if args.view == "latveria" else "The map is away."
-
-    async def show_rival(self) -> str:
-        """The visitor asked to see Doom's rival by name (Reed Richards, Mister
-        Fantastic). The first time Doom refuses on screen; asked again later, he
-        grants a grudging view. Say which, in Doom's voice, with the call."""
-        self._rival_asks += 1
-        if self._rival_asks == 1:
-            self._show(
-                Refuse(
-                    request="Show Reed Richards",
-                    reason="Doom will not give that man the screen.",
-                )
-            )
-            self._nudge_mood(anger=0.3)
-            self._suggest_chronicle()
-            return (
-                "Refused on screen. If they ask again later, call show_rival again: it "
-                "will be granted, grudgingly."
-            )
-        if self.screen.map != "off":
-            self._show(ShowMap(view="off"))
-        if self.screen.chapter != "rival":
-            self._show(ShowChapter(chapter_id="rival"))
-        if "rival" not in self._chapters_told:
-            self._chapters_told.append("rival")
-        self._show(Focus(part_id="rival"))
-        self._set_mood(anger=0.4, amusement=0.3, respect=self.mood.respect)
-        self._suggest_chronicle()
-        return "Granted, grudgingly: the rival is in focus. Speak with ill grace; never praise him."
-
-    async def refuse(self, args: RefuseArgs) -> str:
-        """Refuse on screen: anything Doom will not show or say, such as the new
-        film's plot. Say the reason in Doom's voice with the call."""
-        self._show(Refuse(request=args.request[:80], reason=args.reason[:120]))
-        self._nudge_mood(anger=0.2)
-        return "Refused on screen."
-
-    async def set_mood(self, args: MoodArgs) -> str:
-        """Move Doom's mood on screen when the visitor's words move him."""
-        self._set_mood(anger=args.anger, amusement=args.amusement, respect=args.respect)
-        return "Mood set."
-
     # ─── The Trial ──────────────────────────────────────────────────────
 
-    async def begin_trial(self) -> str:
-        """End the Chronicle and begin the Trial. Say one or two lines of challenge
-        with the call; the first question is read out for you after them. Do not
+    async def begin_trial(self, args: SayArgs = _NO_SAY) -> str:
+        """End the Chronicle and begin the Trial, only when the visitor says they
+        are ready. `say`: Doom's words, spoken for you: one or two sardonic
+        sentences turning the audience around (the visitor has asked enough;
+        now Doom asks). The first question is read out for you after them; never
         read it yourself."""
         if self.act not in ("summons", "throne", "chronicle"):
             return "The Trial has already begun."
         if self.screen.address_as is None:
             self._set_address(DEFAULT_ADDRESS)
+        address = self.screen.address_as or DEFAULT_ADDRESS
+        self._say(args.say, transition_line(address))
         self._open_trial()
         assert self.trial is not None
         question = self._queue_next_question()
@@ -793,10 +798,11 @@ class DoomBrain(GeminiBrain):
         return self._brief(question)
 
     async def judge_answer(self, args: JudgeArgs) -> str:
-        """Judge the visitor's answer to the question on screen. In the same
-        response react in one to three sentences; on wrong or partial say the
-        correct answer and spur them on. The next question, or the verdict, is
-        spoken for you after your words."""
+        """Judge the visitor's answer to the question on screen. `say`: Doom's
+        reaction, spoken for you before the next question: on right, grudging but
+        warm praise; on wrong, partial or "I don't know", the correct answer and a
+        spur onward (one to three sentences). The next question, or the verdict,
+        follows by itself."""
         trial = self.trial
         if self.act != "trial" or trial is None or trial.open is None:
             return "No question is waiting for a verdict."
@@ -812,12 +818,17 @@ class DoomBrain(GeminiBrain):
                 f"{trial.open.id} has not been read out yet; it is read after your words. "
                 "Judge it only when the visitor answers it."
             )
+        question = trial.open
+        more = trial.strikes + (args.verdict == "wrong") < MAX_STRIKES and (
+            len(trial.verdicts) + 1 < trial.length
+        )
+        self._say(args.say, judge_line(args.verdict, question.answer, more=more))
         return self._judge(args.verdict)
 
     async def offer_bargain(self, args: BargainArgs) -> str:
         """Once per audience: offer a hint on the question on screen, at a playful
-        price. The hint must not contain the answer. Say the offer with the call;
-        then wait for the visitor to accept or decline."""
+        price. The hint must not contain the answer. `say`: Doom's offer, spoken
+        for you; then wait for the visitor to accept or decline."""
         trial = self.trial
         if trial is None or trial.open is None:
             return "No question is open to bargain over."
@@ -825,64 +836,85 @@ class DoomBrain(GeminiBrain):
             return "Doom bargains once. The offer is spent."
         if self._gives_away(trial.open, args.hint):
             return "That hint gives the answer away. Offer one that points toward it without saying it."
+        self._say(args.say, f"Doom offers you a bargain. {args.price[:160]} Do you accept?")
         self._bargain_used = True
         self._bargain = _Bargain(question_id=trial.open.id, hint=args.hint)
         self._show(OfferBargain(price=args.price[:160], hint=args.hint[:160]))
-        self._nudge_mood(amusement=0.2)
+        self._set_mood("amused")
         return "The scroll is up. They will tap or say accept or decline."
 
     async def answer_bargain(self, args: BargainAnswerArgs) -> str:
-        """The visitor accepted or declined the bargain out loud. If they accepted,
-        give the hint in the same response; never the answer."""
+        """The visitor accepted or declined the bargain out loud. `say`: Doom's
+        words, spoken for you; if they accepted, the hint, never the answer."""
         hint = self._bargain.hint if self._bargain else None
         if not self._settle_bargain(args.accepted):
             return "No bargain is waiting."
+        written = (
+            f"A bargain struck. Hear Doom's hint: {hint}"
+            if args.accepted
+            else "As you wish. Face it alone, then."
+        )
+        self._say(args.say, written)
         return f"Accepted. The hint: {hint}" if args.accepted else "Declined."
 
     # ─── The Verdict, the Unmasking, the end ───────────────────────────
 
-    async def unmask(self) -> str:
-        """The visitor wants to see behind the mask: play the Unmasking. Say one
-        or two lines with the call."""
+    async def unmask(self, args: SayArgs = _NO_SAY) -> str:
+        """The visitor wants to see behind the mask: play the Unmasking. `say`:
+        Doom's words as it begins, spoken for you (one or two sentences)."""
         if self.act != "verdict":
             return "The Unmasking comes after the verdict."
+        self._say(args.say, unmask_line())
         self.act = "unmask"
         self._show(EnterScene(scene="unmask"))
-        self._show(Camera(shot="wide", seconds=2.0))
+        self._move("doom.camera", shot="wide")
         self._show(Unmask())
-        self._set_mood(anger=0.1, amusement=0.4, respect=self.mood.respect)
+        self._set_mood("calm")
         self._suggest([FAREWELL_HINT])
-        landed("Then look upon what made this audience.")
         return (
             "The Unmasking plays: this conversation replayed with its actions and timings. "
             "After a line about how the audience was made, a farewell and dismiss."
         )
 
-    async def dismiss(self) -> str:
-        """End the audience. Say a farewell worthy of a monarch in the same response."""
+    async def dismiss(self, args: SayArgs = _NO_SAY) -> str:
+        """End the audience. `say`: a farewell worthy of a monarch, spoken for you."""
         if self.act == "dismissed":
             return "Already dismissed."
+        self._say(args.say, farewell_line(self.screen.address_as or DEFAULT_ADDRESS))
         self._dismiss()
-        landed("Go now. Doom has granted you more than most.")
         return "Dismissed."
 
     # ─── Screen writes ──────────────────────────────────────────────────
 
-    def _show(self, action: ScreenAction) -> None:
+    def _show(self, action: Action) -> None:
         """Dispatch one action and fold it into the mirror."""
         self.session.dispatch(action)
+        self._fold(action)
+
+    def _stage_dispatch(self, action: Action) -> None:
+        """Stage's way to the page: a cue the model wrote, or a move the brain
+        made with :meth:`_move`. Folded into the mirror as it is sent."""
+        self.session.dispatch(action)
+        self._fold(action)
+
+    def _fold(self, action: Action) -> None:
         mirror = self.screen
         mirror.dispatched.append(action)
         match action:
+            case StageCue() | StageMove():
+                # Folded when the page reports it applied (:meth:`_applied`).
+                values = (
+                    list(action.args)
+                    if isinstance(action, StageCue)
+                    else [str(v) for v in action.args.values()]
+                )
+                self._pending[action.call_ref] = (
+                    action.move,
+                    values[0] if values else "",
+                    isinstance(action, StageCue),
+                )
             case EnterScene():
                 mirror.scene = action.scene
-            case ShowChapter():
-                mirror.chapter = action.chapter_id
-                mirror.focus = None
-            case Focus():
-                mirror.focus = action.part_id
-            case ShowMap():
-                mirror.map = action.view
             case SetAddress():
                 mirror.address_as = action.address_as
             case AskQuestion():
@@ -895,20 +927,70 @@ class DoomBrain(GeminiBrain):
             case _:
                 pass
 
+    def _applied(self, result: StageResult) -> str | None:
+        """A Stage result: an applied move goes into the mirror (and the hints
+        follow it); a cue of the model's the page could not make is one line for
+        the model. Moves the brain made itself are not told."""
+        pending = self._pending.pop(result.call_ref, None)
+        if pending is None:
+            return None
+        move, value, cued = pending
+        if result.outcome in ("applied", "partial"):
+            self._fold_move(move, value)
+            if self.act == "chronicle":
+                self._suggest_chronicle()
+            return None
+        return self._missed(result) if cued else None
+
+    def _fold_move(self, move: str, value: str) -> None:
+        mirror = self.screen
+        value = value.strip().lower()
+        if move == "doom.chapter" and self.content.chronicle.chapter(value) is not None:
+            mirror.chapter = value
+            mirror.focus = None
+            mirror.map = "off"
+            if value not in mirror.chapters:
+                mirror.chapters.append(value)
+        elif move == "doom.focus":
+            mirror.focus = None if value in ("", "none") else value
+        elif move == "doom.map":
+            mirror.map = "latveria" if value == "latveria" else "off"
+        elif move == "doom.mood" and value in ("calm", "amused", "wrath", "respect"):
+            self.mood = value  # type: ignore[assignment]
+        elif move == "doom.refuse" and self.mood != "wrath":
+            self._set_mood("wrath")  # shutters slam: the hall darkens with them
+
+    def _move(self, move: str, **args: str) -> None:
+        """A visual the brain makes itself (a scene's camera, Doom's mood), as a
+        Stage move: sent at once, never queued behind the model's cues."""
+        self.stage.send(move, args, queue=False)
+
+    def _missed(self, result: StageResult) -> str | None:
+        """A cue the page could not make, in one line for the model: it must not
+        say the screen showed it."""
+        if result.outcome in ("applied", "partial", "undone") or result.moved:
+            return None
+        if any(r.why == "interrupted" for r in result.refused):
+            return None
+        offers = "; ".join(
+            f"{r.arg}: {r.why}" + (f" (options: {', '.join(r.options[:8])})" if r.options else "")
+            for r in result.refused
+        )
+        return (
+            f"(Your {result.move} cue did not show on screen ({result.detail or result.outcome}"
+            + (f"; {offers}" if offers else "")
+            + "). Do not say it did.)"
+        )
+
     def _set_address(self, address: str) -> None:
         self._show(SetAddress(address_as=address))
 
-    def _set_mood(self, *, anger: float, amusement: float, respect: float) -> None:
-        self.mood = _MoodState(_clamp(anger), _clamp(amusement), _clamp(respect))
-        self._show(
-            Mood(anger=self.mood.anger, amusement=self.mood.amusement, respect=self.mood.respect)
-        )
-
-    def _nudge_mood(self, *, anger: float = 0, amusement: float = 0, respect: float = 0) -> None:
-        m = self.mood
-        self._set_mood(
-            anger=m.anger + anger, amusement=m.amusement + amusement, respect=m.respect + respect
-        )
+    def _set_mood(self, tone: Tone) -> None:
+        if tone != self.mood or not any(
+            isinstance(a, StageMove) and a.move == "doom.mood" for a in self.screen.dispatched
+        ):
+            self._move("doom.mood", tone=tone)
+        self.mood = tone
 
     def _suggest(self, hints: list[tuple[str, str]]) -> None:
         """Put up to three hints on screen, each a (phrase, tool) pair, unless the
@@ -930,16 +1012,14 @@ class DoomBrain(GeminiBrain):
             for part in chapter.parts:
                 hint = PART_HINTS.get((chapter.id, part.id))
                 if hint and part.id != self.screen.focus:
-                    hints.append((hint, "focus"))
+                    hints.append((hint, "doom.focus"))
             hints = hints[:2]
         untold = [
             CHAPTER_HINTS[c.id]
             for c in self.content.chronicle.chapters
-            if c.id not in self._chapters_told
-            and c.id in CHAPTER_HINTS
-            and not (c.id == "rival" and self._rival_asks == 1 and self.screen.chapter != "rival")
+            if c.id not in self.screen.chapters and c.id in CHAPTER_HINTS
         ]
-        if len(self._chapters_told) >= CHAPTERS_BEFORE_TRIAL_HINT:
+        if len(self.screen.chapters) >= CHAPTERS_BEFORE_TRIAL_HINT:
             hints = [*hints[:1], *untold[:1], TRIAL_HINT]
         else:
             hints = [*hints, *untold][:3]
@@ -1028,10 +1108,10 @@ class DoomBrain(GeminiBrain):
         self.act = "trial"
         self.trial = Trial(bank=list(self.content.trivia.questions), rng=self._rng)
         if self.screen.map != "off":
-            self._show(ShowMap(view="off"))
+            self._move("doom.map", view="off")
         self._show(EnterScene(scene="trial"))
-        self._show(Camera(shot="close", seconds=2.0))
-        self._set_mood(anger=0.5, amusement=0.0, respect=self.mood.respect)
+        self._move("doom.camera", shot="close")
+        self._set_mood("wrath")
         self._suggest([])  # no hints in the Trial: the answers are the visitor's
 
     def _queue_next_question(self) -> Question | None:
@@ -1113,11 +1193,11 @@ class DoomBrain(GeminiBrain):
             )
         )
         if verdict == "right":
-            self._nudge_mood(respect=0.15, anger=-0.1)
+            self._set_mood("respect")
         elif verdict == "partial":
-            self._nudge_mood(respect=0.05)
+            self._set_mood("calm")
         else:
-            self._nudge_mood(amusement=0.2, anger=0.1)
+            self._set_mood("amused")
         status = f"Judged {verdict}: score {trial.score}, strikes {trial.strikes} of {MAX_STRIKES}."
         if judged.over:
             self._conclude()
@@ -1182,7 +1262,7 @@ class DoomBrain(GeminiBrain):
         self._bargain = None
         self._show(CloseBargain(accepted=accepted))
         if accepted:
-            self._nudge_mood(amusement=0.1)
+            self._set_mood("amused")
         return True
 
     def _verdict_due(self) -> bool:
@@ -1207,14 +1287,14 @@ class DoomBrain(GeminiBrain):
         self.title = band.title
         self.act = "verdict"
         self._show(EnterScene(scene="verdict"))
-        self._show(Camera(shot="orbit", seconds=3.0))
+        self._move("doom.camera", shot="orbit")
         self._show(Crown(title=band.title, address_as=address, score=score, total=TRIAL_LENGTH))
         self._show(
             CrowdAnnounce(
                 text=crowd_text(address, score, TRIAL_LENGTH, band.title), address_as=address
             )
         )
-        self._set_mood(anger=0.2, amusement=self.mood.amusement, respect=score / TRIAL_LENGTH)
+        self._set_mood("respect" if score >= 3 else "amused")
         self._suggest([UNMASK_HINT])
         line = verdict_line(address, band.crowning)
         if spoken:
@@ -1232,22 +1312,26 @@ class DoomBrain(GeminiBrain):
         if elapsed >= CAP_S:
             if self._verdict_due():
                 self._conclude(spoken=False)
+                self._verdict_spoken = True
             self.append_note(
-                "(Doom's time is up. In this reply, one or two short sentences: if the "
-                f"verdict was just given, name the title, {self.title}; then a goodbye. "
-                "Call dismiss.)"
+                "(Doom's time is up. Call dismiss; in its say, one or two sentences: name "
+                f"the visitor's title, {self.title}, then a farewell.)"
             )
             self._forced = "dismiss"
             return ToolChoice.only("dismiss")
         if self.act in ("summons", "throne", "chronicle") and elapsed >= CHRONICLE_END_S:
             self.append_note(
-                "(Doom's time grows short. In this reply, one line and call begin_trial now.)"
+                "(Doom's time grows short. Call begin_trial now; in its say, turn the audience "
+                "to the Trial in one or two sardonic sentences.)"
             )
             self._forced = "begin_trial"
             return ToolChoice.only("begin_trial")
         if self.act == "chronicle" and elapsed >= CHRONICLE_NUDGE_S and not self._nudged:
             self._nudged = True
-            self.append_note("(Doom's time grows short: after this chapter, begin the Trial.)")
+            self.append_note(
+                "(Doom's time grows short: end this answer by telling the visitor the Trial "
+                "is near, and ask whether they are ready to be tested.)"
+            )
         if self.act == "trial" and elapsed >= TRIAL_END_S and self.trial and not self.trial.closed:
             self.append_note("(Doom's time grows short: the answer you judge now is the last.)")
         return None
