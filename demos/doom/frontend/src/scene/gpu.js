@@ -66,8 +66,11 @@ const GPU_TABLE = [
 //    the synthetic self-test and the real-frame check at MSAA, and all three render with MSAA
 //    off. The tier is capped at medium too: ?msaa=0&quality=medium is the setup confirmed on
 //    the M4 Pro (no flicker), so these GPUs get exactly that.
+//  - Qualcomm Adreno (Android): the same symptom on an Adreno 825 in Edge for Android, again
+//    passing both checks at MSAA 2 and rendering with ?msaa=0. Only MSAA goes; the tier stays.
 const DRIVER_QUIRKS = [
   { re: /apple/i, noMsaa: true, maxTier: "medium", why: "known driver issue (Apple GPU): MSAA breaks the holograms; medium, no MSAA" },
+  { re: /adreno/i, noMsaa: true, why: "known driver issue (Adreno): MSAA breaks the holograms" },
 ];
 export function driverQuirks(renderer) { return DRIVER_QUIRKS.filter(q => q.re.test(renderer || "")); }
 
