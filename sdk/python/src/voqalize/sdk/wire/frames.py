@@ -275,9 +275,7 @@ class Voice(StrEnum):
     wire, so naming a member needs a Voqalize that advertises
     :attr:`Capability.STRING_CONFIG`, as a string does. An id's prefix names
     the speech model and its version — there is no separate model field, here
-    or on the wire. 0.17.0 renamed every ``OMNIVOICE_<NAME>`` member to
-    ``AURIVOX_<NAME>``; the older ``omnivoice/<name>`` ids still work but may
-    stop working from 15 December 2026.
+    or on the wire.
 
     Which languages a voice speaks is not written down here. A cloned persona
     speaks the languages it has reference clips for; a voice whose accent comes

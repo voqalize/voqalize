@@ -44,7 +44,7 @@ behind them is [Designing for voice](/design/).
 
 ## The model
 
-- [Reasoning changes what the agent does](/rules/model-reasoning/) — At `low`, one OpenAI model skipped a promised screen action on 17 of 36 turns, and at `medium` on none; set reasoning on purpose, and know that plain LiteLLM drops `reasoning_effort` for models it doesn't list
+- [Reasoning changes what the agent does](/rules/model-reasoning/) — A lower reasoning setting answers sooner, but on some models the agent then says it will show something and never does; start at `medium`, lower it only after measuring, and check the setting reaches the model.
 
 ## Running it
 
