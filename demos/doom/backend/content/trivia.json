@@ -14,22 +14,6 @@
       "source_url": "https://en.wikipedia.org/wiki/Captain_America:_The_First_Avenger"
     },
     {
-      "id": "av02",
-      "difficulty": 1,
-      "topic": "avengers",
-      "text": "What is the name of Thor's hammer?",
-      "answer": "Mjolnir",
-      "accept": [
-        "mjolnir",
-        "mjölnir",
-        "mew-mew",
-        "myeolnir",
-        "mjollnir"
-      ],
-      "explain": "Mjolnir. Only the worthy may lift it.",
-      "source_url": "https://en.wikipedia.org/wiki/Thor_(film)"
-    },
-    {
       "id": "av03",
       "difficulty": 1,
       "topic": "avengers",
@@ -48,7 +32,10 @@
       "text": "In Black Panther, what is the name of T'Challa's younger sister, the genius behind Wakanda's technology?",
       "answer": "Shuri",
       "accept": [
-        "shuri"
+        "shoori",
+        "shuri",
+        "suri",
+        "sury"
       ],
       "explain": "Shuri. A mind Doom would almost respect.",
       "source_url": "https://en.wikipedia.org/wiki/Black_Panther_(film)"
@@ -80,18 +67,6 @@
       ],
       "explain": "JARVIS. A servant that never sleeps. Doom approves.",
       "source_url": "https://en.wikipedia.org/wiki/Iron_Man_(2008_film)"
-    },
-    {
-      "id": "av07",
-      "difficulty": 2,
-      "topic": "avengers",
-      "text": "In Avengers: Age of Ultron, in which Eastern European country do the Avengers make their final stand against Ultron?",
-      "answer": "Sokovia",
-      "accept": [
-        "sokovia"
-      ],
-      "explain": "Sokovia. A small European nation. Doom knows the type.",
-      "source_url": "https://en.wikipedia.org/wiki/Avengers:_Age_of_Ultron"
     },
     {
       "id": "av08",
@@ -141,53 +116,16 @@
       "text": "In Avengers: Infinity War, which Infinity Stone sits in Vision's forehead?",
       "answer": "The Mind Stone",
       "accept": [
-        "mind stone",
-        "the mind stone",
+        "brain stone",
+        "brainstone",
         "mind",
+        "mind gem",
+        "mind stone",
         "the mind gem",
-        "mind gem"
+        "the mind stone"
       ],
       "explain": "The Mind Stone. Thanos tore it out.",
       "source_url": "https://en.wikipedia.org/wiki/Avengers:_Infinity_War"
-    },
-    {
-      "id": "av12",
-      "difficulty": 3,
-      "topic": "avengers",
-      "text": "In Avengers: Infinity War, on which planet is the Soul Stone kept?",
-      "answer": "Vormir",
-      "accept": [
-        "vormir"
-      ],
-      "explain": "Vormir. A soul for a soul.",
-      "source_url": "https://en.wikipedia.org/wiki/Avengers:_Infinity_War"
-    },
-    {
-      "id": "av13",
-      "difficulty": 3,
-      "topic": "avengers",
-      "text": "In Doctor Strange, what is the name of the hidden compound in Kathmandu where Strange learns the mystic arts?",
-      "answer": "Kamar-Taj",
-      "accept": [
-        "kamar-taj",
-        "kamar taj",
-        "kamartaj"
-      ],
-      "explain": "Kamar-Taj. Doom found his own teachers in the Himalayas.",
-      "source_url": "https://en.wikipedia.org/wiki/Doctor_Strange_(2016_film)"
-    },
-    {
-      "id": "av14",
-      "difficulty": 3,
-      "topic": "avengers",
-      "text": "In The Avengers, Loki leads an army of which alien race in the invasion of New York?",
-      "answer": "The Chitauri",
-      "accept": [
-        "chitauri",
-        "the chitauri"
-      ],
-      "explain": "The Chitauri. Borrowed soldiers. Doom builds his own.",
-      "source_url": "https://en.wikipedia.org/wiki/The_Avengers_(2012_film)"
     },
     {
       "id": "mv01",
@@ -371,6 +309,8 @@
       "text": "The Silver Surfer serves as herald to which planet-devouring being?",
       "answer": "Galactus",
       "accept": [
+        "galacticus",
+        "galactis",
         "galactus"
       ],
       "explain": "Galactus. Devourer of worlds.",
@@ -435,20 +375,6 @@
       "source_url": "https://en.wikipedia.org/wiki/Squirrel_Girl"
     },
     {
-      "id": "lo08",
-      "difficulty": 3,
-      "topic": "lore",
-      "text": "What is the Silver Surfer's real name?",
-      "answer": "Norrin Radd",
-      "accept": [
-        "norrin radd",
-        "norrin",
-        "radd"
-      ],
-      "explain": "Norrin Radd, of the planet Zenn-La.",
-      "source_url": "https://en.wikipedia.org/wiki/Silver_Surfer"
-    },
-    {
       "id": "dm01",
       "difficulty": 1,
       "topic": "doom",
@@ -469,7 +395,11 @@
       "text": "Which country does Doctor Doom rule?",
       "answer": "Latveria",
       "accept": [
-        "latveria"
+        "lat veria",
+        "latvaria",
+        "latveria",
+        "latvia",
+        "latvian"
       ],
       "explain": "Latveria. Every stone of it.",
       "source_url": "https://en.wikipedia.org/wiki/Doctor_Doom"
@@ -518,20 +448,6 @@
         "himalayas"
       ],
       "explain": "Tibet. High in the Himalayas.",
-      "source_url": "https://www.marvel.com/characters/doctor-doom-victor-von-doom/in-comics"
-    },
-    {
-      "id": "dm06",
-      "difficulty": 2,
-      "topic": "doom",
-      "text": "What did Doom rename the capital of Latveria?",
-      "answer": "Doomstadt",
-      "accept": [
-        "doomstadt",
-        "doom stadt",
-        "doomstad"
-      ],
-      "explain": "Doomstadt. What else would it be called?",
       "source_url": "https://www.marvel.com/characters/doctor-doom-victor-von-doom/in-comics"
     },
     {
@@ -592,18 +508,6 @@
         "valeria richards"
       ],
       "explain": "Valeria. After the only woman Doom ever loved.",
-      "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
-    },
-    {
-      "id": "dm11",
-      "difficulty": 3,
-      "topic": "doom",
-      "text": "Doom's mother made a pact with which demon?",
-      "answer": "Mephisto",
-      "accept": [
-        "mephisto"
-      ],
-      "explain": "Mephisto. Doom's oldest debt.",
       "source_url": "https://marvel.fandom.com/wiki/Victor_von_Doom_(Earth-616)"
     },
     {

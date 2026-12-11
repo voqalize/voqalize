@@ -30,7 +30,6 @@ from voqalize_demos._loaded.doom.content import (  # noqa: E402
 )
 from voqalize_demos._loaded.doom.prompts import (  # noqa: E402
     GREETING,
-    address_line,
     farewell_line,
     floor_line,
     judge_line,
@@ -151,6 +150,30 @@ def test_a_chapter_with_the_wrong_parts_is_refused() -> None:
         Chronicle.model_validate(missing)
 
 
+#: Trivia removed on 2026-12-11: answers hard to say aloud or for speech
+#: recognition to catch (content/SOURCES.md).
+REMOVED_TRIVIA = {"av02", "av07", "av12", "av13", "av14", "lo08", "dm06", "dm11"}
+
+
+def test_the_unsayable_questions_are_gone_and_the_bank_still_loads() -> None:
+    raw = json.loads((CONTENT_DIR / "trivia.json").read_text())
+    ids = [q["id"] for q in raw["questions"]]
+    assert not REMOVED_TRIVIA & set(ids), sorted(REMOVED_TRIVIA & set(ids))
+    assert len(ids) == len(set(ids)), "a question id appears twice"
+    # The bank validates, and still runs a full Trial at every difficulty.
+    content = load_content(CONTENT_DIR)
+    loaded = {q.id for q in content.trivia.questions}
+    assert loaded == set(ids)
+    for difficulty in (1, 2, 3):
+        assert any(q.difficulty == difficulty for q in content.trivia.questions), difficulty
+    trial = Trial(bank=list(content.trivia.questions), rng=random.Random(0))
+    for _ in range(5):
+        question = trial.next_question()
+        assert question is not None and question.id not in REMOVED_TRIVIA
+        trial.judge("right")
+    assert trial.over and trial.score == 5
+
+
 def test_titles_need_one_band_per_score() -> None:
     raw = json.loads((FIXTURE_DIR / "titles.json").read_text())
     raw["bands"].pop()
@@ -167,8 +190,9 @@ def test_the_prompt_carries_the_chronicle_and_no_trial_answer() -> None:
         assert question.text not in prompt
     assert 'Doom speaks of himself as "Doom"' in prompt
     assert "never cruel" in prompt
-    # Doom leads, and never asks again what he was told.
-    assert "Never ask the visitor's name again" in prompt
+    # Doom leads, and asks nothing about the visitor.
+    assert "Never ask the visitor's name" in prompt
+    assert "set_address" not in prompt
     assert "ends with a hook" in prompt
     assert '"I don\'t know", a pass or giving up is wrong' in prompt
 
@@ -226,7 +250,6 @@ def _check_brief(line: str, where: str) -> None:
 def test_every_written_line_is_brief() -> None:
     lines: dict[str, str] = {
         "greeting": GREETING,
-        "address": address_line("Abhishek"),
         "switch": transition_line("Abhishek"),
         "unmask offer": unmask_offer_line(),
         "unmask": unmask_line(),

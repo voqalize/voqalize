@@ -91,8 +91,11 @@ class JudgingModel(ScriptedGemini):
         qid = self._latest_id()
         if "judge_answer" not in self._declared or qid is None:
             return reply(line)
+        # The answer the visitor committed to is the line they said.
         return reply_and_call(
-            line, "judge_answer", args={"args": {"question_id": qid, "verdict": verdict}}
+            line,
+            "judge_answer",
+            args={"args": {"question_id": qid, "answer": key, "verdict": verdict}},
         )
 
 
@@ -109,20 +112,20 @@ async def _settle() -> None:
 async def test_the_first_dev_session_replayed() -> None:
     llm = JudgingModel(
         {
-            "And my name is Abhishek.": reply_and_call(
-                "Abhishek. Doom will remember it.",
-                "set_address",
-                args={"args": {"address_as": "Abhishek"}},
+            # Recorded when Doom asked how to address the visitor. He asks nothing
+            # now, so the visitor's name is just a Chronicle turn.
+            "And my name is Abhishek.": reply(
+                "Doom did not ask, petitioner. Choose a chapter of his Chronicle."
             ),
             "Can you choose one for me?": reply(
                 "{chapter: origin} Then Doom begins at the beginning."
             ),
             "Can you tell me more about this?": reply("{focus: Mountains} The mountains, then."),
             "Okay, that's all.": reply_and_call(
-                "Enough history, Abhishek. Now you prove your worth.", "begin_trial"
+                "Enough history, petitioner. Now you prove your worth.", "begin_trial"
             ),
             "Sorry, Doom. I don't know the answer.": reply(
-                "{mood: amused} Time waits for no one, Abhishek."
+                "{mood: amused} Time waits for no one, petitioner."
             ),
             "Yes, I would like to see what lies behind the mask.": reply_and_call(
                 "Then look.", "unmask"

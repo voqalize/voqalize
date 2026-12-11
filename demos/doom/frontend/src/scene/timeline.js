@@ -33,9 +33,9 @@ export const TIMELINE = [
 
   { t: 7.0,  beat: "address",   action: "enter_scene", scene: "throne" },
   { t: 7.1,                     action: "camera", shot: "close", seconds: 2.4 },
-  { t: 9.5,                     action: "caption", speaker: "doom", text: "You stand before Doom. How shall Doom address you?" },
-  { t: 13.5,                    action: "caption", speaker: "player", text: "Call me Ananya." },
-  { t: 15.0,                    action: "caption", speaker: "doom", text: "Ananya. Doom will remember it." },
+  { t: 9.5,                     action: "caption", speaker: "doom", text: "Approach, petitioner. The Chronicle of Doom lies open." },
+  { t: 13.5,                    action: "caption", speaker: "player", text: "Tell me of your birth." },
+  { t: 15.0,                    action: "caption", speaker: "doom", text: "Then hear it, petitioner." },
 
   { t: 19.0, beat: "chronicle", action: "enter_scene", scene: "chronicle" },
   { t: 19.1,                    action: "camera", shot: "table", seconds: 2.0 },
