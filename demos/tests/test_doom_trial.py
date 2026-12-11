@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import json
 import random
+import re
 from pathlib import Path
 
 import pytest
@@ -27,7 +28,20 @@ from voqalize_demos._loaded.doom.content import (  # noqa: E402
     Titles,
     load_content,
 )
-from voqalize_demos._loaded.doom.prompts import system_instruction  # noqa: E402
+from voqalize_demos._loaded.doom.prompts import (  # noqa: E402
+    GREETING,
+    address_line,
+    farewell_line,
+    floor_line,
+    judge_line,
+    question_line,
+    system_instruction,
+    timeout_line,
+    transition_line,
+    unmask_line,
+    unmask_offer_line,
+    verdict_line,
+)
 from voqalize_demos._loaded.doom.stage_gen import SPEC  # noqa: E402
 from voqalize_demos._loaded.doom.trial import Trial  # noqa: E402
 
@@ -188,3 +202,63 @@ def test_the_prompt_teaches_doom_s_five_sarcastic_habits() -> None:
     assert "never cruel" in prompt
     assert "never on the visitor's looks, name, accent or identity" in prompt
     assert "entertained, not hurt" in prompt
+
+
+# ─── Brevity: this is a live demo ─────────────────────────────────────────────
+
+_SENTENCE_WORDS = 18
+_LINE_SENTENCES = 3
+
+
+def _sentences(line: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])\s+", line.strip()) if s]
+
+
+def _check_brief(line: str, where: str) -> None:
+    sentences = _sentences(line)
+    assert len(sentences) <= _LINE_SENTENCES, f"{where}: {len(sentences)} sentences: {line!r}"
+    for sentence in sentences:
+        words = len(sentence.split())
+        assert words <= _SENTENCE_WORDS, f"{where}: {words} words in {sentence!r}"
+    assert ";" not in line, f"{where}: a semicolon chain: {line!r}"
+
+
+def test_every_written_line_is_brief() -> None:
+    lines: dict[str, str] = {
+        "greeting": GREETING,
+        "address": address_line("Abhishek"),
+        "switch": transition_line("Abhishek"),
+        "unmask offer": unmask_offer_line(),
+        "unmask": unmask_line(),
+        "farewell": farewell_line("Abhishek"),
+        "question": question_line(3, 5, "What is Doctor Doom's first name?"),
+    }
+    for verdict in ("right", "wrong", "partial"):
+        for more in (True, False):
+            lines[f"judge {verdict} {more}"] = judge_line(verdict, "The Mind Stone", more=more)
+    for more in (True, False):
+        lines[f"timeout {more}"] = timeout_line("The Mind Stone", more=more)
+    for act in ("throne", "chronicle", "trial", "verdict"):
+        lines[f"floor {act}"] = floor_line(act)
+    for where, line in lines.items():
+        _check_brief(line, where)
+
+
+@pytest.mark.skipif(not (CONTENT_DIR / "titles.json").is_file(), reason="content not merged yet")
+def test_every_content_line_is_brief() -> None:
+    content = load_content(CONTENT_DIR)
+    for band in content.titles.bands:
+        _check_brief(verdict_line("Abhishek", band.crowning), f"verdict {band.score}")
+    for chapter in content.chronicle.chapters:
+        for n, line in enumerate(chapter.spoken):
+            _check_brief(line, f"{chapter.id} line {n}")
+
+
+def test_the_prompt_states_the_length_limits() -> None:
+    prompt = system_instruction(FIXTURE.chronicle)
+    assert "Every sentence about 15 words or fewer" in prompt
+    assert "A Chronicle answer is two or three sentences, the hook included" in prompt
+    assert "A Trial reaction is one or two sentences" in prompt
+    assert "The switch to the Trial is two sentences at most" in prompt
+    assert "No stacked clauses, no chains of semicolons" in prompt
+    assert "three to five" not in prompt
