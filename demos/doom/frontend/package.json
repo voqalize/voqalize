@@ -18,6 +18,7 @@
     "@voqalize/avatar": "^0.9.0",
     "@voqalize/client-transport": "0.4.1",
     "@voqalize/demo-kit": "file:../../shared",
+    "@voqalize/stage": "link:../../../sdk/js/stage",
     "gsap": "3.12.5",
     "qrcode-generator": "^1.4.4",
     "react": "^19.1.0",
