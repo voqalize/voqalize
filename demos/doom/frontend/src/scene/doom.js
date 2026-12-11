@@ -20,12 +20,16 @@ export async function bootDoom({ mode = "live", canEnter = () => true } = {}) {
 const LIVE = mode === "live";
 const Q = new URLSearchParams(location.search);
 const MUTE = Q.get("mute") === "1";
-// quality: ?quality= (local), else a choice made in the test panel (sessionStorage, because the
-// hosted artifact strips query strings), else auto (high, with the runtime switch to low)
+// quality: ?quality=<tier> (local) or #quality=<tier> (the hosted artifact strips query strings),
+// else a choice made in the test panel (sessionStorage), else auto: the device profile picks the
+// tier (world.js / gpu.js), with the runtime switch to low on top.
+// ?msaa=<n> and ?selftest=0 are diagnostics for the profile (see createWorld).
 const ssGet = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const ssSet = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} };
-const Q_FORCED = ["low", "high"].includes(Q.get("quality")) ? Q.get("quality") : ["low", "high"].includes(ssGet("doom.quality")) ? ssGet("doom.quality") : null;
-const QUALITY = Q_FORCED === "low" ? "low" : "high";
+const HASH = new URLSearchParams(location.hash.replace(/^#/, ""));
+const TIER_NAMES = ["ultra", "high", "medium", "low", "minimal"];
+const Q_FORCED = [Q.get("quality"), HASH.get("quality"), ssGet("doom.quality")].find(q => TIER_NAMES.includes(q)) || null;
+const QUALITY = Q_FORCED || "auto";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
@@ -122,6 +126,7 @@ function gateWarm() {
 // ------------------------------------------------------------------ world
 world = await createWorld($("#gl"), {
   quality: QUALITY, chapters: CHAPTERS,
+  msaa: Q.has("msaa") ? Number(Q.get("msaa")) : null, selfTest: Q.get("selftest") !== "0",
   fx: {
     thunder: (i, d) => audio.thunder(i, d),
     build: (l) => audio.build(l),
@@ -959,7 +964,7 @@ function buildPanel() {
     { action: "end" },
   ];
   tp.innerHTML = `<h4>Beats</h4>${BEATS.map(b => `<button data-beat="${b}">${b}</button>`).join("")}<button data-play>play</button><h4>Performance</h4>` +
-    `<button data-stats>stats</button>` + ["auto", "high", "low"].map(q => `<button data-q="${q}">quality: ${q}</button>`).join("") + `<h4>Actions</h4>` +
+    `<button data-stats>stats</button>` + ["auto", ...TIER_NAMES].map(q => `<button data-q="${q}">quality: ${q}</button>`).join("") + `<h4>Actions</h4>` +
     samples.map((s, i) => `<button data-i="${i}">${s.action}${s.scene ? " " + s.scene : s.shot ? " " + s.shot : s.chapter_id ? " " + s.chapter_id : s.view ? " " + s.view : s.speaker ? " " + s.speaker : s.verdict ? " " + s.verdict : s.accepted !== undefined ? " " + s.accepted : s.part_id !== undefined ? " " + s.part_id : s.anger !== undefined ? " " + s.anger : s.phrases ? ` ${s.phrases.length}` : ""}</button>`).join("") +
     `<h4>Court</h4><button data-crowd>open crowd window</button><button data-clearboard>clear leaderboard</button><button data-hostreset>host reset</button>`;
   tp.addEventListener("click", (e) => {
@@ -976,15 +981,19 @@ function buildPanel() {
   });
 }
 buildPanel();
-// Quality from the panel. low: switch now (world.setLow) and remember it for this tab. high/auto:
-// the light profile cannot be undone at runtime, so if it is on, remember the choice and reload.
+// Quality from the panel, remembered for this tab. low: switch now (world.setLow). Any other
+// tier is built at load (pixel ratio, MSAA, textures, haze), so it reloads; auto reloads only if
+// the current tier was forced or the light profile is on.
 let qChoice = Q_FORCED || "auto";
 function setQuality(q) {
+  if (q === qChoice) return;
+  const prev = qChoice;
   qChoice = q;
   ssSet("doom.quality", q === "auto" ? null : q);
-  if (q === "low") { AUTO_Q_ALLOWED = false; try { world.setLow(true); } catch (e) { console.info("[doom] setLow failed", e); } }
-  else if (world.isLow) { location.reload(); return; }
-  else { AUTO_Q_ALLOWED = q === "auto"; if (q === "high") autoQ.on = false; }
+  if (Q.has("quality") || HASH.has("quality")) { console.info("[doom] quality is fixed by the URL; remove ?quality= / #quality= to change it here"); }
+  if (q === "low") { AUTO_Q_ALLOWED = false; autoQ.on = false; if (!world.isLow) try { world.setLow(true); } catch (e) { console.info("[doom] setLow failed", e); } }
+  else if (q === "auto" && prev !== "low" && !world.isLow && !world.profile?.forced) { AUTO_Q_ALLOWED = true; }
+  else { location.reload(); return; }
   renderPerfButtons();
 }
 function renderPerfButtons() {
@@ -1080,7 +1089,7 @@ function setStats(on) {
   else if (!on && STATS) { STATS.el.remove(); STATS = null; }
   renderPerfButtons();
 }
-const statsWanted = () => Q.get("stats") === "1" || location.hash === "#stats";
+const statsWanted = () => Q.get("stats") === "1" || new URLSearchParams(location.hash.replace(/^#/, "")).has("stats");
 window.addEventListener("hashchange", () => setStats(statsWanted()));
 function createStats() {
   const el = document.createElement("div"); el.id = "stats"; el.setAttribute("aria-hidden", "true");
@@ -1097,7 +1106,8 @@ function createStats() {
     try { st = typeof world.stats === "function" ? world.stats() : null; } catch {}
     const info = world.renderer.info;
     const calls = st?.calls ?? info.render.calls, lights = st?.lights ?? lightsFallback(), programs = st?.programs ?? info.programs?.length ?? 0;
-    const tier = `${world.isLow ? "low" : "high"}${world.soft ? " soft" : ""}${AUTO_Q_ALLOWED ? "" : " fixed"}`;
+    const pf = world.profile, tierName = pf ? pf.tier : world.isLow ? "low" : "high";
+    const tier = `${tierName}${world.isLow && tierName !== "low" && tierName !== "minimal" ? "→low" : ""}${world.soft ? " soft" : ""}${AUTO_Q_ALLOWED ? "" : " fixed"}`;
     const scale = typeof world.setResolutionScale === "function" ? `${ADAPT.s.toFixed(2)}${ADAPT.on ? "" : " fixed"}` : "n/a";
     el.innerHTML = [
       row("fps", fps.toFixed(0), fps < 50),
@@ -1110,6 +1120,8 @@ function createStats() {
       row("shaders", String(programs), false),
       row("res", `${scale} ×${world.renderer.getPixelRatio().toFixed(2)}`, false),
       row("tier", tier, world.isLow),
+      pf ? row("route", `msaa${pf.settings.msaa} ${pf.settings.target} ${pf.settings.holoBlend}`, pf.settings.holoBlend !== "max") : "",
+      pf ? row("class", pf.gpuClass, false) : "",
       warmMs != null ? row("warm-up", `${(warmMs / 1000).toFixed(1)} s`, false) : "",
       gpu ? row("gpu", gpu, false) : "",
     ].filter(Boolean).join("\n");

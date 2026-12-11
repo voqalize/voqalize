@@ -6,9 +6,10 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { G, EMERALD, GOLD, createChapters, createTerrain, lancetShape, lancetPts, terrainHeight } from "./holo.js";
+import { G, EMERALD, GOLD, createChapters, createTerrain, lancetShape, lancetPts, terrainHeight, setHoloQuality } from "./holo.js";
 import { createTrial } from "./trial.js";
 import { drawSigil } from "./sigil.js";
+import { buildProfile, describeProfile, platformHints, TIERS } from "./gpu.js";
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const TABLE = V3(0, 0, -6);
@@ -472,52 +473,34 @@ void main(){
 };
 
 // ---------------------------------------------------------------- world
-/** iPhone/iPad (every browser there is WebKit; iPadOS reports itself as a Mac with touch) and
- *  macOS (Safari, or Chrome on Metal ANGLE). */
-function applePlatform() {
-  // Chrome's userAgentData says "macOS", navigator.platform says "MacIntel", the UA "Macintosh":
-  // match any of them, case-insensitively (a case-sensitive /Mac/ missed "macOS")
-  const ua = navigator.userAgent || "", plat = `${navigator.userAgentData?.platform || ""} ${navigator.platform || ""}`;
-  const macLike = /mac/i.test(plat) || /Macintosh/.test(ua);
-  const mobile = /iPad|iPhone|iPod/.test(ua) || (macLike && navigator.maxTouchPoints > 1);
-  const mac = !mobile && macLike;
-  return { mobile, mac, any: mobile || mac };
-}
-
-/** What the GPU says of itself, for the one startup line and the software check. */
-function gpuInfo(gl) {
-  const out = { renderer: "", vendor: "", webgl2: false, maxTexture: 0, maxFragUniforms: 0 };
-  try {
-    out.webgl2 = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext;
-    const ext = gl.getExtension("WEBGL_debug_renderer_info");
-    out.renderer = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-    out.vendor = String(ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR));
-    out.maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-    out.maxFragUniforms = gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS);
-  } catch {}
-  return out;
-}
-
-export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS, fx = {} }) {
-  const low = quality === "low";
-  const apple = applePlatform();
-  // Apple (Safari/WebKit and Metal ANGLE) advise against "high-performance": it is reported to
-  // run worse there. Elsewhere it asks a dual-GPU laptop (Windows) for the discrete GPU.
-  const powerPreference = apple.any ? "default" : "high-performance";
+/**
+ * quality: "auto" (the device profile decides) or a tier name (ultra/high/medium/low/minimal) that
+ * overrides it. msaa: a sample count that overrides the tier's (diagnostics). selfTest: false
+ * takes the best route untested (diagnostics: shows what the self-test protects against).
+ */
+export async function createWorld(canvas, { quality = "auto", msaa = null, selfTest = true, chapters: CHAPTERS, fx = {} }) {
+  const hints = platformHints();
+  // The power preference has to be chosen before a context exists, so no probe can inform it:
+  // Apple (Safari/WebKit and Metal ANGLE) advise against "high-performance" (reported to run
+  // worse there); elsewhere it asks a dual-GPU laptop for the discrete GPU.
+  const powerPreference = hints.ios || hints.mac ? "default" : "high-performance";
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference, alpha: false });
   // a shader a GPU refuses names itself in the console, under the prefix the diagnostics look for
   renderer.debug.onShaderError = (gl, program, vs, fs) => {
     const log = (sh) => (sh && gl.getShaderInfoLog(sh)) || "";
     console.error(`[doom/gpu] shader error: program=${JSON.stringify(gl.getProgramInfoLog(program) || "")} vertex=${JSON.stringify(log(vs).slice(0, 400))} fragment=${JSON.stringify(log(fs).slice(0, 400))}`);
   };
-  // software rasterisers (headless verification) get a reduced internal resolution so a frame
-  // stays near a second; the look is otherwise identical. Real GPUs never take this path.
-  let soft = false;
-  const gpu = gpuInfo(renderer.getContext());
-  soft = /swiftshader|llvmpipe|software/i.test(gpu.renderer);
-  // real GPUs: pixel ratio capped at 1.25 (1 on the light profile, and on iPhone/iPad, where GPU
-  // memory pressure loses the context); setResolutionScale scales it
-  const basePR = soft ? 0.6 : Math.min(window.devicePixelRatio || 1, low || apple.mobile ? 1 : 1.25);
+  // the device profile (gpu.js): probe, GPU class, tier, and the render-target route proven by a
+  // pixel self-test, all before anything is built. Software rasterisers (headless verification)
+  // get a fixed reduced resolution so a frame stays near a second; the look is otherwise the same.
+  const profile = buildProfile(renderer, hints, { forced: TIERS[quality] ? quality : null, msaa, selfTest });
+  console.info(describeProfile(profile, powerPreference));
+  const Q = profile.settings;
+  const soft = profile.soft;
+  const low = Q.low;
+  setHoloQuality({ detail: Q.holoDetail, blend: Q.holoBlend });
+  // pixel ratio = the tier's cap (setResolutionScale scales it)
+  const basePR = Q.pixelRatio;
   const pr = basePR;
   let resScale = 1;
   renderer.setPixelRatio(pr);
@@ -546,7 +529,7 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
   }
 
   // materials
-  const stoneFloor = stoneTextures(low ? 512 : 1024, 128, 120, 260, 3, 0.36, true);
+  const stoneFloor = stoneTextures(Q.texture, 128, 120, 260, 3, 0.36, true);
   const stoneWall = stoneTextures(512, 64, 90, 200, 17, 0.3, false);
   const ironTex = ironTexture(256);
   stoneFloor.map.repeat.set(4, 12); stoneFloor.bump.repeat.set(4, 12); stoneFloor.rough.repeat.set(4, 12);
@@ -789,8 +772,8 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
     const halos = new THREE.Mesh(hg, haloMat); halos.frustumCulled = false; scene.add(halos);
   }
   // lights on the braziers nearest the action; the throne pair always lit
-  const lightIdx = low ? [2, 3, 10, 11] : soft ? [2, 3, 4, 5, 10, 11] : [2, 3, 4, 5, 8, 9, 10, 11];
-  const LOW_LIGHTS = [2, 3, 10, 11];
+  const lightIdx = Q.lights;
+  const LOW_LIGHTS = TIERS.low.lights;
   for (const i of lightIdx) {
     const p = brazierPos[i], dais = i >= 10;
     const L = new THREE.PointLight(new THREE.Color(0.2, 1.0, 0.56), 12, dais ? 13 : 16, 1.5);
@@ -861,10 +844,10 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
 
   // the throne's long shadow down the nave: baked once from the great-window key (a planar
   // projection of the throne's silhouette onto the floor, softened with distance) and applied to
-  // that light alone, so no shadow map renders at run time. On the light/software profiles the
-  // shadow was never on; ?shadow=1 forces it (look-dev check).
+  // that light alone, so no shadow map renders at run time. Tiers below medium and software GL
+  // leave it off; ?shadow=1 forces it (look-dev check).
   const forceShadow = new URLSearchParams(location.search).get("shadow") === "1";
-  if ((!low && !soft) || forceShadow) {
+  if (Q.shadow || forceShadow) {
     const box = { x0: -14, x1: 14, z0: -41, z1: 31 }, W = 256, H = 640;
     fakeU.keyShadowBox.value.set(box.x0, box.z0, 1 / (box.x1 - box.x0), 1 / (box.z1 - box.z0));
     fakeU.keyShadowMap.value = bakeKeyShadow(renderer, throneCasters, hall, winKey.position, box, W, H);
@@ -888,11 +871,12 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
     o.updateMatrix(); g.applyMatrix4(o.matrix);
     shafts.push(g);
   }
-  const shaftZ = low ? [16, -16] : [24, 8, -8, -24];
+  const lowHaze = Q.haze === "low";
+  const shaftZ = lowHaze ? [16, -16] : [24, 8, -8, -24];
   for (const z of shaftZ) { addShaft(V3(-13.8, 11, z), V3(-3.5, 0, z - 5), 1.2, 2.8, 0.13); addShaft(V3(13.8, 11, z - 4), V3(4.5, 0, z - 9), 1.2, 2.6, 0.06); }
   // the great window: a broad fan down past the throne onto the nave
   addShaft(V3(0, 15, -40.2), V3(0, 0, -15), 3.4, 7.5, 0.085, new THREE.Color(0.45, 0.6, 0.75));
-  if (!low) for (const s of [-1, 1]) addShaft(V3(s * 2.4, 13, -40.2), V3(s * 7.5, 0, -22), 1.2, 3.2, 0.07, new THREE.Color(0.42, 0.56, 0.7));
+  if (!lowHaze) for (const s of [-1, 1]) addShaft(V3(s * 2.4, 13, -40.2), V3(s * 7.5, 0, -22), 1.2, 3.2, 0.07, new THREE.Color(0.42, 0.56, 0.7));
   // merge: the ones the light profile keeps go first, so setLow only shortens the draw range
   const mergeKept = (list, keep, mat) => {
     const order = list.map((g, i) => [g, keep(i)]).sort((a, b) => b[1] - a[1]);
@@ -922,8 +906,8 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
     mists.push(g);
   }
   addMist(28, 88, V3(0, 0.35, 2), -Math.PI / 2, 0.16, new THREE.Color(0.26, 0.34, 0.42), 0);
-  if (!low) addMist(28, 88, V3(0, 1.2, 2), -Math.PI / 2, 0.12, new THREE.Color(0.24, 0.32, 0.4), 0);
-  for (const z of low ? [-12] : [22, 6, -12, -24]) addMist(22, 16, V3(0, 8, z), 0, 0.035, new THREE.Color(0.35, 0.45, 0.55), 1);
+  if (!lowHaze) addMist(28, 88, V3(0, 1.2, 2), -Math.PI / 2, 0.12, new THREE.Color(0.24, 0.32, 0.4), 0);
+  for (const z of lowHaze ? [-12] : [22, 6, -12, -24]) addMist(22, 16, V3(0, 8, z), 0, 0.035, new THREE.Color(0.35, 0.45, 0.55), 1);
   addMist(16, 22, V3(0, 11, -39.2), 0, 0.3, new THREE.Color(0.38, 0.52, 0.68), 2);
   const mistMesh = mergeKept(mists, (i) => !(i % 2),
     new THREE.ShaderMaterial({ uniforms: mistU, vertexShader: MIST_VM, fragmentShader: MIST_FM, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
@@ -939,17 +923,17 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
     const m = new THREE.ShaderMaterial({ uniforms: { uTime: G.uTime, uPR: ptsPR, uL: winU.uL, ...uniforms }, vertexShader: PTS_V, fragmentShader: PTS_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const p = new THREE.Points(g, m); p.frustumCulled = false; scene.add(p); pointSets.push({ g, n }); return m;
   }
-  const dustN = low ? 700 : 2600;
+  const dustN = Q.dust;
   makePoints(dustN, (i, p) => {
     if (i % 2 === 0) { const z = shaftZ[(i / 2) % shaftZ.length | 0], t = Math.random(); p[i * 3] = -13.8 + 10.3 * t + (Math.random() - 0.5) * 3; p[i * 3 + 1] = 11 - 11 * t + (Math.random() - 0.5) * 2; p[i * 3 + 2] = z - 5 * t + (Math.random() - 0.5) * 3; }
     else { p[i * 3] = (Math.random() - 0.5) * 24; p[i * 3 + 1] = Math.random() * 12; p[i * 3 + 2] = -38 + Math.random() * 80; }
   }, { uSize: { value: 1.4 }, uRise: { value: 0 }, uColor: { value: new THREE.Color(0.48, 0.56, 0.66) } });
-  const emberN = low ? 160 : 700;
+  const emberN = Q.ember;
   const emberMat = makePoints(emberN, (i, p, o) => { const b = brazierPos[i % brazierPos.length]; o[i * 3] = b.x + (Math.random() - 0.5) * 0.5; o[i * 3 + 1] = b.y + 2.0; o[i * 3 + 2] = b.z + (Math.random() - 0.5) * 0.5; p[i * 3] = o[i * 3]; p[i * 3 + 1] = o[i * 3 + 1]; p[i * 3 + 2] = o[i * 3 + 2]; },
     { uSize: { value: 1.6 }, uRise: { value: 1 }, uColor: { value: new THREE.Color(0.3, 1.6, 0.8) } });
 
   // trial
-  const trial = createTrial(scene, holoRoot, ironMat, pr);
+  const trial = createTrial(scene, holoRoot, ironMat, pr, { low });
 
   // ---------------------------------------------------------------- post
   let composer = null, bloom = null;
@@ -958,18 +942,19 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
   const post = new ShaderPass(POST);
   post.material.toneMapped = false;   // it does the tone mapping itself
   {
-    // no MSAA on any Apple GPU: on iPhone/iPad the multisampled half-float targets are the memory that
-    // loses the context, and on an M1 Mac (Chrome, Metal ANGLE) the holograms' max-blend never showed
-    // through the multisampled target
-    const samples = low || soft || apple.any ? 0 : pr > 1.2 ? 2 : 4;
-    console.info(`[doom/gpu] renderer=${JSON.stringify(gpu.renderer)} vendor=${JSON.stringify(gpu.vendor)} webgl2=${gpu.webgl2 ? "yes" : "no"} ` +
-      `maxTexture=${gpu.maxTexture} maxFragmentUniformVectors=${gpu.maxFragUniforms} pixelRatio=${pr} (device ${window.devicePixelRatio || 1}) ` +
-      `msaa=${samples} quality=${low ? "low" : "high"}${soft ? " soft" : ""} power=${powerPreference} apple=${apple.mobile ? "mobile" : apple.mac ? "mac" : "no"}`);
-    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples });
+    // MSAA samples and target type are the route the self-test proved (an M1 Mac in Chrome drew
+    // no MAX-blended holograms through a multisampled target; such a GPU fails the test and
+    // falls to the next step of the ladder)
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: Q.targetType, samples: Q.msaa });
     composer = new EffectComposer(renderer, rt);
     composer.setPixelRatio(pr);
     composer.addPass(new RenderPass(scene, camera));
-    if (!low) { bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth / 2, window.innerHeight / 2), 0.5, 0.42, 0.82); composer.addPass(bloom); }
+    if (Q.bloom !== "off") {
+      bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth / 2, window.innerHeight / 2), 0.5, 0.42, 0.82);
+      // "half": the bright pass and blur chain at a quarter of the frame instead of half
+      if (Q.bloom === "half") { const setSize = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => setSize(Math.max(2, w / 2), Math.max(2, h / 2)); }
+      composer.addPass(bloom);
+    }
     composer.addPass(post);
   }
 
@@ -1228,7 +1213,7 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
     for (const fn of lowListeners) { try { fn(); } catch {} }
     mistMesh.mesh.geometry.setDrawRange(0, mistMesh.keptCount);
   }
-  // pixel ratio = profile cap (1.25 real GPU, 1 light profile, 0.6 software) x resolution scale
+  // pixel ratio = the tier's cap (1 at most once switched to the light profile) x resolution scale
   function applyPixelRatio() {
     const p = (isLow ? Math.min(basePR, 1) : basePR) * resScale;
     if (Math.abs(p - renderer.getPixelRatio()) < 1e-3) return;
@@ -1463,6 +1448,8 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
     countdownLeft: () => trial.countdownLeft(),
     pauseCountdown: (on) => trial.pauseCountdown(on),
     camera, renderer, scene, composer, hall, soft, chapters, setLow, get isLow() { return isLow; },
+    // the device profile: probe, GPU class, tier, self-test steps, settings and why (gpu.js)
+    profile,
     // perf members: warm-up, adaptive resolution, last-frame stats
     warmup,
     setResolutionScale(s) { const v = Math.min(1, Math.max(0.5, +s || 1)); if (Math.abs(v - resScale) < 0.005) return resScale; resScale = v; applyPixelRatio(); return resScale; },

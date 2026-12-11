@@ -18,9 +18,9 @@ export const GOLD = new THREE.Color(1.0, 0.72, 0.28);
 export const RED = new THREE.Color(1.0, 0.1, 0.06);
 const PALE = new THREE.Color(0.55, 0.68, 0.78);
 
-// detail: 0 = ?quality=low, 1 = software GL (headless verifier), 2 = real GPU
-const QS = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
-let DETAIL = QS.get("quality") === "low" ? 0 : 2;
+// detail: 0 = low/minimal tier, 1 = medium tier and software GL (headless verifier), 2 = high/ultra.
+// The world sets it from the device profile (setHoloQuality) before building the chapters.
+let DETAIL = 2;
 const pick = (lo, soft, hi) => (DETAIL === 0 ? lo : DETAIL === 1 ? soft : hi);
 
 // ---------------------------------------------------------------- shaders
@@ -220,8 +220,17 @@ const PTS_VM = PTS_V
 const PTS_FM = PTS_F.replace("uniform vec3 uColor;", "varying vec3 vCol;\n#define uColor vCol");
 for (const [n, a, b] of [["surf", SURF_F, SURF_FM], ["line", LINE_F, LINE_FM], ["ptsv", PTS_V, PTS_VM], ["ptsf", PTS_F, PTS_FM]]) if (a === b) throw new Error("holo merged shader patch failed: " + n);
 
-const MAXBLEND = { blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendEquationAlpha: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor };
+export const MAXBLEND = { blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendEquationAlpha: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor };
 const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+// The hologram surfaces and terrain blend with MAX so overlapping layers never add up past their
+// own colour. A GPU whose MAX blending failed the self-test (gpu.js) gets additive instead: a
+// little brighter where layers overlap, but visible.
+let HOLO_BLEND = MAXBLEND;
+/** From the device profile, before createChapters/createTerrain: { detail: 0|1|2, blend: "max"|"additive" }. */
+export function setHoloQuality({ detail, blend } = {}) {
+  if (detail === 0 || detail === 1 || detail === 2) DETAIL = detail;
+  HOLO_BLEND = blend === "additive" ? { blending: THREE.AdditiveBlending } : MAXBLEND;
+}
 
 // uBuild is an accessor: when the world lowers it (hide / interrupt) the chapter switches to
 // dissolve mode, frozen at the front it had reached; raising it again builds.
@@ -253,7 +262,7 @@ export function partMaterials(color, CU, pr = 1) {
   };
   return {
     u,
-    surface: new THREE.ShaderMaterial({ uniforms: u, vertexShader: holoVert(true), fragmentShader: SURF_F, transparent: true, depthWrite: false, side: THREE.DoubleSide, ...MAXBLEND }),
+    surface: new THREE.ShaderMaterial({ uniforms: u, vertexShader: holoVert(true), fragmentShader: SURF_F, transparent: true, depthWrite: false, side: THREE.DoubleSide, ...HOLO_BLEND }),
     line: new THREE.ShaderMaterial({ uniforms: u, vertexShader: holoVert(false), fragmentShader: LINE_F, ...ADD }),
     fine: new THREE.ShaderMaterial({ uniforms: { ...u, uLineA: { value: 0.45 } }, vertexShader: holoVert(false), fragmentShader: LINE_F, ...ADD }),
     points: new THREE.ShaderMaterial({ uniforms: u, vertexShader: PTS_V, fragmentShader: PTS_F, ...ADD }),
@@ -466,7 +475,7 @@ function finishChapter(c) {
   };
   const add = (obj, order) => { obj.renderOrder = order; obj.frustumCulled = false; obj.onBeforeRender = sync; c.group.add(obj); return obj; };
   c.draws = {};
-  if (S.length) c.draws.surface = add(new THREE.Mesh(mergeGeometries(S), new THREE.ShaderMaterial({ uniforms: CU, vertexShader: holoVertM(true), fragmentShader: SURF_FM, transparent: true, depthWrite: false, side: THREE.DoubleSide, ...MAXBLEND })), 0);
+  if (S.length) c.draws.surface = add(new THREE.Mesh(mergeGeometries(S), new THREE.ShaderMaterial({ uniforms: CU, vertexShader: holoVertM(true), fragmentShader: SURF_FM, transparent: true, depthWrite: false, side: THREE.DoubleSide, ...HOLO_BLEND })), 0);
   if (L.length) c.draws.lines = add(new THREE.LineSegments(mergeGeometries(L), new THREE.ShaderMaterial({ uniforms: CU, vertexShader: holoVertM(false), fragmentShader: LINE_FM, ...ADD })), 2);
   if (P.length) c.draws.points = add(new THREE.Points(shufflePoints(mergeGeometries(P)), new THREE.ShaderMaterial({ uniforms: CU, vertexShader: PTS_VM, fragmentShader: PTS_FM, ...ADD })), 3);
 }
@@ -925,7 +934,6 @@ const BUILDERS = {
 };
 
 export function createChapters(root, CHAPTERS, pr, y0 = 0) {
-  if (DETAIL === 2 && pr < 0.7) DETAIL = 1; // software rasteriser (world drops to 0.6x)
   const chapters = {};
   for (const ch of CHAPTERS) {
     const c = { id: ch.id, group: new THREE.Group(), parts: {}, bones: [null], U: makeChapterUniforms(y0, 3.4), pr };
@@ -1145,7 +1153,7 @@ export function createTerrain(root) {
   geo.setAttribute("aIn", new THREE.BufferAttribute(inA, 1));
   geo.computeVertexNormals();
   const U = { uTime: G.uTime, uGlitch: G.uGlitch, uBuild: { value: 0 }, uRise: { value: 0 }, uR: { value: R }, uOpacity: { value: 1 }, uColor: { value: EMERALD.clone() } };
-  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: TERR_V, fragmentShader: TERR_F, transparent: true, depthWrite: false, side: THREE.DoubleSide, ...MAXBLEND });
+  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: TERR_V, fragmentShader: TERR_F, transparent: true, depthWrite: false, side: THREE.DoubleSide, ...HOLO_BLEND });
   const mesh = new THREE.Mesh(geo, mat);
   const group = new THREE.Group();
   group.userData.perf = "terrain";
