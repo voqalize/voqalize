@@ -18,9 +18,24 @@
  * `attach` puts Stage on the call's client; `hello` says the page is here.
  * State changes (address, trial, bargain, crown, unmask, dismiss, suggest)
  * stay typed actions and reach the scene through `onSiteCommand`.
+ *
+ * Cut off, the looks still land. Stage drops every cue not yet performed when
+ * the visitor (or the room's noise) talks over Doom, and a cue whose words he
+ * never reached waits for them until it goes stale. In a loud room he is cut
+ * off often, so the Chronicle would never rise. Every move here is a `look`
+ * and harmless, so the page makes them anyway (`rescue`): when the visitor
+ * starts speaking, or when Doom has stopped and stayed quiet with cues still
+ * waiting for his words. Only the last of each look is made (the last chapter,
+ * the last focus...), in the order he wrote them; an earlier one it replaces
+ * reports `refused`, why `interrupted`, as Stage would have. A look that is
+ * made reports its own outcome with `fired: "end"` and a detail saying it was
+ * made when his voice was cut off.
  */
 
-import { Moves, type RingOptions, Spotlight, type StageClient, type StagePage, stagePage } from '@voqalize/stage';
+import {
+  AFTER_STOP_MS, type ClientHandler, interruptedResult, Moves, type RingOptions, Spotlight, type StageClient, type StageCue,
+  type StagePage, stagePage, STALE_MS,
+} from '@voqalize/stage';
 import { scene } from './scene.gen';
 
 /** The chapters' parts, by the label Doom speaks, as the scene's part ids. */
@@ -159,15 +174,141 @@ scene.registerAll(moves, {
   },
 });
 
+/** How long Doom must stay quiet after he stops before cues still waiting for
+ *  his words are made: past Stage's own end-of-reply release, with room for
+ *  the last spoken text to arrive. */
+const CUT_QUIET_MS = AFTER_STOP_MS + 1400;
+
+/** Moves that clear the focus: a focus written before one of these is moot. */
+const CLEARS_FOCUS = new Set(['doom.chapter', 'doom.map']);
+
+/** Of the looks cut off, the ones worth making: the last of each move, and no
+ *  focus a later chapter or map clears. The rest, with what replaced each. */
+export function winners(cues: readonly StageCue[]): { make: StageCue[]; replaced: [StageCue, string][] } {
+  const make: StageCue[] = [];
+  const replaced: [StageCue, string][] = [];
+  cues.forEach((cue, i) => {
+    const later = cues.slice(i + 1);
+    const by =
+      later.find((c) => c.move === cue.move) ??
+      (cue.move === 'doom.focus' ? later.find((c) => CLEARS_FOCUS.has(c.move)) : undefined);
+    if (by) replaced.push([cue, by.move]);
+    else make.push(cue);
+  });
+  return { make, replaced };
+}
+
+/** A client that runs `before` ahead of Stage's own handler of each event
+ *  named there; everything else passes straight through. */
+function ahead(client: StageClient, before: Record<string, () => void>): StageClient {
+  const wrapped = new Map<ClientHandler, ClientHandler>();
+  return {
+    get state() {
+      return client.state;
+    },
+    on(event, fn) {
+      const pre = before[event];
+      if (!pre) return client.on(event, fn);
+      const w: ClientHandler = (...args) => {
+        try {
+          pre();
+        } finally {
+          fn(...args);
+        }
+      };
+      wrapped.set(fn, w);
+      return client.on(event, w);
+    },
+    off(event, fn) {
+      const w = wrapped.get(fn);
+      wrapped.delete(fn);
+      return client.off(event, w ?? fn);
+    },
+    sendUIEvent: (event, payload) => client.sendUIEvent(event, payload),
+  };
+}
+
 let page: StagePage | null = null;
 
 /** Put Stage on the call's client; `onSiteCommand` gets every `ui-command`
  *  that is not Stage's (the typed actions). Returns the detach. */
 export function attach(client: StageClient, onSiteCommand: (command: string, payload: unknown) => void): () => void {
   page?.detach();
-  const p = stagePage(client, moves, { lang: 'en', onSiteCommand });
+  /** When each cue reached this page, for the timings of one made on a cut. */
+  const received = new Map<string, number>();
+  let cutTimer: ReturnType<typeof setTimeout> | null = null;
+  const cancelCut = () => {
+    if (cutTimer) clearTimeout(cutTimer);
+    cutTimer = null;
+  };
+
+  /** Make the cut-off looks among `cues` (taken off the timeline already);
+   *  report the rest as interrupted. */
+  const rescue = (p: StagePage, cues: StageCue[]) => {
+    const looks = cues.filter((c) => moves.classOf(c.move) === 'look');
+    for (const c of cues) if (!looks.includes(c)) p.send(interruptedResult(c));
+    const { make, replaced } = winners(looks);
+    for (const [c, by] of replaced) {
+      received.delete(c.call_ref);
+      p.send({ ...interruptedResult(c), detail: `interrupted; a later ${by} replaced it` });
+    }
+    for (const c of make) {
+      const at = received.get(c.call_ref) ?? Date.now();
+      received.delete(c.call_ref);
+      void moves.run(c.move, c.args, c.call_ref, { receivedAt: at }).then((r) => {
+        if (!r) return;
+        const made = r.outcome === 'applied' || r.outcome === 'partial';
+        p.send({ ...r, fired: 'end', detail: made ? `${r.detail ?? 'done'} (made when his voice was cut off)` : r.detail });
+      });
+    }
+  };
+
+  const p = stagePage(
+    ahead(client, {
+      // Before Stage drops and refuses what is pending: take it and make it.
+      userStartedSpeaking: () => {
+        cancelCut();
+        const cues = p.timeline.interrupted();
+        if (cues.length) rescue(p, cues);
+      },
+    }),
+    moves,
+    { lang: 'en', onSiteCommand },
+  );
+
+  const onCommand: ClientHandler = ({ command, payload }: { command: string; payload?: { call_ref?: string } }) => {
+    if (command !== 'stage_cue' || !payload?.call_ref) return;
+    const now = Date.now();
+    received.set(payload.call_ref, now);
+    for (const [ref, t] of received) if (now - t > STALE_MS * 2) received.delete(ref);
+  };
+  const onStarted: ClientHandler = () => cancelCut();
+  // Doom stopped with cues still waiting for words he never reached: if he
+  // stays quiet, make the ones that were waiting when he stopped.
+  const onStopped: ClientHandler = () => {
+    cancelCut();
+    const waiting = new Set(p.timeline.pending().map((c) => c.call_ref));
+    if (!waiting.size) return;
+    cutTimer = setTimeout(() => {
+      cutTimer = null;
+      const all = p.timeline.interrupted();
+      const cut = all.filter((c) => waiting.has(c.call_ref) && moves.classOf(c.move) === 'look');
+      // anything else (a cue for his next words) goes back to wait for them
+      for (const c of all) if (!cut.includes(c)) p.timeline.add(c);
+      if (cut.length) rescue(p, cut);
+    }, CUT_QUIET_MS);
+  };
+  const mine: [string, ClientHandler][] = [
+    ['uiCommand', onCommand],
+    ['botStartedSpeaking', onStarted],
+    ['botStoppedSpeaking', onStopped],
+  ];
+  for (const [e, fn] of mine) client.on(e, fn);
+
   page = p;
   return () => {
+    cancelCut();
+    for (const [e, fn] of mine) client.off(e, fn);
     p.detach();
     if (page === p) page = null;
   };
@@ -179,6 +320,6 @@ export const hello = () => page?.hello();
 if (new URLSearchParams(location.search).get('debug') === '1') {
   // the conformance kit rides along only here, for driving moves the way a cue does
   void import('@voqalize/stage/conformance').then(({ checkRegistry, conformance, observe }) => {
-    (window as unknown as { __doomStage?: unknown }).__doomStage = { moves, scene, PARTS, MOODS, attach, hello, checkRegistry, conformance, observe };
+    (window as unknown as { __doomStage?: unknown }).__doomStage = { moves, scene, PARTS, MOODS, attach, hello, winners, checkRegistry, conformance, observe };
   });
 }
