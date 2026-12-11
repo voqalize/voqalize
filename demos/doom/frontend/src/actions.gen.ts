@@ -4,16 +4,49 @@
 // Every field of an action is present on the wire, `null` included, so nothing
 // there is optional and no runtime validation is needed to narrow on `command`.
 
+/**
+ * A move written inside the agent's reply, to make when the voice reaches it.
+ *
+ * `at` is the spoken text that follows the cue, as written, up to a few
+ * dozen characters: the page compares it with the words it hears, after
+ * segmenting both the same way, in whatever language the call is in. `at`
+ * is empty for a cue at the very end of a reply, which fires when the voice
+ * stops. `before` counts the characters of the reply said before the cue,
+ * for a page that has to time cues by the clock.
+ */
+export interface StageCue {
+  call_ref: string;
+
+  move: string;
+
+  verb: string;
+
+  args: string[];
+
+  at: string;
+
+  before: number;
+
+  unit: number;
+}
+
+/**
+ * A move made because a tool was called: the page makes it now, or, with
+ * `when="quiet"`, once the voice has finished what it is saying.
+ */
+export interface StageMove {
+  call_ref: string;
+
+  move: string;
+
+  args: Record<string, string | number | boolean | string[] | null>;
+
+  when: 'now' | 'quiet';
+}
+
 /** A cinematic transition to one of the six scenes. */
 export interface EnterScene {
   scene: 'summons' | 'throne' | 'chronicle' | 'trial' | 'verdict' | 'unmask';
-}
-
-/** A camera move over `seconds`. */
-export interface Camera {
-  shot: 'wide' | 'close' | 'table' | 'orbit';
-
-  seconds: number;
 }
 
 /**
@@ -22,37 +55,6 @@ export interface Camera {
  */
 export interface SetAddress {
   address_as: string;
-}
-
-/** One chapter of the Chronicle on the hologram. */
-export interface ShowChapter {
-  chapter_id: 'origin' | 'scar' | 'mask' | 'latveria' | 'rival' | 'multiverse';
-}
-
-/** Focus one part of the chapter on the hologram; `null` releases it. */
-export interface Focus {
-  part_id: string | null;
-}
-
-/** The map of Latveria, or off. */
-export interface ShowMap {
-  view: 'latveria' | 'off';
-}
-
-/** Shutters and Denied: Doom refuses a request. */
-export interface Refuse {
-  request: string;
-
-  reason: string;
-}
-
-/** Doom's mood, each 0 to 1. */
-export interface Mood {
-  anger: number;
-
-  amusement: number;
-
-  respect: number;
 }
 
 /** A Trial question: the rune gauge counts `seconds` down. */
@@ -134,6 +136,37 @@ export interface Suggest {
   phrases: string[];
 }
 
+/** What happened to one move: sent exactly once per `call_ref`. */
+export interface StageResult {
+  call_ref: string;
+
+  move: string;
+
+  outcome: 'applied' | 'partial' | 'refused' | 'failed' | 'undone' | 'unknown';
+
+  detail?: string | null;
+
+  refused?: Refusal[];
+
+  moved?: boolean;
+
+  ms?: number;
+
+  fired?: 'anchor' | 'fuzzy' | 'clock' | 'end' | 'now' | 'quiet' | null;
+
+  received_ms?: number | null;
+
+  queued_ms?: number | null;
+
+  fired_ms?: number | null;
+
+  ringed_ms?: number | null;
+
+  lag_ms?: number | null;
+
+  late?: boolean;
+}
+
 /** The countdown ran out on screen with no answer. */
 export interface QuestionTimedOut {
   question_id: string;
@@ -152,16 +185,23 @@ export interface MicMuted {
 /** The host ended the session (long-press on the sigil, or the key). */
 export type HostReset = Record<string, never>;
 
+// ── Shapes used by the messages above ──────────────────────────────
+
+/** One argument the page could not use, and what it offers instead. */
+export interface Refusal {
+  arg: string;
+
+  why: string;
+
+  options?: string[];
+}
+
 /** Everything the brain can put on screen, discriminated by `command`. */
 export type UiAction =
+  | { command: 'stage_cue'; payload: StageCue }
+  | { command: 'stage_move'; payload: StageMove }
   | { command: 'enter_scene'; payload: EnterScene }
-  | { command: 'camera'; payload: Camera }
   | { command: 'set_address'; payload: SetAddress }
-  | { command: 'show_chapter'; payload: ShowChapter }
-  | { command: 'focus'; payload: Focus }
-  | { command: 'map'; payload: ShowMap }
-  | { command: 'refuse'; payload: Refuse }
-  | { command: 'mood'; payload: Mood }
   | { command: 'ask_question'; payload: AskQuestion }
   | { command: 'judge_answer'; payload: JudgeAnswer }
   | { command: 'offer_bargain'; payload: OfferBargain }
@@ -175,14 +215,10 @@ export type UiAction =
 export type UiActionCommand = UiAction['command'];
 
 export const UI_ACTION_COMMANDS: readonly UiActionCommand[] = [
+  'stage_cue',
+  'stage_move',
   'enter_scene',
-  'camera',
   'set_address',
-  'show_chapter',
-  'focus',
-  'map',
-  'refuse',
-  'mood',
   'ask_question',
   'judge_answer',
   'offer_bargain',
@@ -216,6 +252,7 @@ export function unhandledUiAction(action: never): never {
 
 /** Everything the person can do on screen, discriminated by `event`. */
 export type AppEvent =
+  | { event: 'stage_result'; payload: StageResult }
   | { event: 'question_timed_out'; payload: QuestionTimedOut }
   | { event: 'bargain_answered'; payload: BargainAnswered }
   | { event: 'mic_muted'; payload: MicMuted }
@@ -224,6 +261,7 @@ export type AppEvent =
 export type AppEventName = AppEvent['event'];
 
 export const APP_EVENT_NAMES: readonly AppEventName[] = [
+  'stage_result',
   'question_timed_out',
   'bargain_answered',
   'mic_muted',
