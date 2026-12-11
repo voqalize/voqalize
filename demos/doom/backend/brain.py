@@ -115,7 +115,7 @@ from .trial import MAX_STRIKES, Trial
 #: anything else, or nothing, is Emily.
 VOICES: dict[str, str] = {
     "emily": "aurivox-1/emily",
-    "vincent": "aurivox-1/marcus",
+    "vincent": "aurivox-1/vincent",
 }
 DEFAULT_AVATAR = "emily"
 #: The default voice.
