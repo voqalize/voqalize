@@ -257,6 +257,10 @@ async function buildDemo(name) {
     await buildApp(log, appDir, outDir, {
       VITE_AGENT_ID: process.env[`VITE_${up}_AGENT`] ?? "",
       VITE_PUBLISHABLE_KEY: process.env[`VITE_${up}_PK`] ?? "",
+      // Optional per-demo avatar: a character name, and an unreleased runtime that
+      // only this demo loads (the global AVATAR_RUNTIME still applies when unset).
+      VITE_CHARACTER: process.env[`VITE_${up}_CHARACTER`] ?? "",
+      ...(process.env[`${up}_AVATAR_RUNTIME`] ? { AVATAR_RUNTIME: process.env[`${up}_AVATAR_RUNTIME`] } : {}),
     });
     assertStylesheetShipped(log, name, appDir, outDir);
     assertNoDaily(log, name, outDir);

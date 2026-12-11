@@ -36,10 +36,12 @@ import type { StageClient } from '@voqalize/stage';
 import { attach as attachStage, hello as stageHello } from './stage/stage';
 
 /** The face standing in for Doom until his own lands: one name to change. */
-export const CHARACTER = 'emily';
+// The face (and, through init.avatar, the voice the brain picks): a build setting,
+// emily when unset.
+export const CHARACTER = (import.meta.env.VITE_CHARACTER as string | undefined) || 'emily';
 
 /** What the page tells the brain before the call exists. */
-const INIT: Record<string, unknown> = { surface: 'doom-audience' };
+const INIT: Record<string, unknown> = { surface: 'doom-audience', avatar: CHARACTER };
 
 /** After a dismiss, how long Doom's goodbye may run before the call is ended anyway. */
 const GOODBYE_MS = 8000;
