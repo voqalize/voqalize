@@ -475,9 +475,12 @@ void main(){
 /** iPhone/iPad (every browser there is WebKit; iPadOS reports itself as a Mac with touch) and
  *  macOS (Safari, or Chrome on Metal ANGLE). */
 function applePlatform() {
-  const ua = navigator.userAgent || "", plat = navigator.userAgentData?.platform || navigator.platform || "";
-  const mobile = /iPad|iPhone|iPod/.test(ua) || (/Mac/.test(plat) && navigator.maxTouchPoints > 1);
-  const mac = !mobile && /Mac/.test(plat);
+  // Chrome's userAgentData says "macOS", navigator.platform says "MacIntel", the UA "Macintosh":
+  // match any of them, case-insensitively (a case-sensitive /Mac/ missed "macOS")
+  const ua = navigator.userAgent || "", plat = `${navigator.userAgentData?.platform || ""} ${navigator.platform || ""}`;
+  const macLike = /mac/i.test(plat) || /Macintosh/.test(ua);
+  const mobile = /iPad|iPhone|iPod/.test(ua) || (macLike && navigator.maxTouchPoints > 1);
+  const mac = !mobile && macLike;
   return { mobile, mac, any: mobile || mac };
 }
 
@@ -502,6 +505,11 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
   // run worse there. Elsewhere it asks a dual-GPU laptop (Windows) for the discrete GPU.
   const powerPreference = apple.any ? "default" : "high-performance";
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference, alpha: false });
+  // a shader a GPU refuses names itself in the console, under the prefix the diagnostics look for
+  renderer.debug.onShaderError = (gl, program, vs, fs) => {
+    const log = (sh) => (sh && gl.getShaderInfoLog(sh)) || "";
+    console.error(`[doom/gpu] shader error: program=${JSON.stringify(gl.getProgramInfoLog(program) || "")} vertex=${JSON.stringify(log(vs).slice(0, 400))} fragment=${JSON.stringify(log(fs).slice(0, 400))}`);
+  };
   // software rasterisers (headless verification) get a reduced internal resolution so a frame
   // stays near a second; the look is otherwise identical. Real GPUs never take this path.
   let soft = false;
@@ -950,8 +958,10 @@ export async function createWorld(canvas, { quality = "high", chapters: CHAPTERS
   const post = new ShaderPass(POST);
   post.material.toneMapped = false;   // it does the tone mapping itself
   {
-    // no MSAA on iPhone/iPad: the multisampled half-float targets are the memory that loses the context
-    const samples = low || soft || apple.mobile ? 0 : pr > 1.2 ? 2 : 4;
+    // no MSAA on any Apple GPU: on iPhone/iPad the multisampled half-float targets are the memory that
+    // loses the context, and on an M1 Mac (Chrome, Metal ANGLE) the holograms' max-blend never showed
+    // through the multisampled target
+    const samples = low || soft || apple.any ? 0 : pr > 1.2 ? 2 : 4;
     console.info(`[doom/gpu] renderer=${JSON.stringify(gpu.renderer)} vendor=${JSON.stringify(gpu.vendor)} webgl2=${gpu.webgl2 ? "yes" : "no"} ` +
       `maxTexture=${gpu.maxTexture} maxFragmentUniformVectors=${gpu.maxFragUniforms} pixelRatio=${pr} (device ${window.devicePixelRatio || 1}) ` +
       `msaa=${samples} quality=${low ? "low" : "high"}${soft ? " soft" : ""} power=${powerPreference} apple=${apple.mobile ? "mobile" : apple.mac ? "mac" : "no"}`);
