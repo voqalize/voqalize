@@ -5,8 +5,10 @@
  * - The gate's Enter (the scene's) asks for a call; `PipecatAppBase` connects on
  *   mount, so nothing opens the microphone before Enter, and the consent line
  *   (demo-kit's own wording, rendered into the gate) must be ticked first.
- * - Brain -> screen: every `ui-command` is narrowed by the generated union and
- *   handed to `window.doom.dispatch` in the look-dev's `{ action, ...fields }`.
+ * - Brain -> screen: Doom's looks (chapter, focus, map, camera, mood, refuse) are
+ *   Stage cues in his reply, fired as his voice reaches them (`stage/stage.ts`);
+ *   every other `ui-command` is narrowed by the generated union and handed to
+ *   `window.doom.dispatch` in the look-dev's `{ action, ...fields }`.
  * - Captions: Doom's words from the call's spoken-text events, the visitor's from
  *   their transcript. Doom's speaking state from the call's own events; the visitor
  *   starting to speak dims the "Try saying" strip.
@@ -20,7 +22,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { preloadAvatar } from '@voqalize/avatar';
 import { Avatar } from '@voqalize/avatar/react';
-import type { BotOutputData, BotTTSTextData, PipecatClient, TranscriptData, UICommandData } from '@pipecat-ai/client-js';
+import type { BotOutputData, BotTTSTextData, PipecatClient, TranscriptData } from '@pipecat-ai/client-js';
 import { RTVIEvent } from '@pipecat-ai/client-js';
 import { usePipecatClient, usePipecatClientTransportState, useRTVIClientEvent } from '@pipecat-ai/client-react';
 import { PipecatAppBase } from '@pipecat-ai/voice-ui-kit';
@@ -30,6 +32,8 @@ import { on } from './bus';
 import { connectRequest, withRealHeaders } from './config';
 import { consent } from './consent';
 import { sessionLog } from './sessionLog';
+import type { StageClient } from '@voqalize/stage';
+import { attach as attachStage, hello as stageHello } from './stage/stage';
 
 /** The face standing in for Doom until his own lands: one name to change. */
 export const CHARACTER = 'emily';
@@ -171,18 +175,22 @@ function LiveDoom({ error, onHungUp }: { error: string | null; onHungUp: () => v
   /** Set by a dismiss: hang up at Doom's next BotStoppedSpeaking. */
   const afterGoodbye = useRef<(() => void) | null>(null);
 
-  // Screen <- Doom.
-  useRTVIClientEvent(
-    RTVIEvent.UICommand,
-    useCallback(({ command, payload }: UICommandData) => {
+  // Screen <- Doom. Stage takes its cues (Doom's looks, fired as his voice reaches
+  // their words) and answers each with one result; every other `ui-command` is a
+  // typed state change, narrowed by the generated union and handed to the scene.
+  useEffect(() => {
+    if (!client) return;
+    return attachStage(client as unknown as StageClient, (command, payload) => {
       const a = asUiAction(command, payload);
       if (!a) {
         console.warn('[doom] unknown command', command);
         return;
       }
       doom()?.dispatch({ action: a.command, ...(a.payload as Record<string, unknown>) });
-    }, []),
-  );
+    });
+  }, [client]);
+  // The brain hears the page is here (Stage's runtime and contract) once the call is up.
+  useRTVIClientEvent(RTVIEvent.BotReady, useCallback(() => stageHello(), []));
 
   // Captions and Doom's voice.
   useRTVIClientEvent(RTVIEvent.BotOutput, useCallback((d: BotOutputData) => captions.output(d), [captions]));

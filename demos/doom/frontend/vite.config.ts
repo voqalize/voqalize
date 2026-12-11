@@ -19,6 +19,7 @@ export default defineConfig({
   },
   server: {
     allowedHosts: [".local.voqalize.com"],
+    fs: { allow: ["..", "../../shared", "../../../sdk/js/stage"] },
     proxy: {
       "/api": {
         target: process.env.VOQALIZE_API_TARGET ?? "http://localhost:8274",
