@@ -416,10 +416,10 @@ message TtsConfig {
 
   // Which voice reads the text, by its id, such as
   // `aurivox-1/aditya`. The prefix before the slash names the speech model and
-  // its version (`aurivox/` floats to the newest; the older `omnivoice/` ids
-  // still work); there is no other model selector. The voices served are
-  // listed by the public catalog (`GET /api/v1/catalog.get`), and a voice
-  // Voqalize does not serve is refused with UNSUPPORTED_VOICE.
+  // its version (`aurivox/` floats to the newest); there is no other model
+  // selector. The voices served are listed by the public catalog
+  // (`GET /api/v1/catalog.get`), and a voice Voqalize does not serve is
+  // refused with UNSUPPORTED_VOICE.
   optional string voice_id = 3;
 
   // Which language it reads in, as a BCP-47 tag such as `hi` or `en-IN`. A

@@ -119,13 +119,6 @@ A voice id names the model version and the voice:
 - `aurivox/aditya` always speaks with the newest version, which today is
   Aurivox-1.
 
-:::note
-Voqalize voices now come from Aurivox, our in-house speech model, and OmniVoice
-voice ids are being retired. Old `omnivoice/<name>` ids still work and redirect
-to the matching Aurivox voice, but they may stop working from **15 December
-2026**. Please use `aurivox-1/<name>` (or `aurivox/<name>`) ids from now on.
-:::
-
 The voices Voqalize serves are the catalog's `voices` list, voice by voice.
 Each entry has these fields:
 
