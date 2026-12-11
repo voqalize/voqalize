@@ -58,6 +58,19 @@ const GPU_TABLE = [
   { re: /powervr|imagination|videocore|vivante/i, cls: "mobile-other", tier: "low" },
 ];
 
+// Known driver bugs, matched on the renderer string the context reports (the way browsers keep
+// their own GPU driver bug lists). Each entry names what it turns off and why.
+//  - Apple GPUs behind ANGLE's Metal backend (Chrome, Edge, Safari on a Mac): with a
+//    multisampled target the MAX-blended hologram surfaces vanish. Seen on real M1, M4 and M4
+//    Pro Macs in Chrome (on the M4 Pro the whole hologram table went black); all three passed
+//    the synthetic self-test and the real-frame check at MSAA, and all three render with MSAA
+//    off. The tier is capped at medium too: ?msaa=0&quality=medium is the setup confirmed on
+//    the M4 Pro (no flicker), so these GPUs get exactly that.
+const DRIVER_QUIRKS = [
+  { re: /apple/i, noMsaa: true, maxTier: "medium", why: "known driver issue (Apple GPU): MSAA breaks the holograms; medium, no MSAA" },
+];
+export function driverQuirks(renderer) { return DRIVER_QUIRKS.filter(q => q.re.test(renderer || "")); }
+
 /** The OS hints: used only where no probe can tell (see the header). */
 export function platformHints() {
   const ua = navigator.userAgent || "", plat = `${navigator.userAgentData?.platform || ""} ${navigator.platform || ""}`;
@@ -226,6 +239,8 @@ export function buildProfile(renderer, hints, opts = {}) {
   const gpuClass = classifyGpu(probe.renderer, hints);
   const soft = gpuClass.cls === "software";
   let { tier, why } = chooseTier(probe, hints, gpuClass, opts.forced);
+  const quirks = driverQuirks(probe.renderer);
+  for (const q of quirks) if (q.maxTier && !opts.forced && !soft) { const t = lower(tier, q.maxTier); if (t !== tier) { tier = t; why.push(`${q.why} -> ${t}`); } }
   let base = TIERS[tier];
   // pixel ratio: the tier's cap. iOS: 1 at most, because WebKit loses the context under GPU
   // memory pressure and no probe can see that limit (the one OS hint kept, with the power
@@ -237,6 +252,7 @@ export function buildProfile(renderer, hints, opts = {}) {
   if (soft) msaaCap = 0;
   // a GPU the real-frame check (world.js) once caught losing the holograms through MSAA: remembered
   // per renderer string, so later visits start on the route that worked
+  for (const q of quirks) if (q.noMsaa && msaaCap > 0) { msaaCap = 0; if (!q.maxTier) why.push(q.why); }
   if (msaaCap > 0 && rememberedNoMsaa(probe.renderer)) { msaaCap = 0; why.push("real-frame check on an earlier visit: no MSAA"); }
   if (opts.msaa != null && Number.isFinite(opts.msaa)) { msaaCap = Math.min(Math.max(0, opts.msaa | 0), probe.maxSamples); why.push(`msaa=${msaaCap} forced`); }
   const ladder = buildLadder(msaaCap, probe);
