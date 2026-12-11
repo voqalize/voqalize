@@ -757,7 +757,7 @@ class DoomBrain(GeminiBrain):
     async def set_address(self, args: AddressArgs) -> str:
         """Record how the visitor asked Doom to address them, show it, and open the
         Chronicle. `say`: Doom's words, spoken for you: greet them by it with
-        ceremony and lead them into the Chronicle (two or three sentences)."""
+        ceremony and lead them into the Chronicle (one or two short sentences)."""
         address = " ".join(args.address_as.split())[:40]
         if not address:
             self._say(args.say, address_line(DEFAULT_ADDRESS))
@@ -801,7 +801,7 @@ class DoomBrain(GeminiBrain):
         """Judge the visitor's answer to the question on screen. `say`: Doom's
         reaction, spoken for you before the next question: on right, grudging but
         warm praise; on wrong, partial or "I don't know", the correct answer and a
-        spur onward (one to three sentences). The next question, or the verdict,
+        spur onward (one or two short sentences). The next question, or the verdict,
         follows by itself."""
         trial = self.trial
         if self.act != "trial" or trial is None or trial.open is None:
