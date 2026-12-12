@@ -256,6 +256,37 @@ async def test_doom_greets_the_petitioner_and_opens_the_chronicle() -> None:
         _check_actions(rig)
 
 
+async def test_proceed_and_a_yes_to_doom_s_offer_open_the_trial() -> None:
+    """Session de79fa4a (dev, 2026-12-11): "Can we proceed?" after two chapters
+    did not open the Trial, Doom announced it anyway, and the visitor needed two
+    more turns. "Proceed" now counts as ready, and so does a plain yes once Doom
+    has asked whether they are ready."""
+    llm = DeclaringGemini(
+        {
+            "Tell me of your birth.": reply("{chapter: origin} Hear it. Ask of the mountains."),
+            "Can we proceed?": reply("Patience. Are you ready for the Trial, petitioner?"),
+            "Tell me of the mask.": reply(
+                "{chapter: mask} The mask is Doom's. Are you ready for the Trial?"
+            ),
+            "Yes.": reply("Then hear the Trial."),
+            "Nice weather.": reply("Doom does not discuss weather."),
+        }
+    )
+    clock = Clock()
+    async with _rig(llm, clock) as rig:
+        await rig.driver.start_session()
+        clock.at(20)
+        await rig.driver.user_says("Tell me of your birth.")
+        assert "begin_trial" not in llm.declared[-1], "the Trial was offered too early"
+        await rig.driver.user_says("Can we proceed?")
+        assert "begin_trial" in llm.declared[-1], "'proceed' did not count as ready"
+        await rig.driver.user_says("Nice weather.")
+        assert "begin_trial" not in llm.declared[-1], "small talk opened the Trial"
+        await rig.driver.user_says("Tell me of the mask.")
+        await rig.driver.user_says("Yes.")
+        assert "begin_trial" in llm.declared[-1], "a yes to Doom's offer did not count"
+
+
 # ─── The act flow ─────────────────────────────────────────────────────────────
 
 
