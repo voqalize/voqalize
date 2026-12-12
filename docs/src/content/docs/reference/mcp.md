@@ -72,9 +72,10 @@ Every agent-returning tool returns one record: `id`, `name`, `description`,
   ([The draft agent](/build/from-your-code/#the-draft-agent)).
 - `build` is `null` unless `start_build_from_code` was called for the agent.
   Then it is `started_at` (the first call), `client` (the coding agent that
-  called it), `path` (the `type` once it is no longer a draft) and
+  called it), `path` (the `type` once it is no longer a draft),
   `brain_online_at` (the first time its brain dialled in to Cortex; a brain
-  behind a `brain_url` never sets it).
+  behind a `brain_url` never sets it) and `knowledge_ready_at` (when the first
+  version of a [codebase study](/managed/from-your-code/) published itself).
 - `mode` is `inbound` or `cortex`, or `null` on an agent nobody has
   configured. Inbound means Voqalize dials your `wss://` route; Cortex is the
   relay your brain dials out to.

@@ -1234,7 +1234,7 @@ facts:
       - '**/changelog.astro'
 
   docs.pages:
-    value: 81
+    value: 82
     source: docs/src/content/docs/
     verified: 2026-12-12
     derive:

@@ -23,10 +23,14 @@ differences:
   `quick_ready`, `full_running`, `full_ready` or `needs_attention`.
 - On a `list_agents` row, `website` is `primary_origin`, `status`, `stage`,
   `published_version`, `preview_version`, `latest_version` and `active_run_id`.
-  `get_agent` adds the origins, `active_run`, `settings`, `settings_source` and
-  `updated_at`, and `versions`: the knowledge versions, 10 to a page, newest
+  `get_agent` adds the origins, `active_run`, `settings`, `settings_source`,
+  `built_from`, `local_origins_expire_at` and `updated_at`, and `versions`: the knowledge versions, 10 to a page, newest
   first, each with its `status`, `origin` and check counts. Pass
   `versions_next_cursor` back as `versions_cursor` for older ones.
+- `website.built_from` is `codebase` for an agent built by a
+  [codebase study](/managed/from-your-code/). `local_origins_expire_at` maps
+  each `http://localhost` address it allows to when that allowance ends (empty
+  where local addresses have no time limit).
 - `list_agents` leaves out a managed agent whose website is archived, so a page can be
   short while `next_cursor` is set.
 - `update_agent` changes only `name`, `description` and `recording`, and a new
@@ -46,7 +50,7 @@ differences:
 
 | Tool | Signature | Does |
 |---|---|---|
-| `create_managed_agent` | `(organization, website_url, character, robots_acknowledgement_version="", languages=None, default_language="", name="", about="")` | Create a managed agent for a website. Its free quick first read starts at once; the full study does not. Answers with `agent_id`, `website`, `live_key` with its snippet (shown once), `full_study`, what to do next, and `robots_acknowledgement_recorded`. `character` is **required**: the avatar the person picked, one whose own voice speaks every language, and it is final. Empty is refused with `character_required`, an unknown one with `character_unknown`, a retired one with `character_retired`, and one with no voice for every language with `character_language_unsupported`. Ask the person; there is no default. `languages` are [locales](/managed/settings/#languages-are-locales), `en-US` when left out. `about` is the person's own description of the website, optional: studies read it as context, never as a fact. One managed agent per website: a second is refused with `site_origin_exists`, whose `details.agent_id` names the agent that has it. See [robots.txt](/managed/security/#robotstxt) and [If your website blocks automated visitors](/managed/security/#if-your-website-blocks-automated-visitors). |
+| `create_managed_agent` | `(organization, website_url, character, robots_acknowledgement_version="", languages=None, default_language="", name="", about="", agent="")` | Create a managed agent for a website. Its free quick first read starts at once; the full study does not. Answers with `agent_id`, `website`, `live_key` with its snippet (shown once), `full_study`, what to do next, and `robots_acknowledgement_recorded`. `character` is **required**: the avatar the person picked, one whose own voice speaks every language, and it is final. Empty is refused with `character_required`, an unknown one with `character_unknown`, a retired one with `character_retired`, and one with no voice for every language with `character_language_unsupported`. Ask the person; there is no default. `languages` are [locales](/managed/settings/#languages-are-locales), `en-US` when left out. `about` is the person's own description of the website, optional: studies read it as context, never as a fact. One managed agent per website: a second is refused with `site_origin_exists`, whose `details.agent_id` names the agent that has it. `agent` is a draft's id, to make that draft this managed agent, keeping its id and name; anything but a draft with no brain and no key is refused with `agent_kind_set`. See [robots.txt](/managed/security/#robotstxt) and [If your website blocks automated visitors](/managed/security/#if-your-website-blocks-automated-visitors). |
 | `pause_agent` | `(organization, agent_id)` | Pause the agent: its live key stops answering, so the installed button shows nothing, until `resume_agent`. Previews keep working and nothing stored changes. Pausing a paused agent changes nothing. See [Pause the assistant](/managed/settings/#pause-the-assistant). |
 | `resume_agent` | `(organization, agent_id)` | Answer on the website again. Resuming an agent that is not paused changes nothing; `get_agent`'s `website.status` confirms it. |
 | `rotate_live_key` | `(organization, agent_id, grace_hours=24)` | A new live key with the same origins. Answers with `agent_id`, `live_key` (`shown_once`, `key_id`, `prefix` and `snippet`, the raw key only inside the snippet, shown once), `previous_key_id` and `previous_key_expires_at`. The old key works for `grace_hours`, 0 to 168; 0 stops it at once. See [Replace the key](/managed/manage/#replace-the-key). |
@@ -67,6 +71,19 @@ differences:
 | `get_self_study` | `(organization, agent_id, run_id)` | A self study as it stands, with its upload link; after a `kit_unsupported` refusal, also `kit`, a link to the current kit. |
 | `submit_self_study` | `(organization, agent_id, run_id, bundle_sha256, kit_version, grader=None, owner_tested=False)` | Check the uploaded bundle and store it as a version, in the background. An unknown or too old `kit_version`, or one sent when no kit is published, is not refused here: `get_self_study` reports it later as `kit_unsupported` in its `refusal`. |
 | `cancel_self_study` | `(organization, agent_id, run_id)` | Cancel a self study, freeing the agent for another. |
+
+## Build from your code
+
+The tools of a [codebase study](/managed/from-your-code/). Each is for an
+owner or admin.
+
+| Tool | Signature | Does |
+|---|---|---|
+| `start_code_study` | `(organization, agent, url="", repo="", commit="", character="", languages=None, default_language="")` | Make a draft a managed agent built from its code, then start a codebase study; on an agent it already converted, start another. For a draft, `url` (the public `https://` address, or `http://localhost:<port>` to test first) and `character` are required: `url_required`, `character_required`. A `url` other than the agent's own on a later call is `url_already_set`. Answers with `run_id`, `kit`, `bundle`, `upload` (a secret until `expires_at`), `steps`, `agent` (its origins and `converted_from_draft`), `live_key.snippet` and `local_testing` (its local origins and when each expires). One study at a time (`run_in_progress`); it expires after 24 hours. |
+| `submit_code_study` | `(organization, run_id, bundle_sha256, repo="", commit="", paths=None, kit_version="")` | Check the uploaded bundle and store it as a version, in the background. `paths` are the folders and files read, at most 200. No upload is `upload_missing`. The first stored version publishes itself; later ones wait for review. |
+| `get_code_study` | `(organization, run_id)` | The study as it stands: `state` is `running`, `collecting`, `stored` (with `result_version`) or `canceled`; `refusal` lists each problem as `{code, path, message}`, and `upload` is the next attempt's target. |
+| `allow_local_testing` | `(organization, agent, port)` | Allow `http://localhost:<port>`. Answers with `origin`, `expires_at` (7 days on, in production; `null` where local addresses have no limit), `live_key.snippet` and `website`. Calling it again renews the 7 days. |
+| `set_website_url` | `(organization, agent, url)` | Set the public `https://` address of an agent built from code, or replace one public address with another. Claimed for this agent (`site_origin_exists` if another has it), with its `www.` twin. The live key and snippet stay the same; local addresses stay until their 7 days end. |
 
 ## Knowledge versions and edits
 
@@ -119,6 +136,11 @@ noted, and none touches a session in progress.
 | `character_retired` | The character is retired and no longer offered. | Pick another. |
 | `character_language_unsupported` | No voice of that character speaks every one of the agent's languages. | Pick another character, or fewer languages. |
 | `language_unsupported`, `language_set_unvoiced`, `languages_required`, `default_language_not_offered` | A language Voqalize does not know, a set no one voice speaks together, none given, or a default that is not among them. | See [Languages are locales](/managed/settings/#languages-are-locales). |
+| `agent_is_draft` | A managed-agent tool on a draft, other than `start_code_study` and `create_managed_agent` with `agent`. | Build it first ([Build an agent from your codebase](/build/from-your-code/)). |
+| `agent_kind_set` | `start_code_study` or `create_managed_agent` with `agent` on an agent that is not a draft, or a draft that already has a brain or a key. | Use a new draft, or `start_code_study` on the agent it already converted. |
+| `url_required` | `start_code_study` on a draft with no `url`. `422`. | Ask the person for the app's public address, or use `http://localhost:<port>` to test first. |
+| `url_already_set` | `start_code_study` with a `url` other than the agent's own. | Leave `url` out; change the address with `set_website_url`, or add a port with `allow_local_testing`. |
+| `website_url_fixed` | `set_website_url` or `allow_local_testing` on an agent that learned from its live website. | Its address stays: add another with `update_api_key_origins`, or try an unpublished version with a [preview invite](/managed/preview/). |
 | `site_origin_exists` | Another managed agent in your organization already answers on that website. `details` names the agent. | Use that agent. |
 | `site_run_active` | A study of the agent's website is running, so a knowledge edit cannot be submitted and conflict choices on the published version cannot be saved. | Try again when the study ends. |
 | `site_changed` | The agent's website changed after the `expected_updated_at` you sent: any write to it moves that time, not only a settings save. Nothing was saved. | Read the agent again and send the patch again. |

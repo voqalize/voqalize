@@ -19,7 +19,7 @@ client opens a browser to sign you in to Voqalize and approve it.
 |---|---|
 | Claude Code | `claude mcp add --transport http voqalize https://app.voqalize.com/mcp/`, or `.mcp.json` ([Work with a coding agent](/build/coding-agent/#connect-the-mcp-server)) |
 | Cursor | `.cursor/mcp.json` in the repository: `{"mcpServers": {"voqalize": {"url": "https://app.voqalize.com/mcp/"}}}` |
-| Codex | `~/.codex/config.toml`: `[mcp_servers.voqalize]` with `url = "https://app.voqalize.com/mcp/"`, then `codex mcp login voqalize` |
+| Codex | `codex mcp add voqalize --url https://app.voqalize.com/mcp/`, then `codex mcp login voqalize` to sign in |
 | VS Code | `.vscode/mcp.json`: `{"servers": {"voqalize": {"type": "http", "url": "https://app.voqalize.com/mcp/"}}}` |
 | Any other | A server named `voqalize` at that URL, over streamable HTTP. The client must support MCP's OAuth sign-in. |
 
@@ -136,11 +136,10 @@ checklist.
 
 ## A managed agent
 
-Building a managed agent from a codebase is coming: a study of your code, the
-way Voqalize studies a website today. Until then, when the rule picks
-**managed**, the assistant says so, and the agent is made from your live
-website's address with `create_managed_agent` ([Managed agents](/managed/)). The
-draft can then be archived.
+When the rule picks **managed**, the assistant runs a codebase study: it reads
+the code, marks what the agent may show, and uploads the agent's knowledge, and
+Voqalize runs the brain. You test it on localhost before the app is public.
+[A managed agent from your codebase](/managed/from-your-code/) is every step.
 
 ## The draft agent
 
@@ -152,8 +151,10 @@ is not built yet.
 
 It becomes an agent whose brain you run at the first call that gives it a brain
 or a key: `create_agent_credentials`, `update_agent` with a `brain_url`, or
-`create_api_key`. Nothing else converts it, and a rename leaves it a draft. A
-managed agent's website tools refuse a draft with `agent_is_draft`.
+`create_api_key`. It becomes a managed agent at `start_code_study`, or at
+`create_managed_agent` with its id as `agent`. Nothing else converts it, and a
+rename leaves it a draft. Other managed-agent tools refuse a draft with
+`agent_is_draft`.
 
 ## Read next
 
