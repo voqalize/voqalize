@@ -228,7 +228,7 @@ still working can look like a dropped session.
 | `SPEAKING`, `LISTENING`, `MUTED`, `OFFLINE`, `DEGRADED` | Your client, in the browser. Voqalize sends nothing for these. |
 | `THINKING` | Voqalize. It sees the user's turn end and knows a reply is due. |
 | `WORKING` | Your brain, while a tool runs long enough for the user to notice. |
-| `CANT_HEAR` | Your brain, when something it is waiting on has not responded. |
+| `CANT_HEAR` | Voqalize, while the user's audio has stopped reaching it for a second or more. Your brain may send it too. |
 
 Blinking, breathing, gaze and idle movement are not states. The runtime
 generates them in the browser, and nothing sends them.
