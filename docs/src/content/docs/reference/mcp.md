@@ -56,13 +56,25 @@ unchanged* on an update and *no filter* on a list.
 Every agent-returning tool returns one record: `id`, `name`, `description`,
 `type`, `status` (`active` or `archived`), `stage`, `mode`, `brain_url`,
 `recording`, the Playground `test_url`, `last_session_at`, `brain_verified_at`,
-`created_at`, `updated_at`.
+`build`, `created_at`, `updated_at`.
 
 - `type` is `custom`, the API's word for an agent whose brain you write and
   host, or `managed`, an agent Voqalize builds from a website and runs
-  ([Managed agents](/managed/)). `create_agent` makes the first kind. The
-  tools below work on both kinds unless a row says otherwise; the managed
-  record's extra fields are on [MCP tools for managed agents](/managed/mcp/).
+  ([Managed agents](/managed/)), or `draft`, a name waiting to be built: no
+  brain, no key, and every session refused with `agent_not_configured`.
+  `create_agent` makes the first kind, or a draft with `draft=True`. The tools
+  below work on every kind unless a row says otherwise; the managed record's
+  extra fields are on [MCP tools for managed agents](/managed/mcp/).
+- A draft becomes `custom` at the first call that gives it a brain or a key:
+  `create_agent_credentials`, `update_agent` with a `brain_url` (or
+  `mode="cortex"`), or `create_api_key`. A rename leaves it a draft, and a
+  managed agent's website tools refuse it with `agent_is_draft`
+  ([The draft agent](/build/from-your-code/#the-draft-agent)).
+- `build` is `null` unless `start_build_from_code` was called for the agent.
+  Then it is `started_at` (the first call), `client` (the coding agent that
+  called it), `path` (the `type` once it is no longer a draft) and
+  `brain_online_at` (the first time its brain dialled in to Cortex; a brain
+  behind a `brain_url` never sets it).
 - `mode` is `inbound` or `cortex`, or `null` on an agent nobody has
   configured. Inbound means Voqalize dials your `wss://` route; Cortex is the
   relay your brain dials out to.
@@ -75,10 +87,11 @@ Every agent-returning tool returns one record: `id`, `name`, `description`,
 
 | Tool | Signature | Does |
 |---|---|---|
-| `create_agent` | `(organization, name, description="", brain_url="", recording=None) -> {agent, session_key: {value, note}}` | Create an agent. Owner or admin only. `session_key` is an `sk_` secret shown **once**, for your server to start sessions with. A `brain_url` sets `mode="inbound"`. |
+| `create_agent` | `(organization, name, description="", brain_url="", recording=None, draft=False) -> {agent, session_key: {value, note}}` | Create an agent. Owner or admin only. `session_key` is an `sk_` secret shown **once**, for your server to start sessions with. A `brain_url` sets `mode="inbound"`. `draft=True` makes a draft: a name and description only, `session_key` `null`, and `brain_url` and `recording` refused. |
+| `start_build_from_code` | `(organization, agent="", name="", client="") -> {agent: {id, name, type}, build, steps, decision, docs}` | Start building an agent from the codebase your coding agent is in. Owner or admin only. `agent` is the id of the agent to build; leave it empty and pass `name` to create a draft. `client` is your agent's own name (`claude-code`, `cursor`, `codex`), shown in the console; empty takes the name your MCP client sent. Records `build.started_at` (a second call keeps the first time). `steps` are done first, in order; `decision` holds the rule for each path (`custom`, `managed`) with that path's own `steps`, and `managed.available` says whether it can be built from code yet; `docs` links the pages the steps point at. See [Build an agent from your codebase](/build/from-your-code/). |
 | `create_agent_credentials` | `(organization, agent_id, label="") -> {agent_id, agent_secret, cortex_url, key_id, expires, instructions, usage}` | Mint credentials for a brain that dials out over Cortex (local development, serverless, egress-only networks), and switch the agent to `cortex` mode. Refused on a managed agent with `agent_brain_managed_by_voqalize`. `agent_secret` is an `sk_` shown once that never expires; `usage` carries the environment variables and the `serve` call to paste. Minting revokes nothing: rotate by minting, redeploying, then `revoke_api_key` on the old one. See [Deploy the brain](/build/hosting/#a-brain-that-dials-out). |
 | `get_agent` | `(organization, agent_id, versions_cursor="") -> agent` | One agent. `versions_cursor` pages a managed agent's versions ([MCP tools for managed agents](/managed/mcp/)). |
-| `list_agents` | `(organization, status=None, type=None, limit=20, cursor="") -> {agents, next_cursor}` | Agents of both types. `status` is `active` or `archived`; anything else is refused. `type` is `managed` or `custom`, to list one kind only. `limit` is capped at 100; a null `next_cursor` is the last page, and a page can be short while `next_cursor` is set. |
+| `list_agents` | `(organization, status=None, type=None, limit=20, cursor="") -> {agents, next_cursor}` | Agents of every type. `status` is `active` or `archived`; anything else is refused. `type` is `managed`, `custom` or `draft`, to list one kind only. `limit` is capped at 100; a null `next_cursor` is the last page, and a page can be short while `next_cursor` is set. |
 | `update_agent` | `(organization, agent_id, name="", description="", brain_url="", mode="", recording=None) -> agent` | Owner or admin only. Rename, re-describe, set the `brain_url`, or set the [recording](/operate/recordings/) default (`recording=None` leaves it). A `brain_url` sets `mode="inbound"`; `mode="cortex"` drops the `brain_url`. You rarely pass `mode`. |
 | `update_agent_voice` | `(organization, agent_id, languages, character, default_language="")` | Managed agents only: see [MCP tools for managed agents](/managed/mcp/). A voice and language for an agent you write the brain for are set per session, not here. |
 | `archive_agent` | `(organization, agent_id) -> agent` | Archive an agent: refuse new sessions with `agent_archived`, keeping the agent and its history. Sessions in progress continue. New credentials are refused while archived. |
@@ -88,6 +101,13 @@ A `brain_url` must be `wss://` (`ws://` only for `localhost` and `127.0.0.1`).
 An agent with neither a `brain_url` nor Cortex credentials refuses every session
 with `409 agent_not_configured`. A `brain_url` nothing listens on is accepted,
 the user hears the unreachable line, and `stage` stays `configured`.
+
+## The `build_agent` prompt
+
+The server also offers one MCP prompt, `build_agent(agent_id="")`. It asks your
+coding agent to find the organization, call `start_build_from_code` (for that
+agent, or a new one it names with you) and follow the steps it returns. Clients
+that list MCP prompts show it; Claude Code names it `/mcp__voqalize__build_agent`.
 
 ## Keys
 
@@ -103,7 +123,7 @@ agent's keys carry `website_live` and `website_preview`
 
 | Tool | Signature | Does |
 |---|---|---|
-| `create_api_key` | `(organization, agent_id, label, kind="secret", allowed_origins=None) -> key + {value, note}` | Mint another key for one agent: `kind="secret"` (`sk_`, for your server) or `"publishable"` (`pk_`, for a browser page; pass its origins). `value` is shown once. |
+| `create_api_key` | `(organization, agent_id, label, kind="secret", allowed_origins=None) -> key + {value, note}` | Mint another key for one agent: `kind="secret"` (`sk_`, for your server) or `"publishable"` (`pk_`, for a browser page; pass its origins). `value` is shown once. A key for a draft makes it `custom`. |
 | `list_api_keys` | `(organization, include_revoked=False, agent_id="") -> {keys}` | Keys, newest first. Not paged. `agent_id` narrows to one agent. |
 | `revoke_api_key` | `(organization, key_id) -> {ok, revoked, key}` | Revoke a key. Irreversible. |
 | `update_api_key_origins` | `(organization, key_id, allowed_origins) -> key` | Replace a publishable key's origins. Send the **complete** list. |

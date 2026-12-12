@@ -177,7 +177,7 @@ Look at the response to `sessions.connect`; its envelope is in
 | `401` | `not_authenticated` | No `Authorization` header, a value that is not an `sk_` or `pk_` key, or a revoked key. | Send a live key for this agent. |
 | `403` | `origin_not_allowed` | A `pk_` from an origin not on its list, or with no `Origin` header. The message names the origin it saw, never the allowed ones. | Add the origin to the key, or call from your server with an `sk_` ([Keys](/build/keys/#publishable-keys-pk_)). |
 | `404` | `not_found` | No such agent for this key. Each key names exactly one agent. | Use that agent's key. |
-| `409` | `agent_not_configured` | The agent has no `brain_url` and no Cortex credentials. | Set a `brain_url` for an [inbound route](/build/hosting/#a-route-voqalize-dials), or mint credentials to [dial out over Cortex](/build/hosting/#a-brain-that-dials-out). |
+| `409` | `agent_not_configured` | The agent has no `brain_url` and no Cortex credentials, or it is a draft nobody has built yet. | Set a `brain_url` for an [inbound route](/build/hosting/#a-route-voqalize-dials), or mint credentials to [dial out over Cortex](/build/hosting/#a-brain-that-dials-out). |
 | `409` | `agent_archived` | The agent is archived. Sessions in progress continue. | Unarchive it; its existing credentials work again. |
 | `422` | `validation_error` | The body has an undeclared key or a wrong type. The message names the field. | Fix the body. |
 | `429` | `rate_limited` | Your organization sent too many requests. | Wait for the `Retry-After` header's seconds, then retry. |

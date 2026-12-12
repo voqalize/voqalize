@@ -136,6 +136,7 @@ export const sidebar = [
     items: [
       { label: "How Voqalize works", slug: "how-it-works" },
       { label: "Quickstart", slug: "build/quickstart" },
+      { label: "Build from your codebase", slug: "build/from-your-code" },
       { label: "Work with a coding agent", slug: "build/coding-agent" },
       { label: "Examples", slug: "overview/examples" },
     ],
