@@ -136,6 +136,7 @@ export const sidebar = [
     items: [
       { label: "How Voqalize works", slug: "how-it-works" },
       { label: "Quickstart", slug: "build/quickstart" },
+      { label: "Build from your codebase", slug: "build/from-your-code" },
       { label: "Work with a coding agent", slug: "build/coding-agent" },
       { label: "Examples", slug: "overview/examples" },
     ],
@@ -248,6 +249,7 @@ export const sidebar = [
       { label: "First call, end to end", slug: "managed/first-call" },
       { label: "Refreshes and review", slug: "managed/refresh" },
       { label: "Edit the knowledge", slug: "managed/knowledge" },
+      { label: "From your codebase", slug: "managed/from-your-code" },
       { label: "Self studies", slug: "managed/self-study" },
       { label: "Previews and invites", slug: "managed/preview" },
       { label: "Settings", slug: "managed/settings" },
