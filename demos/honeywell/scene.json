@@ -1,0 +1,123 @@
+{
+  "$schema": "../../sdk/js/stage/stage.schema.json",
+  "stage": 1,
+  "id": "honeywell",
+  "languages": [
+    "en"
+  ],
+  "moves": [
+    {
+      "id": "core.show",
+      "verb": "show",
+      "class": "look",
+      "args": [
+        {
+          "name": "target",
+          "doc": "A heading on the page in front, as the page writes it, or words on it."
+        }
+      ],
+      "say": "{show: Heading} scrolls to a heading on the page in front and rings it. Use a heading exactly as the page's headings list spells it; words that are not a heading ring those words (a product name, a feature).",
+      "doc": "Scroll to a heading, or ring words, on the page in front."
+    },
+    {
+      "id": "honeywell.navigate",
+      "class": "navigate",
+      "args": [
+        {
+          "name": "path",
+          "doc": "A buildings.honeywell.com path, such as /us/en/products/by-category/..."
+        }
+      ],
+      "doc": "Open a buildings.honeywell.com page in the tab in front: a full page load. The page reports page.changed."
+    },
+    {
+      "id": "honeywell.play_video",
+      "class": "look",
+      "args": [
+        {
+          "name": "video",
+          "optional": true,
+          "doc": "The video's title as the page lists it, or its place on the page (1 for the first)."
+        },
+        {
+          "name": "start",
+          "type": "integer",
+          "optional": true,
+          "doc": "Seconds into the video to start from."
+        }
+      ],
+      "doc": "On the page in front, scroll to a video, ring it and play it, from ``start`` seconds when given."
+    },
+    {
+      "id": "honeywell.find_partner",
+      "class": "navigate",
+      "args": [
+        {
+          "name": "area",
+          "doc": "Area of Interest, as the partner page lists it: Fire & Life Safety, Security, Video & Access Controls, Building Management Systems, Projects & Services, Other or Not Sure."
+        },
+        {
+          "name": "brand",
+          "optional": true,
+          "doc": "Brand, as the partner page lists it for that area (Notifier, Gamewell-FCI, Alerton, ...). Areas with one brand take it on their own."
+        },
+        {
+          "name": "place",
+          "doc": "Where: a city and state, or a ZIP code, such as Beverly Hills, CA."
+        },
+        {
+          "name": "country",
+          "optional": true,
+          "doc": "The country, when the locator asks for one; United States when not given."
+        },
+        {
+          "name": "radius",
+          "type": "integer",
+          "optional": true,
+          "doc": "Miles from the place to search within."
+        }
+      ],
+      "doc": "On Find a Partner (/us/en/support/find-partner, opened first if it is not in front), choose the area of interest and the brand, then search Honeywell's partner locator near a place. Its result names the accredited partners it found, nearest first."
+    }
+  ],
+  "slices": [
+    {
+      "id": "page",
+      "doc": "the page in front: its title, its section headings and its videos",
+      "window": 60,
+      "fields": [
+        {
+          "name": "url",
+          "optional": true
+        },
+        {
+          "name": "path"
+        },
+        {
+          "name": "title",
+          "optional": true
+        },
+        {
+          "name": "headings",
+          "type": "array",
+          "doc": "The section headings, in order: what a show cue takes.",
+          "optional": true
+        },
+        {
+          "name": "videos",
+          "type": "array",
+          "doc": "The videos on the page, by title, in order.",
+          "optional": true
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "page.changed",
+      "slice": "page",
+      "op": "set",
+      "doc": "The tab in front loaded a page, or came to the front. Folded in silence."
+    }
+  ]
+}

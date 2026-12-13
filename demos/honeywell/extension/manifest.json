@@ -1,0 +1,70 @@
+{
+  "manifest_version": 3,
+  "name": "Emily for Honeywell Buildings — Voqalize preview",
+  "version": "0.0.0",
+  "description": "A voice guide on buildings.honeywell.com who explains Honeywell's building products to professionals, takes them to the page that answers them and plays the video that shows it. A Voqalize preview.",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://buildings.honeywell.com/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://buildings.honeywell.com/*"
+      ],
+      "js": [
+        "shell.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://buildings.honeywell.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.bullseyelocations.com/pages/*"
+      ],
+      "js": [
+        "partner-frame.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "permissions": [
+    "storage",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://buildings.honeywell.com/*",
+    "https://www.bullseyelocations.com/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "grant.html",
+        "grant.js"
+      ],
+      "matches": [
+        "https://buildings.honeywell.com/*"
+      ]
+    }
+  ]
+}
