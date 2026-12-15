@@ -61,18 +61,20 @@ see and revoke what you approved on the console's Security page.
 - **The docs as markdown.** Every page of these docs is also served as raw
   markdown at its URL plus `.md` (for example
   `https://docs.voqalize.com/build/quickstart.md`), and `/llms.txt` indexes
-  them, one line each. That is the path for you in a browser. Your agent reads
-  the same pages with the `read_docs` tool, which returns a page whole, as
-  markdown, in `markdown`: `read_docs(page="build/connect.md")` (`.md`
-  optional, or a full link into these docs), and `read_docs()` for `llms.txt`.
-  Some agents' web fetch returns a summary of a page; `read_docs` always
-  returns all of it.
+  them, one line each. That is the path for you in a browser.
+- **The docs through `read_docs`.** Your agent reads the same pages with the
+  `read_docs` tool, which returns a page whole, as markdown, in `markdown`:
+  `read_docs(page="build/connect.md")` (`.md` optional, or a full link into
+  these docs), and `read_docs()` for `llms.txt`. Some agents' web fetch
+  returns a summary of a page; `read_docs` always returns all of it.
 - **The tools.** Each tool describes itself, and a refused call comes back with
   a message saying why. [MCP server](/reference/mcp/) lists every tool and its
   arguments.
 
 Every tool but `whoami`, `list_organizations`, `create_organization` and
-`read_docs` takes an `organization` slug. Calls are limited to 120 a minute per organization.
+`read_docs` takes an `organization` slug. Calls are limited to 120 a minute
+per organization, and `read_docs` calls to 120 a minute per user
+([limits](/reference/mcp/#auth-organizations-and-limits)).
 
 ## The flow, end to end
 

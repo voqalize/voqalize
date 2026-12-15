@@ -42,7 +42,8 @@ MCP prompts also offers it as `build_agent` (in Claude Code,
 
 `start_build_from_code` is for an organization's owners and admins. It records
 that a build started, which the console shows on the agent, and returns the
-steps, the rule for choosing a path and the pages below. Its arguments are in
+steps, the rule for choosing a path, the pages below and `rules`, the full text
+of [the rules](/rules/). Its arguments are in
 [MCP server](/reference/mcp/#agents).
 
 ## What the assistant does
@@ -110,17 +111,23 @@ The frontend gets your client on `@voqalize/client-transport`
 with `data-stage-*` attributes on the elements the agent may show or press
 ([Attach Stage to the page](/build/stage/#attach-stage-to-the-page)). For Stage
 the assistant follows the
-[`stage-author` skill](https://github.com/voqalize/voqalize/blob/main/.claude/skills/stage-author/SKILL.md).
+[`stage-author` skill](https://github.com/voqalize/voqalize/blob/main/.claude/skills/stage-author/SKILL.md),
+and the
+[`stage-debug` skill](https://github.com/voqalize/voqalize/blob/main/.claude/skills/stage-debug/SKILL.md)
+when the page does not move.
 
-Where the session starts depends on whether the app signs users in:
+Where the session starts depends on whether the app has signed-in users or
+private data:
 
-- **A signed-in app** starts sessions from its server. The assistant adds a
-  route behind your existing login that calls `sessions.connect` with the
-  agent's `sk_` and puts the signed-in user's id in `init`, so the brain knows
-  who it is talking to
+- **With signed-in users or private data**, sessions start from your server.
+  The assistant adds a route behind your existing login that calls
+  `sessions.connect` with the agent's `sk_` and puts the signed-in user's id in
+  `init`, so the brain knows who it is talking to
   ([From your server](/build/connect/#from-your-server-with-an-sk_-key),
-  [identity comes from init](/rules/identity-from-init/)). It works the same
-  on localhost and in production.
+  [identity comes from init](/rules/identity-from-init/)). The route relays
+  the `sessions.connect` response unchanged, and the page connects with it as
+  [Connect the page](/build/connect/#connect-the-page) shows. It works the
+  same on localhost and in production.
 - **A public page with no sign-in** may start sessions from the browser with a
   publishable key for your dev server's origin: `create_api_key` with
   `kind="publishable"` and `allowed_origins=["http://localhost:5173"]` (your
@@ -142,8 +149,8 @@ Or it exposes one WebSocket route Voqalize dials and the assistant calls
 `update_agent` with its `brain_url`, which is the better choice wherever your
 backend can take an inbound connection ([Deploy the brain](/build/hosting/)).
 A public page's `pk_` also needs the production origin;
-`update_api_key_origins` takes the complete list. [Going to production](/operate/production/) is the
-checklist.
+`update_api_key_origins` takes the complete list.
+[Going to production](/operate/production/) is the checklist.
 
 ## A managed agent
 

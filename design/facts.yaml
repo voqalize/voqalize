@@ -979,7 +979,7 @@ facts:
   mcp.tools.rpm:
     value: 120
     source: platform/backend/controlplane/app/platform/ratelimit.py:65 MCP_TOOL_RPM
-    verified: 2026-09-10
+    verified: 2026-12-15
     reproduce: >-
       grep -rn 'MCP_TOOL_RPM' ../platform/backend/controlplane/app/
     note: >-
@@ -988,7 +988,9 @@ facts:
       proven and an agent looping over sessions cannot spend the budget a page
       needs to start a call. The three unscoped tools (`whoami`,
       `list_organizations`, `create_organization`) take no `organization` and
-      are not metered here. 120, down
+      are not metered here. `read_docs` (2026-12-15) also takes no
+      `organization` and is metered per user at the same rate, on the key
+      mcp:docs:<user> with MCP_TOOL_RPM (120). 120, down
       from 300 on 2026-08-29: an agent driving tools in a loop is serial by
       construction, and reference/mcp.md said 300 until 2026-09-10.
     forbid:

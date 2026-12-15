@@ -58,9 +58,10 @@ page's copy of the client rather than a second one:
 </script>
 ```
 
-From there the page is the same as one built with a bundler. Serve it over
-`http://localhost` or `https://`, because the browser gives the microphone only
-to a secure origin, and open it from a server, not as a `file://` path.
+From there the page is the same as one built with a bundler. Serve it from a
+web server, on `http://localhost` or `https://`, and do not open it as a
+`file://` path: a `file://` page has a null origin, which no `pk_` origin list
+accepts and which a CORS policy on your own server should not allow either.
 
 ## What `@voqalize/client-transport` does
 
