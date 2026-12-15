@@ -71,7 +71,8 @@ offset in every file, and an audio track is as long as the
 During the session Voqalize captures each recorded track raw; when it ends, it
 renders `user_audio.webm`, `agent_audio.webm`, `audio.webm`, any `camera.webm`
 and `screen.webm`, then `composite.mp4`. Only the rendered files are kept: the
-raw capture is not stored, so `capture_object` is always an empty string.
+raw capture is not stored, so `capture_object` is an empty string for sessions
+recorded since 2026-11-26. Older sessions still carry theirs.
 
 ## What each state says is in storage
 
@@ -184,13 +185,18 @@ and what to do next:
 | `processing` | The session has not ended, or its files are not yet settled. | Ask again later, backing off. It settles at the latest about an hour after the session ends. |
 | `ready` | Every audio, camera and screen file is `completed`. | Download every `completed` entry. |
 | `partial` | At least one file is `completed` and at least one is `failed` or `unrendered`. | Download the `completed` entries. The others are final: asking again does not change them. |
-| `failed` | No file is usable. | Stop. There is nothing to download. |
-| `off` | The session was not recorded. | Stop. There is nothing to download. |
+| `failed` | No file is usable now. | Check again occasionally, for example hourly for a day: a recording that reached storage late can still turn `ready`. |
+| `off` | The session was not recorded. | Stop. This is final. |
 
 The status covers the audio, camera and screen files. The `composite`, when the
 session has one, is listed with the others but does not count towards the
 status, and it may still arrive after the status is `ready`. If you want it and
 it is not yet `completed`, ask again later.
+
+Whatever the status, read each entry's `state` before you download it. A
+`failed` answer can still list entries with a `download_url`: the partial file
+of an `unrendered` track, or a composite. Only a `completed` entry is the
+rendered file.
 
 The MCP tool [`get_recordings`](/reference/mcp/) returns the same
 `recording_status`.
@@ -217,8 +223,8 @@ assert crc32c_of("camera.webm") == entry["crc32c"]
 
 ### A background job that copies a session's recordings
 
-Poll until the status is no longer `processing`, download each `completed`
-entry with resume, check it, and hand it to your own storage. A URL that
+Poll until the status is no longer `processing` (and, on `failed`, keep
+checking hourly for a day), download each `completed` entry with resume, check it, and hand it to your own storage. A URL that
 expires mid-download is replaced by asking the route again, and the download
 resumes where it stopped.
 
@@ -242,11 +248,19 @@ def get_recordings(session_id: str) -> dict:
 
 
 def wait_until_settled(session_id: str) -> dict:
-    delay = 30
+    delay, failed_since = 30, None
     while True:
         body = get_recordings(session_id)
-        if body["recording_status"] != "processing":
-            return body
+        status = body["recording_status"]
+        if status == "failed":
+            # Not final: a late upload can still turn it ready. Check hourly for a day.
+            failed_since = failed_since or time.monotonic()
+            if time.monotonic() - failed_since > 24 * 3600:
+                return body
+            time.sleep(3600)
+            continue
+        if status != "processing":
+            return body  # ready, partial or off
         time.sleep(delay)
         delay = min(delay * 2, 600)
 
@@ -280,7 +294,8 @@ def download(session_id: str, entry: dict, path: Path) -> None:
                         f.write(chunk)
         except httpx.TransportError:
             time.sleep(5)  # the connection dropped: resume from what is on disk
-    raise RuntimeError(f"could not download {entry['role']}")
+    if not (path.exists() and path.stat().st_size == entry["size_bytes"]):
+        raise RuntimeError(f"could not download {entry['role']}")
 
 
 def store_in_my_storage(session_id: str, entry: dict, path: Path) -> None:
@@ -306,7 +321,8 @@ def copy_recordings(session_id: str, workdir: Path) -> None:
 ```
 
 Run it from a queue or a scheduled job, not in the request that ended the call:
-`wait_until_settled` can take as long as the session plus about an hour.
+`wait_until_settled` can take as long as the session plus about an hour, and a
+day more when the answer is `failed`.
 
 ## Which rule decided, after the fact
 
