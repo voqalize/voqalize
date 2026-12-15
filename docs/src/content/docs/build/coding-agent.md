@@ -63,9 +63,10 @@ see and revoke what you approved on the console's Security page.
   `https://docs.voqalize.com/build/quickstart.md`), and `/llms.txt` indexes
   them, one line each. That is the path for you in a browser. Your agent reads
   the same pages with the `read_docs` tool, which returns a page whole, as
-  markdown: `read_docs(page="build/connect")`, with or without `.md`, and
-  `read_docs()` for `/llms.txt`. Some agents' web fetch returns a summary of a
-  page; `read_docs` always returns all of it.
+  markdown, in `markdown`: `read_docs(page="build/connect.md")` (`.md`
+  optional, or a full link into these docs), and `read_docs()` for `llms.txt`.
+  Some agents' web fetch returns a summary of a page; `read_docs` always
+  returns all of it.
 - **The tools.** Each tool describes itself, and a refused call comes back with
   a message saying why. [MCP server](/reference/mcp/) lists every tool and its
   arguments.
