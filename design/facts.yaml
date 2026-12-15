@@ -809,18 +809,20 @@ facts:
       sed -n '/^pub const INDIC_LANGUAGES/,/^];/p' | grep -o '"[a-z]*"' | wc -l
 
   speech.stt.languages.total:
-    value: 47
-    source: speech prod branch, stt-rs/src/registry.rs PARAKEET_LANGUAGES + INDIC_LANGUAGES
-    verified: 2026-10-21
+    value: 36
+    source: speech prod branch, stt-rs/src/registry.rs NANO_LANGUAGES + INDIC_LANGUAGES
+    verified: 2026-12-15
     reproduce: >-
-      git -C ../speech show origin/prod:stt-rs/src/registry.rs | awk
-      '/^pub const (PARAKEET|INDIC)_LANGUAGES/,/^];/' | grep -o '"[a-z]*"' | wc -l
+      git -C ../speech show origin/prod:stt-rs/src/registry.rs | sed -n
+      -e '/^pub const NANO_LANGUAGES/,/;$/p' -e '/^pub const INDIC_LANGUAGES/,/^];/p' |
+      grep -o '"[a-z]*"' | sort -u | wc -l
     note: >-
-      English and the European languages on Parakeet TDT 0.6B v3's model card,
+      English and the other languages Cohere Transcribe 2 Nano's prompt names,
       plus the Indic languages on IndicConformer — what the speech tier
       publishes at `GET /v2/languages`, and what the control plane relays as
-      `languages` on the public `GET /api/v1/catalog.get`. Re-run against speech `origin/prod` on 2026-10-21, after the
-      speech prod release, and the live prod `/v2/languages` lists the same. Prefer naming the groups to stating the total; the docs keep
+      `languages` on the public `GET /api/v1/catalog.get`. From 2026-10-21 until
+      Nano took Audira in prod (December 2026) it was 47: the European languages
+      on the model card of the recogniser Nano replaced, plus the Indic ones. Prefer naming the groups to stating the total; the docs keep
       no copy of the roster: reference/catalog.md renders it in the reader's
       browser from `catalog.get` (`docs/public/voice-catalog.js`). Before that release it
       was English plus 22 Indic languages. The `Language` enum stays at English
