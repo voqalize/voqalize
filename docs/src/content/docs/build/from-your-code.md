@@ -108,14 +108,25 @@ public route ([Deploy the brain](/build/hosting/#local-development)).
 The frontend gets your client on `@voqalize/client-transport`
 ([Connect your app](/build/connect/#connect-the-page)) and `@voqalize/stage`,
 with `data-stage-*` attributes on the elements the agent may show or press
-([Attach Stage to the page](/build/stage/#attach-stage-to-the-page)).
+([Attach Stage to the page](/build/stage/#attach-stage-to-the-page)). For Stage
+the assistant follows the
+[`stage-author` skill](https://github.com/voqalize/voqalize/blob/main/.claude/skills/stage-author/SKILL.md).
 
-To start sessions from the page while you develop, it mints a publishable key
-for your dev server's origin: `create_api_key` with `kind="publishable"` and
-`allowed_origins=["http://localhost:5173"]` (your port), or
-`update_api_key_origins` on a `pk_` you have. Once anything decides who may have
-a session, move the request to your server with the `sk_`
-([Keys and authentication](/build/keys/#publishable-keys-pk_)).
+Where the session starts depends on whether the app signs users in:
+
+- **A signed-in app** starts sessions from its server. The assistant adds a
+  route behind your existing login that calls `sessions.connect` with the
+  agent's `sk_` and puts the signed-in user's id in `init`, so the brain knows
+  who it is talking to
+  ([From your server](/build/connect/#from-your-server-with-an-sk_-key),
+  [identity comes from init](/rules/identity-from-init/)). It works the same
+  on localhost and in production.
+- **A public page with no sign-in** may start sessions from the browser with a
+  publishable key for your dev server's origin: `create_api_key` with
+  `kind="publishable"` and `allowed_origins=["http://localhost:5173"]` (your
+  port), or `update_api_key_origins` on a `pk_` you have. Once anything decides
+  who may have a session, move the request to your server with the `sk_`
+  ([Keys and authentication](/build/keys/#publishable-keys-pk_)).
 
 ### Test a call on localhost
 
@@ -130,8 +141,8 @@ When you deploy the app, the brain can stay on Cortex, with nothing to change.
 Or it exposes one WebSocket route Voqalize dials and the assistant calls
 `update_agent` with its `brain_url`, which is the better choice wherever your
 backend can take an inbound connection ([Deploy the brain](/build/hosting/)).
-Either way, the production origin goes on the `pk_`; `update_api_key_origins`
-takes the complete list. [Going to production](/operate/production/) is the
+A public page's `pk_` also needs the production origin;
+`update_api_key_origins` takes the complete list. [Going to production](/operate/production/) is the
 checklist.
 
 ## A managed agent

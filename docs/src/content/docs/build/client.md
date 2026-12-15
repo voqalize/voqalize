@@ -31,6 +31,37 @@ with the one the transport bundles, which it re-exports as
 [Connect your app](/build/connect/) has that request and the one line of glue
 around it.
 
+### A page with no bundler
+
+A plain HTML page can load both packages from the esm.sh CDN with an import
+map, and needs no build step. Both packages ship ES modules, and esm.sh resolves
+their own imports. `?external=@pipecat-ai/client-js` makes the transport use the
+page's copy of the client rather than a second one:
+
+```html
+<script type="importmap">
+{
+  "imports": {
+    "@pipecat-ai/client-js": "https://esm.sh/@pipecat-ai/client-js@^1.13.0",
+    "@voqalize/client-transport": "https://esm.sh/@voqalize/client-transport@0.5.0?external=@pipecat-ai/client-js"
+  }
+}
+</script>
+<script type="module">
+  import { PipecatClient } from "@pipecat-ai/client-js";
+  import { createVoqalizeTransport } from "@voqalize/client-transport";
+
+  const client = new PipecatClient({
+    transport: createVoqalizeTransport(),
+    enableMic: true,
+  });
+</script>
+```
+
+From there the page is the same as one built with a bundler. Serve it over
+`http://localhost` or `https://`, because the browser gives the microphone only
+to a secure origin, and open it from a server, not as a `file://` path.
+
 ## What `@voqalize/client-transport` does
 
 It connects your client to the session over WebRTC and handles the media

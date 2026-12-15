@@ -56,17 +56,22 @@ see and revoke what you approved on the console's Security page.
   [How Voqalize works](/how-it-works/), the [Quickstart](/build/quickstart/),
   [the rules](/rules/), [Operate](/operate/) and
   [`/llms.txt`](https://docs.voqalize.com/llms.txt), with one closing line for
-  [managed agents](/managed/).
+  [managed agents](/managed/), and tells your agent to read them with
+  `read_docs`.
 - **The docs as markdown.** Every page of these docs is also served as raw
   markdown at its URL plus `.md` (for example
   `https://docs.voqalize.com/build/quickstart.md`), and `/llms.txt` indexes
-  them, one line each.
+  them, one line each. That is the path for you in a browser. Your agent reads
+  the same pages with the `read_docs` tool, which returns a page whole, as
+  markdown: `read_docs(page="build/connect")`, with or without `.md`, and
+  `read_docs()` for `/llms.txt`. Some agents' web fetch returns a summary of a
+  page; `read_docs` always returns all of it.
 - **The tools.** Each tool describes itself, and a refused call comes back with
   a message saying why. [MCP server](/reference/mcp/) lists every tool and its
   arguments.
 
-Every tool but `whoami`, `list_organizations` and `create_organization` takes
-an `organization` slug. Calls are limited to 120 a minute per organization.
+Every tool but `whoami`, `list_organizations`, `create_organization` and
+`read_docs` takes an `organization` slug. Calls are limited to 120 a minute per organization.
 
 ## The flow, end to end
 
