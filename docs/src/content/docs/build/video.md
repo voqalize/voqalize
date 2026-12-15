@@ -21,7 +21,9 @@ session, so a moment in the transcript or in the session's events is the same
 offset in the video. A lane the page never turned on has no file, and a session
 with neither lane has no `composite`. Read them with
 [`get_recordings`](/operate/recordings/#what-you-get-back), where `content_type`
-is `video/mp4` or `video/webm`.
+is `video/mp4` or `video/webm`, or from your server with
+[`sessions.get_recordings`](/operate/recordings/#fetching-recordings-from-your-server).
+The `composite` can arrive after the other files.
 
 Video follows the same consent as audio: `config.record` at
 [`sessions.connect`](/build/connect/#recording-is-a-per-session-decision), or

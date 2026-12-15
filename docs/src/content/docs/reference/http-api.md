@@ -1,9 +1,9 @@
 ---
 title: HTTP API
-description: Only sessions.connect takes an API key, and it starts a session; catalog.get is public; everything else is on the MCP server.
+description: Two routes take an sk_ key, sessions.connect to start a session and sessions.get_recordings to read its recordings; catalog.get is public; everything else is on the MCP server.
 ---
 
-Only `sessions.connect` takes an API key, and it starts a session:
+`sessions.connect` takes an API key, and it starts a session:
 
 ```
 POST https://signal.voqalize.com/api/v1/sessions.connect
@@ -11,7 +11,9 @@ Authorization: Bearer sk_…
 Content-Type: application/json
 ```
 
-One more route is public and takes no key at all:
+[`sessions.get_recordings`](#recordings-sessionsget_recordings) takes an `sk_`
+key and reads a session's recordings, for your server to copy them. One more
+route is public and takes no key at all:
 [`catalog.get`](#the-catalog-catalogget), the values a session's `config`
 accepts. Everything else (creating an agent, setting its `brain_url`, minting
 and revoking keys, reading sessions, logs and usage) is on
@@ -72,8 +74,22 @@ correlation_id}`. The codes `sessions.connect` returns are in
 [Error codes](/reference/errors/#refused-before-your-brain-is-dialled). Quote the
 `correlation_id` when you ask us about one.
 
-The route is rate limited per organization. A refused request is a `429` with a
+`sessions.connect` is rate limited per organization. A refused request is a `429` with a
 `Retry-After` header in seconds: wait that long and send it again.
+
+## Recordings: `sessions.get_recordings`
+
+```
+GET https://app.voqalize.com/api/v1/sessions.get_recordings?session_id=<session_id>
+Authorization: Bearer sk_…
+```
+
+**Auth: an `sk_` key only**, and it reads only its own agent's sessions. A `pk_`
+is a `403` with code `secret_key_required`; another agent's session is a `404`,
+the same as a missing one. The response is every recorded file with a
+short-lived `download_url`, its `crc32c`, and a `recording_status` that says
+whether to come back. The parameters, the statuses and a copy job are in
+[Fetching recordings from your server](/operate/recordings/#fetching-recordings-from-your-server).
 
 ## The catalog: `catalog.get`
 

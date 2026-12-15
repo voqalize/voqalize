@@ -17,7 +17,7 @@ brain's logs.
 **Before and after launch**
 - [Going to production](/operate/production/) — Work this checklist before real users arrive: keys, an inbound route with redial on, a sized host, tests in text, consent for recording, the one-hour cap and what to read each day
 - [Usage and limits](/operate/usage/) — get_usage counts sessions and duration per month; the limits the code enforces are the one-hour session, 120 MCP calls a minute and the metadata bounds; a wide created-to-started gap means a broken embed
-- [Recordings](/operate/recordings/) — Recording is off unless the agent's default or the connect config.record turns it on, and a publishable key cannot turn it on; get_recordings returns one file per role with a short-lived URL
+- [Recordings](/operate/recordings/) — Recording is off unless the agent's default or the connect config.record turns it on, and a publishable key cannot turn it on; get_recordings returns one file per role with a short-lived URL, and your server reads the same with an sk_ key at sessions.get_recordings
 
 **Reference**
 - [MCP server](/reference/mcp/) — The hosted MCP endpoint your coding agent uses to create an agent, mint keys, set its brain URL and read back sessions, call records, logs, recordings and usage. Every tool, with signatures

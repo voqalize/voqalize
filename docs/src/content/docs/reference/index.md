@@ -16,5 +16,5 @@ start with [Build an agent](/build/) or [Troubleshooting](/operate/troubleshooti
 - [Error codes](/reference/errors/) — Each error code on the wire and whether the call survives it, the exceptions the SDK raises, the refusals at sessions.connect, and the lines your user hears when your brain fails
 
 **Platform**
-- [HTTP API](/reference/http-api/) — Only sessions.connect takes an API key, and it starts a session; catalog.get is public; everything else is on the MCP server
+- [HTTP API](/reference/http-api/) — Two routes take an sk_ key, sessions.connect to start a session and sessions.get_recordings to read its recordings; catalog.get is public; everything else is on the MCP server
 - [MCP server](/reference/mcp/) — The hosted MCP endpoint your coding agent uses to create an agent, mint keys, set its brain URL and read back sessions, call records, logs, recordings and usage. Every tool, with signatures
