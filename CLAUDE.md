@@ -239,8 +239,8 @@ by its `voice_id` string, so a voice added to the speech tier needs no proto
 release. `design/voice_catalog.py check` holds each enum value to what the speech
 tier serves and notes a served voice the enum has no value for rather than
 failing. `vql-stt` routes English and the
-European languages to Parakeet TDT 0.6B v3 and the Indic codes to
-IndicConformer, and publishes that route table at `GET /v2/languages`; the
+other languages Nano's prompt names to Cohere Transcribe 2 Nano and the Indic
+codes to IndicConformer, and publishes that route table at `GET /v2/languages`; the
 control plane reads it to refuse an unheard `stt.language` at connect and to
 answer `GET /api/v1/catalog.get`. The `Language` enum is frozen at English and
 the Indic codes (owner, 2026-10-19), so a European language is a string only and
