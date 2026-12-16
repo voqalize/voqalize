@@ -90,9 +90,10 @@ An error body never contains a storage link or a file's location.
 
 ## The request id
 
-Every error carries a `request_id`, and the response carries the same value in
-its `X-Request-Id` header. Log it beside the request. When you contact
-us about a response, quote its `request_id`; it is how we find that request.
+Every response of the public API carries an `X-Request-Id` header: a success,
+a `302` redirect and an error alike. An error also carries the same value in its
+body as `request_id`. Log it beside the request. When you contact us about a
+response, quote its request id; it is how we find that request.
 
 ## The OpenAPI document
 
@@ -104,11 +105,12 @@ An OpenAPI 3.1 document describing this API and nothing else: every endpoint
 with its `operationId`, every response status with its schema, the `Error`
 schema, the `302` with its `Location` header, and the bearer scheme. Its
 `servers` entry is `https://api.voqalize.com`, and the paths start with `/v1`.
-Generate a typed client from it, or load it into an API tool:
+
+**It is public and needs no key.** Generate a typed client from it, or load it
+into an API tool:
 
 ```sh
-curl -sS https://api.voqalize.com/v1/openapi.json \
-  -H "Authorization: Bearer $VOQALIZE_SECRET_KEY" -o voqalize-openapi.json
+curl -sS https://api.voqalize.com/v1/openapi.json -o voqalize-openapi.json
 ```
 
 ## Recordings

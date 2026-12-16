@@ -73,15 +73,16 @@ offset in every file, and an audio track is as long as the
 
 During the session Voqalize captures each recorded track raw; when it ends, it
 renders `user_audio.webm`, `agent_audio.webm`, `audio.webm`, any `camera.webm`
-and `screen.webm`. The raw capture is stored beside them,
-as `capture_object`, so a track can be rendered again later.
+and `screen.webm`. Only the rendered files are kept: the raw capture is not
+stored, so `capture_object` is an empty string for sessions recorded since
+2026-11-26. Older sessions still carry theirs.
 
 ## What each state says is in storage
 
 | `state` | What is in storage |
 |---|---|
 | `completed` | The rendered file. This is the one to play. |
-| `unrendered` | The capture, and no usable rendered file. `failure_reason` says why, and re-rendering from the capture can recover it. |
+| `unrendered` | No usable rendered file. `failure_reason` says why. |
 | `failed` | Nothing. The upload to storage failed. |
 
 A render that produced only a partial file stores it as `{role}.failed.webm`,
