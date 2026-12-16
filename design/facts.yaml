@@ -1067,17 +1067,21 @@ facts:
 
   recording.roles:
     value: [user_audio, agent_audio, audio, camera, screen]
-    source: platform/backend/controlplane/app/domains/sessions/documents.py RecordingRole
-    verified: 2026-10-09
+    source: the public API's role enum (GET /v1/openapi.json, the role parameter of getRecordingContent)
+    verified: 2026-12-16
     reproduce: >-
-      grep -n 'RecordingRole = \|RECORDING_FORMATS\|": ("' 
-      ../platform/backend/controlplane/app/domains/sessions/documents.py
-      ../platform/backend/controlplane/app/domains/sessions/storage_paths.py
+      curl -sS https://api.voqalize.com/v1/openapi.json | jq -c '[.. | objects | .enum? // empty]'
+      # the role enum lists these five; the content types are still in
+      # ../platform/backend/controlplane/app/domains/sessions/storage_paths.py RECORDING_FORMATS
     note: >-
       The audio roles are on every recorded session. camera and screen exist
       only for a lane the page published. 2026-12-16 (owner): Voqalize no
       longer offers composite videos, so composite left this list and the docs
       never mention it; the public API filters it out and refuses it as a role.
+      This list is the public one. Internally RecordingRole in
+      platform/backend/controlplane/app/domains/sessions/documents.py still
+      carries composite; that difference is deliberate, and the source above
+      is the public enum rather than that type.
       Until then composite existed only when a lane's file and audio both
       rendered. Stored types (storage_paths.RECORDING_FORMATS):
       user_audio/agent_audio/audio audio/webm, camera/screen video/webm (VP8, not
@@ -1298,8 +1302,8 @@ facts:
 
   host.api:
     value: app.voqalize.com
-    source: platform/docs/decisions.md "api.voqalize.com does not exist and never did"
-    verified: 2026-09-01
+    source: owner decision 2026-12-16, the public API v1 on api.voqalize.com (supersedes platform/docs/decisions.md "api.voqalize.com does not exist and never did")
+    verified: 2026-12-16
     reproduce: >-
       dig +short app.voqalize.com
     note: >-

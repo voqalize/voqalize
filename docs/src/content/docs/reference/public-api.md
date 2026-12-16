@@ -39,6 +39,7 @@ sessions. A session of another agent, or of another organization, is `404`
 | No `Authorization` header, or one that is not `Bearer <key>` | `401` `unauthorized` |
 | A key Voqalize does not know, or one that was revoked | `401` `unauthorized` |
 | A `pk_` key | `403` `forbidden` |
+| A key of an organization that is paused | `403` `forbidden` |
 
 Cookies are never read. Mint, rotate and revoke keys as
 [Keys and authentication](/build/keys/) describes.
@@ -65,7 +66,7 @@ Every error response has the same body:
 {
   "error": {
     "code": "not_found",
-    "message": "No session with that id.",
+    "message": "Session 4f0c8e2a-… not found.",
     "details": {},
     "request_id": "6f1d2c9e-8a47-4b0e-9d8f-3c2a1e5b7f40"
   }
@@ -80,7 +81,7 @@ invalid carries `details.fields`, naming each field that was wrong.
 |---|---|---|---|
 | `invalid_request` | `400` | A parameter is invalid, such as an unknown recording `role`. | Fix the request. `details.fields` says which part. |
 | `unauthorized` | `401` | The key is missing, malformed, unknown or revoked. | Send a live `sk_` key. |
-| `forbidden` | `403` | The key is a `pk_`. | Call from your server with the `sk_` key. |
+| `forbidden` | `403` | The key is a `pk_`, or the key's organization is paused. | Call from your server with the `sk_` key. A paused organization's keys are refused until it is resumed; contact us. |
 | `not_found` | `404` | The session does not exist or belongs to another agent, or it has no entry for that role. | Check the `session_id` and the key's agent. |
 | `not_ready` | `409` | The recording entry exists, but there is no file to download. | Read the entry's `state`; see [404 or 409](#404-or-409). |
 | `rate_limited` | `429` | Over the [rate limit](#rate-limit). | Wait `Retry-After` seconds and retry. |
@@ -316,10 +317,15 @@ GET https://api.voqalize.com/v1/sessions/{session_id}/recordings/{role}/content
 
 You rarely build this URL: it is the entry's `content_url`.
 
-**The answer is a `302 Found`**, with an empty body and
-`Cache-Control: private, no-store`. Its `Location` is a short-lived storage link
-for that one file, valid for 300 seconds. The file downloads with
-`Content-Disposition: attachment; filename="{session_id}-{role}.webm"`.
+**The answer is a `302 Found`** with an empty body. Its `Location` is a
+short-lived storage link for that one file, valid for 300 seconds. Like every
+response of this API, it carries `Cache-Control: private, no-store`, so no
+cache in between keeps it.
+
+The file downloads with a `Content-Disposition: attachment` filename:
+`{session_id}-{role}.webm` for a finished file, and
+`{session_id}-{role}.failed.webm` for the partial file of an `unrendered`
+entry, so the two are never mistaken for each other.
 
 - **Follow the redirect.** Every client below does.
 - **Never send your key to the storage link.** It carries its own credential,

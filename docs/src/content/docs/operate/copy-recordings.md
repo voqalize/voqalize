@@ -68,9 +68,18 @@ def check(r: httpx.Response) -> None:
     if r.status_code >= 500:
         raise Retry(10)
     if r.status_code >= 400:
+        if r.url.host != "api.voqalize.com":
+            # The storage link refused (for example, it expired before the download
+            # started). Its body is not ours and not JSON; the next attempt asks the
+            # content endpoint for a fresh link.
+            raise Retry(5)
         r.read()  # a streamed response has no body until it is read
-        error = r.json()["error"]
-        raise RuntimeError(f"{error['code']}: {error['message']} (request {error['request_id']})")
+        try:
+            error = r.json()["error"]
+            detail = f"{error['code']}: {error['message']} (request {error['request_id']})"
+        except (ValueError, KeyError, TypeError):
+            detail = f"{r.status_code}: {r.text[:200]}"
+        raise RuntimeError(detail)
 
 
 def list_recordings(session_id: str) -> dict:
@@ -127,7 +136,8 @@ def download(entry: dict, path: Path) -> None:
             time.sleep(retry.wait)
         except httpx.TransportError:
             time.sleep(5)  # the connection dropped: resume from what is on disk
-    raise RuntimeError(f"could not download {entry['role']}")
+    if not (path.exists() and path.stat().st_size == size):
+        raise RuntimeError(f"could not download {entry['role']}")
 
 
 def crc32c_of(path: Path) -> str:
@@ -152,7 +162,8 @@ def copy_recordings(session_id: str, workdir: Path) -> list[str]:
     stored: list[str] = []
     for entry in body["data"]:
         # Finished files only. To keep partial files too, also accept
-        # state == "unrendered" when content_url is set.
+        # state == "unrendered" when content_url is set, and name those files
+        # f"{session_id}-{role}.failed.webm", as the download itself does.
         if entry["state"] != "completed" or not entry["content_url"]:
             continue
         path = workdir / f"{session_id}-{entry['role']}.webm"
