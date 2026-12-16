@@ -16,6 +16,6 @@ start with [Build an agent](/build/) or [Troubleshooting](/operate/troubleshooti
 - [Error codes](/reference/errors/) — Each error code on the wire and whether the call survives it, the exceptions the SDK raises, the refusals at sessions.connect, and the lines your user hears when your brain fails
 
 **Platform**
-- [Voqalize public API](/reference/public-api/) — A REST API at https://api.voqalize.com/v1 that your server calls with an sk_ key; today it lists a session's recordings and downloads each file. Auth, rate limit, errors, every endpoint, calls in curl, Python, Node and Go
+- [Voqalize public API](/reference/public-api/) — A REST API at https://app.voqalize.com/v1 that your server calls with an sk_ key; today it lists a session's recordings and downloads each file. Auth, rate limit, errors, every endpoint, calls in curl, Python, Node and Go
 - [HTTP API](/reference/http-api/) — sessions.connect starts a session with an API key, and catalog.get is public; reading recordings is the public API, and management is on the MCP server
 - [MCP server](/reference/mcp/) — The hosted MCP endpoint your coding agent uses to create an agent, mint keys, set its brain URL and read back sessions, call records, logs, recordings and usage. Every tool, with signatures

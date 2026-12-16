@@ -48,7 +48,7 @@ import google_crc32c
 import httpx
 
 voqalize = httpx.Client(
-    base_url="https://api.voqalize.com/v1",
+    base_url="https://app.voqalize.com/v1",
     headers={"Authorization": f"Bearer {os.environ['VOQALIZE_SECRET_KEY']}"},
     follow_redirects=True,  # the content endpoint answers 302; httpx drops the key on the way
     timeout=httpx.Timeout(30, read=120),
@@ -68,7 +68,7 @@ def check(r: httpx.Response) -> None:
     if r.status_code >= 500:
         raise Retry(10)
     if r.status_code >= 400:
-        if r.url.host != "api.voqalize.com":
+        if r.url.host != "app.voqalize.com":
             # The storage link refused (for example, it expired before the download
             # started). Its body is not ours and not JSON; the next attempt asks the
             # content endpoint for a fresh link.
@@ -185,8 +185,8 @@ def copy_recordings(session_id: str, workdir: Path) -> list[str]:
   short-lived storage link, and httpx drops `Authorization` when it follows a
   redirect to another host. See
   [Download a recording](/reference/public-api/#download-a-recording).
-- **Resume goes through the content endpoint.** A storage link is valid for 300
-  seconds, so the job never keeps one. Each attempt asks the endpoint again with
+- **Resume goes through the content endpoint.** A storage link is valid for 15
+  minutes, so the job never keeps one. Each attempt asks the endpoint again with
   a `Range` header, and the new link answers `206` with the rest of the file.
 - **A rerun is safe.** A file already complete on disk is not downloaded again,
   and a damaged one is deleted so the next run fetches it whole. Make `store`

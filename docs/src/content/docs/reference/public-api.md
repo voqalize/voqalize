@@ -1,19 +1,20 @@
 ---
 title: Voqalize public API
-description: A REST API at https://api.voqalize.com/v1 that your server calls with an sk_ key; today it lists a session's recordings and downloads each file. Auth, rate limit, errors, every endpoint, calls in curl, Python, Node and Go.
+description: A REST API at https://app.voqalize.com/v1 that your server calls with an sk_ key; today it lists a session's recordings and downloads each file. Auth, rate limit, errors, every endpoint, calls in curl, Python, Node and Go.
 ---
 
 The Voqalize public API is a REST API your server calls with the agent's `sk_`
-key. Today it has one resource, a session's [recordings](#recordings): list
+key. It is served on the console's host, `app.voqalize.com`, under the `/v1`
+path. Today it has one resource, a session's [recordings](#recordings): list
 them, then download each file.
 
 | | |
 |---|---|
-| Base URL | `https://api.voqalize.com/v1` |
+| Base URL | `https://app.voqalize.com/v1` |
 | Auth | `Authorization: Bearer sk_…`, from your server only |
 | Format | JSON responses; a download is a `302` to the file |
 | Rate limit | 300 requests a minute per secret key, currently |
-| OpenAPI | [`https://api.voqalize.com/v1/openapi.json`](#the-openapi-document) |
+| OpenAPI | [`https://app.voqalize.com/v1/openapi.json`](#the-openapi-document) |
 
 Every request is a read. Nothing in this API changes your agent, its sessions or
 its recordings.
@@ -53,7 +54,7 @@ whatever the number is.
 Over the limit, a request is refused with `429` `rate_limited` and a
 `Retry-After` header in seconds. Wait that long and send it again.
 
-The limit counts requests to `api.voqalize.com` only. The download from the
+The limit counts requests under `/v1` only. The download from the
 storage link a [content request](#download-a-recording) redirects to does not
 count, and neither does anything your agent does with
 [`sessions.connect`](/reference/http-api/).
@@ -99,19 +100,19 @@ response, quote its request id; it is how we find that request.
 ## The OpenAPI document
 
 ```
-GET https://api.voqalize.com/v1/openapi.json
+GET https://app.voqalize.com/v1/openapi.json
 ```
 
 An OpenAPI 3.1 document describing this API and nothing else: every endpoint
 with its `operationId`, every response status with its schema, the `Error`
 schema, the `302` with its `Location` header, and the bearer scheme. Its
-`servers` entry is `https://api.voqalize.com`, and the paths start with `/v1`.
+`servers` entry is `https://app.voqalize.com`, and the paths start with `/v1`.
 
 **It is public and needs no key.** Generate a typed client from it, or load it
 into an API tool:
 
 ```sh
-curl -sS https://api.voqalize.com/v1/openapi.json -o voqalize-openapi.json
+curl -sS https://app.voqalize.com/v1/openapi.json -o voqalize-openapi.json
 ```
 
 ## Recordings
@@ -140,7 +141,7 @@ The two endpoints:
 ### List a session's recordings
 
 ```
-GET https://api.voqalize.com/v1/sessions/{session_id}/recordings
+GET https://app.voqalize.com/v1/sessions/{session_id}/recordings
 ```
 
 | Path parameter | |
@@ -153,7 +154,7 @@ session has.
 #### Call it
 
 ```sh
-curl -sS "https://api.voqalize.com/v1/sessions/$SESSION_ID/recordings" \
+curl -sS "https://app.voqalize.com/v1/sessions/$SESSION_ID/recordings" \
   -H "Authorization: Bearer $VOQALIZE_SECRET_KEY"
 ```
 
@@ -163,7 +164,7 @@ import os
 import httpx
 
 voqalize = httpx.Client(
-    base_url="https://api.voqalize.com/v1",
+    base_url="https://app.voqalize.com/v1",
     headers={"Authorization": f"Bearer {os.environ['VOQALIZE_SECRET_KEY']}"},
     follow_redirects=True,
     timeout=30,
@@ -177,7 +178,7 @@ print(body["recording_status"], [entry["role"] for entry in body["data"]])
 
 ```js
 const res = await fetch(
-  `https://api.voqalize.com/v1/sessions/${encodeURIComponent(sessionId)}/recordings`,
+  `https://app.voqalize.com/v1/sessions/${encodeURIComponent(sessionId)}/recordings`,
   { headers: { Authorization: `Bearer ${process.env.VOQALIZE_SECRET_KEY}` } },
 );
 if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
@@ -203,7 +204,7 @@ type Recordings struct {
 }
 
 func listRecordings(ctx context.Context, sessionID string) (*Recordings, error) {
-	endpoint := "https://api.voqalize.com/v1/sessions/" + url.PathEscape(sessionID) + "/recordings"
+	endpoint := "https://app.voqalize.com/v1/sessions/" + url.PathEscape(sessionID) + "/recordings"
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return nil, err
@@ -241,7 +242,7 @@ func listRecordings(ctx context.Context, sessionID string) (*Recordings, error) 
       "failure_reason": null,
       "timeline": {"episodes": [], "freezes": [], "resolutions": [], "sync": "sr", "truncated": false},
       "crc32c": "yZRlqg==",
-      "content_url": "https://api.voqalize.com/v1/sessions/4f0c8e2a-…/recordings/camera/content"
+      "content_url": "https://app.voqalize.com/v1/sessions/4f0c8e2a-…/recordings/camera/content"
     },
     {
       "role": "audio",
@@ -254,7 +255,7 @@ func listRecordings(ctx context.Context, sessionID string) (*Recordings, error) 
       "failure_reason": null,
       "timeline": null,
       "crc32c": "3Rk0Vw==",
-      "content_url": "https://api.voqalize.com/v1/sessions/4f0c8e2a-…/recordings/audio/content"
+      "content_url": "https://app.voqalize.com/v1/sessions/4f0c8e2a-…/recordings/audio/content"
     }
   ]
 }
@@ -307,7 +308,7 @@ finished one.
 ### Download a recording
 
 ```
-GET https://api.voqalize.com/v1/sessions/{session_id}/recordings/{role}/content
+GET https://app.voqalize.com/v1/sessions/{session_id}/recordings/{role}/content
 ```
 
 | Path parameter | |
@@ -329,7 +330,7 @@ entry, so the two are never mistaken for each other.
 
 - **Follow the redirect.** Every client below does.
 - **Never send your key to the storage link.** It carries its own credential,
-  and your `Authorization` header must stay on `api.voqalize.com`. The standard
+  and your `Authorization` header must stay on `app.voqalize.com`. The standard
   clients drop `Authorization` when a redirect goes to another host: curl, httpx,
   Go's `net/http` and Node's `fetch` (Node 20 or later) all do. If yours does
   not, turn redirects off, read `Location`, and fetch it with no `Authorization` header.
@@ -342,7 +343,7 @@ entry, so the two are never mistaken for each other.
 
 ```sh
 curl -fL -o camera.webm \
-  "https://api.voqalize.com/v1/sessions/$SESSION_ID/recordings/camera/content" \
+  "https://app.voqalize.com/v1/sessions/$SESSION_ID/recordings/camera/content" \
   -H "Authorization: Bearer $VOQALIZE_SECRET_KEY"
 ```
 
@@ -403,7 +404,7 @@ already have. The header travels with the redirect, and the storage link answers
 
 ```sh
 curl -fL -C - -o camera.webm \
-  "https://api.voqalize.com/v1/sessions/$SESSION_ID/recordings/camera/content" \
+  "https://app.voqalize.com/v1/sessions/$SESSION_ID/recordings/camera/content" \
   -H "Authorization: Bearer $VOQALIZE_SECRET_KEY"
 ```
 

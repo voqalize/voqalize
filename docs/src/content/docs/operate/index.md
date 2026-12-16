@@ -21,7 +21,7 @@ brain's logs.
 - [Copy recordings to your storage](/operate/copy-recordings/) — A background job copies a session's recordings with the public API; it polls recording_status with backoff, downloads each content_url with resume, checks size and crc32c, then stores the file. One complete Python sample
 
 **Reference**
-- [Voqalize public API](/reference/public-api/) — A REST API at https://api.voqalize.com/v1 that your server calls with an sk_ key; today it lists a session's recordings and downloads each file. Auth, rate limit, errors, every endpoint, calls in curl, Python, Node and Go
+- [Voqalize public API](/reference/public-api/) — A REST API at https://app.voqalize.com/v1 that your server calls with an sk_ key; today it lists a session's recordings and downloads each file. Auth, rate limit, errors, every endpoint, calls in curl, Python, Node and Go
 - [MCP server](/reference/mcp/) — The hosted MCP endpoint your coding agent uses to create an agent, mint keys, set its brain URL and read back sessions, call records, logs, recordings and usage. Every tool, with signatures
 - [Error codes](/reference/errors/) — Each error code on the wire and whether the call survives it, the exceptions the SDK raises, the refusals at sessions.connect, and the lines your user hears when your brain fails
 - [Status and support](/overview/status/) — What Voqalize fits and does not do today, the current SDK, client and avatar versions, the clients and platforms supported, where the brain runs, the region and what is stored

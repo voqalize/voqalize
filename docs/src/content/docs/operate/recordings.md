@@ -126,7 +126,7 @@ A job on your server reads the same recordings with the agent's `sk_` key,
 without a person or an MCP client:
 
 ```
-GET https://api.voqalize.com/v1/sessions/{session_id}/recordings
+GET https://app.voqalize.com/v1/sessions/{session_id}/recordings
 Authorization: Bearer sk_…
 ```
 

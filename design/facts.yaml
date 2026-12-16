@@ -1070,7 +1070,7 @@ facts:
     source: the public API's role enum (GET /v1/openapi.json, the role parameter of getRecordingContent)
     verified: 2026-12-16
     reproduce: >-
-      curl -sS https://api.voqalize.com/v1/openapi.json | jq -c '[.. | objects | .enum? // empty]'
+      curl -sS https://app.voqalize.com/v1/openapi.json | jq -c '[.. | objects | .enum? // empty]'
       # the role enum lists these five; the content types are still in
       # ../platform/backend/controlplane/app/domains/sessions/storage_paths.py RECORDING_FORMATS
     note: >-
@@ -1302,39 +1302,39 @@ facts:
 
   host.api:
     value: app.voqalize.com
-    source: owner decision 2026-12-16, the public API v1 on api.voqalize.com (supersedes platform/docs/decisions.md "api.voqalize.com does not exist and never did")
-    verified: 2026-12-16
+    source: platform/docs/decisions.md "api.voqalize.com does not exist and never did"
+    verified: 2026-09-01
     reproduce: >-
-      dig +short app.voqalize.com
+      dig +short app.voqalize.com   # answers; api.voqalize.com is NXDOMAIN
     note: >-
-      One host fronts the control plane's console routes, and it is the
-      console's: locally the control plane and the console likewise share
-      app.local.voqalize.com. Until 2026-12-16 there was no api.* host in any
-      environment, and this fact forbade every api.* spelling.
-      2026-12-16 (owner): the public API v1 answers on its own host,
-      api.voqalize.com (see host.public_api), so that one name is allowed now.
-      Still forbidden: api.prod.voqalize.com, which never existed, and
-      api.dev. / api.local., which do exist for the public API but which the
-      docs do not name, the same as every other host on the site (the docs
-      print prod hostnames only; app.dev. and docs.dev. appear nowhere either).
-      A doc naming one of those is a page written for us, not for a customer.
+      One host fronts the control plane, and it is the console's: the REST route
+      that starts every call is POST https://app.voqalize.com/api/v1/sessions.connect.
+      There is no api.* host in any environment and there never was — locally the
+      control plane and the console likewise share app.local.voqalize.com. A doc
+      naming an api.* host is stale, not a variant spelling, and the failure is
+      total: the name does not resolve, so the reader gets a DNS error on the one
+      route their own code calls.
     forbid_literal:
-      - 'api\.(dev\.|local\.|prod\.)voqalize\.com'
+      - 'api\.(dev\.|local\.|prod\.)?voqalize\.com'
 
   host.public_api:
-    value: https://api.voqalize.com/v1
-    source: platform public API contract, 2026-12-16 (public sub-application mounted at /v1)
+    value: https://app.voqalize.com/v1
+    source: owner decision 2026-12-16 (revised the same day), the public API v1 under /v1 on the console host
     verified: 2026-12-16
     reproduce: >-
-      curl -sS -o /dev/null -w '%{http_code}\n' https://api.voqalize.com/v1/openapi.json
-      # 200 once the host's DNS record exists; DNS is added only on the owner's go-ahead
+      curl -sS -o /dev/null -w '%{http_code}\n' https://app.voqalize.com/v1/openapi.json   # 200
     note: >-
       The base URL of the Voqalize public API (reference/public-api.md), called
-      with an agent's sk_ key. The OpenAPI document is at /v1/openapi.json and
-      its servers entry is https://api.voqalize.com without /v1. Recordings are
+      with an agent's sk_ key. It is the console's own host, selected by the
+      /v1 path; there is no separate API host. api.voqalize.com was proposed
+      on the morning of 2026-12-16 and dropped the same day, so host.api still
+      forbids every api.* spelling. The docs print only app.voqalize.com; a
+      partner's console host does not serve /v1, and every customer calls
+      app.voqalize.com/v1. The OpenAPI document is at /v1/openapi.json and its
+      servers entry is https://app.voqalize.com without /v1. Recordings are
       its only resource as of 2026-12-16. The rate limit the docs print, 300
-      requests a minute per secret key, is the current setting and is stated as
-      such, not as a guarantee.
+      requests a minute per secret key, is the current setting and is stated
+      as such, not as a guarantee.
 
   host.mcp_endpoint:
     value: https://app.voqalize.com/mcp/

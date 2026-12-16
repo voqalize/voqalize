@@ -17,7 +17,7 @@ accepts.
 
 Your server reads a session's recordings with the same `sk_` key through
 [the Voqalize public API](/reference/public-api/) at
-`https://api.voqalize.com/v1`. Everything else (creating an agent, setting its
+`https://app.voqalize.com/v1`. Everything else (creating an agent, setting its
 `brain_url`, minting and revoking keys, reading sessions, logs and usage) is on
 [the MCP server](/reference/mcp/), authenticated as a person, with approval of each client.
 
