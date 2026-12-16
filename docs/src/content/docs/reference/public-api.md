@@ -318,7 +318,7 @@ GET https://api.voqalize.com/v1/sessions/{session_id}/recordings/{role}/content
 You rarely build this URL: it is the entry's `content_url`.
 
 **The answer is a `302 Found`** with an empty body. Its `Location` is a
-short-lived storage link for that one file, valid for 300 seconds. Like every
+short-lived storage link for that one file, valid for 15 minutes. Like every
 response of this API, it carries `Cache-Control: private, no-store`, so no
 cache in between keeps it.
 
@@ -333,10 +333,10 @@ entry, so the two are never mistaken for each other.
   clients drop `Authorization` when a redirect goes to another host: curl, httpx,
   Go's `net/http` and Node's `fetch` (Node 20 or later) all do. If yours does
   not, turn redirects off, read `Location`, and fetch it with no `Authorization` header.
-- **Do not store the link.** It is a credential and expires in five minutes.
+- **Do not store the link.** It is a credential and expires in 15 minutes.
   Ask the content endpoint again whenever you need it.
 - **A download that starts in time runs to the end**, however long it takes.
-  The 300 seconds limit when a download may start, not how long it may run.
+  The 15 minutes limit when a download may start, not how long it may run.
 
 #### Call it
 
