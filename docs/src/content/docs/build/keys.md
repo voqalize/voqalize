@@ -24,6 +24,17 @@ A native or mobile app uses this path too. It sends no `Origin` header, so a
 The raw value is shown once, when it is minted. Voqalize stores only a hash of a
 secret key, so a lost one is replaced, not recovered.
 
+### One key for the server and the brain, or two
+
+The `agent_secret` that `create_agent_credentials` returns is an ordinary `sk_`
+for the agent, the same kind as `create_agent`'s `session_key` and
+`create_api_key(kind="secret")`. Any live `sk_` for an agent works both for
+`sessions.connect` from your server and for the brain's `serve(...)` over Cortex,
+so one key can do both. Mint a second one with `create_api_key` when the two run
+in different places: then you can rotate or revoke the server's key without
+touching the brain's connection, and `list_api_keys` shows each one's
+`last_used_at` on its own.
+
 ### Rotating a key
 
 Several keys can be live for one agent at once, and minting revokes nothing, so
