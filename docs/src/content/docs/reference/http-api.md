@@ -1,9 +1,9 @@
 ---
 title: HTTP API
-description: Only sessions.connect takes an API key, and it starts a session; catalog.get is public; everything else is on the MCP server.
+description: sessions.connect starts a session with an API key, and catalog.get is public; reading recordings is the public API, and management is on the MCP server.
 ---
 
-Only `sessions.connect` takes an API key, and it starts a session:
+`sessions.connect` starts a session, with an API key:
 
 ```
 POST https://signal.voqalize.com/api/v1/sessions.connect
@@ -13,8 +13,12 @@ Content-Type: application/json
 
 One more route is public and takes no key at all:
 [`catalog.get`](#the-catalog-catalogget), the values a session's `config`
-accepts. Everything else (creating an agent, setting its `brain_url`, minting
-and revoking keys, reading sessions, logs and usage) is on
+accepts.
+
+Your server reads a session's recordings with the same `sk_` key through
+[the Voqalize public API](/reference/public-api/) at
+`https://app.voqalize.com/v1`. Everything else (creating an agent, setting its
+`brain_url`, minting and revoking keys, reading sessions, logs and usage) is on
 [the MCP server](/reference/mcp/), authenticated as a person, with approval of each client.
 
 ## The request body
@@ -111,6 +115,7 @@ HTTP access to the operations you need can be enabled for your account.
 ## Read next
 
 - [Connect your app](/build/connect/): the request, and which key to hold.
+- [The Voqalize public API](/reference/public-api/): a session's recordings, read from your server.
 - [The MCP server](/reference/mcp/): the management surface, tool by tool.
 - [The catalog](/reference/catalog/): every voice, language and character, live.
 - [Keys and authentication](/build/keys/): `sk_` and `pk_`, and rotation.
