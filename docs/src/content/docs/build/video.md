@@ -12,16 +12,15 @@ What you get back, beside the audio, on a session with recording on:
 
 | Role | File | What it is |
 | --- | --- | --- |
-| `composite` | `composite.mp4` | The one to watch: the screen full-frame with the camera inset, or whichever lane the session had, over the mixed audio. H.264 and AAC, so it plays in every major browser and seeks without downloading first. |
 | `camera` | `camera.webm` | The camera lane as the browser sent it, VP8. |
 | `screen` | `screen.webm` | The screen lane as the browser sent it, VP8. |
 
 Every file starts at the same instant as the audio and runs the length of the
 session, so a moment in the transcript or in the session's events is the same
-offset in the video. A lane the page never turned on has no file, and a session
-with neither lane has no `composite`. Read them with
+offset in the video. A lane the page never turned on has no file. Read them with
 [`get_recordings`](/operate/recordings/#what-you-get-back), where `content_type`
-is `video/mp4` or `video/webm`.
+is `video/webm`, or download them from your server with
+[the public API](/reference/public-api/#recordings).
 
 Video follows the same consent as audio: `config.record` at
 [`sessions.connect`](/build/connect/#recording-is-a-per-session-decision), or
@@ -137,7 +136,7 @@ ignored.
 
 | Lane | Capture |
 | --- | --- |
-| Camera | Up to 1280×720. Larger costs uplink and gains little in the composite. |
+| Camera | Up to 1280×720. Larger costs uplink. |
 | Screen | The display's native resolution, up to 1920×1080, so text stays sharp. |
 
 These are your page's (or the media manager's) capture constraints; Voqalize
@@ -145,7 +144,8 @@ records whatever arrives.
 
 ## Compose it yourself
 
-`composite.mp4` is one layout. For your own, download the raw files from
+To watch the lanes and the sound as one video, in the layout you want,
+download the files from
 [`get_recordings`](/operate/recordings/#what-you-get-back) and compose them:
 
 | Role | What to take it for |
@@ -209,9 +209,6 @@ the session's start, to the millisecond:
   the lane could be placed.
 - `truncated` is `true` only when a very long, troubled session filled one of
   the lists, and then only its earliest rows are kept.
-
-`composite.mp4` already follows these rules: a lane shows black, or is hidden,
-while it is off.
 
 ### An ffmpeg example
 

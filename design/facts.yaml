@@ -1066,7 +1066,7 @@ facts:
   # must not reach production before the feature does.
 
   recording.roles:
-    value: [user_audio, agent_audio, audio, camera, screen, composite]
+    value: [user_audio, agent_audio, audio, camera, screen]
     source: platform/backend/controlplane/app/domains/sessions/documents.py RecordingRole
     verified: 2026-10-09
     reproduce: >-
@@ -1075,8 +1075,11 @@ facts:
       ../platform/backend/controlplane/app/domains/sessions/storage_paths.py
     note: >-
       The audio roles are on every recorded session. camera and screen exist
-      only for a lane the page published, and composite only when a lane's file
-      and audio both rendered. Stored types (storage_paths.RECORDING_FORMATS):
+      only for a lane the page published. 2026-12-16 (owner): Voqalize no
+      longer offers composite videos, so composite left this list and the docs
+      never mention it; the public API filters it out and refuses it as a role.
+      Until then composite existed only when a lane's file and audio both
+      rendered. Stored types (storage_paths.RECORDING_FORMATS):
       user_audio/agent_audio/audio audio/webm, camera/screen video/webm (VP8, not
       re-encoded), composite video/mp4 (H.264 + AAC). Only camera and screen
       carry a `timeline` (documents.TIMELINE_ROLES).
@@ -1129,7 +1132,9 @@ facts:
       A recommendation, not a limit: Voqalize records whatever arrives. The
       numbers are the composite's own canvases — a camera composite is
       1280×720 and a screen (or screen-plus-camera) composite is 1920×1080 —
-      so capturing larger costs uplink and gains nothing in composite.mp4.
+      so capturing larger costs uplink and gained nothing in composite.mp4.
+      Composite videos are no longer offered (owner, 2026-12-16); the docs keep
+      the recommendation and say only that larger costs uplink.
 
   pipecat.small_webrtc.refused_offer_floor:
     value: '1.10.7'
@@ -1236,14 +1241,16 @@ facts:
       - '**/changelog.astro'
 
   docs.pages:
-    value: 82
+    value: 84
     source: docs/src/content/docs/
-    verified: 2026-12-12
+    verified: 2026-12-16
     derive:
       glob: docs/src/content/docs/**/*.md*
     note: >-
       Each page is served twice — rendered, and as the `.md` twin an agent
-      reads — plus llms.txt and 404.html. It was 49 until 2026-12-11, when the
+      reads — plus llms.txt and 404.html. It was 82 until 2026-12-16, when
+      the Voqalize public API got its reference page (`reference/public-api`)
+      and a task page (`operate/copy-recordings`). It was 49 until 2026-12-11, when the
       docs were rebuilt top-down: how-it-works moved to the root, the rules for
       a voice brain became a section of one page per rule (`rules/`), and
       managed agents moved to `managed/` with their own MCP page and a
@@ -1294,17 +1301,36 @@ facts:
     source: platform/docs/decisions.md "api.voqalize.com does not exist and never did"
     verified: 2026-09-01
     reproduce: >-
-      dig +short app.voqalize.com   # answers; api.voqalize.com is NXDOMAIN
+      dig +short app.voqalize.com
     note: >-
-      One host fronts the control plane, and it is the console's: the REST route
-      that starts every call is POST https://app.voqalize.com/api/v1/sessions.connect.
-      There is no api.* host in any environment and there never was — locally the
-      control plane and the console likewise share app.local.voqalize.com. A doc
-      naming an api.* host is stale, not a variant spelling, and the failure is
-      total: the name does not resolve, so the reader gets a DNS error on the one
-      route their own code calls.
+      One host fronts the control plane's console routes, and it is the
+      console's: locally the control plane and the console likewise share
+      app.local.voqalize.com. Until 2026-12-16 there was no api.* host in any
+      environment, and this fact forbade every api.* spelling.
+      2026-12-16 (owner): the public API v1 answers on its own host,
+      api.voqalize.com (see host.public_api), so that one name is allowed now.
+      Still forbidden: api.prod.voqalize.com, which never existed, and
+      api.dev. / api.local., which do exist for the public API but which the
+      docs do not name, the same as every other host on the site (the docs
+      print prod hostnames only; app.dev. and docs.dev. appear nowhere either).
+      A doc naming one of those is a page written for us, not for a customer.
     forbid_literal:
-      - 'api\.(dev\.|local\.|prod\.)?voqalize\.com'
+      - 'api\.(dev\.|local\.|prod\.)voqalize\.com'
+
+  host.public_api:
+    value: https://api.voqalize.com/v1
+    source: platform public API contract, 2026-12-16 (public sub-application mounted at /v1)
+    verified: 2026-12-16
+    reproduce: >-
+      curl -sS -o /dev/null -w '%{http_code}\n' https://api.voqalize.com/v1/openapi.json
+      # 200 once the host's DNS record exists; DNS is added only on the owner's go-ahead
+    note: >-
+      The base URL of the Voqalize public API (reference/public-api.md), called
+      with an agent's sk_ key. The OpenAPI document is at /v1/openapi.json and
+      its servers entry is https://api.voqalize.com without /v1. Recordings are
+      its only resource as of 2026-12-16. The rate limit the docs print, 300
+      requests a minute per secret key, is the current setting and is stated as
+      such, not as a guarantee.
 
   host.mcp_endpoint:
     value: https://app.voqalize.com/mcp/
