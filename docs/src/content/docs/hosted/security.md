@@ -1,5 +1,5 @@
 ---
-title: Managed agent CSP, bot protection and data
+title: Hosted agent CSP, bot protection and data
 description: Add the Content-Security-Policy sources, let the reader past bot protection, agree to the robots.txt notice, and see exactly what is sent.
 ---
 
@@ -87,7 +87,7 @@ to skip. Without it, studies obey `robots.txt`, and the reader matches
 
 - **Only an organization owner or admin can agree.** The studies of an agent created by
   anyone else obey `robots.txt` until an owner or admin turns reading on in Settings.
-- **Over MCP the agreement is opt-in.** `create_managed_agent` takes it as
+- **Over MCP the agreement is opt-in.** `create_hosted_agent` takes it as
   `robots_acknowledgement_version`, the version of the wording agreed to; the
   current wording is `2026-10-15-default`. Leave it empty and the agent's studies obey
   `robots.txt`. The answer's `robots_acknowledgement_recorded` says which.
@@ -98,7 +98,7 @@ to skip. Without it, studies obey `robots.txt`, and the reader matches
   owner or admin can turn it back on.
 - **Turned off while a study runs**, the study's version needs a person's
   approval of its own
-  ([Review in full](/managed/review/#review-in-full)).
+  ([Review in full](/hosted/review/#review-in-full)).
 
 ## What is sent
 
@@ -149,6 +149,6 @@ assistant's judgment.
 
 ### What is kept
 
-Each call is a session in your organization, with its events and its transcript. Logs are kept according to our data policy. Managed agent calls are not recorded
-by default: a managed agent is created with recording off, and the snippet does
+Each call is a session in your organization, with its events and its transcript. Logs are kept according to our data policy. Hosted agent calls are not recorded
+by default: a hosted agent is created with recording off, and the snippet does
 not ask for it.

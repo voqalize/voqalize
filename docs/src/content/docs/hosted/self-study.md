@@ -1,16 +1,16 @@
 ---
-title: Managed agent self studies
-description: A self study has your own coding agent teach a managed agent the whole website on your machine and upload the result; the agent's first self study publishes itself, and later ones wait for review.
+title: Hosted agent self studies
+description: A self study has your own coding agent teach a hosted agent the whole website on your machine and upload the result; the agent's first self study publishes itself, and later ones wait for review.
 ---
 
-A **self study** is how a managed agent learns the whole website after its quick first read: every page, forms, website tools and many more facts. Your own coding agent runs
+A **self study** is how a hosted agent learns the whole website after its quick first read: every page, forms, website tools and many more facts. Your own coding agent runs
 the study on your machine, with your own model account, using Voqalize's study
 kit. Voqalize checks the result and stores it as a `self_study` version. While
 the agent has published nothing but its quick first read, that version
 **publishes itself** as it is stored; every later self study waits for review
-([Versions and review](/managed/review/)). Voqalize no longer studies websites
+([Versions and review](/hosted/review/)). Voqalize no longer studies websites
 in its own cloud, so this is also how the agent learns the website again when
-it changes. For one wrong fact, [edit the knowledge](/managed/knowledge/)
+it changes. For one wrong fact, [edit the knowledge](/hosted/knowledge/)
 instead.
 
 ```text
@@ -34,7 +34,7 @@ Windows, use WSL2. The kit's preflight says in plain words what is missing.
 ## The run, over MCP
 
 An owner or admin's coding agent, connected to the
-[MCP server](/managed/mcp/):
+[MCP server](/hosted/mcp/):
 
 - **Calls `start_self_study(organization, agent_id)`** once `get_agent` shows
   `website.stage` `quick_ready`. It is refused with `run_in_progress` while any
@@ -75,9 +75,9 @@ The kit is also a Claude Code plugin, `voqalize-study`. Start Claude Code with
 `claude --plugin-dir <kit>`, with the Voqalize MCP server connected, and run
 `/study <organization> <agent_id>` for a self study or
 `/knowledge-edit <organization> <agent_id>` for a
-[knowledge edit](/managed/knowledge/#knowledge-edits).
+[knowledge edit](/hosted/knowledge/#knowledge-edits).
 To find the agent id, call `list_agents` with no filter and take a row whose
-`type` is `managed`. Other coding agents follow the kit's `AGENTS.md`.
+`type` is `hosted`. Other coding agents follow the kit's `AGENTS.md`.
 
 When `start.json`'s `kit.version` is not the `VERSION` of the kit you have,
 download `kit.url` and use that kit instead. Kits from before 2026-11-30,
@@ -137,5 +137,5 @@ stay; the upload URL stops taking uploads.
 The version records the grader's rounds, and each website tool your kit proved is
 listed in its `review_flags`: its requests were reported by your run, not
 watched by Voqalize's, so the reviewer confirms them before
-[approving](/managed/review/#review-in-full). The agent's first self study is
+[approving](/hosted/review/#review-in-full). The agent's first self study is
 live already, so read its flags with `get_knowledge_version` after it goes live.

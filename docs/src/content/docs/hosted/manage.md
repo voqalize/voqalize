@@ -1,15 +1,15 @@
 ---
-title: Managed agent rollback, roles and the console
+title: Hosted agent rollback, roles and the console
 description: Roll back by publishing an earlier version, replace a lost live key, and see who may do what and which steps only the console takes.
 ---
 
-Publish an earlier version to go back, rotate the key to replace a lost one, and know who may do what. The steps below are for an agent that is already live ([Settings](/managed/settings/)).
+Publish an earlier version to go back, rotate the key to replace a lost one, and know who may do what. The steps below are for an agent that is already live ([Settings](/hosted/settings/)).
 
 ## Roll back
 
 Publish an earlier `superseded` version with `publish_knowledge_version`. It needs
 no new approval, and goes through the same `confirm` step as any publish
-([Publish in full](/managed/review/#publish-in-full)). A rollback to
+([Publish in full](/hosted/review/#publish-in-full)). A rollback to
 a `partial` version needs `publish_anyway` again. A quick first read
 (`origin` `quick_study` or `starter`) cannot be rolled back to.
 
@@ -30,15 +30,15 @@ update your pages.
 
 ## Pause, not archive
 
-A managed agent is paused, never archived: `archive_agent` on one is refused
+A hosted agent is paused, never archived: `archive_agent` on one is refused
 with `agent_archive_use_pause`. Pausing, with `pause_agent` or **Pause** in the
 console, stops visitor calls and keeps the snippet, its versions and its
 settings; `resume_agent` or **Resume** puts it back
-([Pause the assistant](/managed/settings/#pause-the-assistant)).
+([Pause the assistant](/hosted/settings/#pause-the-assistant)).
 
 Its keys come with it, too. The live key and the preview keys behind
-[invites](/managed/preview/) are the only keys a managed agent
-takes: `create_api_key` on one is refused with `agent_managed`. Replace the
+[invites](/hosted/preview/) are the only keys a hosted agent
+takes: `create_api_key` on one is refused with `agent_hosted`. Replace the
 live key with `rotate_live_key`, and give someone a preview with
 `create_preview_invite`.
 
@@ -46,18 +46,18 @@ live key with `rotate_live_key`, and give someone a preview with
 
 | Role | May |
 |---|---|
-| Owner or admin | Everything: create a managed agent, rename it, edit, add notes, review, publish, change settings and goals, pause, rotate the key, manage invites, try a website tool live, and agree to the robots notice. |
-| Member | Read managed agents, versions and the member parts of the [knowledge](/managed/knowledge/#what-a-version-holds), and preview an agent in their own browser. |
+| Owner or admin | Everything: create a hosted agent, rename it, edit, add notes, review, publish, change settings and goals, pause, rotate the key, manage invites, try a website tool live, and agree to the robots notice. |
+| Member | Read hosted agents, versions and the member parts of the [knowledge](/hosted/knowledge/#what-a-version-holds), and preview an agent in their own browser. |
 
-Voqalize staff may act on a managed agent as an admin does, except that only your
+Voqalize staff may act on a hosted agent as an admin does, except that only your
 owner or admin can agree to the robots notice for your website
-([robots.txt](/managed/security/#robotstxt)).
+([robots.txt](/hosted/security/#robotstxt)).
 
 ## Console and MCP
 
 Every step in this section can be taken in the console. A coding agent
-connected to the [MCP server](/managed/mcp/) can create
-a managed agent, rename it, teach it with a self study or a codebase study
+connected to the [MCP server](/hosted/mcp/) can create
+a hosted agent, rename it, teach it with a self study or a codebase study
 (re-checking chosen website tools included), read and edit knowledge, add
 notes, review, publish, change settings, pause and resume
 it, rotate its live key and manage client invites. These are in the console

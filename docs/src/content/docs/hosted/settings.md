@@ -1,14 +1,14 @@
 ---
-title: Managed agent settings
+title: Hosted agent settings
 description: "Settings change how the assistant looks and behaves, not what it knows: every key, its default, and how a save goes live on the next page load."
 ---
 
-How the assistant looks and behaves on your pages is set in the agent's **settings**, separately from what it knows, which is in versions. The first studied publish filled them in for you ([the first call](/managed/first-call/#the-first-studied-version-goes-live)).
+How the assistant looks and behaves on your pages is set in the agent's **settings**, separately from what it knows, which is in versions. The first studied publish filled them in for you ([the first call](/hosted/first-call/#the-first-studied-version-goes-live)).
 
 Settings belong to the agent, not to a version: a save is live on the next
 page load, with no new version and no review. An owner or admin changes them
 in the console or with `update_agent_settings` over
-[MCP](/managed/mcp/).
+[MCP](/hosted/mcp/).
 
 ## Change settings over MCP
 
@@ -25,8 +25,8 @@ in the console or with `update_agent_settings` over
 
 The agent's name and description are not settings. Change them, and its
 [recording](/operate/recordings/) default, with `update_agent`, as for any
-agent; a managed agent takes no other change there
-([Managed agents](/managed/first-call/)).
+agent; a hosted agent takes no other change there
+([Hosted agents](/hosted/first-call/)).
 
 ## Keys
 
@@ -85,7 +85,7 @@ form: `es_mx` is `es-MX`.
 
 A bare code (`hi`) or a language name (`hindi`, `english`) is still read:
 
-- **When the agent is created** (`create_managed_agent`, the console's Add a
+- **When the agent is created** (`create_hosted_agent`, the console's Add a
   website), it is stored as the locale the agent's character speaks it in:
   `english` is `en-IN` for Aditya and `en-US` for Emily. Languages left out
   are English in the same way: `en-US`, or the picked character's English
@@ -97,7 +97,7 @@ A bare code (`hi`) or a language name (`hindi`, `english`) is still read:
   locales keep their names, read the same way.
 
 The locales an agent can be created with, each spoken by at least one
-character; `create_managed_agent` refuses any other with
+character; `create_hosted_agent` refuses any other with
 `language_set_unvoiced`. A settings save checks less: only that each value
 names a language Voqalize knows and, with the avatar on, that the character is
 one offered for those languages.
@@ -254,7 +254,7 @@ Your own `show_on` exclusions always win.
 **Pause** in the console, or `pause_agent(organization, agent_id)` over MCP,
 turns the agent's live key off: the button no longer shows on your pages and
 no visitor call starts, while the snippet stays where it is. Nothing stored
-changes. [Previews](/managed/preview/) still work; the quick first read cannot run
+changes. [Previews](/hosted/preview/) still work; the quick first read cannot run
 again and no new preview invite can be made. **Resume** or `resume_agent(organization, agent_id)` turns it back on.
 Pausing a paused agent, or resuming one that is not paused, changes nothing.
 
@@ -263,4 +263,4 @@ Pausing a paused agent, or resuming one that is not paused, changes nothing.
 - **Goals:** what the assistant leads visitors towards. A patch over MCP never
   changes them.
 - **The robots agreement:** whether the reader may read pages `robots.txt`
-  asks crawlers to skip ([robots.txt](/managed/security/#robotstxt)).
+  asks crawlers to skip ([robots.txt](/hosted/security/#robotstxt)).

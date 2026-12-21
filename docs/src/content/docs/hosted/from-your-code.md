@@ -1,30 +1,31 @@
 ---
-title: A managed agent from your codebase
-description: A codebase study has your coding assistant read the app's own code, mark what the agent may show, and upload the managed agent's knowledge; test it on localhost, then point it at the public address when the app goes live.
+title: A hosted agent from your codebase
+description: A codebase study has your coding assistant read the app's own code, mark what the agent may show, and upload the hosted agent's knowledge; test it on localhost, then point it at the public address when the app goes live.
 ---
 
-A **codebase study** builds a managed agent from your app's code instead of its
+A **codebase study** builds a hosted agent from your app's code instead of its
 live website: your coding assistant reads the repository, marks the parts of
 the page the agent may show, writes the agent's knowledge, and uploads it.
-Voqalize then runs the brain, as for any [managed agent](/managed/). It works
+Voqalize then runs the brain, as for any [hosted agent](/hosted/). It works
 before the app is public: you test it on `http://localhost:<port>` and give it
 the public address when you deploy.
 
 ## When to choose it
 
-[Build an agent from your codebase](/build/from-your-code/#3-chooses-the-path-and-tells-you)
-has the rule the assistant follows. This path fits an app that is mostly a
-frontend or content website (a catalogue, bookings, information) when you do
-not want to host a brain. An app with a backend, signed-in screens or user data
-takes the [other path](/build/from-your-code/#your-own-brain-end-to-end), where
-you write the brain.
+[Choose hosted or self-hosted](/build/from-your-code/#3-choose-hosted-or-self-hosted)
+puts the two kinds side by side, and the choice is yours. A hosted agent fits a
+publicly accessible website, and Voqalize runs its brain. A self-hosted agent
+fits an app behind a sign-in: your server runs the brain with your own model,
+and it can reach your private data, APIs and database
+([A self-hosted agent, end to end](/build/from-your-code/#a-self-hosted-agent-end-to-end)).
+Choosing a hosted agent does not lock you in: you can build a self-hosted agent for the same app later.
 
 ## The flow
 
 ```text
   your coding assistant                              Voqalize
   ─────────────────────                              ────────
-  start_code_study ────────────────────────────────▶ draft becomes managed;
+  start_code_study ────────────────────────────────▶ draft becomes hosted;
                                                       start.json: kit, upload URL, snippet
   read the code, add data-stage-* marks,
   write the bundle, check and pack it with the kit
@@ -43,14 +44,14 @@ is public.
 
 It then calls `start_code_study` with the agent, `url`, `character`, your
 languages, and the repository and commit it is reading. On a draft that call
-makes it a managed agent, keeping its id and name; `url` and `character` are
+makes it a hosted agent, keeping its id and name; `url` and `character` are
 required then. On an agent it already converted it starts another study. It
 saves the whole answer as `start.json`: the kit link, the upload target (a
 secret: never printed or committed), the steps, and `live_key.snippet`.
 
 ### 2. Read the code and write the bundle
 
-The kit is the same study kit a [self study](/managed/self-study/) uses, and
+The kit is the same study kit a [self study](/hosted/self-study/) uses, and
 its `code-study/CODE_STUDY.md` is the manual the assistant follows: which file
 of the bundle comes from which part of the code, and the commands. In short:
 
@@ -76,7 +77,7 @@ uploaded again to the new target `get_code_study` gives.
 
 The agent's **first** stored version publishes itself, so it answers at once.
 Every later study waits for a person's review, like any version
-([Versions and review](/managed/review/)).
+([Versions and review](/hosted/review/)).
 
 ### 4. Paste the snippet and try a call
 
@@ -117,6 +118,6 @@ A codebase study reads no live page, so the checks that need one are not run:
 
 ## Read next
 
-- [Self studies](/managed/self-study/): the same kit, reading a live website.
-- [MCP tools for managed agents](/managed/mcp/#build-from-your-code): every argument and refusal.
-- [Settings](/managed/settings/): how the assistant looks and behaves.
+- [Self studies](/hosted/self-study/): the same kit, reading a live website.
+- [MCP tools for hosted agents](/hosted/mcp/#build-from-your-code): every argument and refusal.
+- [Settings](/hosted/settings/): how the assistant looks and behaves.

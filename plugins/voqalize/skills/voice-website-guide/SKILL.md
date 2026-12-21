@@ -34,18 +34,18 @@ Do not use it when:
 qualifying or pricing is the goal. Any form on the page uses this playbook's form tools
 and [forms](reference/forms.md) flow.
 
-**Managed agent or your own brain.** A content site with no backend for the agent to call
-usually fits a [managed agent](https://docs.voqalize.com/managed.md): Voqalize runs the
-brain. Build it from the site's code when you have the code
-([A managed agent from your codebase](https://docs.voqalize.com/managed/from-your-code.md)):
+**Hosted or self-hosted agent.** The developer chooses, with both laid out (the base
+method's section 2). In a [hosted agent](https://docs.voqalize.com/hosted.md), Voqalize
+runs the brain. Build it from the site's code when you have the code
+([A hosted agent from your codebase](https://docs.voqalize.com/hosted/from-your-code.md)):
 the code says which button does what and which parts of the page the agent may mark.
 Use the website study of the public pages only when the code is not available (a hosted
-site builder, no access to the repository). The choice is the base method's section 2.
-Build your own brain when the agent needs your backend,
-a signed-in user, or moves the site's pages cannot show. If you build a managed agent,
+site builder, no access to the repository). A self-hosted agent, whose brain the
+developer's server runs, can use their backend, a signed-in user, or moves the site's
+pages cannot show. If you build a hosted agent,
 this playbook still tells you what good looks like, and how to judge and correct it
-([Edit the knowledge](https://docs.voqalize.com/managed/knowledge.md),
-[Settings](https://docs.voqalize.com/managed/settings.md)).
+([Edit the knowledge](https://docs.voqalize.com/hosted/knowledge.md),
+[Settings](https://docs.voqalize.com/hosted/settings.md)).
 
 ## 2. Questions for the developer (before any code)
 
@@ -122,7 +122,7 @@ More on walks, lists and search results: [reference/walks-and-moves.md](referenc
 
 ## 5. Tools to build
 
-For a managed agent, Voqalize builds equivalents. For your own brain, build them on
+For a hosted agent, Voqalize builds equivalents. For a self-hosted agent, build them on
 [Tools](https://docs.voqalize.com/build/brain/tools.md) and
 [Stage](https://docs.voqalize.com/build/stage.md). Every result follows
 [The tool result is the script](https://docs.voqalize.com/rules/result-is-the-script.md).
@@ -188,9 +188,9 @@ Forms in detail: [reference/forms.md](reference/forms.md).
   without saying it back.
 - **One unprompted nudge in a few turns.** The site's next step comes on intent, or now
   and then when it fits. Keep the count in code: a model cannot count turns.
-- **Stay in the session's language unless they ask to switch.** A managed agent's
+- **Stay in the session's language unless they ask to switch.** A hosted agent's
   recogniser is set to one language at a time, so it switches only on a clear ask. If you
-  build your own brain, follow
+  build a self-hosted agent, follow
   [Switch language only on evidence](https://docs.voqalize.com/rules/language-evidence.md).
 - **About itself:** a few words ("I'm this site's assistant"), then back to the site.
 
@@ -199,9 +199,10 @@ Forms in detail: [reference/forms.md](reference/forms.md).
 A business or a person presents its own product or service on its site: a software
 company, an agency, a consultant, a maker. The arc above holds; this is what changes.
 
-**Start here.** Most marketing sites fit a managed agent built from the site's code
-(section 1). Build your own brain only when the agent must use the business's own
-systems, such as its CRM, its scheduling or a pricing service.
+**Start here.** Lay out both kinds (the base method's section 2) and let the developer
+choose. A marketing site is usually public, which a hosted agent built from the site's
+code covers; a self-hosted agent can also use the business's own systems, such as its
+CRM, its scheduling or a pricing service.
 
 **Add `voice-sales`** when the site's next step is a sales step (book a demo, start a
 trial, get a quote), as it is on most marketing sites. It carries qualifying,

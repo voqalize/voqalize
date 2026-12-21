@@ -33,12 +33,13 @@
  *   Design   /design/     what changes when the output is spoken
  *   Operate  /operate/    keeping it working: troubleshooting, production
  *   Reference /reference/ the contracts, consulted from every section
- *   Managed  /managed/    agents whose brain Voqalize writes; a chapter of its
+ *   Hosted   /hosted/     agents whose brain Voqalize runs; a chapter of its
  *                         own, last in the list and linked once from the apex
  *
  * 2026-12-11 (owner): the tree was rebuilt top-down for a coding agent reading
  * from the MCP handshake. `build/session` became `how-it-works` at the root,
- * the rules got their own section, and managed agents moved to `/managed/` as
+ * the rules got their own section, and managed agents moved to `/managed/` (renamed hosted agents at `/hosted/`
+ * on 2026-12-21) as
  * a self-contained chapter at the end. Every index page (the apex, each hub,
  * `/rules/`) is a list of one-line entries whose hook is the point itself;
  * every leaf opens with its point. A page's `description:` is its index line,
@@ -240,25 +241,26 @@ export const sidebar = [
       { label: "Voqalize public API", slug: "reference/public-api" },
       { label: "HTTP API", slug: "reference/http-api" },
       { label: "MCP server", slug: "reference/mcp" },
+      { label: "Retired names", slug: "reference/retired-names" },
       { label: "Status and support", slug: "overview/status" },
     ],
   },
   {
-    label: "Managed agents",
+    label: "Hosted agents",
     collapsed: true,
     items: [
-      { label: "Overview", slug: "managed" },
-      { label: "First call, end to end", slug: "managed/first-call" },
-      { label: "Versions and review", slug: "managed/review" },
-      { label: "Edit the knowledge", slug: "managed/knowledge" },
-      { label: "From your codebase", slug: "managed/from-your-code" },
-      { label: "Self studies", slug: "managed/self-study" },
-      { label: "Previews and invites", slug: "managed/preview" },
-      { label: "Settings", slug: "managed/settings" },
-      { label: "CSP, bot protection and data", slug: "managed/security" },
-      { label: "Roll back, roles and the console", slug: "managed/manage" },
-      { label: "Limits", slug: "managed/limits" },
-      { label: "MCP tools for managed agents", slug: "managed/mcp" },
+      { label: "Overview", slug: "hosted" },
+      { label: "First call, end to end", slug: "hosted/first-call" },
+      { label: "Versions and review", slug: "hosted/review" },
+      { label: "Edit the knowledge", slug: "hosted/knowledge" },
+      { label: "From your codebase", slug: "hosted/from-your-code" },
+      { label: "Self studies", slug: "hosted/self-study" },
+      { label: "Previews and invites", slug: "hosted/preview" },
+      { label: "Settings", slug: "hosted/settings" },
+      { label: "CSP, bot protection and data", slug: "hosted/security" },
+      { label: "Roll back, roles and the console", slug: "hosted/manage" },
+      { label: "Limits", slug: "hosted/limits" },
+      { label: "MCP tools for hosted agents", slug: "hosted/mcp" },
     ],
   },
 ];

@@ -84,18 +84,26 @@ terms:
   # does not, except in names that shipped (`site.js`, the `site_*` error
   # codes, the `assist.site_tools` switch). "Website" is the reader's word for
   # their own pages, and stays.
-  - concept: An agent Voqalize builds from a customer's website and runs
-    word: managed agent
-    retired: [Site Agent, site]
+  #
+  # Founder, 2026-12-21: the two kinds are named once and for good, hosted and
+  # self-hosted, and presented as an informed choice with nothing recommended.
+  # A coding agent builds both, from the customer's code. Choosing hosted does not
+  # lock a customer in: they can build a self-hosted agent later (no conversion
+  # tool for now, founder 2026-12-21, so the docs name none). The API says `hosted` and
+  # `self_hosted`; `reference/retired-names.md` maps every old name, in code
+  # spans, which the prose check does not read.
+  - concept: >-
+      An agent whose brain Voqalize runs: the customer's coding agent reads their
+      code and uploads a knowledge base. Best for publicly accessible sites; 6
+      credits a minute.
+    word: hosted agent
+    retired: [managed agent, Site Agent, site]
 
-  # Owner, 2026-12-11: the docs follow the API and the MCP tools, and the reader
-  # builds "an agent that has a brain". So the agent whose brain the customer
-  # writes is just an agent; the API's `type: "custom"` stays in code and in
-  # the reference, explained once. "custom agent" is marketing's word, and
-  # marketing is independent of the docs — it is enforced below, in
-  # retired_words.
-  - concept: An agent running a brain the customer writes and hosts
-    word: agent
+  - concept: >-
+      An agent whose brain the customer's server runs, with their own LLM: it can
+      reach private data, call their APIs and MCP tools, and talk to their
+      database. Best behind a sign-in; 4 credits a minute.
+    word: self-hosted agent
     retired: [custom agent]
 
   - concept: The person on the call
@@ -277,7 +285,10 @@ retired_words:
   - next-gen
   - AI-powered
   - cutting-edge
-  # Not hype, but never right in the docs either: see the agent term above.
+  # Not hype, but never right in the docs either: retired 2026-12-21 for hosted
+  # agent and self-hosted agent (see the terms above). In a code span they pass,
+  # which is how the retired-names page prints them.
+  - managed agent
   - custom agent
 
 # Retired grammar. The ban is contrast against an alternative — another product,

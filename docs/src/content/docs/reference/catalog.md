@@ -184,7 +184,7 @@ Pass a `name` as the avatar's `character`.
 | `suggested_voices` | Voice ids that suit the face, best first. Advice only: nothing checks the voice a session sets against the face it shows. |
 | `languages` | The languages the first suggested voice speaks. |
 | `locales` | The locales the character's first suggested voice speaks, as for a voice. |
-| `website_locales` | The locales the character can be given on a [managed agent](/managed/). |
+| `website_locales` | The locales the character can be given on a [hosted agent](/hosted/). |
 
 A face and a voice are chosen separately: set the session's voice and language
 yourself, on both legs, as [Voice and language](/build/voice-and-language/)

@@ -1,10 +1,10 @@
 ---
-title: From creating a managed agent to a visitor's first call
+title: From creating a hosted agent to a visitor's first call
 description: Create the agent, let its quick first read go live, have your coding agent teach it the whole website, paste the script tag; a visitor can then talk to it.
 ---
 
 You create the agent with a website address, Voqalize reads the main pages, your coding agent teaches it the rest, and a visitor talks to it through
-one script tag. A managed agent's brain is Voqalize's: you may rename it, re-describe it and set its recording default, and its brain, connection mode and credentials are not yours to change.
+one script tag. A hosted agent's brain is Voqalize's: you may rename it, re-describe it and set its recording default, and its brain, connection mode and credentials are not yours to change.
 
 ```text
   you and your coding agent        Voqalize                           a visitor
@@ -21,14 +21,14 @@ This page follows that path once. Each later page in this chapter picks the stor
 
 ## Create the agent
 
-An organization owner or admin creates a managed agent in the console's **Add
-a website**, or a coding agent does it with `create_managed_agent` over
-[MCP](/managed/mcp/). Both take the website's home page,
+An organization owner or admin creates a hosted agent in the console's **Add
+a website**, or a coding agent does it with `create_hosted_agent` over
+[MCP](/hosted/mcp/). Both take the website's home page,
 an `https://` address on one public host, and the languages the assistant
 speaks; English when you choose none. Both take the character the
 assistant shows, which is required and which no study then changes, and may take a few words about the
 website that studies read as context, never as fact. The origin of that
-address is the agent's **primary origin**, and an organization has one managed agent per
+address is the agent's **primary origin**, and an organization has one hosted agent per
 primary origin.
 
 The answer carries the **snippet**: the script tag for your pages, with the
@@ -38,13 +38,13 @@ step.
 Creating the agent also asks you to agree that Voqalize may read pages your
 `robots.txt` asks crawlers to skip. In the console, adding the website is the
 agreement; over MCP it is a separate argument.
-[Bot protection and robots.txt](/managed/security/#robotstxt) has
+[Bot protection and robots.txt](/hosted/security/#robotstxt) has
 the words and how to turn it off.
 
-The new agent's record, from `get_agent`, has `type` `managed`, a `brain_url`
+The new agent's record, from `get_agent`, has `type` `hosted`, a `brain_url`
 of `null`, and a `website` object: its origins, its `stage`, its published,
 preview and latest versions, any study in progress and its
-[settings](/managed/settings/). Beside it, `versions` lists its
+[settings](/hosted/settings/). Beside it, `versions` lists its
 knowledge versions.
 
 ## The quick first read
@@ -69,11 +69,11 @@ it is never published again.
 The quick first read is free and automatic, and it is all Voqalize reads on its
 own. Your own coding agent teaches the agent the rest of the website (every
 page, forms, website tools, many more facts) with a
-[self study](/managed/self-study/) over [MCP](/managed/mcp/): it calls
+[self study](/hosted/self-study/) over [MCP](/hosted/mcp/): it calls
 `start_self_study` once `get_agent` shows `website.stage` `quick_ready`, runs
 Voqalize's study kit on your machine with your own model account, uploads the
 result, and calls `submit_self_study`. The `next` field of
-`create_managed_agent`'s answer says the same.
+`create_hosted_agent`'s answer says the same.
 
 A study writes:
 
@@ -92,7 +92,7 @@ coding agent fixes it and uploads again. An upload that passes is stored as a
 new version.
 
 If your website's bot protection turns the reader away,
-[Bot protection and robots.txt](/managed/security/#if-your-website-blocks-automated-visitors)
+[Bot protection and robots.txt](/hosted/security/#if-your-website-blocks-automated-visitors)
 says how to let it in.
 
 ## The taught version goes live
@@ -105,15 +105,15 @@ what went live with `get_knowledge_version` and `read_knowledge`, or in the
 console's review.
 
 After that, every self study and every knowledge edit waits for review: try it
-on your website with a [preview](/managed/preview/), approve it with
+on your website with a [preview](/hosted/preview/), approve it with
 `review_knowledge_version` and publish it with `publish_knowledge_version`
-([Review in full](/managed/review/#review-in-full)).
+([Review in full](/hosted/review/#review-in-full)).
 
 The published version is now the studied one, and the starter's "still
 learning" greeting is gone. This first publish of a studied version also
 applies the assistant name, greeting, colors and corner the study chose,
 unless a person has already saved their own
-([Settings](/managed/settings/)).
+([Settings](/hosted/settings/)).
 
 ## Paste the tag
 
@@ -133,7 +133,7 @@ appear:
   shows nothing.
 
 If your website sends a `Content-Security-Policy`, it needs the sources in
-[CSP](/managed/security/#if-your-website-sets-a-content-security-policy)
+[CSP](/hosted/security/#if-your-website-sets-a-content-security-policy)
 before the button can load.
 
 ## A visitor talks to it
@@ -147,10 +147,10 @@ presses a payment control.
 
 Each call is a session of the agent, read back like any other in
 [Operate](/operate/). Its `mode` is `live`; a call made
-through a [preview](/managed/preview/) runs on the same agent with
-`mode` `preview`. [What is sent](/managed/security/#what-is-sent)
+through a [preview](/hosted/preview/) runs on the same agent with
+`mode` `preview`. [What is sent](/hosted/security/#what-is-sent)
 lists exactly what crosses during a call.
 
 ## What comes next
 
-The agent is live. The rest of the chapter is on the [index](/managed/):
+The agent is live. The rest of the chapter is on the [index](/hosted/):

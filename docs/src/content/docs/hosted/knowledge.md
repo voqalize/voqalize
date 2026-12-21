@@ -1,11 +1,11 @@
 ---
-title: Edit a managed agent's knowledge
-description: Correct what a managed agent knows with a note at once, or with a checked draft that becomes a new version for review.
+title: Edit a hosted agent's knowledge
+description: Correct what a hosted agent knows with a note at once, or with a checked draft that becomes a new version for review.
 ---
 
-When the assistant has something wrong, or should know or do something a study missed, change it yourself: a **note** corrects it at once, and a **knowledge edit**, a checked draft, becomes a new version for [review](/managed/review/).
+When the assistant has something wrong, or should know or do something a study missed, change it yourself: a **note** corrects it at once, and a **knowledge edit**, a checked draft, becomes a new version for [review](/hosted/review/).
 
-The agent's look, avatar and languages are [settings](/managed/settings/),
+The agent's look, avatar and languages are [settings](/hosted/settings/),
 not knowledge.
 
 ## What a version holds
@@ -40,15 +40,15 @@ call. Every later version carries it too.
   the page during a call, never kept.
 - **The next study checks it.** Where a page now says otherwise, that study
   shows the two as a conflict for review.
-- **Over MCP,** `list_knowledge_notes`, `add_knowledge_note` and `remove_knowledge_note` do the same ([MCP tools](/managed/mcp/#knowledge-notes)).
+- **Over MCP,** `list_knowledge_notes`, `add_knowledge_note` and `remove_knowledge_note` do the same ([MCP tools](/hosted/mcp/#knowledge-notes)).
 
 ## Knowledge edits
 
 A knowledge edit changes a stored version through a draft: open it, apply
 operations, read the checks, prove any changed website tool, submit. The submit
 makes a new version that waits for
-[review](/managed/review/#review-in-full). Edits run over
-[MCP](/managed/mcp/), by an owner or admin; nothing a draft
+[review](/hosted/review/#review-in-full). Edits run over
+[MCP](/hosted/mcp/), by an owner or admin; nothing a draft
 holds reaches visitors.
 
 ### Read before you edit
