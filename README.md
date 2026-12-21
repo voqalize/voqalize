@@ -85,6 +85,36 @@ codex plugin add voqalize@voqalize
 
 Codex lists the server as not logged in until you sign in on first use.
 
+In Gemini CLI, install the extension, then run `/mcp auth voqalize` in a
+session to sign in:
+
+```sh
+gemini extensions install https://github.com/voqalize/voqalize
+```
+
+In GitHub Copilot CLI, the same marketplace works:
+
+```sh
+copilot plugin marketplace add voqalize/voqalize
+copilot plugin install voqalize@voqalize
+```
+
+In VS Code with GitHub Copilot, add the server, then install the skills in
+your project. VS Code asks you to sign in when it first starts the server.
+
+```sh
+code --add-mcp '{"name":"voqalize","type":"http","url":"https://app.voqalize.com/mcp/"}'
+npx skills add voqalize/voqalize -a github-copilot
+```
+
+In opencode, add the server, sign in, then install the skills in your project:
+
+```sh
+opencode mcp add voqalize --url https://app.voqalize.com/mcp/
+opencode mcp auth voqalize
+npx skills add voqalize/voqalize -a opencode
+```
+
 For other coding agents, install the skills with:
 
 ```sh

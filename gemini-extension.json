@@ -1,0 +1,11 @@
+{
+  "name": "voqalize",
+  "version": "0.1.0",
+  "description": "Build Voqalize voice agents from your coding agent: playbooks for designing and building them, the Stage skills, and the Voqalize MCP server.",
+  "mcpServers": {
+    "voqalize": {
+      "type": "http",
+      "url": "https://app.voqalize.com/mcp/"
+    }
+  }
+}
