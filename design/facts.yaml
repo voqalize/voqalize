@@ -447,6 +447,51 @@ facts:
     forbid:
       - '(?i)single-digit milli'
 
+  # The model to start with, per brain class. Printed in build/quickstart.md
+  # ("Which model to start with"). Taken only from what this tree already runs
+  # or teaches; nothing here is a benchmark result.
+
+  brain.model.start.openai:
+    value: gpt-6.1-terra
+    source: demos/university/backend/brain.py:115 MODEL
+    verified: 2026-12-15
+    derive:
+      file: demos/university/backend/brain.py
+      pattern: '^MODEL = "(.+)"$'
+    note: >-
+      What OpenAIBrain demos run (26 of the 27 GPT MODEL constants in demos/ on
+      2026-12-15; payroll_app is the one left on gpt-6-sol) and what every
+      OpenAIBrain example in the docs passes. Started at reasoning="medium",
+      per rules/model-reasoning.md: GPT-6.1 Terra at low missed the promised
+      action on 2 of 126 replies, GPT-6 Sol at low on 17 of 36. OpenAIBrain
+      has no default model, so the page has to name one.
+
+  brain.model.start.gemini:
+    value: gemini-3.5-flash
+    source: sdk/python/src/voqalize/sdk/gemini.py:72 DEFAULT_MODEL
+    verified: 2026-12-15
+    derive:
+      file: sdk/python/src/voqalize/sdk/gemini.py
+      pattern: '^DEFAULT_MODEL = os\.environ\.get\("VOQAL_GEMINI_MODEL", "(.+)"\)$'
+    note: >-
+      GeminiBrain's own default, so the start is to leave `model` out. The
+      thinking default (VOICE_THINKING, the minimum level) was measured on
+      this model; gemini.py says why a move needs both re-measured.
+
+  brain.model.start.litellm:
+    value: openai/responses/gpt-6.1-terra
+    source: docs/src/content/docs/rules/model-reasoning.md LiteLLMBrain example
+    verified: 2026-12-15
+    derive:
+      file: docs/src/content/docs/rules/model-reasoning.md
+      pattern: 'model="(openai/responses/[^"]+)"'
+    note: >-
+      The same model as brain.model.start.openai, reached through LiteLLM's
+      Responses route, which is where GPT-6 tools and reasoning effort work
+      together. The tree recommends no model for any other provider behind
+      LiteLLM (litellm.py's docstring names anthropic/claude-haiku-5-5 as an
+      illustration only), so the page names none.
+
   sdk.python.pipecat:
     value: none
     source: sdk/python/pyproject.toml:20
@@ -553,7 +598,13 @@ facts:
     note: >-
       The version every install line pins, exactly, and every demo here
       depends on. Printed in build/client.md and overview/status.md; bump
-      both in their own commit once npm serves the next release.
+      both in their own commit once npm serves the next release. build/client.md
+      prints it twice: in the install line and in the esm.sh import map of "A
+      page with no bundler", which was loaded in headless Chrome on 2026-12-15
+      (0.5.0 with client-js 1.19.0: the module graph resolved and
+      createVoqalizeTransport() built a PipecatClient).
+      reproduce for that half: curl -sI
+      'https://esm.sh/@voqalize/client-transport@0.5.0?external=@pipecat-ai/client-js'
 
   client.transport.pipecat_floor:
     value: 'client-js >=1.13.0 <2'
@@ -561,7 +612,8 @@ facts:
     verified: 2026-12-11
     reproduce: grep -A3 peerDependencies ../voqalize-client-transport/package.json
     note: >-
-      What a page must clear, printed in the Versions table of build/client.md.
+      What a page must clear, printed in the Versions table of build/client.md
+      and, as the range ^1.13.0, in its no-bundler import map.
       pipecat.client.floor was the lower floor of the stock path; that path
       left the docs on 2026-11-04, and the floor with it. Until 0.5.0 the
       small-webrtc transport was a second peer (>=1.10.7 <2); 0.5.0 bundles it
@@ -929,7 +981,7 @@ facts:
   mcp.tools.rpm:
     value: 120
     source: platform/backend/controlplane/app/platform/ratelimit.py:65 MCP_TOOL_RPM
-    verified: 2026-09-10
+    verified: 2026-12-15
     reproduce: >-
       grep -rn 'MCP_TOOL_RPM' ../platform/backend/controlplane/app/
     note: >-
@@ -938,7 +990,9 @@ facts:
       proven and an agent looping over sessions cannot spend the budget a page
       needs to start a call. The three unscoped tools (`whoami`,
       `list_organizations`, `create_organization`) take no `organization` and
-      are not metered here. 120, down
+      are not metered here. `read_docs` (2026-12-15) also takes no
+      `organization` and is metered per user at the same rate, on the key
+      mcp:docs:<user> with MCP_TOOL_RPM (120). 120, down
       from 300 on 2026-08-29: an agent driving tools in a loop is serial by
       construction, and reference/mcp.md said 300 until 2026-09-10.
     forbid:

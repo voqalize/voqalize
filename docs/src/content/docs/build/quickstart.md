@@ -125,6 +125,29 @@ If the session does not start, check that `brain.py` is still running and that
 `VOQALIZE_CORTEX_URL` is the exact `cortex_url` the tool returned.
 [Troubleshooting](/operate/troubleshooting/) has the rest.
 
+## Which model to start with
+
+The echo brain calls no model. When you replace its middle with one, subclass
+one of the SDK's model brains and start from these:
+
+| Brain | Start with |
+|---|---|
+| `OpenAIBrain` | `model="gpt-6.1-terra"`, `reasoning="medium"`. `model` has no default, so always pass one. |
+| `GeminiBrain` | Leave `model` out: the default is `gemini-3.5-flash`, and the default thinking setting was measured on it. |
+| `LiteLLMBrain` | `model="openai/responses/gpt-6.1-terra"`, `reasoning="medium"`. GPT-6 models take tools and a reasoning effort together only on this Responses route. |
+
+Each installs with its extra, named after the provider:
+
+```bash
+pip install "voqalize-agent-sdk[openai]==0.18.0"   # or [gemini], [litellm]
+```
+
+These are the models our own demos and examples run. On another model, measure
+before you rely on it: a reasoning or thinking setting that works on one model
+can make another skip its screen actions
+([Reasoning changes what the agent does](/rules/model-reasoning/)).
+[Brain constructors](/reference/brain/#the-constructors) has every argument.
+
 ## Put it in your page
 
 The Playground is a page Voqalize hosts. Yours needs a route on your

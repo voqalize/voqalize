@@ -28,7 +28,8 @@ setup for Claude Code and `.mcp.json`.
 - **120 tool calls per minute, per organization.** Counted after the membership check,
   and separately from `sessions.connect`, so an agent looping over sessions
   cannot spend the allowance a page needs to start a session. `whoami`,
-  `list_organizations` and `create_organization` are not counted. Past the limit a call
+  `list_organizations` and `create_organization` are not counted, and `read_docs`
+  is counted per user, at the same rate, as it takes no organization. Past the limit a call
   fails with the tool error `Too many requests. Slow down and retry.`; back off
   for a few seconds and call again.
 
@@ -43,13 +44,14 @@ In the signatures below, `organization` is always the slug string from
 `list_organizations`. An empty string for an optional argument means *leave it
 unchanged* on an update and *no filter* on a list.
 
-## Identity and organization
+## Identity, organizations and docs
 
 | Tool | Signature | Does |
 |---|---|---|
 | `whoami` | `() -> {id, email, name}` | Identify the signed-in developer. **Call first.** |
 | `list_organizations` | `() -> {organizations: [{slug, organization_id, name, role, created_at}]}` | Every organization you belong to. `role` is `owner`, `admin` or `member`. |
 | `create_organization` | `(about="", display_name="") -> {slug, organization_id, display_name, name, role}` | Create your organization. It starts with no agents: call `create_agent` next. Idempotent: returns your existing organization if you have one. |
+| `read_docs` | `(page="") -> {page, url, markdown}` | One page of these docs, whole: `markdown` is the page verbatim. `page` is its path, such as `rules.md` or `build/connect.md` (`.md` optional), or a full link into these docs; empty reads `llms.txt`, the index of every page. The answer's `page` is the page's name (`rules.md`, `llms.txt`) and `url` where it was read. Takes no `organization`. A path that is not a page path is refused with `invalid_docs_page`, a page that does not exist with `docs_page_not_found` (call with no page for the list), and a read that fails with `docs_unavailable` or `docs_page_too_large`. |
 
 ## Agents
 
