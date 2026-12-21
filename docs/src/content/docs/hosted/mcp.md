@@ -6,7 +6,7 @@ description: "The tools that create and run a hosted agent over MCP: create it, 
 A hosted agent is created and run with these tools on the same server and
 sign-in as the [other tools](/reference/mcp/). Every tool takes `organization`
 first, answers with an object, and refuses an agent that is not hosted with
-`409 agent_not_managed`, except `create_hosted_agent`. Each tool's own
+`409 agent_not_hosted`, except `create_hosted_agent`. Each tool's own
 description, which your coding agent reads, has its arguments in full; the pages
 of this chapter explain each step and who may take it.
 
@@ -38,7 +38,7 @@ differences:
   `agent_brain_hosted_by_voqalize`, as is `create_agent_credentials`.
 - `archive_agent` is refused with `agent_archive_use_pause`: pause it with
   `pause_agent`.
-- `create_api_key` is refused with `agent_managed`. The agent takes only the keys
+- `create_api_key` is refused with `agent_hosted`. The agent takes only the keys
   Voqalize mints for it: its live key (`purpose` `website_live`, the one in its
   snippet) and its preview keys (`website_preview`). Their origins are the
   website's, so `update_api_key_origins` on one edits every key of that agent.
@@ -127,9 +127,9 @@ noted, and none touches a session in progress.
 
 | `code` | Cause | Fix |
 |---|---|---|
-| `agent_not_managed` | A call that needs a hosted agent (knowledge, studies, previews, website settings) named an agent whose brain you write. | Name the hosted agent, or create one with `create_hosted_agent`. |
+| `agent_not_hosted` | A call that needs a hosted agent (knowledge, studies, previews, website settings) named an agent whose brain you write. | Name the hosted agent, or create one with `create_hosted_agent`. |
 | `agent_brain_hosted_by_voqalize` | A change to a hosted agent's brain: its `brain_url`, its connection mode, or Cortex credentials. | Change only its name, description or recording default. |
-| `agent_managed` | A key minted for a hosted agent with `create_api_key`. | Use the snippet's key, and replace it with `rotate_live_key` or **Install** in the console. Give someone a preview with `create_preview_invite`. |
+| `agent_hosted` | A key minted for a hosted agent with `create_api_key`. | Use the snippet's key, and replace it with `rotate_live_key` or **Install** in the console. Give someone a preview with `create_preview_invite`. |
 | `agent_archive_use_pause` | `archive_agent` on a hosted agent. | Pause it instead, with `pause_agent` or **Pause** in the console ([Pause the assistant](/hosted/settings/#pause-the-assistant)). |
 | `character_required` | `create_hosted_agent` with no `character`. | Ask the person which character; there is no default. |
 | `character_unknown` | No character by that name. | Pick one from the [catalog](/reference/catalog/). |

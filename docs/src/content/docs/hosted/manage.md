@@ -38,7 +38,7 @@ settings; `resume_agent` or **Resume** puts it back
 
 Its keys come with it, too. The live key and the preview keys behind
 [invites](/hosted/preview/) are the only keys a hosted agent
-takes: `create_api_key` on one is refused with `agent_managed`. Replace the
+takes: `create_api_key` on one is refused with `agent_hosted`. Replace the
 live key with `rotate_live_key`, and give someone a preview with
 `create_preview_invite`.
 

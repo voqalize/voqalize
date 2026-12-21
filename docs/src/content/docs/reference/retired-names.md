@@ -17,11 +17,13 @@ old name below as its replacement.
 | `type` `custom` | `type` `self_hosted` | An agent's record, and the `type` filter of `list_agents`. |
 | `decision.managed`, `decision.custom` | `decision.hosted`, `decision.self_hosted` | The paths `start_build_from_code` returns. |
 | `agent_brain_managed_by_voqalize` | `agent_brain_hosted_by_voqalize` | Error code: a change to a hosted agent's brain, connection mode or Cortex credentials. |
+| `agent_managed` | `agent_hosted` | Error code: `create_api_key` on a hosted agent. |
+| `agent_not_managed` | `agent_not_hosted` | Error code: a hosted-agent tool named an agent that is not hosted. |
+| `agent_is_managed` | `agent_is_hosted` | Error code. |
 | `/managed/…` | `/hosted/…` | These docs. Every old URL redirects to its new one. |
 
 Error codes not in this table keep their names, so code that matches on them
-keeps working: `agent_not_managed`, `agent_managed`, `agent_archive_use_pause`
-and the codes beginning `site_`.
+keeps working: `agent_archive_use_pause` and the codes beginning `site_`.
 
 ## Read next
 
