@@ -1,13 +1,14 @@
 ---
 title: Managed agent self studies
-description: A self study has your own coding agent teach a managed agent the whole website on your machine and upload the result, which waits for review like any version.
+description: A self study has your own coding agent teach a managed agent the whole website on your machine and upload the result; the agent's first self study publishes itself, and later ones wait for review.
 ---
 
 A **self study** is how a managed agent learns the whole website after its quick first read: every page, forms, website tools and many more facts. Your own coding agent runs
 the study on your machine, with your own model account, using Voqalize's study
-kit. Voqalize checks the result and stores it as a `self_study` version that
-waits for review like any other ([Versions and review](/managed/review/)). A
-self study is never published on its own. Voqalize no longer studies websites
+kit. Voqalize checks the result and stores it as a `self_study` version. While
+the agent has published nothing but its quick first read, that version
+**publishes itself** as it is stored; every later self study waits for review
+([Versions and review](/managed/review/)). Voqalize no longer studies websites
 in its own cloud, so this is also how the agent learns the website again when
 it changes. For one wrong fact, [edit the knowledge](/managed/knowledge/)
 instead.
@@ -20,7 +21,8 @@ instead.
   upload.py ──────────── bundle.tar.gz ────────────▶ stored, not yet checked
   submit_self_study ───────────────────────────────▶ collecting: checks every quote,
                                                        page and website tool
-  get_self_study ◀──────────────────────────────────  stored: a new version, waiting
+  get_self_study ◀──────────────────────────────────  stored: a new version (the first
+                                                      goes live, later ones wait)
                                                     or refused: reasons, a new URL
 ```
 
@@ -124,7 +126,7 @@ next upload URL. Fix, upload again, and submit again.
 |---|---|
 | `running` | Takes an upload. |
 | `collecting` | An upload is being checked. |
-| `stored` | `result_version` is the new version, waiting for review. |
+| `stored` | `result_version` is the new version: live if it is the agent's first study, else waiting for review. |
 | `canceled` | Canceled, or `expired`; `detail` says which. |
 
 `cancel_self_study` frees the agent for another study. Versions already stored
@@ -135,4 +137,5 @@ stay; the upload URL stops taking uploads.
 The version records the grader's rounds, and each website tool your kit proved is
 listed in its `review_flags`: its requests were reported by your run, not
 watched by Voqalize's, so the reviewer confirms them before
-[approving](/managed/review/#review-in-full).
+[approving](/managed/review/#review-in-full). The agent's first self study is
+live already, so read its flags with `get_knowledge_version` after it goes live.

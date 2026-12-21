@@ -12,10 +12,9 @@ one script tag. A managed agent's brain is Voqalize's: you may rename it, re-des
   create the agent ──────────────▶ quick first read
                                      └─▶ starter version, published ─▶ "still learning"
   self study: start, upload ─────▶ checks the upload
-                                     └─▶ new version, waits for review
-  review it, publish ────────────▶ published ───────────────────────▶ the assistant
+                                     └─▶ first taught version, published ▶ the assistant
   paste site.js on your pages ──────────────────────────────────────▶ clicks, talks
-  teach it again as pages change ▶ review, publish ────────────────▶ kept current
+  teach it again as pages change ▶ review later versions, publish ──▶ kept current
 ```
 
 This page follows that path once. Each later page in this chapter picks the story up where the one before left it.
@@ -96,16 +95,19 @@ If your website's bot protection turns the reader away,
 [Bot protection and robots.txt](/managed/security/#if-your-website-blocks-automated-visitors)
 says how to let it in.
 
-## Review and publish the taught version
+## The taught version goes live
 
-A self study's version is **never published by itself**: visitors keep the
-quick first read until an owner or admin approves the new version and
-publishes it. Read it with `get_knowledge_version` and `read_knowledge`, or in
-the console's review, try it on your website with a
-[preview](/managed/preview/), then approve it with `review_knowledge_version`
-and publish it with `publish_knowledge_version`
-([Review in full](/managed/review/#review-in-full)). Visitors get it on their
-next page load.
+While the agent has published nothing but its quick first read, the first self
+study that stores a `ready_for_review` or `partial` version **publishes
+itself** as soon as it is stored, unless the robots agreement was turned off
+while it ran: visitors get it on their next page load, with no review. Read
+what went live with `get_knowledge_version` and `read_knowledge`, or in the
+console's review.
+
+After that, every self study and every knowledge edit waits for review: try it
+on your website with a [preview](/managed/preview/), approve it with
+`review_knowledge_version` and publish it with `publish_knowledge_version`
+([Review in full](/managed/review/#review-in-full)).
 
 The published version is now the studied one, and the starter's "still
 learning" greeting is gone. This first publish of a studied version also
