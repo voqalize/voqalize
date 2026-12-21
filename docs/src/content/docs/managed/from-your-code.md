@@ -76,7 +76,7 @@ uploaded again to the new target `get_code_study` gives.
 
 The agent's **first** stored version publishes itself, so it answers at once.
 Every later study waits for a person's review, like any version
-([Refreshes and review](/managed/refresh/)).
+([Versions and review](/managed/review/)).
 
 ### 4. Paste the snippet and try a call
 

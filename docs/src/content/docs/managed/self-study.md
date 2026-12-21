@@ -1,14 +1,16 @@
 ---
 title: Managed agent self studies
-description: A self study has your own coding agent run the study on your machine and upload the result, which waits for review like any version.
+description: A self study has your own coding agent teach a managed agent the whole website on your machine and upload the result, which waits for review like any version.
 ---
 
-A **self study** is a study your own coding agent runs on your machine, instead of Voqalize on its servers ([Refreshes and review](/managed/refresh/)) or you by hand ([Edit the knowledge](/managed/knowledge/)): your own coding agent runs
+A **self study** is how a managed agent learns the whole website after its quick first read: every page, forms, website tools and many more facts. Your own coding agent runs
 the study on your machine, with your own model account, using Voqalize's study
 kit. Voqalize checks the result and stores it as a `self_study` version that
-waits for review like any other. A self study is never published on its own,
-and it does not count towards an agent's monthly allowance of studies Voqalize
-runs.
+waits for review like any other ([Versions and review](/managed/review/)). A
+self study is never published on its own. Voqalize no longer studies websites
+in its own cloud, so this is also how the agent learns the website again when
+it changes. For one wrong fact, [edit the knowledge](/managed/knowledge/)
+instead.
 
 ```text
   your coding agent                                  Voqalize
@@ -32,10 +34,15 @@ Windows, use WSL2. The kit's preflight says in plain words what is missing.
 An owner or admin's coding agent, connected to the
 [MCP server](/managed/mcp/):
 
-- **Calls `start_self_study(organization, agent_id)`.** It is refused with
-  `run_in_progress` while any other study of the agent runs. The study is
-  `refresh` when the agent has a study version to start from, else `initial`,
-  and it expires 24 hours after it starts.
+- **Calls `start_self_study(organization, agent_id)`** once `get_agent` shows
+  `website.stage` `quick_ready`. It is refused with `run_in_progress` while any
+  other study of the agent runs. The study is `refresh` when the agent has a
+  study version to start from, else `initial`, and it expires 24 hours after
+  it starts.
+- **To re-check chosen website tools**, passes `focus_actions`: up to 10 website
+  tools of the published version, each `tool:<id>`. To say what a visitor hit
+  that did not work, passes `feedback`, up to 500 characters. Both reach the
+  kit in `input.focus`.
 - **Saves the whole answer as `start.json`** in a new working directory. It
   holds `run_id`; `kit` (a signed link and its `version`); `input`, the
   explorer's first message; `outcome` and `rubric`, which the optional grader
@@ -128,4 +135,4 @@ stay; the upload URL stops taking uploads.
 The version records the grader's rounds, and each website tool your kit proved is
 listed in its `review_flags`: its requests were reported by your run, not
 watched by Voqalize's, so the reviewer confirms them before
-[approving](/managed/refresh/#review-in-full).
+[approving](/managed/review/#review-in-full).

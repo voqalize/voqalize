@@ -3,11 +3,11 @@ title: Managed agent previews and invites
 description: A preview lets a person try an unpublished version on your live website through the Voqalize Preview extension, with no sign-in.
 ---
 
-A **preview** lets a person try a version on your live website before it is published, and before the snippet is on any page. There is no sign-in. Without one, a version reaches visitors only once published ([Refreshes and review](/managed/refresh/)).
+A **preview** lets a person try a version on your live website before it is published, and before the snippet is on any page. There is no sign-in. Without one, a version reaches visitors only once published ([Versions and review](/managed/review/)).
 
 A preview always shows the agent's `preview_version`: the newest version that
 is waiting for review, approved or published
-([Published, preview and latest](/managed/refresh/#published-preview-and-latest)).
+([Published, preview and latest](/managed/review/#published-preview-and-latest)).
 
 ```text
   owner or admin                     the person invited               your website

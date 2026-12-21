@@ -96,9 +96,9 @@ to skip. Without it, studies obey `robots.txt`, and the reader matches
 - **Turning it off and on** is a switch in the console's Settings; there is
   no MCP tool for it. Anyone who may change the agent can turn it off; only an
   owner or admin can turn it back on.
-- **Turned off while a study runs**, the study's version must be approved by a
-  person, even where it would otherwise have published itself
-  ([Which versions publish themselves](/managed/refresh/#which-versions-publish-themselves)).
+- **Turned off while a study runs**, the study's version needs a person's
+  approval of its own
+  ([Review in full](/managed/review/#review-in-full)).
 
 ## What is sent
 
