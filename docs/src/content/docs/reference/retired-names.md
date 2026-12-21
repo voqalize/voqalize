@@ -12,15 +12,21 @@ old name below as its replacement.
 |---|---|---|
 | `managed agent` | hosted agent | Prose: an agent whose brain Voqalize runs, from a knowledge base your coding agent uploads ([Hosted agents](/hosted/)). |
 | `custom agent` | self-hosted agent | Prose: an agent whose brain your server runs, with your own model ([Build an agent](/build/)). |
-| `create_managed_agent` | `create_hosted_agent` | MCP tool. The old name still answers for one release, as an alias. |
+| `create_managed_agent` | `create_hosted_agent` | MCP tool. The old name is no longer listed, but still answers for one release. |
 | `type` `managed` | `type` `hosted` | An agent's record, and the `type` filter of `list_agents`. |
 | `type` `custom` | `type` `self_hosted` | An agent's record, and the `type` filter of `list_agents`. |
-| `decision.managed`, `decision.custom` | `decision.hosted`, `decision.self_hosted` | The paths `start_build_from_code` returns. |
+| `decision.managed`, `decision.custom` | `decision.hosted`, `decision.self_hosted` | The paths `start_build_from_code` returns, with `hosted.available` and `hosted.why_not`. |
+| `docs.managed_from_your_code` | `docs.hosted_from_your_code` | The page link `start_build_from_code` returns. |
+| `build.path` `managed`, `custom` | `build.path` `hosted`, `self_hosted` | An agent's record, once it is no longer a draft. |
 | `agent_brain_managed_by_voqalize` | `agent_brain_hosted_by_voqalize` | Error code: a change to a hosted agent's brain, connection mode or Cortex credentials. |
 | `agent_managed` | `agent_hosted` | Error code: `create_api_key` on a hosted agent. |
 | `agent_not_managed` | `agent_not_hosted` | Error code: a hosted-agent tool named an agent that is not hosted. |
 | `agent_is_managed` | `agent_is_hosted` | Error code. |
 | `/managed/…` | `/hosted/…` | These docs. Every old URL redirects to its new one. |
+
+For one release, `list_agents` still accepts `type=managed` and `type=custom` as
+filters, and the old type values are still read; every record is written with
+the new ones.
 
 Error codes not in this table keep their names, so code that matches on them
 keeps working: `agent_archive_use_pause` and the codes beginning `site_`.
