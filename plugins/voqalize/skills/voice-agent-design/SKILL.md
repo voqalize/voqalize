@@ -56,7 +56,8 @@ the brain. Put both in front of the developer and let them choose; recommend nei
   and fits an app behind a sign-in. 4 credits a minute. Start at
   [Build](https://docs.voqalize.com/build.md).
 
-A hosted agent can be turned into a self-hosted one at any time. Hosted agent was called
+Choosing a hosted agent does not lock the developer in: they can build a self-hosted agent
+for the same app later. Hosted agent was called
 `managed agent`, and self-hosted agent `custom agent`, until 2026-12-21; read the old
 names in an older prompt as the new ones
 ([Retired names](https://docs.voqalize.com/reference/retired-names.md)).

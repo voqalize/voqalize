@@ -18,7 +18,7 @@ publicly accessible website, and Voqalize runs its brain. A self-hosted agent
 fits an app behind a sign-in: your server runs the brain with your own model,
 and it can reach your private data, APIs and database
 ([A self-hosted agent, end to end](/build/from-your-code/#a-self-hosted-agent-end-to-end)).
-You can turn a hosted agent into a self-hosted one at any time.
+Choosing a hosted agent does not lock you in: you can build a self-hosted agent for the same app later.
 
 ## The flow
 

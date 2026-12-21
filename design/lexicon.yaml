@@ -87,8 +87,9 @@ terms:
   #
   # Founder, 2026-12-21: the two kinds are named once and for good, hosted and
   # self-hosted, and presented as an informed choice with nothing recommended.
-  # A coding agent builds both, from the customer's code. A hosted agent can be
-  # turned into a self-hosted one at any time. The API says `hosted` and
+  # A coding agent builds both, from the customer's code. Choosing hosted does not
+  # lock a customer in: they can build a self-hosted agent later (no conversion
+  # tool for now, founder 2026-12-21, so the docs name none). The API says `hosted` and
   # `self_hosted`; `reference/retired-names.md` maps every old name, in code
   # spans, which the prose check does not read.
   - concept: >-

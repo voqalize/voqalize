@@ -73,7 +73,7 @@ runs the brain.
 | Fits | A publicly accessible website | An app behind a sign-in |
 | Price | 6 credits a minute | 4 credits a minute |
 
-You can turn a hosted agent into a self-hosted one at any time.
+Choosing a hosted agent does not lock you in: you can build a self-hosted agent for the same app later.
 [How Voqalize works](/how-it-works/) says what each side owns. Hosted agent was
 called `managed agent`, and self-hosted agent was called `custom agent`, until
 2026-12-21 ([Retired names](/reference/retired-names/)).
