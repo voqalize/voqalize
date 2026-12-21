@@ -1,7 +1,7 @@
 # Voqalize plugin
 
 Build Voqalize voice agents from your coding agent. The plugin adds nine skills
-and connects the Voqalize MCP server at `https://app.voqalize.com/mcp/`.
+and connects the Voqalize MCP server at `https://app.voqalize.com/mcp`.
 
 - `build-voice-agent` builds a voice agent from your codebase through the MCP
   server's `start_build_from_code` steps.
