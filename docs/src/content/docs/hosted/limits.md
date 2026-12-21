@@ -1,19 +1,19 @@
 ---
-title: Managed agent limits
-description: Every bound on managed agents, studies, uploads, drafts, knowledge, settings and preview invites, and what happens past it.
+title: Hosted agent limits
+description: Every bound on hosted agents, studies, uploads, drafts, knowledge, settings and preview invites, and what happens past it.
 ---
 
-These are the bounds on managed agents: each limit, where it applies and what
+These are the bounds on hosted agents: each limit, where it applies and what
 happens past it. The page that explains the feature is linked from each group.
 
 ## Agents and keys
 
 | Limit | Value | Past it |
 |---|---|---|
-| Managed agents per primary origin, per organization | One | `site_origin_exists`, naming the agent that has it. |
+| Hosted agents per primary origin, per organization | One | `site_origin_exists`, naming the agent that has it. |
 | Previous live key after **Rotate key** or `rotate_live_key` | Works for `grace_hours`: 0 to 168, 24 by default | Refused. |
 
-See [Roll back, roles and the console](/managed/manage/#replace-the-key).
+See [Roll back, roles and the console](/hosted/manage/#replace-the-key).
 
 ## Studies
 
@@ -31,7 +31,7 @@ See [Roll back, roles and the console](/managed/manage/#replace-the-key).
 | Grader revision rounds | 3 | Recorded only, never a gate. |
 | Study kit link | One hour | Fetch a new one. |
 
-See [Teach it again](/managed/review/#teach-it-again) and [Self studies](/managed/self-study/).
+See [Teach it again](/hosted/review/#teach-it-again) and [Self studies](/hosted/self-study/).
 
 ## Drafts and knowledge
 
@@ -48,7 +48,7 @@ See [Teach it again](/managed/review/#teach-it-again) and [Self studies](/manage
 | Website tools per agent | 48 | Refused |
 | `read_knowledge` page | 12,000 characters by default, 1,000 to 40,000 | Smaller asks are raised to the floor. |
 
-See [Edit the knowledge](/managed/knowledge/).
+See [Edit the knowledge](/hosted/knowledge/).
 
 ## Settings and notes
 
@@ -60,7 +60,7 @@ See [Edit the knowledge](/managed/knowledge/).
 | `voice.instructions`, per language | 500 characters |
 | Notes | 50, of at most 300 characters each |
 
-See [Settings](/managed/settings/) and [Notes](/managed/knowledge/#notes).
+See [Settings](/hosted/settings/) and [Notes](/hosted/knowledge/#notes).
 
 ## Previews
 
@@ -73,7 +73,7 @@ See [Settings](/managed/settings/) and [Notes](/managed/knowledge/#notes).
 | Preview key | 24 hours, refreshed from the invite until it ends |
 | **Try it live** token | 10 minutes, one use |
 
-See [Previews and invites](/managed/preview/).
+See [Previews and invites](/hosted/preview/).
 
 ## MCP reads
 

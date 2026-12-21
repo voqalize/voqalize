@@ -1,12 +1,12 @@
 # Learning the site
 
 Before the guide can show a site, someone has to learn it: its pages, what each holds,
-its next steps, its forms and where its prices are. For a managed agent, a study does
+its next steps, its forms and where its prices are. For a hosted agent, a study does
 this: from the site's code when you have it
-([A managed agent from your codebase](https://docs.voqalize.com/managed/from-your-code.md)),
+([A hosted agent from your codebase](https://docs.voqalize.com/hosted/from-your-code.md)),
 and from the public pages only when you do not
-([Managed agents](https://docs.voqalize.com/managed.md),
-[Self studies](https://docs.voqalize.com/managed/self-study.md)). For your own brain, you
+([Hosted agents](https://docs.voqalize.com/hosted.md),
+[Self studies](https://docs.voqalize.com/hosted/self-study.md)). For a self-hosted agent, you
 do it, with the developer, and record it in the knowledge your brain loads at session
 start. The `stage-explorer` skill turns a site you do not control into a Stage Spec.
 
@@ -47,9 +47,9 @@ one-time code, placing an order. Leave those out of the study.
 
 ## Keep the knowledge correct
 
-When a fact is wrong, correct that fact in the knowledge. For a managed agent, edit the
+When a fact is wrong, correct that fact in the knowledge. For a hosted agent, edit the
 knowledge rather than run the whole study again
-([Edit the knowledge](https://docs.voqalize.com/managed/knowledge.md)).
+([Edit the knowledge](https://docs.voqalize.com/hosted/knowledge.md)).
 
 A guide that only talks feels like a chatbot. Learn the site well enough that the guide
 shows something from the first question.

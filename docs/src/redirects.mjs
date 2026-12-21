@@ -91,31 +91,46 @@ export const redirects = {
   // customers" (2026-11-30): the Site Agent became the managed agent, the one
   // Voqalize builds from your website, and the word "site" left the public
   // surface. Each page kept its slug under the new section.
-  "/build/site-agent": "/managed",
-  "/build/site-agent/refresh": "/managed/review",
-  "/build/site-agent/knowledge": "/managed/knowledge",
-  "/build/site-agent/self-study": "/managed/self-study",
-  "/build/site-agent/preview": "/managed/preview",
-  "/build/site-agent/settings": "/managed/settings",
-  "/build/site-agent/security": "/managed/security",
-  "/build/site-agent/manage": "/managed/manage",
-  "/build/site-agent/limits": "/managed/limits",
+  "/build/site-agent": "/hosted",
+  "/build/site-agent/refresh": "/hosted/review",
+  "/build/site-agent/knowledge": "/hosted/knowledge",
+  "/build/site-agent/self-study": "/hosted/self-study",
+  "/build/site-agent/preview": "/hosted/preview",
+  "/build/site-agent/settings": "/hosted/settings",
+  "/build/site-agent/security": "/hosted/security",
+  "/build/site-agent/manage": "/hosted/manage",
+  "/build/site-agent/limits": "/hosted/limits",
   // 2026-12-11 (owner): the docs were rebuilt top-down for a coding agent.
   // The concept page moved to the root, and managed agents became a chapter of
   // their own at /managed/, outside the build section about agents whose brain
   // you write. Each managed page kept its slug.
   "/build/session": "/how-it-works",
-  "/build/managed-agents": "/managed",
-  "/build/managed-agents/refresh": "/managed/review",
-  "/build/managed-agents/knowledge": "/managed/knowledge",
-  "/build/managed-agents/self-study": "/managed/self-study",
-  "/build/managed-agents/preview": "/managed/preview",
-  "/build/managed-agents/settings": "/managed/settings",
-  "/build/managed-agents/security": "/managed/security",
-  "/build/managed-agents/manage": "/managed/manage",
-  "/build/managed-agents/limits": "/managed/limits",
+  "/build/managed-agents": "/hosted",
+  "/build/managed-agents/refresh": "/hosted/review",
+  "/build/managed-agents/knowledge": "/hosted/knowledge",
+  "/build/managed-agents/self-study": "/hosted/self-study",
+  "/build/managed-agents/preview": "/hosted/preview",
+  "/build/managed-agents/settings": "/hosted/settings",
+  "/build/managed-agents/security": "/hosted/security",
+  "/build/managed-agents/manage": "/hosted/manage",
+  "/build/managed-agents/limits": "/hosted/limits",
   // 2026-12-21 (founder, platform#642): Voqalize stopped studying websites in
   // its own cloud, so the full study and the refresh left the docs. What was
   // left of the refresh page is versions and review, under its own name.
-  "/managed/refresh": "/managed/review",
+  "/managed/refresh": "/hosted/review",
+  // 2026-12-21 (founder): managed agents are hosted agents, and custom agents
+  // self-hosted agents. The chapter moved from /managed/ to /hosted/, each
+  // page keeping its slug.
+  "/managed": "/hosted",
+  "/managed/first-call": "/hosted/first-call",
+  "/managed/from-your-code": "/hosted/from-your-code",
+  "/managed/knowledge": "/hosted/knowledge",
+  "/managed/limits": "/hosted/limits",
+  "/managed/manage": "/hosted/manage",
+  "/managed/mcp": "/hosted/mcp",
+  "/managed/preview": "/hosted/preview",
+  "/managed/review": "/hosted/review",
+  "/managed/security": "/hosted/security",
+  "/managed/self-study": "/hosted/self-study",
+  "/managed/settings": "/hosted/settings",
 };

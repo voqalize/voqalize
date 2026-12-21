@@ -1,6 +1,6 @@
 ---
 name: voice-agent-design
-description: The method for designing any Voqalize voice agent before and while you build it. Use when starting, planning or reviewing a Voqalize voice agent of any kind, and before you use a scenario playbook such as voice-sales or voice-website-guide, which build on it. Covers the questions to ask the developer before any code, managed agent or your own brain, persona and voice, the conversation arc, tool design, screen moves with Stage, guardrails and test conversations.
+description: The method for designing any Voqalize voice agent before and while you build it. Use when starting, planning or reviewing a Voqalize voice agent of any kind, and before you use a scenario playbook such as voice-sales or voice-website-guide, which build on it. Covers the questions to ask the developer before any code, hosted or self-hosted agent, persona and voice, the conversation arc, tool design, screen moves with Stage, guardrails and test conversations.
 ---
 
 # Designing a Voqalize voice agent
@@ -41,28 +41,35 @@ unanswered. The full question bank, with why each matters, is in
    plans or pages, and where the prices live. Use only the business's own data. Never
    invent a spec, a stock level or a delivery date to fill a gap.
 
-## 2. Choose: a managed agent, or your own brain
+## 2. Choose: a hosted agent, or a self-hosted agent
 
-- A **managed agent** is one whose brain Voqalize writes and runs. A content site with no
-  backend for the agent to call usually fits it. Read
-  [Managed agents](https://docs.voqalize.com/managed.md).
-- **Your own brain** fits when the agent must call your backend, know a signed-in user,
-  or follow a workflow the website does not show. Start at
+Your coding agent builds either kind from the developer's code; the choice is who runs
+the brain. Put both in front of the developer and let them choose; recommend neither
+([Choose hosted or self-hosted](https://docs.voqalize.com/build/from-your-code.md#3-choose-hosted-or-self-hosted)).
+
+- A **hosted agent**: Voqalize runs the brain, from a knowledge base your coding agent
+  writes and uploads. It reaches what the public pages show and do, and fits a publicly
+  accessible site. 6 credits a minute. Read
+  [Hosted agents](https://docs.voqalize.com/hosted.md).
+- A **self-hosted agent**: the developer's server runs the brain, with their own model.
+  It can reach private data, call their APIs and MCP tools and talk to their database,
+  and fits an app behind a sign-in. 4 credits a minute. Start at
   [Build](https://docs.voqalize.com/build.md).
 
-Ask the developer which they want when it is unclear. Say what each costs them: a managed
-agent needs no server and no code; your own brain gives full control and needs both.
+A hosted agent can be turned into a self-hosted one at any time. Hosted agent was called
+`managed agent`, and self-hosted agent `custom agent`, until 2026-12-21; read the old
+names in an older prompt as the new ones
+([Retired names](https://docs.voqalize.com/reference/retired-names.md)).
 
-**Build a managed agent from the site's code when you have it.** A codebase study reads
+**Build a hosted agent from the site's code when you have it.** A codebase study reads
 the app's own code and writes the agent's knowledge from it
-([A managed agent from your codebase](https://docs.voqalize.com/managed/from-your-code.md);
-`start_build_from_code` chooses this path for a site that fits it). The code says what the
+([A hosted agent from your codebase](https://docs.voqalize.com/hosted/from-your-code.md)). The code says what the
 public site cannot: which button does what, and which parts of the page the agent may
 mark and show. And the build steps never scrape a website when they have its code
 ([Finds the codebase](https://docs.voqalize.com/build/from-your-code.md#1-finds-the-codebase)).
 Use the website
 study, which reads the public pages
-([From creating the agent to a visitor's first call](https://docs.voqalize.com/managed/first-call.md)),
+([From creating the agent to a visitor's first call](https://docs.voqalize.com/hosted/first-call.md)),
 only when the code is not available: the site is built on a hosted builder, or the
 developer has no access to its repository.
 

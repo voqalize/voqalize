@@ -1,14 +1,14 @@
 ---
-title: Managed agent versions and review
+title: Hosted agent versions and review
 description: Each study or edit writes a new version and a review decides whether visitors get it; this page says which versions publish themselves and names every state a version can be in.
 ---
 
-Each study or edit writes a new version, and a review decides whether visitors get it. Your website changes after the first version ([the first call](/managed/first-call/)); this is how the assistant keeps up. It also names every state a version can be in.
+Each study or edit writes a new version, and a review decides whether visitors get it. Your website changes after the first version ([the first call](/hosted/first-call/)); this is how the assistant keeps up. It also names every state a version can be in.
 
 ## Teach it again
 
 When your website changes, your coding agent runs a
-[self study](/managed/self-study/) again over [MCP](/managed/mcp/). Voqalize no
+[self study](/hosted/self-study/) again over [MCP](/hosted/mcp/). Voqalize no
 longer studies websites in its own cloud.
 
 - **Start one with `start_self_study(organization, agent_id)`.** The study is
@@ -23,20 +23,20 @@ longer studies websites in its own cloud.
   visitor hit.
 - **One study of an agent runs at a time**, whoever runs it. Another start is
   refused with `run_in_progress`.
-- **For one wrong fact, you need no study.** A [note](/managed/knowledge/#notes)
+- **For one wrong fact, you need no study.** A [note](/hosted/knowledge/#notes)
   corrects it on the next call, and a
-  [knowledge edit](/managed/knowledge/#knowledge-edits) changes a version
+  [knowledge edit](/hosted/knowledge/#knowledge-edits) changes a version
   through a draft.
 
 ## Which versions publish themselves
 
 - **A quick first read** (`origin` `quick_study` or `starter`) is published at
   once.
-- **The first [self study](/managed/self-study/)** publishes itself when it is
+- **The first [self study](/hosted/self-study/)** publishes itself when it is
   `ready_for_review` or `partial`, while the agent has published nothing but
   its quick first read: it replaces the quick read as it is stored. Later self
   studies wait for review.
-- **The first version of a [codebase study](/managed/from-your-code/)**
+- **The first version of a [codebase study](/hosted/from-your-code/)**
   publishes itself when it is `ready_for_review` or `partial`, so the agent
   answers in the app at once. Later codebase studies wait for review.
 - **Conflict choices saved on the published version** publish a copy of it at
@@ -61,10 +61,10 @@ Each version has a `status`:
 | `partial` | Stored, but some checks failed; `partial_failures` lists them. Approving and publishing it needs every one named. |
 | `approved` | A person approved it. Visitors do not get it until it is published. |
 | `published` | What visitors are served now. |
-| `superseded` | Was published, then replaced. Publishing it again is a [rollback](/managed/manage/#roll-back). |
+| `superseded` | Was published, then replaced. Publishing it again is a [rollback](/hosted/manage/#roll-back). |
 | `rejected` | A person rejected it. A fix is a new version. |
 | `invalid` | The study's output failed validation. It cannot be approved. |
-| `blocked` | The website turned the reader away; see [bot protection](/managed/security/#if-your-website-blocks-automated-visitors). It cannot be approved. |
+| `blocked` | The website turned the reader away; see [bot protection](/hosted/security/#if-your-website-blocks-automated-visitors). It cannot be approved. |
 
 Each version also records its `origin`, what wrote it:
 
@@ -73,18 +73,18 @@ Each version also records its `origin`, what wrote it:
 | `quick_study` | The quick first read, a few minutes after the agent is created. Published at once. |
 | `starter` | A simpler first read, made when the quick study ends without a version; also the first version of an agent created before the quick study existed. Published at once. |
 | `managed_study` | A study Voqalize ran in its own cloud: the full study, a refresh or a re-check. That study is switched off, so no new ones are written. |
-| `knowledge_edit` | A draft someone submitted ([Edit the knowledge](/managed/knowledge/)). |
-| `self_study` | A study your own coding agent ran ([Self studies](/managed/self-study/)). |
-| `codebase_study` | A study your coding agent ran on the app's own code ([A managed agent from your codebase](/managed/from-your-code/)). |
+| `knowledge_edit` | A draft someone submitted ([Edit the knowledge](/hosted/knowledge/)). |
+| `self_study` | A study your own coding agent ran ([Self studies](/hosted/self-study/)). |
+| `codebase_study` | A study your coding agent ran on the app's own code ([A hosted agent from your codebase](/hosted/from-your-code/)). |
 | `conflict_resolution` | Conflict choices saved on the published version: a copy of it with the choices in, published at once. `based_on_version` names the version it copied. |
 
 ## Published, preview and latest
 
-A managed agent points at its versions by role, each a field of the `website`
+A hosted agent points at its versions by role, each a field of the `website`
 object `get_agent` shows:
 
 - **`published_version`** is what visitors are served.
-- **`preview_version`** is what a [preview](/managed/preview/) and the
+- **`preview_version`** is what a [preview](/hosted/preview/) and the
   console's preview show: the newest version that is waiting for review,
   approved or published. A new version becomes the preview as soon as it is
   stored, unless it is `invalid` or `blocked`. Rejecting the preview sends it
@@ -95,13 +95,13 @@ object `get_agent` shows:
 ## Review in full
 
 Review is open to an organization owner or admin, in the console or over
-[MCP](/managed/mcp/).
+[MCP](/hosted/mcp/).
 
 `get_knowledge_version(organization, agent_id, version)` returns the version with its
 review state, its checks, its conflicts and its `review_flags`: what the checks
 kept but want a person to look at. Read the knowledge itself with
-`read_knowledge` ([parts](/managed/knowledge/#what-a-version-holds)),
-or try it on your live website with a [preview](/managed/preview/).
+`read_knowledge` ([parts](/hosted/knowledge/#what-a-version-holds)),
+or try it on your live website with a [preview](/hosted/preview/).
 
 `review_knowledge_version(organization, agent_id, version, decision=None, resolutions=None, notes="", publish_anyway=None)`,
 with `decision` `approve` or `reject`:

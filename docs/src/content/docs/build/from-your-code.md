@@ -1,6 +1,6 @@
 ---
 title: Build an agent from your codebase
-description: Connect the Voqalize MCP server to the coding assistant in your repository (Claude Code, Cursor, Codex or any MCP client) and give it one prompt; it reads your code, chooses the path, builds the agent and ends with a test call on localhost.
+description: Connect the Voqalize MCP server to the coding assistant in your repository (Claude Code, Cursor, Codex or any MCP client) and give it one prompt; it reads your code, asks you to choose hosted or self-hosted, builds the agent and ends with a test call on localhost.
 ---
 
 Your coding assistant already reads your codebase, so it can build the agent
@@ -60,18 +60,25 @@ The README, the routes and pages, the components and forms, the API calls, how
 a user signs in, and the deploy config. It notes what the app does for a
 signed-in user and what it calls to do it.
 
-### 3. Chooses the path, and tells you
+### 3. Choose hosted or self-hosted
 
-| Path | When |
-|---|---|
-| **Your own brain** (`custom`) | The app has a backend, signed-in screens or user data, its own model or agent, or actions that go through its APIs. |
-| **Managed** | Mostly a frontend or content website: a catalogue, bookings, information, and no wish to host a brain. |
+The assistant tells you what it found and asks you which kind of agent to
+build. Both are built from your code by your coding agent; the choice is who
+runs the brain.
 
-It tells you which one and why in a sentence before it builds. Most apps with a
-backend take the first: the brain runs beside the code that already knows the
-user. [How Voqalize works](/how-it-works/) says what each side owns.
+| | Hosted agent (`hosted`) | Self-hosted agent (`self_hosted`) |
+|---|---|---|
+| Who runs the brain | Voqalize, from the knowledge base your coding agent uploads | Your server, with your own model |
+| What it can reach | What your public pages show and do | Your private data, APIs, MCP tools and database |
+| Fits | A publicly accessible website | An app behind a sign-in |
+| Price | 6 credits a minute | 4 credits a minute |
 
-## Your own brain, end to end
+You can turn a hosted agent into a self-hosted one at any time.
+[How Voqalize works](/how-it-works/) says what each side owns. Hosted agent was
+called `managed agent`, and self-hosted agent was called `custom agent`, until
+2026-12-21 ([Retired names](/reference/retired-names/)).
+
+## A self-hosted agent, end to end
 
 ### Install the SDK in your backend
 
@@ -151,12 +158,12 @@ A public page's `pk_` also needs the production origin;
 `update_api_key_origins` takes the complete list.
 [Going to production](/operate/production/) is the checklist.
 
-## A managed agent
+## A hosted agent
 
-When the rule picks **managed**, the assistant runs a codebase study: it reads
+When you choose **hosted**, the assistant runs a codebase study: it reads
 the code, marks what the agent may show, and uploads the agent's knowledge, and
 Voqalize runs the brain. You test it on localhost before the app is public.
-[A managed agent from your codebase](/managed/from-your-code/) is every step.
+[A hosted agent from your codebase](/hosted/from-your-code/) is every step.
 
 ## The draft agent
 
@@ -168,9 +175,9 @@ is not built yet.
 
 It becomes an agent whose brain you run at the first call that gives it a brain
 or a key: `create_agent_credentials`, `update_agent` with a `brain_url`, or
-`create_api_key`. It becomes a managed agent at `start_code_study`, or at
-`create_managed_agent` with its id as `agent`. Nothing else converts it, and a
-rename leaves it a draft. Other managed-agent tools refuse a draft with
+`create_api_key`. It becomes a hosted agent at `start_code_study`, or at
+`create_hosted_agent` with its id as `agent`. Nothing else converts it, and a
+rename leaves it a draft. Other hosted-agent tools refuse a draft with
 `agent_is_draft`.
 
 ## Read next

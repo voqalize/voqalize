@@ -12,7 +12,7 @@ read back what a session did. It learns the product from these docs.
 
 In your app's repository, ask your agent to build a Voqalize agent from the
 codebase. It calls `start_build_from_code`, which returns the steps in order:
-read the code, choose between a brain you write and a managed agent, build, and
+read the code, ask you to choose a hosted or a self-hosted agent, build, and
 end with a test call on localhost. A client that lists MCP prompts offers the
 same request as the `build_agent` prompt. [Build an agent from your codebase](/build/from-your-code/)
 is the prompt and every step it takes.
@@ -56,7 +56,7 @@ see and revoke what you approved on the console's Security page.
   [How Voqalize works](/how-it-works/), the [Quickstart](/build/quickstart/),
   [the rules](/rules/), [Operate](/operate/) and
   [`/llms.txt`](https://docs.voqalize.com/llms.txt), with one closing line for
-  [managed agents](/managed/), and tells your agent to read them with
+  [hosted agents](/hosted/), and tells your agent to read them with
   `read_docs`.
 - **The docs as markdown.** Every page of these docs is also served as raw
   markdown at its URL plus `.md` (for example

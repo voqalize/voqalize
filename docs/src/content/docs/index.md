@@ -46,7 +46,7 @@ Your code never touches audio, and Voqalize never sees your model credentials.
 
 - [How Voqalize works](/how-it-works/) — Every agent has a brain you write — one WebSocket endpoint that gets each user turn as text and streams back speech and screen actions — and Voqalize runs the rest of the conversation
 - [Quickstart](/build/quickstart/) — Hear an agent you wrote in about ten minutes. Write a brain in one Python file, create an agent, run the brain on your laptop with no tunnel, and talk to it in the console Playground. Then put it in your page
-- [Build an agent from your codebase](/build/from-your-code/) — Connect the Voqalize MCP server to the coding assistant in your repository (Claude Code, Cursor, Codex or any MCP client) and give it one prompt; it reads your code, chooses the path, builds the agent and ends with a test call on localhost
+- [Build an agent from your codebase](/build/from-your-code/) — Connect the Voqalize MCP server to the coding assistant in your repository (Claude Code, Cursor, Codex or any MCP client) and give it one prompt; it reads your code, asks you to choose hosted or self-hosted, builds the agent and ends with a test call on localhost
 - [Rules for a voice brain](/rules/) — What production taught us about voice brains, one line per rule. Read it before you write a prompt or a tool; each line links to the rule, why it exists and how to apply it
 - [Work with a coding agent](/build/coding-agent/) — Add the hosted Voqalize MCP server to your coding agent (Claude Code, Cursor, Codex or any MCP client), and it can build the agent from your code, mint keys, run the brain and read sessions back from your editor
 - [Examples](/overview/examples/) — Every demo, grouped by the pattern it shows (screen actions, Stage, background work, init, rules in code, forms, multilingual, the avatar), each with a live link and its Python brain source
@@ -60,6 +60,6 @@ Your code never touches audio, and Voqalize never sees your model credentials.
 - [Reference](/reference/) — Look up signatures, frame fields, codes, catalog values and tools; each line below names the contract and what it settles
 - [Status and support](/overview/status/) — What Voqalize fits and does not do today, the current SDK, client and avatar versions, the clients and platforms supported, where the brain runs, the region and what is stored
 
-## Managed agents
+## Hosted agents
 
-- [Managed agents](/managed/) — A managed agent is a voice agent whose brain Voqalize writes from your website's public pages and runs, installed with one script tag; this chapter is self-contained
+- [Hosted agents](/hosted/) — A hosted agent is a voice agent whose brain Voqalize runs from a knowledge base your coding agent writes and uploads, from your app's code or your public website, installed with one script tag; this chapter is self-contained

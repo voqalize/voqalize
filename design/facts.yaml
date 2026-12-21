@@ -1299,14 +1299,16 @@ facts:
       - '**/changelog.astro'
 
   docs.pages:
-    value: 84
+    value: 85
     source: docs/src/content/docs/
-    verified: 2026-12-16
+    verified: 2026-12-21
     derive:
       glob: docs/src/content/docs/**/*.md*
     note: >-
       Each page is served twice — rendered, and as the `.md` twin an agent
-      reads — plus llms.txt and 404.html. It was 82 until 2026-12-16, when
+      reads — plus llms.txt and 404.html. It was 84 until 2026-12-21, when
+      managed agents became hosted agents and `reference/retired-names` mapped
+      the old names. It was 82 until 2026-12-16, when
       the Voqalize public API got its reference page (`reference/public-api`)
       and a task page (`operate/copy-recordings`). It was 49 until 2026-12-11, when the
       docs were rebuilt top-down: how-it-works moved to the root, the rules for
@@ -1528,6 +1530,26 @@ facts:
     reproduce: >-
       grep -n 'FOCUS_MINUTES' ../platform/backend/controlplane/app/domains/sites/run_service.py
     note: What the console tells a customer a re-check of chosen actions takes.
+
+  billing.hosted.credits_per_minute:
+    value: 6 credits a minute
+    source: platform/docs/billing/RULES.md:73
+    verified: 2026-12-21
+    reproduce: >-
+      grep -n 'credits a minute' ../platform/docs/billing/RULES.md
+    note: >-
+      A conversation on a hosted agent (RULES.md still says Managed agent),
+      charged by the second.
+
+  billing.self_hosted.credits_per_minute:
+    value: 4 credits a minute
+    source: platform/docs/billing/RULES.md:74
+    verified: 2026-12-21
+    reproduce: >-
+      grep -n 'credits a minute' ../platform/docs/billing/RULES.md
+    note: >-
+      A conversation on a self-hosted agent (RULES.md still says Custom agent),
+      charged by the second.
 
   site.self_study.ttl:
     value: 24 hours
