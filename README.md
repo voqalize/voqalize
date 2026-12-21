@@ -59,6 +59,37 @@ brain) or [`demos/travel/backend`](demos/travel/backend) (a fuller
 one), and [Connections and the handshake](docs/src/content/docs/build/connect.md)
 for the browser side.
 
+## Use Voqalize from your coding agent
+
+This repository is also a plugin for coding agents. It gives your agent the
+Voqalize playbooks and Stage skills, and connects the Voqalize MCP server.
+
+In Claude Code:
+
+```
+/plugin marketplace add voqalize/voqalize
+/plugin install voqalize@voqalize
+```
+
+Then run `/voqalize:build` in your project, or `/voqalize:build sales` to start
+from a playbook.
+
+In Codex, the same marketplace works:
+
+```sh
+codex plugin marketplace add voqalize/voqalize
+codex plugin add voqalize@voqalize
+```
+
+For other coding agents, install the skills with:
+
+```sh
+npx skills add voqalize/voqalize
+```
+
+Any other MCP client can connect the server directly. It speaks HTTP at
+`https://app.voqalize.com/mcp/`.
+
 ## The shape of a Voqalize app
 
 A brain is a single WebSocket URL. Voqalize dials `{brain_url}?session_id={session_id}`,
