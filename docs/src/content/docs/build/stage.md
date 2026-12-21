@@ -15,10 +15,10 @@ pip install voqalize-agent-sdk==0.18.0      # the brain: voqalize.sdk.stage
 pnpm add @voqalize/stage@0.2.0              # the page
 ```
 
-Working with a coding agent? The public repo ships Stage skills in
-`.claude/skills/` (`stage-author`, `stage-move`, `stage-explorer`, `stage-debug`,
-`stage-review`) that walk it through each step below
-([Work with a coding agent](/build/coding-agent/)).
+Working with a coding agent? The Voqalize plugin carries Stage skills
+(`stage-author`, `stage-move`, `stage-explorer`, `stage-debug`, `stage-review`)
+that walk it through each step below
+([Work with a coding agent](/build/coding-agent/#stage-skills)).
 
 ## The words
 

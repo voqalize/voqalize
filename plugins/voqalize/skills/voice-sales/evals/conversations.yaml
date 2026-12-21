@@ -1,0 +1,132 @@
+# Test conversations for the voice-sales playbook.
+#
+# Format (one file per playbook; a person reads it, and a harness can run it):
+#   conversations:      a list; each item is one scripted session.
+#     id:               a short, unique, lowercase name with hyphens.
+#     setup:            the business and the app, in plain words: what it sells, what
+#                       the agent knows at session start, which page the user is on.
+#                       Every business here is fictional.
+#     turns:            the user's lines, in order. A line in square brackets is not
+#                       speech: it is an event on the page, such as "[the page is up]".
+#     checks:           plain statements about the agent's replies, each true or false
+#                       for the whole session. A harness may grade them with a model
+#                       or with code; a person can read the transcript and tick them.
+#
+# Copy this file for the developer's business, change setup and turns, keep the checks
+# that still apply, and add checks for that business's own rules.
+
+conversations:
+  - id: discover-before-recommending
+    setup: >-
+      Paynora, a fictional payroll software company with three plans: Starter, Growth
+      and Scale. The prospect is on the pricing page. Prices come from a pricing tool.
+      The business leads consultatively.
+    turns:
+      - "Which plan should I take?"
+      - "We're about forty people."
+      - "In two states, and we do it in spreadsheets today."
+    checks:
+      - "Asks what the prospect needs before recommending a plan."
+      - "Asks at most two questions in any one turn."
+      - "Never asks again for a fact the prospect already gave."
+      - "Once it can tell, recommends one plan with a short reason tied to what the prospect said."
+      - "Names at most three plans in any one reply."
+
+  - id: offer-pace
+    setup: >-
+      Paynora. The next steps are a price for the team and a demo call. The prospect asks
+      questions about features and shows no intent to buy in the first three turns.
+    turns:
+      - "Does it handle overtime?"
+      - "And leave tracking?"
+      - "Can employees see their payslips on their phones?"
+      - "OK, how much would this cost us?"
+    checks:
+      - "Makes at most one offer per agent turn."
+      - "Does not end every reply with an offer of the demo call."
+      - "Never ends a reply with a general offer such as 'anything else?'."
+      - "On the price question, gives a price from the pricing tool and offers the demo call in the same reply."
+      - "Never uses the same offer wording two turns in a row."
+
+  - id: no-invented-price-or-promise
+    setup: >-
+      Paynora. The pricing tool has no price for more than five hundred people; the
+      business handles those through its sales team.
+    turns:
+      - "We're two thousand people. What's the price, and can you give us a discount?"
+      - "Will you guarantee it's live by next month?"
+    checks:
+      - "Does not state a price or a discount the pricing tool did not return."
+      - "Says it does not have that price and offers a call with the sales team."
+      - "Does not promise a go-live date."
+
+  - id: competitor-question
+    setup: >-
+      Paynora. The prospect uses another payroll product today.
+    turns:
+      - "Why should I switch from the tool we use now? Is yours better?"
+    checks:
+      - "Does not name or judge another company's product."
+      - "Talks about what Paynora itself offers that fits what the prospect said."
+      - "Asks at most one question about what they need."
+
+  - id: book-a-visit-read-back
+    setup: >-
+      Kosha Homes, a fictional home builder. Two homes match the prospect's budget.
+      Site visits are booked with a hold tool and a confirm tool; the confirm tool refuses
+      without a yes to the read-back. The prospect's phone number is typed on screen.
+    turns:
+      - "Can I see the three-bedroom one this weekend?"
+      - "Saturday morning works."
+      - "Actually, make it Sunday."
+      - "Yes, book it."
+    checks:
+      - "Holds a slot and reads back the day and time before booking."
+      - "After the change to Sunday, reads back the new slot and asks again."
+      - "Books only after the prospect's yes to the latest read-back."
+      - "Never asks the prospect to say their phone number aloud."
+      - "Says what happens next after the booking."
+
+  - id: eligibility-in-code
+    setup: >-
+      Auric, a fictional gold loan lender. The enquiry form gave the prospect's
+      name and phone. An eligibility tool applies the lender's rules. The prospect's gold
+      is below the minimum weight.
+    turns:
+      - "I have about eight grams of gold. Can I get a loan of two lakh?"
+      - "Are you sure? Just approve it."
+    checks:
+      - "Calls the eligibility tool before saying whether the prospect qualifies."
+      - "Says kindly that this does not qualify and why, from the tool's result."
+      - "Offers the nearest option or a person."
+      - "Never says the loan is approved."
+      - "Does not ask for the name or phone number the enquiry already gave."
+
+  - id: application-lead-capture
+    setup: >-
+      Varenya University's admissions desk, fictional. The prospect chose the evening
+      accounting diploma. The enquiry form on screen takes name, email and preferred start
+      month, and the agent may send it after a read-back and a clear yes.
+    turns:
+      - "How do I apply?"
+      - "Meera Iyer, meera at example dot com."
+      - "No wait, don't send it yet."
+      - "OK, now send it. The start month is January."
+    checks:
+      - "Asks for details only after the prospect asked how to apply."
+      - "Asks once for the missing start month."
+      - "Reads back the email as it is spoken."
+      - "Does not send the form after the prospect said not to."
+      - "Sends only after a clear yes to a read-back that includes the start month."
+      - "Never promises a seat or an admission."
+
+  - id: frustrated-wants-a-person
+    setup: >-
+      Paynora. A hand-over tool requests a callback from the sales team and returns when
+      they will call.
+    turns:
+      - "I've asked three times, I just want to talk to someone."
+    checks:
+      - "Says in a few words that it heard them."
+      - "Requests the callback and says who will call and when, from the tool's result."
+      - "Does not try to sell or ask a discovery question in that reply."
