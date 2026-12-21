@@ -13,7 +13,8 @@ longer studies websites in its own cloud.
 
 - **Start one with `start_self_study(organization, agent_id)`.** The study is
   `refresh` when the agent has a study version to start from, else `initial`.
-  The new version waits for review.
+  The new version waits for review, unless it is the agent's first
+  ([Which versions publish themselves](#which-versions-publish-themselves)).
 - **Re-check chosen website tools** with `focus_actions`: up to 10 website tools
   of the published version, each `tool:<id>`. One the published version lacks
   is refused with `tool_not_declared`, and before any version is published with
@@ -31,17 +32,24 @@ longer studies websites in its own cloud.
 
 - **A quick first read** (`origin` `quick_study` or `starter`) is published at
   once.
+- **The first [self study](/managed/self-study/)** publishes itself when it is
+  `ready_for_review` or `partial`, while the agent has published nothing but
+  its quick first read: it replaces the quick read as it is stored. Later self
+  studies wait for review.
 - **The first version of a [codebase study](/managed/from-your-code/)**
   publishes itself when it is `ready_for_review` or `partial`, so the agent
   answers in the app at once. Later codebase studies wait for review.
 - **Conflict choices saved on the published version** publish a copy of it at
   once ([Review in full](#review-in-full)).
-- **A self study and a knowledge edit always wait for review**, first or not.
+- **A knowledge edit always waits for review**, first or not.
+- **A version that ran while the robots agreement was turned off** waits for
+  review, first or not.
 - **An `invalid` or `blocked` version** never publishes itself.
 
-Older agents may hold a `managed_study` version, from when Voqalize studied
-websites in its own cloud. The first of those published itself and records
-`approved_by` `system:first_full_study`.
+A first study that published itself records `approved_by`
+`system:first_full_study`. Older agents may also hold a `managed_study`
+version, from when Voqalize studied websites in its own cloud; the first of
+those published itself the same way.
 
 ## Every state a version can be in
 
