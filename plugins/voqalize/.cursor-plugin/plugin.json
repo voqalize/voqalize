@@ -7,8 +7,14 @@
   "homepage": "https://docs.voqalize.com",
   "repository": "https://github.com/voqalize/voqalize",
   "license": "Apache-2.0",
-  "keywords": ["voqalize", "voice", "voice-agent", "mcp", "stage", "skills"],
-  "skills": ["./skills/", "./.claude/skills/"],
+  "keywords": [
+    "voqalize",
+    "voice",
+    "voice-agent",
+    "mcp",
+    "stage",
+    "skills"
+  ],
   "mcpServers": {
     "voqalize": {
       "url": "https://app.voqalize.com/mcp/"

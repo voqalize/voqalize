@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "voqalize",
-      "source": "./",
+      "source": "./plugins/voqalize",
       "description": "Build Voqalize voice agents from your coding agent: playbooks, the Stage skills, and the Voqalize MCP server."
     }
   ]

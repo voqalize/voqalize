@@ -17,10 +17,6 @@
     "stage",
     "skills"
   ],
-  "skills": [
-    "./skills/",
-    "./.claude/skills/"
-  ],
   "mcpServers": {
     "voqalize": {
       "type": "http",

@@ -61,8 +61,11 @@ for the browser side.
 
 ## Use Voqalize from your coding agent
 
-This repository is also a plugin for coding agents. It gives your agent the
-Voqalize playbooks and Stage skills, and connects the Voqalize MCP server.
+The Voqalize plugin for coding agents lives in
+[`plugins/voqalize/`](plugins/voqalize/). It gives your agent nine skills (the
+Voqalize playbooks and the Stage skills) and connects the Voqalize MCP server
+at `https://app.voqalize.com/mcp/`. The server asks you to sign in on first
+use.
 
 In Claude Code:
 
@@ -71,26 +74,27 @@ In Claude Code:
 /plugin install voqalize@voqalize
 ```
 
-The Voqalize MCP server needs a sign-in after install. In Claude Code, run
-`/mcp` and sign in to `voqalize`. Then run `/voqalize:build-voice-agent` in
+Then run `/mcp` and sign in to `voqalize`. Run `/voqalize:build-voice-agent` in
 your project, or `/voqalize:build-voice-agent voice-sales` to start from a
 playbook.
 
-In Codex, the same marketplace works:
+In Codex, the same marketplace works. Codex lists the server as not logged in
+until you sign in on first use.
 
 ```sh
 codex plugin marketplace add voqalize/voqalize
 codex plugin add voqalize@voqalize
 ```
 
-Codex lists the server as not logged in until you sign in on first use.
-
-In Gemini CLI, install the extension, then run `/mcp auth voqalize` in a
-session to sign in:
+In Gemini CLI, install the extension from `main`, then run `/mcp auth voqalize`
+in a session to sign in:
 
 ```sh
-gemini extensions install https://github.com/voqalize/voqalize
+gemini extensions install https://github.com/voqalize/voqalize --ref main
 ```
+
+Keep `--ref main`: without it, Gemini CLI installs this repository's latest
+GitHub release, which is a Python SDK release and not the plugin.
 
 In GitHub Copilot CLI, the same marketplace works:
 
@@ -114,6 +118,26 @@ opencode mcp add voqalize --url https://app.voqalize.com/mcp/
 opencode mcp auth voqalize
 npx skills add voqalize/voqalize -a opencode
 ```
+
+In Antigravity, add the server to its MCP config (`mcp_config.json`) through
+`mcp-remote`, then install the skills in your project:
+
+```json
+{
+  "mcpServers": {
+    "voqalize": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://app.voqalize.com/mcp/"]
+    }
+  }
+}
+```
+
+```sh
+npx skills add voqalize/voqalize -a antigravity
+```
+
+Cursor support is coming soon.
 
 For other coding agents, install the skills with:
 
