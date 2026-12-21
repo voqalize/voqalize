@@ -42,8 +42,7 @@ MCP prompts also offers it as `build_agent` (in Claude Code,
 
 `start_build_from_code` is for an organization's owners and admins. It records
 that a build started, which the console shows on the agent, and returns the
-steps, the rule for choosing a path, the pages below and `rules`, the full text
-of [the rules](/rules/). Its arguments are in
+steps, the rule for choosing a path and the pages below. Its arguments are in
 [MCP server](/reference/mcp/#agents).
 
 ## What the assistant does
