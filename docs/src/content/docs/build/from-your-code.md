@@ -110,9 +110,9 @@ The frontend gets your client on `@voqalize/client-transport`
 with `data-stage-*` attributes on the elements the agent may show or press
 ([Attach Stage to the page](/build/stage/#attach-stage-to-the-page)). For Stage
 the assistant follows the
-[`stage-author` skill](https://github.com/voqalize/voqalize/blob/main/.claude/skills/stage-author/SKILL.md),
+[`stage-author` skill](https://github.com/voqalize/voqalize/blob/main/plugins/voqalize/skills/stage-author/SKILL.md),
 and the
-[`stage-debug` skill](https://github.com/voqalize/voqalize/blob/main/.claude/skills/stage-debug/SKILL.md)
+[`stage-debug` skill](https://github.com/voqalize/voqalize/blob/main/plugins/voqalize/skills/stage-debug/SKILL.md)
 when the page does not move.
 
 Where the session starts depends on whether the app has signed-in users or
