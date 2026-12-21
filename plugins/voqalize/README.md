@@ -13,10 +13,11 @@ and connects the Voqalize MCP server at `https://app.voqalize.com/mcp`.
 
 The MCP server asks you to sign in on first use.
 
-In Claude Code:
+In Claude Code, from the `prod` branch (the released plugin; `main` is
+development):
 
 ```
-/plugin marketplace add voqalize/voqalize
+/plugin marketplace add voqalize/voqalize#prod
 /plugin install voqalize@voqalize
 ```
 
