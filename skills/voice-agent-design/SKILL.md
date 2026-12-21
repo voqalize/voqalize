@@ -106,8 +106,10 @@ judgement:
 - **A tool that needs the user returns at once**
   ([Never block](https://docs.voqalize.com/rules/never-block.md)).
 - **No fixed waits.** Every wait sits in front of the first word the user hears. Wait for
-  the actual event, bound it, and return at once when it is already there. Start speaking
-  before or while the work runs.
+  the actual event, bound it, and return at once when it is already there. When a reply
+  moves the screen, its words go with the move: the screen loads while they are heard.
+  Anything else follows [Start with substance](https://docs.voqalize.com/rules/start-with-substance.md):
+  do slow work before you first speak, and open on the answer.
 
 ## 6. Screen moves with Stage
 
@@ -115,19 +117,16 @@ When the agent works on a screen, it shows while it talks: it opens the page, po
 the card, fills the field. Use [Stage](https://docs.voqalize.com/build/stage.md) for this.
 Do not build your own pointing tool or timing.
 
-- Show by pointing at the page or opening it. Do not pop cards over the page: a card
-  hides the very thing the user is looking at.
+- Show by pointing at the thing on screen or opening its page. Never cover the thing you
+  are showing: a card or popup over it hides the very thing the user is looking at. A
+  panel of your own app that holds the work (a draft, a lead card) is fine.
 - One page change per reply.
 - Every move comes with words in the same reply
   ([Speak with every action](https://docs.voqalize.com/rules/speak-with-the-action.md)).
   Voqalize already acknowledges the turn, so do not add your own opener
   ([Start with substance](https://docs.voqalize.com/rules/start-with-substance.md)).
 
-The Stage skills do the build work. They sit in the public repository's
-[.claude/skills](https://github.com/voqalize/voqalize/tree/main/.claude/skills):
-`stage-author` adds Stage to an app, `stage-move` adds one move, `stage-explorer` studies a
-website you do not control, `stage-review` reviews a Stage change and `stage-debug` finds
-why the screen and the voice disagreed. How to install them is in
+The Stage skills do the build work. What each one does, and how to install them, is in
 [Work with a coding agent](https://docs.voqalize.com/build/coding-agent.md).
 
 ## 7. Guardrails

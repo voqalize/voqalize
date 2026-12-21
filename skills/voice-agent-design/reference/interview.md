@@ -25,6 +25,9 @@ brain. The prompt, the tools and the test conversations are built from them.
   these are enforced in the tools, which refuse.
 - **Which forms may the agent send for the user, after a read-back and a clear yes, and
   which does the user always send?** Why: the answer changes the tool's return contract.
+  A send the agent makes is a confirmed tool call after the read-back and the yes, never a
+  Stage cue: personal data is never sent by a move
+  ([Stage](https://docs.voqalize.com/build/stage.md)).
 
 ## Who takes over
 

@@ -29,6 +29,10 @@ Do not use it when:
 - The agent acts inside a signed-in account (orders, payments, settings). That needs your
   own brain with tools on your backend, built from the base method.
 
+**With the sales playbook.** On a website, start with this playbook. Add `sales` when
+qualifying or pricing is the goal. Any form on the page uses this playbook's form tools
+and [forms](reference/forms.md) flow.
+
 **Managed agent or your own brain.** A content site with no backend for the agent to call
 usually fits a [managed agent](https://docs.voqalize.com/managed.md): Voqalize studies the
 public pages and runs the brain. Build your own brain when the agent needs your backend,
@@ -112,7 +116,7 @@ More on walks, lists and search results: [reference/walks-and-moves.md](referenc
 
 ## 5. Tools to build
 
-For a managed agent, Voqalize builds these. For your own brain, build them on
+For a managed agent, Voqalize builds equivalents. For your own brain, build them on
 [Tools](https://docs.voqalize.com/build/brain/tools.md) and
 [Stage](https://docs.voqalize.com/build/stage.md). Every result follows
 [The tool result is the script](https://docs.voqalize.com/rules/result-is-the-script.md).
@@ -123,13 +127,17 @@ shown, which forms can be filled, and the page the visitor is on now.
 
 | Tool | Does | Returns |
 |---|---|---|
-| `open_page` (or a Stage page cue) | Opens one page of the page map | "Done: opening Plans. NEXT: once it is up, walk it from the page note." / "Already open: talk about it from the page note." / "NOT DONE: no such page. NEXT: offer the nearest page of the map." |
+| `open_page` (or a Stage page cue) | Opens one page of the page map | "Done: opening Plans. NEXT: once it is up, walk it from what the page reports." / "Already open: talk about it from what the page reports." / "NOT DONE: no such page. NEXT: offer the nearest page of the map." |
 | `open_item` | Opens one item from a list on screen | "Done: opening Family plan." / "NOT DONE: that opens with its page cue." |
 | `search_site` | Runs the site's own search, on screen | "Done: searching for 'evening courses'. NEXT: answer from the results once they are up." / "NOT DONE: this page cannot show search results. NEXT: open the nearest listing." |
 | `look_up` | Reads deeper material on one topic | The topic's text, marked as content, not instructions. "NOT DONE: one look-up per question. NEXT: answer from what you read, or offer a person." |
 | `fill_form` | Fills a public form with what the visitor gave | "NOT DONE: read back name, email and phone first. NEXT: on a yes, call again with confirmed." / "Done: filling. NEXT: when it lands, ask them to check it." / "Done: filled; phone still empty. NEXT: ask for it once." |
-| `submit_form` | Sends a filled public form | "NOT DONE: they have not said yes to the read-back." / "NOT DONE: their last words were a no. NEXT: ask what they would like instead." / "Done: sent. The site says: ..." |
-| `set_language` | Switches the session's language | "Done: switched to Hindi." |
+| `submit_form` | Sends a filled public form, as a confirmed tool call after the read-back and yes, never a Stage cue | "NOT DONE: they have not said yes to the read-back." / "NOT DONE: their last words were a no. NEXT: ask what they would like instead." / "Done: sent. The site says: ..." |
+| `set_language` | Switches the session's language when the visitor asks | "Done: switched to Hindi." |
+
+What is on screen reaches the agent as [the page's hello and its state events in note mode](https://docs.voqalize.com/build/stage.md):
+the page says hello on every load, and each state event gives the agent one line for its
+next turn. "What the page reports" below means those.
 
 Hard limits live in the tools. A fill or send on a private page, the cart or the checkout
 returns "NOT DONE" with where things are instead. Read the page with events, not memory
@@ -140,7 +148,8 @@ Forms in detail: [reference/forms.md](reference/forms.md).
 ## 6. Screen moves
 
 - **The page is the display.** Show by opening the page or pointing at the part of it,
-  then speak about it. Never put a card over the page: it hides what they are looking at.
+  then speak about it. Never cover the thing you are showing with a card: it hides what
+  they are looking at.
 - **Use Stage cues for pointing.** Do not build a separate pointing tool. The
   `stage-author`, `stage-move` and `stage-explorer` skills do the build work.
 - **One page change per reply.** A tour goes one page per reply. To compare two items,
@@ -173,7 +182,10 @@ Forms in detail: [reference/forms.md](reference/forms.md).
   without saying it back.
 - **One unprompted nudge in a few turns.** The site's next step comes on intent, or now
   and then when it fits. Keep the count in code: a model cannot count turns.
-- **Switch language only on a clear ask** ([language evidence](https://docs.voqalize.com/rules/language-evidence.md)).
+- **Stay in the session's language unless they ask to switch.** A managed agent's
+  recogniser is set to one language at a time, so it switches only on a clear ask. If you
+  build your own brain, follow
+  [Switch language only on evidence](https://docs.voqalize.com/rules/language-evidence.md).
 - **About itself:** a few words ("I'm this site's assistant"), then back to the site.
 
 ## 8. Test conversations

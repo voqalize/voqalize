@@ -17,7 +17,8 @@ Open the page that matches what they asked most closely.
 
 ## The reply that opens a page
 
-- The page cue is the reply's first thing, before any words.
+- The page cue (a navigate move you declare in your Stage Spec) is the reply's first
+  thing, before any words.
 - Then one statement of what that page holds for what they asked, said as if you are
   already looking at it together.
 - Name no live detail you have not seen yet: no price, date, name or item.
@@ -30,8 +31,8 @@ Example (a university site, the visitor asked about evening courses):
 
 ## The walk, once the page is up
 
-Once the page note shows what is on screen, walk it. The page note is the event your page
-sends when a page is up, saying what is on it ([Read the screen](https://docs.voqalize.com/rules/read-the-screen.md)).
+Once the page reports what is on screen, walk it. It reports through [the page's hello and its state events in note mode](https://docs.voqalize.com/build/stage.md)
+([Read the screen](https://docs.voqalize.com/rules/read-the-screen.md)).
 
 - Two or three things on it that fit what they asked, the one they asked for first.
 - One short sentence each, each with its own pointing cue at the start.

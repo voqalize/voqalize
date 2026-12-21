@@ -14,7 +14,9 @@ their choice.
    empty. Never type a stand-in such as "empty", "none" or a dash.
 4. **Read it back.** An email as it is spoken ("asha at example dot com"). A phone number
    in small groups of digits. A date as day, month and year.
-5. **Ask once: "Shall I send it?"** Send on a clear yes. A no, a doubt or an unclear answer
+5. **Ask once: "Shall I send it?"** Send on a clear yes. The send is a confirmed tool call
+   after the read-back and the yes, never a Stage cue: personal data is never sent by a
+   move ([Stage](https://docs.voqalize.com/build/stage.md)). A no, a doubt or an unclear answer
    is not a yes.
 6. **A change after the read-back is read back again,** alone, and needs a new yes.
 7. **Or leave the button to them.** If they would rather press it, point at it.

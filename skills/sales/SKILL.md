@@ -29,7 +29,8 @@ Do not use it when:
 - The user is an existing customer with a problem. That is support, built from the base
   method.
 
-On a website, use the `website-guide` playbook's screen moves together with this one.
+On a website, start with the `website-guide` playbook and add this one when qualifying or
+pricing is the goal. Any form on the page uses website-guide's form tools and flow.
 
 ## 2. Questions for the developer (before any code)
 
@@ -120,12 +121,17 @@ and the offering with short handles. Read
 | `update_needs` | Records what the prospect said about their needs | "Done: noted 40 people, 2 states. NEXT: ask how they run payroll today." / "Done: enough to recommend. NEXT: recommend from the shortlist." |
 | `check_eligibility` | Applies the business's rule in code | "Done: eligible for plans 1 and 2. NEXT: recommend one." / "NOT DONE: not eligible, because the amount is below the minimum. NEXT: say so kindly and offer the nearest option." |
 | `shortlist` | The options that fit, with reasons | "Done: 3 fit. Suggested: plan 2, because it covers both states. NEXT: name two or three and the one you would pick." |
-| `price` | A price from the business's pricing | "Done: plan 2 for 40 people is 1,20,000 rupees a year; it is driven by headcount. NEXT: offer the demo call." / "NOT DONE: no price for this case. NEXT: offer a call with the team." |
+| `price` | A price from the business's pricing | "Done: plan 2 for 40 people is one lakh twenty thousand rupees a year; it is driven by headcount. NEXT: offer the demo call." / "NOT DONE: no price for this case. NEXT: offer a call with the team." |
 | `update_lead` | Fills the lead card from what they said | "Done: name and company added. Still empty: email. NEXT: ask for the email once." / "NOT DONE: read the email back first. NEXT: on a yes, call again with confirmed." |
 | `hold_slot` | Holds a demo or visit slot | "Done: Tuesday 4 pm is held. Nothing is booked until they say yes. NEXT: read it back and ask." |
 | `confirm_booking` | Books the held slot | "NOT DONE: they have not said yes to the read-back. NEXT: ask and wait for their yes." / "Done: booked. NEXT: say what happens next." |
 | `hand_over` | Requests a callback or a person | "Done: callback requested for this afternoon. NEXT: tell them who will call and when." |
-| `end_session` | Records the outcome | "Done: outcome qualified." |
+| `record_outcome` | Records how the session went | "Done: outcome qualified." |
+| `end_call` | Ends the session after the user's goodbye | "NOT DONE: they have not said goodbye. NEXT: carry on." / "Done: say a short goodbye in this reply." |
+
+`end_call` follows [End only after goodbye](https://docs.voqalize.com/rules/end-on-goodbye.md):
+code refuses it until the user's words contain a goodbye, and ends the session only after
+the goodbye is spoken.
 
 Hard limits live in these tools: no booking without a yes, no price the pricing does not
 give, no eligibility the rule does not grant.
@@ -140,7 +146,7 @@ When there is a screen, show while you sell:
 - Point at the option as you name it, and at the line of a quote as you explain it.
 - Fill the lead card or form on screen as they speak, so they can see and correct it.
 - One page change per reply. The move comes with its words in the same reply.
-- Never put a card over what the prospect is looking at. Point at the page instead.
+- Never cover the option you are showing. A lead card or quote panel beside it is fine.
 
 Use [Stage](https://docs.voqalize.com/build/stage.md) and the `stage-author` and
 `stage-move` skills. On a website, follow the `website-guide` playbook's screen moves and
