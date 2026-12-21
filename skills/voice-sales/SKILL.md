@@ -31,6 +31,8 @@ Do not use it when:
 
 On a website, start with the `voice-website-guide` playbook and add this one when qualifying or
 pricing is the goal. Any form on the page uses voice-website-guide's form tools and flow.
+On a marketing website, voice-website-guide's
+[marketing website](../voice-website-guide/SKILL.md#8-a-marketing-website) section sets the arc.
 
 ## 2. Questions for the developer (before any code)
 

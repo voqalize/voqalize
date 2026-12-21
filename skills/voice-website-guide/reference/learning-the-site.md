@@ -1,8 +1,11 @@
 # Learning the site
 
 Before the guide can show a site, someone has to learn it: its pages, what each holds,
-its next steps, its forms and where its prices are. For a managed agent, Voqalize's study
-does this ([Managed agents](https://docs.voqalize.com/managed.md),
+its next steps, its forms and where its prices are. For a managed agent, a study does
+this: from the site's code when you have it
+([A managed agent from your codebase](https://docs.voqalize.com/managed/from-your-code.md)),
+and from the public pages only when you do not
+([Managed agents](https://docs.voqalize.com/managed.md),
 [Self studies](https://docs.voqalize.com/managed/self-study.md)). For your own brain, you
 do it, with the developer, and record it in the knowledge your brain loads at session
 start. The `stage-explorer` skill turns a site you do not control into a Stage Spec.

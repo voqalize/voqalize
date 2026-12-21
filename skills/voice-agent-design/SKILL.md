@@ -43,8 +43,8 @@ unanswered. The full question bank, with why each matters, is in
 
 ## 2. Choose: a managed agent, or your own brain
 
-- A **managed agent** is one Voqalize writes from a website's public pages and runs. A
-  content site with no backend for the agent to call usually fits it. Read
+- A **managed agent** is one whose brain Voqalize writes and runs. A content site with no
+  backend for the agent to call usually fits it. Read
   [Managed agents](https://docs.voqalize.com/managed.md).
 - **Your own brain** fits when the agent must call your backend, know a signed-in user,
   or follow a workflow the website does not show. Start at
@@ -52,6 +52,19 @@ unanswered. The full question bank, with why each matters, is in
 
 Ask the developer which they want when it is unclear. Say what each costs them: a managed
 agent needs no server and no code; your own brain gives full control and needs both.
+
+**Build a managed agent from the site's code when you have it.** A codebase study reads
+the app's own code and writes the agent's knowledge from it
+([A managed agent from your codebase](https://docs.voqalize.com/managed/from-your-code.md);
+`start_build_from_code` chooses this path for a site that fits it). The code says what the
+public site cannot: which button does what, and which parts of the page the agent may
+mark and show. And the build steps never scrape a website when they have its code
+([Finds the codebase](https://docs.voqalize.com/build/from-your-code.md#1-finds-the-codebase)).
+Use the website
+study, which reads the public pages
+([From creating the agent to a visitor's first call](https://docs.voqalize.com/managed/first-call.md)),
+only when the code is not available: the site is built on a hosted builder, or the
+developer has no access to its repository.
 
 ## 3. Persona and voice
 

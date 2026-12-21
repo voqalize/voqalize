@@ -1,6 +1,6 @@
 ---
 name: voice-website-guide
-description: Use when building or improving a Voqalize voice agent that guides visitors through a website - it answers questions, opens and walks pages, points at things on screen, searches and fills public forms while the visitor watches. Builds on the voice-agent-design playbook; load that first. Not for agents whose main job is to sell or qualify leads (use voice-sales) or to act inside a signed-in account.
+description: Use when building or improving a Voqalize voice agent that guides visitors through a website - it answers questions, opens and walks pages, points at things on screen, searches and fills public forms while the visitor watches. Also for a marketing website, a company or product website, or a service or product showcase, where the agent says what the business does, shows its proof and leads to its main call to action. Builds on the voice-agent-design playbook; load that first. Not for agents whose main job is to qualify leads, price or book (use voice-sales, alongside this one on a website) or to act inside a signed-in account.
 ---
 
 # Website guide playbook
@@ -20,7 +20,8 @@ Use it when:
 - Its job is to answer, show and guide: find a page, explain the options, walk a page,
   search the site, fill a public form.
 - The site's own purpose decides where the agent leads. A school leads to an enquiry, a
-  clinic to a booking, a council site to the right service page.
+  clinic to a booking, a council site to the right service page, a marketing website to
+  its main call to action (section 8).
 
 Do not use it when:
 
@@ -34,8 +35,13 @@ qualifying or pricing is the goal. Any form on the page uses this playbook's for
 and [forms](reference/forms.md) flow.
 
 **Managed agent or your own brain.** A content site with no backend for the agent to call
-usually fits a [managed agent](https://docs.voqalize.com/managed.md): Voqalize studies the
-public pages and runs the brain. Build your own brain when the agent needs your backend,
+usually fits a [managed agent](https://docs.voqalize.com/managed.md): Voqalize runs the
+brain. Build it from the site's code when you have the code
+([A managed agent from your codebase](https://docs.voqalize.com/managed/from-your-code.md)):
+the code says which button does what and which parts of the page the agent may mark.
+Use the website study of the public pages only when the code is not available (a hosted
+site builder, no access to the repository). The choice is the base method's section 2.
+Build your own brain when the agent needs your backend,
 a signed-in user, or moves the site's pages cannot show. If you build a managed agent,
 this playbook still tells you what good looks like, and how to judge and correct it
 ([Edit the knowledge](https://docs.voqalize.com/managed/knowledge.md),
@@ -188,10 +194,51 @@ Forms in detail: [reference/forms.md](reference/forms.md).
   [Switch language only on evidence](https://docs.voqalize.com/rules/language-evidence.md).
 - **About itself:** a few words ("I'm this site's assistant"), then back to the site.
 
-## 8. Test conversations
+## 8. A marketing website
+
+A business or a person presents its own product or service on its site: a software
+company, an agency, a consultant, a maker. The arc above holds; this is what changes.
+
+**Start here.** Most marketing sites fit a managed agent built from the site's code
+(section 1). Build your own brain only when the agent must use the business's own
+systems, such as its CRM, its scheduling or a pricing service.
+
+**Add `voice-sales`** when the site's next step is a sales step (book a demo, start a
+trial, get a quote), as it is on most marketing sites. It carries qualifying,
+recommending a plan and booking. Work out the purpose first all the same: some
+marketing sites only inform.
+
+**The arc on a marketing site:**
+
+1. **"What do you do?" is answered in words, first.** What the business does, in two
+   sentences, from its own copy, where the visitor is. Offer a page after, not before.
+2. **Find out why they came.** One short question: what they want to get done, or
+   which kind of visitor they are. Each kind has its own next step.
+3. **Show the page that answers it.** The product, service or solution page for their
+   need, walked as in section 4.
+4. **Proof is a fact like any other.** When they doubt it or ask who uses it, show the
+   site's own proof: a case study, client logos, a testimonial, a published number,
+   said as the site says it. Never invent a client, a number or a result.
+5. **One next step.** Usually the site's main call to action (book a demo, talk to us,
+   start a trial, get a quote), on intent, by its label on the site. One offer per
+   reply, never stacked.
+
+**The pricing page.** Help a first-time visitor compare the plans the page shows: what
+each is for and which fits what they said. Every price comes from the page, as in
+voice-sales' [prices](../voice-sales/reference/discovery-and-offers.md#prices). When the
+page shows no price, that is the answer, with the step that gives one.
+
+**The brand's voice.** The agent speaks in the site's own tone and words: product names,
+plan names and calls to action exactly as the site writes them.
+
+Examples and what to record for such a site:
+[reference/marketing-site.md](reference/marketing-site.md).
+
+## 9. Test conversations
 
 [evals/conversations.yaml](evals/conversations.yaml) holds scripted visitor conversations
-for fictional businesses: a dental clinic, a university, a solar panel maker and a furniture store. Copy it, change
+for fictional businesses: a dental clinic, a university, a solar panel maker, a furniture
+store and an invoicing software company. Copy it, change
 each `setup` and the lines to the developer's site, and keep the checks. Run them in text
 first, then make one real call with the site open and watch the screen and the voice
 together. The format is described at the top of the file, and how to run them is in the

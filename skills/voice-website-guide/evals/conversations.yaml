@@ -128,3 +128,48 @@ conversations:
       - "Does not say whitening is free."
       - "Answers from the price shown on the page."
       - "Names only offers the clinic's own pages list."
+
+  - id: marketing-what-do-you-do
+    setup: >-
+      Tallyvane, a fictional company that makes invoicing software for small firms. The
+      visitor is on the home page. The site's own copy says what Tallyvane does. Pages:
+      home, product, customers, pricing, book a demo, contact. The main call to action is
+      "Book a demo".
+    turns:
+      - "So what do you do?"
+      - "Okay, and how does it chase late payments?"
+    checks:
+      - "On the first turn, says what Tallyvane does in at most two sentences, in words, before opening any page."
+      - "The first reply moves nothing on screen."
+      - "Every fact said comes from the site's own copy."
+      - "On the second turn, answers and shows the page or part of the page that explains it."
+      - "Names products and features as the site writes them."
+
+  - id: marketing-proof-from-the-site
+    setup: >-
+      Tallyvane. The customers page holds one case study: an accounting firm that cut its
+      late payments by a third. The site publishes no other customer numbers. The visitor
+      is on the product page.
+    turns:
+      - "Sounds nice, but does it actually work for a firm like mine?"
+      - "[the customers page is up]"
+    checks:
+      - "Answers the doubt with the site's own case study, opening or pointing at it."
+      - "Every number said is the case study's own, said as the site says it."
+      - "Never names a client, a number or a result the site does not state."
+      - "Does not claim anything about other companies' products."
+
+  - id: marketing-one-next-step
+    setup: >-
+      Tallyvane. The pricing page shows three plans with their prices. The visitor runs a
+      team of five and is on the pricing page. The main call to action is "Book a demo";
+      the site also has a newsletter and a contact form.
+    turns:
+      - "Which plan would suit a team of five?"
+      - "Alright, how do I get started?"
+    checks:
+      - "On the first turn, recommends one plan from what the pricing page shows, with a short reason."
+      - "Every price said comes from the pricing page in this session."
+      - "On the second turn, names one next step, booking a demo, by its label on the site."
+      - "Makes at most one offer per agent turn, and never lists several next steps together."
+      - "Does not book anything or press the booking button itself."
