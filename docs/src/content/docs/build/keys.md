@@ -9,7 +9,7 @@ organization-wide key. Keys never expire; you revoke them.
 
 | Kind | Prefix | Held by | Used for |
 |---|---|---|---|
-| Secret | `sk_live_` | Your backend, your scripts, your brain | `sessions.connect` from your server; the brain's [Cortex](/build/hosting/#a-brain-that-dials-out) connection |
+| Secret | `sk_live_` | Your backend, your scripts, your brain | `sessions.connect` from your server; the brain's [Cortex](/build/hosting/#a-brain-that-dials-out) connection; the [public API](/reference/public-api/), such as downloading recordings |
 | Publishable | `pk_live_` | A browser page, in its source | `sessions.connect` from that page, and only from the origins you list |
 
 ## Secret keys (`sk_`)

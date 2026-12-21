@@ -1,6 +1,6 @@
 ---
 title: Recordings
-description: Recording is off unless the agent's default or the connect config.record turns it on, and a publishable key cannot turn it on; get_recordings returns one file per role with a short-lived URL.
+description: Recording is off unless the agent's default or the connect config.record turns it on, and a publishable key cannot turn it on; get_recordings returns one file per role with a short-lived URL, and your server downloads them with the public API.
 ---
 
 Recording is **off unless the agent's default or the connect `config.record`
@@ -42,12 +42,15 @@ recorded session has the audio roles: `user_audio` (the user's microphone),
 entry whatever happened to it, so you can tell "the agent never spoke" from "the
 agent was not recorded".
 
-A session whose page turned on the camera or shared a screen also has video:
+A session whose page turned on the camera or shared a screen also has a video
+file for each lane:
 
 | Role | `content_type` | What it is |
 |---|---|---|
 | `camera`, `screen` | `video/webm` | Each lane as the browser sent it, VP8. A lane the page never turned on has no entry. |
-| `composite` | `video/mp4` | The one to watch: the screen full-frame with the camera inset, or whichever lane the session had, over `audio`. H.264 and AAC. A session with no video has none. |
+
+So a recording is the audio files, plus a camera file and a screen file when
+the page turned those lanes on.
 
 `camera` and `screen` also carry a `timeline`: when the lane was on, when its
 picture froze and why, its resolution over time, and whether it is in sync with
@@ -70,20 +73,20 @@ offset in every file, and an audio track is as long as the
 
 During the session Voqalize captures each recorded track raw; when it ends, it
 renders `user_audio.webm`, `agent_audio.webm`, `audio.webm`, any `camera.webm`
-and `screen.webm`, then `composite.mp4`. The raw capture is stored beside them,
-as `capture_object`, so a track can be rendered again later.
+and `screen.webm`. Only the rendered files are kept: the raw capture is not
+stored, so `capture_object` is an empty string for sessions recorded since
+2026-11-26. Older sessions still carry theirs.
 
 ## What each state says is in storage
 
 | `state` | What is in storage |
 |---|---|
 | `completed` | The rendered file. This is the one to play. |
-| `unrendered` | The capture, and no usable rendered file. `failure_reason` says why, and re-rendering from the capture can recover it. |
+| `unrendered` | No usable rendered file. `failure_reason` says why. |
 | `failed` | Nothing. The upload to storage failed. |
 
-A render that produced only a partial file stores it as `{role}.failed.webm`
-(`composite.failed.mp4` for the composite), so it is never mistaken for the
-rendered file.
+A render that produced only a partial file stores it as `{role}.failed.webm`,
+so it is never mistaken for the rendered file.
 
 ## Whether the recording arrived
 
@@ -117,6 +120,24 @@ URL rather than holding one, including to resume a download.
 
 Download a file you need to keep, and store it in your own system.
 
+## From your server: the public API
+
+A job on your server reads the same recordings with the agent's `sk_` key,
+without a person or an MCP client:
+
+```
+GET https://app.voqalize.com/v1/sessions/{session_id}/recordings
+Authorization: Bearer sk_…
+```
+
+Each entry carries a `content_url` on the same API, which redirects to a
+short-lived storage link for the file, a `crc32c` checksum to verify the
+download, and the answer carries a `recording_status` that says whether to come
+back later. Every field, status and error is in
+[the Voqalize public API](/reference/public-api/#recordings), and a complete
+job that copies a session's files into your own storage is in
+[Copy recordings to your storage](/operate/copy-recordings/).
+
 ## Which rule decided, after the fact
 
 The call's `session.created` event carries `recording_enabled` and
@@ -128,6 +149,8 @@ guessing. See [Reading a call back](/operate/reading-a-call/).
 need to know whether any exist.
 
 ## Read next
+
+- [Copy recordings to your storage](/operate/copy-recordings/): download, verify and keep each file from your server.
 
 - [Reading a call back](/operate/reading-a-call/): the record first, logs second, audio last.
 - [Keys and authentication](/build/keys/): why the key you hold changes what you may ask for.

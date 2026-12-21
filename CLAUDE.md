@@ -44,6 +44,16 @@ which is served as raw markdown at its URL plus `.md` and indexed at
 of the documentation: keeping it honest is a job nobody does, and the last one
 drifted.
 
+`plugins/voqalize/` is the coding-agent plugin, and `plugins/voqalize/skills/`
+holds all of its skills: the playbooks, which carry judgement (what to ask, how
+to design, what to avoid) that the docs do not, and the Stage skills. Playbooks
+link to docs pages for every fact (API names, parameters, limits) and never
+restate them. A fact that belongs in the docs goes in the docs.
+`.claude/skills/stage-*` are symlinks into the plugin, so Claude Code in this
+repo keeps the Stage skills; edit the plugin copy. The root `skills` symlink and
+`gemini-extension.json` exist for Gemini CLI, which reads an extension only from
+a repository's root.
+
 Read `README.md` for what each directory is and `demos/README.md` for how a demo
 is built and deployed. This file is only the things that will bite you.
 
@@ -239,8 +249,8 @@ by its `voice_id` string, so a voice added to the speech tier needs no proto
 release. `design/voice_catalog.py check` holds each enum value to what the speech
 tier serves and notes a served voice the enum has no value for rather than
 failing. `vql-stt` routes English and the
-European languages to Parakeet TDT 0.6B v3 and the Indic codes to
-IndicConformer, and publishes that route table at `GET /v2/languages`; the
+other languages Nano's prompt names to Cohere Transcribe 2 Nano and the Indic
+codes to IndicConformer, and publishes that route table at `GET /v2/languages`; the
 control plane reads it to refuse an unheard `stt.language` at connect and to
 answer `GET /api/v1/catalog.get`. The `Language` enum is frozen at English and
 the Indic codes (owner, 2026-10-19), so a European language is a string only and

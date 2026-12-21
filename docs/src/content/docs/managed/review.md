@@ -1,71 +1,55 @@
 ---
-title: Managed agent refreshes and review
-description: A refresh writes a new version and a review decides whether visitors get it; this page names every state a version can be in.
+title: Managed agent versions and review
+description: Each study or edit writes a new version and a review decides whether visitors get it; this page says which versions publish themselves and names every state a version can be in.
 ---
 
-A refresh studies your website again and writes a new version, and a review decides whether visitors get it. Your website changes after the first studied version ([the first call](/managed/first-call/)); this is how the assistant keeps up. It also names every state a version can be in.
+Each study or edit writes a new version, and a review decides whether visitors get it. Your website changes after the first version ([the first call](/managed/first-call/)); this is how the assistant keeps up. It also names every state a version can be in.
 
-## Refresh
+## Teach it again
 
-A **refresh** is a study run again for an agent that already has a studied
-version. Voqalize runs it on its servers, as it ran the first, and stores a
-new version.
+When your website changes, your coding agent runs a
+[self study](/managed/self-study/) again over [MCP](/managed/mcp/). Voqalize no
+longer studies websites in its own cloud.
 
-- **Start one with Refresh** in the console, or with
-  `start_study(organization, agent_id, kind="refresh")` over
-  [MCP](/managed/mcp/). It starts from the published
-  version unless that is a quick first read, else from the newest stored
-  version; when that too is a quick first read, it is refused with
-  `no_version_to_refresh`. Your coding agent can also run a
-  [self study](/managed/self-study/) instead.
-- **Re-check** on chosen website tools in the console is a shorter refresh that
-  proves just those again, in about 10 minutes.
-- **An agent may run 4 such studies a calendar month**, the full study,
-  refreshes and re-checks included. The quick first read does not count. Past
-  that a start is refused with `run_limit_reached`.
+- **Start one with `start_self_study(organization, agent_id)`.** The study is
+  `refresh` when the agent has a study version to start from, else `initial`.
+  The new version waits for review, unless it is the agent's first
+  ([Which versions publish themselves](#which-versions-publish-themselves)).
+- **Re-check chosen website tools** with `focus_actions`: up to 10 website tools
+  of the published version, each `tool:<id>`. One the published version lacks
+  is refused with `tool_not_declared`, and before any version is published with
+  `no_version_to_focus`.
+- **Say what did not work** with `feedback`: up to 500 characters on what a
+  visitor hit.
 - **One study of an agent runs at a time**, whoever runs it. Another start is
   refused with `run_in_progress`.
-
-A refresh is compared with the published version, and that comparison decides
-what happens to it next.
+- **For one wrong fact, you need no study.** A [note](/managed/knowledge/#notes)
+  corrects it on the next call, and a
+  [knowledge edit](/managed/knowledge/#knowledge-edits) changes a version
+  through a draft.
 
 ## Which versions publish themselves
 
-**The first full study publishes itself.** While every version the agent has
-published is a quick read (`origin` `quick_study` or `starter`), or it has
-published none, the first study Voqalize runs that stores a usable version goes
-live as soon as it is stored, with no review: the full study, or a refresh
-after a full study that failed. That holds for a `ready_for_review` version and
-for a `partial` one, open conflicts included: until a person chooses, the
-assistant states neither of two conflicting facts and tells a visitor to ask a
-person. Choose afterwards by
-[saving conflict choices on the published version](#review-in-full). Such a
-version records `approved_by` `system:first_full_study`.
+- **A quick first read** (`origin` `quick_study` or `starter`) is published at
+  once.
+- **The first [self study](/managed/self-study/)** publishes itself when it is
+  `ready_for_review` or `partial`, while the agent has published nothing but
+  its quick first read: it replaces the quick read as it is stored. Later self
+  studies wait for review.
+- **The first version of a [codebase study](/managed/from-your-code/)**
+  publishes itself when it is `ready_for_review` or `partial`, so the agent
+  answers in the app at once. Later codebase studies wait for review.
+- **Conflict choices saved on the published version** publish a copy of it at
+  once ([Review in full](#review-in-full)).
+- **A knowledge edit always waits for review**, first or not.
+- **A version that ran while the robots agreement was turned off** waits for
+  review, first or not.
+- **An `invalid` or `blocked` version** never publishes itself.
 
-An `invalid` or `blocked` version never publishes itself. A version that ran
-while the robots agreement was turned off
-([robots.txt](/managed/security/#robotstxt)), a knowledge edit and a
-self study wait for review, first or not.
-
-Once a studied version has been published, a refresh waits for review when it:
-
-- adds, removes or changes a fact that what the assistant always knows (`l1`)
-  states;
-- adds or changes a website tool that changes the page or sends a form, or raises
-  what any website tool may do;
-- changes the agent's [Stage](/build/stage/) moves, the things the assistant can
-  show on the visitor's screen;
-- carries a conflict between facts, or did not pass every check;
-- ran while the robots agreement was turned off
-  ([robots.txt](/managed/security/#robotstxt)).
-
-A refresh that does none of these is approved and published on its own, and
-visitors get it on their next page load. That includes a refresh that rewords
-what the assistant always knows without changing the facts it states, changes
-the deeper topics or the page map, or removes a website tool.
-
-This is on for every managed agent, and neither the console nor MCP turns it off.
-Edits and self studies are never published on their own.
+A first study that published itself records `approved_by`
+`system:first_full_study`. Older agents may also hold a `managed_study`
+version, from when Voqalize studied websites in its own cloud; the first of
+those published itself the same way.
 
 ## Every state a version can be in
 
@@ -88,9 +72,10 @@ Each version also records its `origin`, what wrote it:
 |---|---|
 | `quick_study` | The quick first read, a few minutes after the agent is created. Published at once. |
 | `starter` | A simpler first read, made when the quick study ends without a version; also the first version of an agent created before the quick study existed. Published at once. |
-| `managed_study` | A study Voqalize ran: the first, a refresh or a re-check. |
+| `managed_study` | A study Voqalize ran in its own cloud: the full study, a refresh or a re-check. That study is switched off, so no new ones are written. |
 | `knowledge_edit` | A draft someone submitted ([Edit the knowledge](/managed/knowledge/)). |
 | `self_study` | A study your own coding agent ran ([Self studies](/managed/self-study/)). |
+| `codebase_study` | A study your coding agent ran on the app's own code ([A managed agent from your codebase](/managed/from-your-code/)). |
 | `conflict_resolution` | Conflict choices saved on the published version: a copy of it with the choices in, published at once. `based_on_version` names the version it copied. |
 
 ## Published, preview and latest
@@ -141,8 +126,7 @@ with `decision` `approve` or `reject`:
 - **Partial versions.** A `partial` version also needs `publish_anyway`
   naming every `id` in its `partial_failures`.
 - **A version that ran while the robots agreement was turned off** needs a
-  person's approval of its own, even where it would otherwise have published
-  itself.
+  person's approval of its own.
 - **Notes.** `notes` is kept on the version as `review_notes`.
 - **Reject** takes a version in review, or one approved and never published.
 
@@ -160,7 +144,8 @@ with `decision` `approve` or `reject`:
 - **A `partial` version** needs `publish_anyway` naming every
   `partial_failures` id again.
 - **A website tool nobody has proven on its current definition** refuses the
-  publish with `reproof_needed`; a refresh proves it again.
+  publish with `reproof_needed`; a self study proves it again (name it in
+  `focus_actions`).
 
 On success the version is `published`, the one before it is `superseded`, and
 visitors get it on their next page load.

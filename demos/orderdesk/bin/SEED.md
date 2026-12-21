@@ -62,7 +62,7 @@ prod `06a71907-1d6a-7bab-8000-9812748d2673`. They differ, as they must: the
 
 `create_agent`/`update_agent` expose no STT/TTS fields, so an agent seeded over
 MCP is created with platform defaults — **English** STT (`stt.language_hint`
-unset ⇒ Parakeet) and the platform's default English voice. That is survivable:
+unset ⇒ Nano, told English) and the platform's default English voice. That is survivable:
 this demo's brain sets both legs **per session** with `session.configure`
 (`backend/brain.py`), which the voice runtime layers over the record field by
 field.

@@ -861,18 +861,20 @@ facts:
       sed -n '/^pub const INDIC_LANGUAGES/,/^];/p' | grep -o '"[a-z]*"' | wc -l
 
   speech.stt.languages.total:
-    value: 47
-    source: speech prod branch, stt-rs/src/registry.rs PARAKEET_LANGUAGES + INDIC_LANGUAGES
-    verified: 2026-10-21
+    value: 36
+    source: speech prod branch, stt-rs/src/registry.rs NANO_LANGUAGES + INDIC_LANGUAGES
+    verified: 2026-12-15
     reproduce: >-
-      git -C ../speech show origin/prod:stt-rs/src/registry.rs | awk
-      '/^pub const (PARAKEET|INDIC)_LANGUAGES/,/^];/' | grep -o '"[a-z]*"' | wc -l
+      git -C ../speech show origin/prod:stt-rs/src/registry.rs | sed -n
+      -e '/^pub const NANO_LANGUAGES/,/;$/p' -e '/^pub const INDIC_LANGUAGES/,/^];/p' |
+      grep -o '"[a-z]*"' | sort -u | wc -l
     note: >-
-      English and the European languages on Parakeet TDT 0.6B v3's model card,
+      English and the other languages Cohere Transcribe 2 Nano's prompt names,
       plus the Indic languages on IndicConformer — what the speech tier
       publishes at `GET /v2/languages`, and what the control plane relays as
-      `languages` on the public `GET /api/v1/catalog.get`. Re-run against speech `origin/prod` on 2026-10-21, after the
-      speech prod release, and the live prod `/v2/languages` lists the same. Prefer naming the groups to stating the total; the docs keep
+      `languages` on the public `GET /api/v1/catalog.get`. From 2026-10-21 until
+      Nano took Audira in prod (December 2026) it was 47: the European languages
+      on the model card of the recogniser Nano replaced, plus the Indic ones. Prefer naming the groups to stating the total; the docs keep
       no copy of the roster: reference/catalog.md renders it in the reader's
       browser from `catalog.get` (`docs/public/voice-catalog.js`). Before that release it
       was English plus 22 Indic languages. The `Language` enum stays at English
@@ -1118,17 +1120,24 @@ facts:
   # must not reach production before the feature does.
 
   recording.roles:
-    value: [user_audio, agent_audio, audio, camera, screen, composite]
-    source: platform/backend/controlplane/app/domains/sessions/documents.py RecordingRole
-    verified: 2026-10-09
+    value: [user_audio, agent_audio, audio, camera, screen]
+    source: the public API's role enum (GET /v1/openapi.json, the role parameter of getRecordingContent)
+    verified: 2026-12-16
     reproduce: >-
-      grep -n 'RecordingRole = \|RECORDING_FORMATS\|": ("' 
-      ../platform/backend/controlplane/app/domains/sessions/documents.py
-      ../platform/backend/controlplane/app/domains/sessions/storage_paths.py
+      curl -sS https://app.voqalize.com/v1/openapi.json | jq -c '[.. | objects | .enum? // empty]'
+      # the role enum lists these five; the content types are still in
+      # ../platform/backend/controlplane/app/domains/sessions/storage_paths.py RECORDING_FORMATS
     note: >-
       The audio roles are on every recorded session. camera and screen exist
-      only for a lane the page published, and composite only when a lane's file
-      and audio both rendered. Stored types (storage_paths.RECORDING_FORMATS):
+      only for a lane the page published. 2026-12-16 (owner): Voqalize no
+      longer offers composite videos, so composite left this list and the docs
+      never mention it; the public API filters it out and refuses it as a role.
+      This list is the public one. Internally RecordingRole in
+      platform/backend/controlplane/app/domains/sessions/documents.py still
+      carries composite; that difference is deliberate, and the source above
+      is the public enum rather than that type.
+      Until then composite existed only when a lane's file and audio both
+      rendered. Stored types (storage_paths.RECORDING_FORMATS):
       user_audio/agent_audio/audio audio/webm, camera/screen video/webm (VP8, not
       re-encoded), composite video/mp4 (H.264 + AAC). Only camera and screen
       carry a `timeline` (documents.TIMELINE_ROLES).
@@ -1181,7 +1190,9 @@ facts:
       A recommendation, not a limit: Voqalize records whatever arrives. The
       numbers are the composite's own canvases — a camera composite is
       1280×720 and a screen (or screen-plus-camera) composite is 1920×1080 —
-      so capturing larger costs uplink and gains nothing in composite.mp4.
+      so capturing larger costs uplink and gained nothing in composite.mp4.
+      Composite videos are no longer offered (owner, 2026-12-16); the docs keep
+      the recommendation and say only that larger costs uplink.
 
   pipecat.small_webrtc.refused_offer_floor:
     value: '1.10.7'
@@ -1288,14 +1299,16 @@ facts:
       - '**/changelog.astro'
 
   docs.pages:
-    value: 82
+    value: 84
     source: docs/src/content/docs/
-    verified: 2026-12-12
+    verified: 2026-12-16
     derive:
       glob: docs/src/content/docs/**/*.md*
     note: >-
       Each page is served twice — rendered, and as the `.md` twin an agent
-      reads — plus llms.txt and 404.html. It was 49 until 2026-12-11, when the
+      reads — plus llms.txt and 404.html. It was 82 until 2026-12-16, when
+      the Voqalize public API got its reference page (`reference/public-api`)
+      and a task page (`operate/copy-recordings`). It was 49 until 2026-12-11, when the
       docs were rebuilt top-down: how-it-works moved to the root, the rules for
       a voice brain became a section of one page per rule (`rules/`), and
       managed agents moved to `managed/` with their own MCP page and a
@@ -1357,6 +1370,25 @@ facts:
       route their own code calls.
     forbid_literal:
       - 'api\.(dev\.|local\.|prod\.)?voqalize\.com'
+
+  host.public_api:
+    value: https://app.voqalize.com/v1
+    source: owner decision 2026-12-16 (revised the same day), the public API v1 under /v1 on the console host
+    verified: 2026-12-16
+    reproduce: >-
+      curl -sS -o /dev/null -w '%{http_code}\n' https://app.voqalize.com/v1/openapi.json   # 200
+    note: >-
+      The base URL of the Voqalize public API (reference/public-api.md), called
+      with an agent's sk_ key. It is the console's own host, selected by the
+      /v1 path; there is no separate API host. api.voqalize.com was proposed
+      on the morning of 2026-12-16 and dropped the same day, so host.api still
+      forbids every api.* spelling. The docs print only app.voqalize.com; a
+      partner's console host does not serve /v1, and every customer calls
+      app.voqalize.com/v1. The OpenAPI document is at /v1/openapi.json and its
+      servers entry is https://app.voqalize.com without /v1. Recordings are
+      its only resource as of 2026-12-16. The rate limit the docs print, 300
+      requests a minute per secret key, is the current setting and is stated
+      as such, not as a guarantee.
 
   host.mcp_endpoint:
     value: https://app.voqalize.com/mcp/

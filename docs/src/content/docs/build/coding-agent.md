@@ -129,29 +129,38 @@ the agent goes live.
 
 ## Stage skills
 
-If your app uses [Stage](/build/stage/), the public repository ships these
-skills for it in
-[`.claude/skills/`](https://github.com/voqalize/voqalize/tree/main/.claude/skills):
+If your app uses [Stage](/build/stage/), the Voqalize plugin for coding agents
+carries these skills for it, in
+[`plugins/voqalize/skills/`](https://github.com/voqalize/voqalize/tree/main/plugins/voqalize/skills):
 
 | Skill | Use it to |
 |---|---|
-| [`stage-author`](https://github.com/voqalize/voqalize/blob/main/.claude/skills/stage-author/SKILL.md) | Add Stage to your web app: the spec, the page's performers and the state events. |
-| [`stage-move`](https://github.com/voqalize/voqalize/blob/main/.claude/skills/stage-move/SKILL.md) | Add or change one move in your Stage Spec, then regenerate and check it. |
-| [`stage-debug`](https://github.com/voqalize/voqalize/blob/main/.claude/skills/stage-debug/SKILL.md) | Turn a session into a timeline of speech against screen, to find why the page did not move. |
-| [`stage-review`](https://github.com/voqalize/voqalize/blob/main/.claude/skills/stage-review/SKILL.md) | Review a diff that touches Stage against Stage's rules. |
-| [`stage-explorer`](https://github.com/voqalize/voqalize/blob/main/.claude/skills/stage-explorer/SKILL.md) | Study a live website you do not control and write its Stage Spec. |
+| [`stage-author`](https://github.com/voqalize/voqalize/blob/main/plugins/voqalize/skills/stage-author/SKILL.md) | Add Stage to your web app: the spec, the page's performers and the state events. |
+| [`stage-move`](https://github.com/voqalize/voqalize/blob/main/plugins/voqalize/skills/stage-move/SKILL.md) | Add or change one move in your Stage Spec, then regenerate and check it. |
+| [`stage-debug`](https://github.com/voqalize/voqalize/blob/main/plugins/voqalize/skills/stage-debug/SKILL.md) | Turn a session into a timeline of speech against screen, to find why the page did not move. |
+| [`stage-review`](https://github.com/voqalize/voqalize/blob/main/plugins/voqalize/skills/stage-review/SKILL.md) | Review a diff that touches Stage against Stage's rules. |
+| [`stage-explorer`](https://github.com/voqalize/voqalize/blob/main/plugins/voqalize/skills/stage-explorer/SKILL.md) | Study a live website you do not control and write its Stage Spec. |
 
-Each skill is one markdown file, so any coding agent can use it: point a
-non-Claude agent (Cursor, Codex and the rest) at the skill's `SKILL.md` link
-above, or put it in that agent's own rules or instructions file. Claude Code
-loads them as skills when they sit in your project's `.claude/skills/`. They
-cite the Stage contract and example in the public repository, so keep a clone
-beside your project:
+Install the plugin in your coding agent, as the
+[repository README](https://github.com/voqalize/voqalize#use-voqalize-from-your-coding-agent)
+shows. In Claude Code:
+
+```text
+/plugin marketplace add voqalize/voqalize
+/plugin install voqalize@voqalize
+```
+
+For any other agent, install only the Stage skills into your project:
+
+```bash
+npx skills add voqalize/voqalize --skill 'stage-*'
+```
+
+The skills cite the Stage contract and example in the public repository, so
+keep a clone beside your project:
 
 ```bash
 git clone --depth 1 https://github.com/voqalize/voqalize ../voqalize
-mkdir -p .claude/skills
-cp -r ../voqalize/.claude/skills/stage-* .claude/skills/
 ```
 
 ## Read next

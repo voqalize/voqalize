@@ -1,0 +1,15 @@
+{
+  "name": "voqalize",
+  "description": "The Voqalize plugin for coding agents.",
+  "owner": {
+    "name": "Voqalize",
+    "url": "https://voqalize.com"
+  },
+  "plugins": [
+    {
+      "name": "voqalize",
+      "source": "./plugins/voqalize",
+      "description": "Build Voqalize voice agents from your coding agent: playbooks, the Stage skills, and the Voqalize MCP server."
+    }
+  ]
+}

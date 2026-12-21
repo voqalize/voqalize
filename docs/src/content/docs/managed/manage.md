@@ -9,7 +9,7 @@ Publish an earlier version to go back, rotate the key to replace a lost one, and
 
 Publish an earlier `superseded` version with `publish_knowledge_version`. It needs
 no new approval, and goes through the same `confirm` step as any publish
-([Publish in full](/managed/refresh/#publish-in-full)). A rollback to
+([Publish in full](/managed/review/#publish-in-full)). A rollback to
 a `partial` version needs `publish_anyway` again. A quick first read
 (`origin` `quick_study` or `starter`) cannot be rolled back to.
 
@@ -57,12 +57,12 @@ owner or admin can agree to the robots notice for your website
 
 Every step in this section can be taken in the console. A coding agent
 connected to the [MCP server](/managed/mcp/) can create
-a managed agent, rename it, start the full study or a refresh, read and edit
-knowledge, add notes, run a self study, review, publish, change settings, pause and resume
+a managed agent, rename it, teach it with a self study or a codebase study
+(re-checking chosen website tools included), read and edit knowledge, add
+notes, review, publish, change settings, pause and resume
 it, rotate its live key and manage client invites. These are in the console
 only:
 
-- re-checking chosen website tools;
 - previewing in your own browser (a member invite);
 - the agent's goals;
 - turning the robots agreement off or on;

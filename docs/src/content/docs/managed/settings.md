@@ -254,9 +254,8 @@ Your own `show_on` exclusions always win.
 **Pause** in the console, or `pause_agent(organization, agent_id)` over MCP,
 turns the agent's live key off: the button no longer shows on your pages and
 no visitor call starts, while the snippet stays where it is. Nothing stored
-changes. [Previews](/managed/preview/) still work and a refresh
-can still run; the full study cannot start and no new preview invite can be
-made. **Resume** or `resume_agent(organization, agent_id)` turns it back on.
+changes. [Previews](/managed/preview/) still work; the quick first read cannot run
+again and no new preview invite can be made. **Resume** or `resume_agent(organization, agent_id)` turns it back on.
 Pausing a paused agent, or resuming one that is not paused, changes nothing.
 
 ## In the console only
