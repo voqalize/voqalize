@@ -19,10 +19,11 @@ See [Roll back, roles and the console](/managed/manage/#replace-the-key).
 
 | Limit | Value | Past it |
 |---|---|---|
-| Studies running at once, per agent | One, managed or self | `run_in_progress` |
-| Studies Voqalize runs, per agent per calendar month | 4, the full study, refreshes and re-checks included; the quick first read is not counted | `run_limit_reached` |
+| Studies running at once, per agent | One | `run_in_progress` |
 | Quick first read | The home page and up to 10 key pages, within minutes | |
 | Self study lifetime | 24 hours from its start | `canceled`, `detail` `expired` |
+| Website tools re-checked by one self study (`focus_actions`) | 10 | `invalid_focus_actions` |
+| Self study `feedback` | 500 characters | `feedback_too_long` |
 | Upload size | 50 MiB | Refused |
 | Bundle entries | 2,000 | Refused |
 | Screenshots in a bundle | 40, at most 500 KiB each | Refused |
@@ -30,7 +31,7 @@ See [Roll back, roles and the console](/managed/manage/#replace-the-key).
 | Grader revision rounds | 3 | Recorded only, never a gate. |
 | Study kit link | One hour | Fetch a new one. |
 
-See [Refreshes and review](/managed/refresh/#refresh) and [Self studies](/managed/self-study/).
+See [Teach it again](/managed/review/#teach-it-again) and [Self studies](/managed/self-study/).
 
 ## Drafts and knowledge
 

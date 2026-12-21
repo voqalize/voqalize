@@ -1,20 +1,21 @@
 ---
 title: From creating a managed agent to a visitor's first call
-description: Create the agent, let its quick first read go live, run the full study, paste the script tag; a visitor can then talk to it.
+description: Create the agent, let its quick first read go live, have your coding agent teach it the whole website, paste the script tag; a visitor can then talk to it.
 ---
 
-You create the agent with a website address, Voqalize studies the site, and a visitor talks to it through
+You create the agent with a website address, Voqalize reads the main pages, your coding agent teaches it the rest, and a visitor talks to it through
 one script tag. A managed agent's brain is Voqalize's: you may rename it, re-describe it and set its recording default, and its brain, connection mode and credentials are not yours to change.
 
 ```text
-  you                              Voqalize                           a visitor
-  ───                              ────────                           ─────────
+  you and your coding agent        Voqalize                           a visitor
+  ─────────────────────────        ────────                           ─────────
   create the agent ──────────────▶ quick first read
                                      └─▶ starter version, published ─▶ "still learning"
-  start the full study ──────────▶ full study
-                                     └─▶ new version, published ────▶ the assistant
+  self study: start, upload ─────▶ checks the upload
+                                     └─▶ new version, waits for review
+  review it, publish ────────────▶ published ───────────────────────▶ the assistant
   paste site.js on your pages ──────────────────────────────────────▶ clicks, talks
-  review later versions, publish ▶ each one published ──────────────▶ kept current
+  teach it again as pages change ▶ review, publish ────────────────▶ kept current
 ```
 
 This page follows that path once. Each later page in this chapter picks the story up where the one before left it.
@@ -64,26 +65,16 @@ and tells visitors it is still learning the website. It is published
 without review, it cannot be edited, and once a studied version replaces it,
 it is never published again.
 
-## The full study
+## Teach it the whole website
 
-The quick first read does not count toward the agent's monthly studies. The
-agent's first **study**, the full study, does not start on its own: an owner
-or admin starts it once the quick first read has finished, whether or not it
-produced a version (the `website`'s `stage` on `get_agent` is no longer
-`learning`), with **Run full study** in the console or `start_study` with
-`kind` `initial` over MCP. It reads the website in depth, can take up to three
-hours, and writes a new version from it.
-
-A start is refused with:
-
-| Code | When |
-|---|---|
-| `quick_study_running` | The quick first read is not done yet. |
-| `full_study_running` | Another study of the agent (a full study, a refresh or a self study) is running. |
-| `full_study_in_review` | A full study's version waits for review; publish or reject it first. |
-| `site_paused` | The agent is paused. |
-| `robots_review_required` | A study's version waits for its robots review. |
-| `run_limit_reached` | The agent has used its studies for the month ([Limits](/managed/limits/)). |
+The quick first read is free and automatic, and it is all Voqalize reads on its
+own. Your own coding agent teaches the agent the rest of the website (every
+page, forms, website tools, many more facts) with a
+[self study](/managed/self-study/) over [MCP](/managed/mcp/): it calls
+`start_self_study` once `get_agent` shows `website.stage` `quick_ready`, runs
+Voqalize's study kit on your machine with your own model account, uploads the
+result, and calls `submit_self_study`. The `next` field of
+`create_managed_agent`'s answer says the same.
 
 A study writes:
 
@@ -95,32 +86,26 @@ A study writes:
   adding an item to the cart or filling a form, each proven by a run on your
   website before it is kept.
 
-Before the version is stored, Voqalize **checks** it: every fact's quote is on
-its page, the page map reads the pages it claims to, and every website tool
-passed its proof. A version that passes is `ready_for_review`; one where some
-checks failed is `partial`, and lists them.
+When the upload lands, Voqalize **checks** it: every fact's quote is on its
+page, the page map reads the pages it claims to, and every website tool passed
+its proof. Any failed check refuses the whole upload with its reasons, and your
+coding agent fixes it and uploads again. An upload that passes is stored as a
+new version.
 
-If your website's bot protection turns the reader away, the version is
-`blocked` instead;
+If your website's bot protection turns the reader away,
 [Bot protection and robots.txt](/managed/security/#if-your-website-blocks-automated-visitors)
 says how to let it in.
 
-## The first studied version goes live
+## Review and publish the taught version
 
-While the agent has published nothing but a quick first read, the first study
-Voqalize runs that stores a `ready_for_review` or `partial` version (the full
-study, or a refresh after a full study that failed) **publishes itself** as
-soon as it is stored, unless the robots agreement was turned off while it ran:
-visitors get it on their next page load, with no review. Where the study found
-two facts that disagree, the assistant states neither and tells a visitor to
-ask a person until an owner or admin chooses between them
-([conflicts on the published version](/managed/refresh/#review-in-full)).
-Read what went live with `get_knowledge_version` and `read_knowledge`, or in
-the console's review.
-
-After that, a refresh publishes itself only when it changes nothing a person
-must see, and an edit or a self study always waits for review
-([Which versions publish themselves](/managed/refresh/#which-versions-publish-themselves)).
+A self study's version is **never published by itself**: visitors keep the
+quick first read until an owner or admin approves the new version and
+publishes it. Read it with `get_knowledge_version` and `read_knowledge`, or in
+the console's review, try it on your website with a
+[preview](/managed/preview/), then approve it with `review_knowledge_version`
+and publish it with `publish_knowledge_version`
+([Review in full](/managed/review/#review-in-full)). Visitors get it on their
+next page load.
 
 The published version is now the studied one, and the starter's "still
 learning" greeting is gone. This first publish of a studied version also
