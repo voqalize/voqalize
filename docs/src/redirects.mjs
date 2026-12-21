@@ -92,7 +92,7 @@ export const redirects = {
   // Voqalize builds from your website, and the word "site" left the public
   // surface. Each page kept its slug under the new section.
   "/build/site-agent": "/managed",
-  "/build/site-agent/refresh": "/managed/refresh",
+  "/build/site-agent/refresh": "/managed/review",
   "/build/site-agent/knowledge": "/managed/knowledge",
   "/build/site-agent/self-study": "/managed/self-study",
   "/build/site-agent/preview": "/managed/preview",
@@ -106,7 +106,7 @@ export const redirects = {
   // you write. Each managed page kept its slug.
   "/build/session": "/how-it-works",
   "/build/managed-agents": "/managed",
-  "/build/managed-agents/refresh": "/managed/refresh",
+  "/build/managed-agents/refresh": "/managed/review",
   "/build/managed-agents/knowledge": "/managed/knowledge",
   "/build/managed-agents/self-study": "/managed/self-study",
   "/build/managed-agents/preview": "/managed/preview",
@@ -114,4 +114,8 @@ export const redirects = {
   "/build/managed-agents/security": "/managed/security",
   "/build/managed-agents/manage": "/managed/manage",
   "/build/managed-agents/limits": "/managed/limits",
+  // 2026-12-21 (founder, platform#642): Voqalize stopped studying websites in
+  // its own cloud, so the full study and the refresh left the docs. What was
+  // left of the refresh page is versions and review, under its own name.
+  "/managed/refresh": "/managed/review",
 };

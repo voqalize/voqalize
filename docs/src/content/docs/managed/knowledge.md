@@ -3,7 +3,7 @@ title: Edit a managed agent's knowledge
 description: Correct what a managed agent knows with a note at once, or with a checked draft that becomes a new version for review.
 ---
 
-When the assistant has something wrong, or should know or do something a study missed, change it yourself: a **note** corrects it at once, and a **knowledge edit**, a checked draft, becomes a new version for [review](/managed/refresh/).
+When the assistant has something wrong, or should know or do something a study missed, change it yourself: a **note** corrects it at once, and a **knowledge edit**, a checked draft, becomes a new version for [review](/managed/review/).
 
 The agent's look, avatar and languages are [settings](/managed/settings/),
 not knowledge.
@@ -47,7 +47,7 @@ call. Every later version carries it too.
 A knowledge edit changes a stored version through a draft: open it, apply
 operations, read the checks, prove any changed website tool, submit. The submit
 makes a new version that waits for
-[review](/managed/refresh/#review-in-full). Edits run over
+[review](/managed/review/#review-in-full). Edits run over
 [MCP](/managed/mcp/), by an owner or admin; nothing a draft
 holds reaches visitors.
 
