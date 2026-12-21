@@ -18,7 +18,7 @@
   ],
   "mcpServers": {
     "voqalize": {
-      "url": "https://app.voqalize.com/mcp/"
+      "url": "https://app.voqalize.com/mcp"
     }
   }
 }

@@ -19,4 +19,4 @@ description: Build a Voqalize voice agent from this codebase with the Voqalize M
    steps it returns, in order.
 
 If the `voqalize` MCP server is not connected, ask the user to connect it:
-`https://app.voqalize.com/mcp/` over HTTP.
+`https://app.voqalize.com/mcp` over HTTP.
