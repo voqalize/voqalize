@@ -154,14 +154,16 @@ Code:
 For any other agent, install only the Stage skills into your project:
 
 ```bash
-npx skills add voqalize/voqalize#prod --skill 'stage-*'
+npx skills add voqalize/voqalize#prod \
+  --skill stage-author --skill stage-move --skill stage-debug \
+  --skill stage-review --skill stage-explorer
 ```
 
 The skills cite the Stage contract and example in the public repository, so
 keep a clone beside your project:
 
 ```bash
-git clone --depth 1 https://github.com/voqalize/voqalize ../voqalize
+git clone --depth 1 --branch prod https://github.com/voqalize/voqalize ../voqalize
 ```
 
 ## Read next
