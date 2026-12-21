@@ -14,8 +14,9 @@ the agent needs at call time runs on the page.
 
 For a website that already has a hosted agent, read its knowledge before crawling:
 
-- `list_agents(organization)` → each agent's `id`; a hosted agent is one with a `website`,
-  which carries its primary origin and its published and latest versions.
+- `list_agents(organization, type="hosted")` → each hosted agent's `id`; a hosted agent is
+  one with `type: hosted` and a `website`, which carries its primary origin and its
+  published and latest versions.
 - `get_knowledge_version(organization, agent_id, version)` → its topics, parts and tools.
 - `read_knowledge(organization, agent_id, part, version?)` with `l1` (the brief),
   `l2:<topic>`, and, for the organization's owner or admin only, `page_map` (the pages and
