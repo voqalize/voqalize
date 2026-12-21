@@ -65,12 +65,13 @@ The Voqalize plugin for coding agents lives in
 [`plugins/voqalize/`](plugins/voqalize/). It gives your agent nine skills (the
 Voqalize playbooks and the Stage skills) and connects the Voqalize MCP server
 at `https://app.voqalize.com/mcp`. The server asks you to sign in on first
-use.
+use. Every install comes from the `prod` branch, the released plugin; `main`
+is development.
 
 In Claude Code:
 
 ```
-/plugin marketplace add voqalize/voqalize
+/plugin marketplace add voqalize/voqalize#prod
 /plugin install voqalize@voqalize
 ```
 
@@ -82,24 +83,24 @@ In Codex, the same marketplace works. Codex lists the server as not logged in
 until you sign in on first use.
 
 ```sh
-codex plugin marketplace add voqalize/voqalize
+codex plugin marketplace add voqalize/voqalize --ref prod
 codex plugin add voqalize@voqalize
 ```
 
-In Gemini CLI, install the extension from `main`, then run `/mcp auth voqalize`
+In Gemini CLI, install the extension from `prod`, then run `/mcp auth voqalize`
 in a session to sign in:
 
 ```sh
-gemini extensions install https://github.com/voqalize/voqalize --ref main
+gemini extensions install https://github.com/voqalize/voqalize --ref prod
 ```
 
-Keep `--ref main`: without it, Gemini CLI installs this repository's latest
+Keep `--ref prod`: without it, Gemini CLI installs this repository's latest
 GitHub release, which is a Python SDK release and not the plugin.
 
 In GitHub Copilot CLI, the same marketplace works:
 
 ```sh
-copilot plugin marketplace add voqalize/voqalize
+copilot plugin marketplace add voqalize/voqalize#prod
 copilot plugin install voqalize@voqalize
 ```
 
@@ -108,7 +109,7 @@ your project. VS Code asks you to sign in when it first starts the server.
 
 ```sh
 code --add-mcp '{"name":"voqalize","type":"http","url":"https://app.voqalize.com/mcp"}'
-npx skills add voqalize/voqalize -a github-copilot
+npx skills add voqalize/voqalize#prod -a github-copilot
 ```
 
 In opencode, add the server, sign in, then install the skills in your project:
@@ -116,7 +117,7 @@ In opencode, add the server, sign in, then install the skills in your project:
 ```sh
 opencode mcp add voqalize --url https://app.voqalize.com/mcp
 opencode mcp auth voqalize
-npx skills add voqalize/voqalize -a opencode
+npx skills add voqalize/voqalize#prod -a opencode
 ```
 
 In Antigravity, add the server to its MCP config (`mcp_config.json`) through
@@ -134,7 +135,7 @@ In Antigravity, add the server to its MCP config (`mcp_config.json`) through
 ```
 
 ```sh
-npx skills add voqalize/voqalize -a antigravity
+npx skills add voqalize/voqalize#prod -a antigravity
 ```
 
 Cursor support is coming soon.
@@ -142,7 +143,7 @@ Cursor support is coming soon.
 For other coding agents, install the skills with:
 
 ```sh
-npx skills add voqalize/voqalize
+npx skills add voqalize/voqalize#prod
 ```
 
 Any other MCP client can connect the server directly. It speaks HTTP at

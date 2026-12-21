@@ -143,17 +143,18 @@ carries these skills for it, in
 
 Install the plugin in your coding agent, as the
 [repository README](https://github.com/voqalize/voqalize#use-voqalize-from-your-coding-agent)
-shows. In Claude Code:
+shows. Every install comes from the repository's `prod` branch. In Claude
+Code:
 
 ```text
-/plugin marketplace add voqalize/voqalize
+/plugin marketplace add voqalize/voqalize#prod
 /plugin install voqalize@voqalize
 ```
 
 For any other agent, install only the Stage skills into your project:
 
 ```bash
-npx skills add voqalize/voqalize --skill 'stage-*'
+npx skills add voqalize/voqalize#prod --skill 'stage-*'
 ```
 
 The skills cite the Stage contract and example in the public repository, so
