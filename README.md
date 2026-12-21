@@ -71,8 +71,10 @@ In Claude Code:
 /plugin install voqalize@voqalize
 ```
 
-Then run `/voqalize:build` in your project, or `/voqalize:build sales` to start
-from a playbook.
+The Voqalize MCP server needs a sign-in after install. In Claude Code, run
+`/mcp` and sign in to `voqalize`. Then run `/voqalize:build-voice-agent` in
+your project, or `/voqalize:build-voice-agent voice-sales` to start from a
+playbook.
 
 In Codex, the same marketplace works:
 
@@ -80,6 +82,8 @@ In Codex, the same marketplace works:
 codex plugin marketplace add voqalize/voqalize
 codex plugin add voqalize@voqalize
 ```
+
+Codex lists the server as not logged in until you sign in on first use.
 
 For other coding agents, install the skills with:
 

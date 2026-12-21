@@ -44,6 +44,12 @@ which is served as raw markdown at its URL plus `.md` and indexed at
 of the documentation: keeping it honest is a job nobody does, and the last one
 drifted.
 
+`skills/` holds the coding-agent plugin's playbooks: judgement (what to ask, how
+to design, what to avoid) that the docs do not carry. Playbooks link to docs pages
+for every fact (API names, parameters, limits) and never restate them. A fact that
+belongs in the docs goes in the docs. `.claude/skills/` (Stage) ships through the
+same plugin.
+
 Read `README.md` for what each directory is and `demos/README.md` for how a demo
 is built and deployed. This file is only the things that will bite you.
 

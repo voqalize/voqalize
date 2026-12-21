@@ -1,11 +1,11 @@
 ---
 name: voice-agent-design
-description: The method for designing any Voqalize voice agent before and while you build it. Use when starting, planning or reviewing a Voqalize voice agent of any kind, and before you use a scenario playbook such as sales or website-guide, which build on it. Covers the questions to ask the developer before any code, managed agent or your own brain, persona and voice, the conversation arc, tool design, screen moves with Stage, guardrails and test conversations.
+description: The method for designing any Voqalize voice agent before and while you build it. Use when starting, planning or reviewing a Voqalize voice agent of any kind, and before you use a scenario playbook such as voice-sales or voice-website-guide, which build on it. Covers the questions to ask the developer before any code, managed agent or your own brain, persona and voice, the conversation arc, tool design, screen moves with Stage, guardrails and test conversations.
 ---
 
 # Designing a Voqalize voice agent
 
-This is the method. Every scenario playbook (sales, website-guide and the ones after them)
+This is the method. Every scenario playbook (voice-sales, voice-website-guide and the ones after them)
 builds on it, and repeats none of it.
 
 A playbook holds judgement. Facts (APIs, limits, signatures, versions) live in the docs.

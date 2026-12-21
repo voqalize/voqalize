@@ -1,6 +1,6 @@
 ---
-name: sales
-description: Use when building or improving a Voqalize voice agent that sells - it helps a prospect choose a product, plan or service and leads to the business's next step, such as a quote, a booking, a demo call, an application or a captured lead. Covers discovery, recommending, offers and their pace, prices, lead capture and handoff. Builds on the voice-agent-design playbook; load that first. Not for a site guide with no sales goal (use website-guide) or for support of existing customers.
+name: voice-sales
+description: Use when building or improving a Voqalize voice agent that sells - it helps a prospect choose a product, plan or service and leads to the business's next step, such as a quote, a booking, a demo call, an application or a captured lead. Covers discovery, recommending, offers and their pace, prices, lead capture and handoff. Builds on the voice-agent-design playbook; load that first. Not for a site guide with no sales goal (use voice-website-guide) or for support of existing customers.
 ---
 
 # Sales playbook
@@ -25,12 +25,12 @@ Use it when:
 Do not use it when:
 
 - The site has no sales goal. Not every business sells on its site. Work out its purpose
-  first; a guide fits a site that mostly informs (use `website-guide`).
+  first; a guide fits a site that mostly informs (use `voice-website-guide`).
 - The user is an existing customer with a problem. That is support, built from the base
   method.
 
-On a website, start with the `website-guide` playbook and add this one when qualifying or
-pricing is the goal. Any form on the page uses website-guide's form tools and flow.
+On a website, start with the `voice-website-guide` playbook and add this one when qualifying or
+pricing is the goal. Any form on the page uses voice-website-guide's form tools and flow.
 
 ## 2. Questions for the developer (before any code)
 
@@ -149,8 +149,8 @@ When there is a screen, show while you sell:
 - Never cover the option you are showing. A lead card or quote panel beside it is fine.
 
 Use [Stage](https://docs.voqalize.com/build/stage.md) and the `stage-author` and
-`stage-move` skills. On a website, follow the `website-guide` playbook's screen moves and
-its [walks](../website-guide/reference/walks-and-moves.md).
+`stage-move` skills. On a website, follow the `voice-website-guide` playbook's screen moves and
+its [walks](../voice-website-guide/reference/walks-and-moves.md).
 
 ## 7. Guardrails
 

@@ -1,6 +1,6 @@
 ---
-name: website-guide
-description: Use when building or improving a Voqalize voice agent that guides visitors through a website - it answers questions, opens and walks pages, points at things on screen, searches and fills public forms while the visitor watches. Builds on the voice-agent-design playbook; load that first. Not for agents whose main job is to sell or qualify leads (use sales) or to act inside a signed-in account.
+name: voice-website-guide
+description: Use when building or improving a Voqalize voice agent that guides visitors through a website - it answers questions, opens and walks pages, points at things on screen, searches and fills public forms while the visitor watches. Builds on the voice-agent-design playbook; load that first. Not for agents whose main job is to sell or qualify leads (use voice-sales) or to act inside a signed-in account.
 ---
 
 # Website guide playbook
@@ -24,12 +24,12 @@ Use it when:
 
 Do not use it when:
 
-- The main job is to qualify and convert a prospect. Use the `sales` playbook, and keep
+- The main job is to qualify and convert a prospect. Use the `voice-sales` playbook, and keep
   the screen moves from this one.
 - The agent acts inside a signed-in account (orders, payments, settings). That needs your
   own brain with tools on your backend, built from the base method.
 
-**With the sales playbook.** On a website, start with this playbook. Add `sales` when
+**With the voice-sales playbook.** On a website, start with this playbook. Add `voice-sales` when
 qualifying or pricing is the goal. Any form on the page uses this playbook's form tools
 and [forms](reference/forms.md) flow.
 

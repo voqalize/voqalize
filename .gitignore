@@ -12,8 +12,8 @@ build/
 # silently untracked: `git status` stays clean and the pages ship from nobody's
 # checkout but yours.
 !docs/src/content/docs/build/
-# The same rule would hide the plugin's `/voqalize:build` skill.
-!skills/build/
+# The same rule would hide a playbook folder named build under skills/.
+!/skills/**/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/

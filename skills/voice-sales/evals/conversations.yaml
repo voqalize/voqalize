@@ -1,4 +1,4 @@
-# Test conversations for the sales playbook.
+# Test conversations for the voice-sales playbook.
 #
 # Format (one file per playbook; a person reads it, and a harness can run it):
 #   conversations:      a list; each item is one scripted session.
