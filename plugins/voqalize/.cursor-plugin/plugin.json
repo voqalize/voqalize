@@ -5,6 +5,7 @@
     "name": "Voqalize"
   },
   "homepage": "https://docs.voqalize.com",
+  "logo": "assets/icon.png",
   "repository": "https://github.com/voqalize/voqalize",
   "license": "Apache-2.0",
   "keywords": [

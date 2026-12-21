@@ -6,7 +6,11 @@
     "url": "https://voqalize.com"
   },
   "homepage": "https://docs.voqalize.com",
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://docs.voqalize.com/build/coding-agent/",
+  "supportUrl": "https://voqalize.com/contact/",
   "privacyPolicyUrl": "https://voqalize.com/privacy/",
+  "termsOfServiceUrl": "https://voqalize.com/terms/",
   "repository": "https://github.com/voqalize/voqalize",
   "license": "Apache-2.0",
   "keywords": [
