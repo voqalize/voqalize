@@ -31,8 +31,8 @@ differences:
   [codebase study](/hosted/from-your-code/). `local_origins_expire_at` maps
   each `http://localhost` address it allows to when that allowance ends (empty
   where local addresses have no time limit).
-- `list_agents` leaves out a hosted agent whose website is archived, so a page can be
-  short while `next_cursor` is set.
+- `list_agents` includes archived hosted agents. Pass `status="active"` to leave
+  them out.
 - `update_agent` changes only `name`, `description` and `recording`, and a new
   name renames the website too. A `brain_url` or `mode` is refused with
   `agent_brain_hosted_by_voqalize`, as is `create_agent_credentials`.

@@ -43,11 +43,14 @@ to make room for another.
 | Counts towards your [plan's agents](/operate/usage/#agents-per-plan) | Yes | No |
 | Its website address | Stays with the agent | Free for a new hosted agent |
 
-Pausing is also **Pause** in the console
+Both are also in the console, in the agent's menu: **Pause agent** and
+**Archive agent**
 ([Pause the assistant](/hosted/settings/#pause-the-assistant)).
 
 Restoring an archived agent brings it back as it was: an agent that was paused
-when you archived it is still paused. Restoring is refused with:
+when you archived it is still paused. Its [preview invites](/hosted/preview/) end
+when you archive it and do not come back; create new ones. Restoring is refused
+with:
 
 - `site_origin_exists`, when another hosted agent has taken its website. Archive
   that one first.
