@@ -29,7 +29,8 @@ speaks; English when you choose none. Both take the character the
 assistant shows, which is required and which no study then changes, and may take a few words about the
 website that studies read as context, never as fact. The origin of that
 address is the agent's **primary origin**, and an organization has one hosted agent per
-primary origin.
+primary origin, archived ones left out. The new agent counts towards your
+[plan's agents](/operate/usage/#agents-per-plan).
 
 The answer carries the **snippet**: the script tag for your pages, with the
 agent's live key in it. It is shown once. Keep it; you paste it in a later

@@ -200,7 +200,7 @@ Nothing is saved when a patch is refused:
 | `character_required` | The agent is created without a character. Every agent stores one; there is no default. |
 | `character_retired` | That character is retired and no longer offered. |
 | `accent_low_contrast` | The accent color is hidden by the background; the message names one to use. |
-| `site_archived` | The agent's website is archived, and takes no changes. |
+| `site_archived` | The agent is archived, and takes no changes until you restore it with `unarchive_agent`. |
 | `site_changed` | The agent's website changed since `expected_updated_at`. |
 
 ## Options on the tag
@@ -257,6 +257,9 @@ no visitor call starts, while the snippet stays where it is. Nothing stored
 changes. [Previews](/hosted/preview/) still work; the quick first read cannot run
 again and no new preview invite can be made. **Resume** or `resume_agent(organization, agent_id)` turns it back on.
 Pausing a paused agent, or resuming one that is not paused, changes nothing.
+
+A paused agent still counts towards your plan's agents and keeps its website
+address. To free both, archive it: [Pause or archive](/hosted/manage/#pause-or-archive).
 
 ## In the console only
 

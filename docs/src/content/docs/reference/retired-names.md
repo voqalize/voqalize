@@ -29,7 +29,9 @@ filters, and the old type values are still read; every record is written with
 the new ones.
 
 Error codes not in this table keep their names, so code that matches on them
-keeps working: `agent_archive_use_pause` and the codes beginning `site_`.
+keeps working, among them the codes beginning `site_`. One is gone:
+`agent_archive_use_pause`, because `archive_agent` now archives a hosted agent too
+([Pause or archive](/hosted/manage/#pause-or-archive)).
 
 ## Read next
 

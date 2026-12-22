@@ -3,7 +3,7 @@ title: Hosted agent rollback, roles and the console
 description: Roll back by publishing an earlier version, replace a lost live key, and see who may do what and which steps only the console takes.
 ---
 
-Publish an earlier version to go back, rotate the key to replace a lost one, and know who may do what. The steps below are for an agent that is already live ([Settings](/hosted/settings/)).
+Publish an earlier version to go back, rotate the key to replace a lost one, pause or archive an agent, and know who may do what. The steps below are for an agent that is already live ([Settings](/hosted/settings/)).
 
 ## Roll back
 
@@ -28,15 +28,35 @@ The previous key keeps working for `grace_hours` (0 to 168, 24 by default; 0
 stops it at once), until the answer's `previous_key_expires_at`, while you
 update your pages.
 
-## Pause, not archive
+## Pause or archive
 
-A hosted agent is paused, never archived: `archive_agent` on one is refused
-with `agent_archive_use_pause`. Pausing, with `pause_agent` or **Pause** in the
-console, stops visitor calls and keeps the snippet, its versions and its
-settings; `resume_agent` or **Resume** puts it back
+Pause an agent to stop it for a while. Archive it when you are done with it, or
+to make room for another.
+
+| | Pause | Archive |
+|---|---|---|
+| Tool | `pause_agent`, undone by `resume_agent` | `archive_agent`, undone by `unarchive_agent` |
+| New visitor calls | Stop | Stop |
+| A call in progress | Runs to its end | Runs to its end |
+| On your website | The button does not show | The button does not show |
+| History, settings and knowledge | Kept | Kept |
+| Counts towards your [plan's agents](/operate/usage/#agents-per-plan) | Yes | No |
+| Its website address | Stays with the agent | Free for a new hosted agent |
+
+Pausing is also **Pause** in the console
 ([Pause the assistant](/hosted/settings/#pause-the-assistant)).
 
-Its keys come with it, too. The live key and the preview keys behind
+Restoring an archived agent brings it back as it was: an agent that was paused
+when you archived it is still paused. Restoring is refused with:
+
+- `site_origin_exists`, when another hosted agent has taken its website. Archive
+  that one first.
+- `agent_limit_reached`, when your plan has no room for it. Archive another
+  agent, or upgrade.
+
+## The keys it takes
+
+A hosted agent's keys come with it. The live key and the preview keys behind
 [invites](/hosted/preview/) are the only keys a hosted agent
 takes: `create_api_key` on one is refused with `agent_hosted`. Replace the
 live key with `rotate_live_key`, and give someone a preview with
@@ -46,7 +66,7 @@ live key with `rotate_live_key`, and give someone a preview with
 
 | Role | May |
 |---|---|
-| Owner or admin | Everything: create a hosted agent, rename it, edit, add notes, review, publish, change settings and goals, pause, rotate the key, manage invites, try a website tool live, and agree to the robots notice. |
+| Owner or admin | Everything: create a hosted agent, rename it, edit, add notes, review, publish, change settings and goals, pause, archive and restore, rotate the key, manage invites, try a website tool live, and agree to the robots notice. |
 | Member | Read hosted agents, versions and the member parts of the [knowledge](/hosted/knowledge/#what-a-version-holds), and preview an agent in their own browser. |
 
 Voqalize staff may act on a hosted agent as an admin does, except that only your
@@ -60,7 +80,7 @@ connected to the [MCP server](/hosted/mcp/) can create
 a hosted agent, rename it, teach it with a self study or a codebase study
 (re-checking chosen website tools included), read and edit knowledge, add
 notes, review, publish, change settings, pause and resume
-it, rotate its live key and manage client invites. These are in the console
+it, archive and restore it, rotate its live key and manage client invites. These are in the console
 only:
 
 - previewing in your own browser (a member invite);

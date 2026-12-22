@@ -178,7 +178,7 @@ Look at the response to `sessions.connect`; its envelope is in
 | `403` | `origin_not_allowed` | A `pk_` from an origin not on its list, or with no `Origin` header. The message names the origin it saw, never the allowed ones. On a hosted agent [built from code](/hosted/from-your-code/), also a `localhost` address whose 7 days have ended; the message names `allow_local_testing`. | Add the origin to the key, or call from your server with an `sk_` ([Keys](/build/keys/#publishable-keys-pk_)). |
 | `404` | `not_found` | No such agent for this key. Each key names exactly one agent. | Use that agent's key. |
 | `409` | `agent_not_configured` | The agent has no `brain_url` and no Cortex credentials, or it is a draft nobody has built yet. | Set a `brain_url` for an [inbound route](/build/hosting/#a-route-voqalize-dials), or mint credentials to [dial out over Cortex](/build/hosting/#a-brain-that-dials-out). |
-| `409` | `agent_archived` | The agent is archived. Sessions in progress continue. | Unarchive it; its existing credentials work again. |
+| `409` | `agent_archived` | The agent is archived. Sessions in progress continue. | Restore it with `unarchive_agent`; its existing credentials work again. |
 | `422` | `validation_error` | The body has an undeclared key or a wrong type. The message names the field. | Fix the body. |
 | `429` | `rate_limited` | Your organization sent too many requests. | Wait for the `Retry-After` header's seconds, then retry. |
 | `500` | | A Voqalize error. | Retry; quote `correlation_id` if it persists. |
@@ -193,6 +193,12 @@ it: same rule, same words.
 
 Nothing substitutes for a voice or a language. A voice id or tag Voqalize does
 not serve is refused, wherever it came from.
+
+## Refused when you add an agent
+
+| Status | `code` | Cause | Fix |
+|---|---|---|---|
+| `409` | `agent_limit_reached` | The organization has all the agents its plan allows. It comes from `create_agent`, `create_hosted_agent`, `unarchive_agent`, and `start_build_from_code` when it would create a draft. Agents you already have keep working. | Archive an agent with `archive_agent`, or upgrade ([Agents per plan](/operate/usage/#agents-per-plan)). |
 
 ## What your user hears
 

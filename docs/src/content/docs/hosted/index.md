@@ -9,7 +9,9 @@ uploads what it learned. A person on your side reviews what matters, and
 visitors reach the agent through one script tag. You write no brain and run no
 server. A self-hosted agent, whose brain your server runs with your own model,
 is in the [main docs](/how-it-works/); [Choose hosted or self-hosted](/build/from-your-code/#3-choose-hosted-or-self-hosted)
-puts the two side by side. An organization has one hosted agent per website.
+puts the two side by side. An organization has one hosted agent per website,
+and its plan sets how many agents it can have, both kinds counted together
+([Agents per plan](/operate/usage/#agents-per-plan)).
 
 Hosted agent was called `managed agent` until 2026-12-21
 ([Retired names](/reference/retired-names/)).
