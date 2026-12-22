@@ -251,15 +251,15 @@ Your own `show_on` exclusions always win.
 
 ## Pause the assistant
 
-**Pause** in the console, or `pause_agent(organization, agent_id)` over MCP,
-turns the agent's live key off: the button no longer shows on your pages and
+**Pause** in the console turns the agent's live key off: the button no longer shows on your pages and
 no visitor call starts, while the snippet stays where it is. Nothing stored
 changes. [Previews](/hosted/preview/) still work; the quick first read cannot run
-again and no new preview invite can be made. **Resume** or `resume_agent(organization, agent_id)` turns it back on.
+again and no new preview invite can be made. **Resume** turns it back on.
 Pausing a paused agent, or resuming one that is not paused, changes nothing.
 
 ## In the console only
 
+- **Pause and resume:** see [Pause the assistant](#pause-the-assistant).
 - **Goals:** what the assistant leads visitors towards. A patch over MCP never
   changes them.
 - **The robots agreement:** whether the reader may read pages `robots.txt`

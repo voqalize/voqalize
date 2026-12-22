@@ -28,7 +28,7 @@ log and no recording for it.
 
 The usual cause is on the user's machine: a lockdown or kiosk browser whose
 allowlist misses the connect host, an extension, or a corporate filter. Read
-a stuck caller's sessions with `get_session` and `get_session_events`.
+a stuck caller's sessions with `get_session`, whose `events` say how far each got.
 [Health first](/rules/health-first/) says why this comes before the logs.
 
 **`get_call_record` is the contract.** Versioned, additive-only, organization-scoped,
@@ -38,7 +38,7 @@ user actually heard, and where the wire was quiet.
 **`get_session_logs` is the evidence.** Voqalize's own lines, free to change at
 any release. It answers *why*.
 
-**`get_session_events` is the milestones.** Created, connected, ended, written
+**`get_session`'s `events` are the milestones.** Created, connected, ended, written
 *while the call runs*. It answers *how far the call got*,
 and it is the one read that answers for a call still in progress.
 
@@ -100,7 +100,7 @@ turns. [The wire](/reference/wire/) names every message.
 
 ## What the milestones contain
 
-`get_session_events` is Voqalize's own account of what it did: created,
+The `events` on `get_session` are Voqalize's own account of what it did: created,
 something connected, it ended. None is ever dropped. The payloads on
 `session.created` answer most of "the call connected and nothing I expected
 happened":
@@ -109,7 +109,7 @@ happened":
   and which rule decided. See [recordings](/operate/recordings/).
 
 Each event carries `actor_id` — the raw id of what caused it — and `actor`, that
-person as `{id, email, name}` when a person did it (an `archive_session`, say)
+person as `{id, email, name}` when a person did it (archiving the session in the console, say)
 and `null` when Voqalize itself did.
 
 Because they are written during the call, the milestones are the cheap answer to

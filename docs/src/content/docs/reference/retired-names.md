@@ -12,7 +12,7 @@ old name below as its replacement.
 |---|---|---|
 | `managed agent` | hosted agent | Prose: an agent whose brain Voqalize runs, from a knowledge base your coding agent uploads ([Hosted agents](/hosted/)). |
 | `custom agent` | self-hosted agent | Prose: an agent whose brain your server runs, with your own model ([Build an agent](/build/)). |
-| `create_managed_agent` | `create_hosted_agent` | MCP tool. The old name is no longer listed, but still answers for one release. |
+| `create_managed_agent` | `create_hosted_agent` | MCP tool. The old name is removed: call `create_hosted_agent`. |
 | `type` `managed` | `type` `hosted` | An agent's record, and the `type` filter of `list_agents`. |
 | `type` `custom` | `type` `self_hosted` | An agent's record, and the `type` filter of `list_agents`. |
 | `decision.managed`, `decision.custom` | `decision.hosted`, `decision.self_hosted` | The paths `start_build_from_code` returns, with `hosted.available` and `hosted.why_not`. |

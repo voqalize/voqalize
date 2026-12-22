@@ -16,7 +16,7 @@ nothing happens, call `get_session_health` before anything else
 | `403` `origin_not_allowed` | The page's origin is not in the `pk_` key's allowed origins, or the request has no `Origin` at all (a server or a native app). | Add the origin with `update_api_key_origins`, or start the session from your server with an `sk_`. See [Keys and authentication](/build/keys/#publishable-keys-pk_). |
 | `401` | The key is wrong, revoked, or for another agent. | Check `last_used_at` in `list_api_keys`. See [Keys and authentication](/build/keys/). |
 | `409` `agent_not_configured` | The agent has no `brain_url` and no Cortex credentials. | Set a `brain_url`, or call `create_agent_credentials`. See [Deploy the brain](/build/hosting/). |
-| `409` `agent_archived` | The agent is archived. | `unarchive_agent`. |
+| `409` `agent_archived` | The agent is archived. | Unarchive it on its settings page in the console (`get_agent`'s `console_url`). |
 | `400` `invalid_config`, `details.code` `unsupported_language` or `unsupported_voice` | The recognizer does not hear `stt.language`, the voice is not served, or the voice does not speak `tts.language`. | Pick values from [the catalog](/reference/catalog/). |
 | `400` `recording_not_permitted` | A `pk_` sent `record: true`. | Send it from your server, or set the agent's default. See [Recordings](/operate/recordings/#a-publishable-key-can-turn-recording-off-not-on). |
 | `sessions_created` is far above `sessions_started` | The page mints on load, an origin is refused, or `connect` throws before the transport starts. | See [the gap that means a broken embed](/operate/usage/#the-gap-that-means-a-broken-embed). |
@@ -65,8 +65,8 @@ it on [the MCP server](/reference/mcp/), in this order:
 - `get_call_record`: what was said and heard, turn by turn. Check `record` is
   `found` before concluding the session was silent.
 - `get_session_logs`: Voqalize's lines, for why.
-- `get_session_events`: how far the session got, even while it runs.
-- `get_session`: its `files`, which say whether the record, logs and recording arrived.
+- `get_session`: its `events`, how far the session got, even while it runs, and
+  its `files`, which say whether the record, logs and recording arrived.
 
 [Reading a call back](/operate/reading-a-call/) explains each. If you still need
 us, send the `session_id`, or the `correlation_id` from a refused request.

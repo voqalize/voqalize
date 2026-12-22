@@ -21,25 +21,22 @@ later.
 
 The snippet's live key is shown once, when the agent is created; the console then
 lists only its prefix. If you lose it, or it leaks, **Rotate key** on the
-console's Install page, or `rotate_live_key(organization, agent_id,
-grace_hours=24)` over MCP, makes a new key with the same origins and a new
+console's Install page makes a new key with the same origins and a new
 snippet. The snippet is shown once and is the only place the new key appears.
-The previous key keeps working for `grace_hours` (0 to 168, 24 by default; 0
-stops it at once), until the answer's `previous_key_expires_at`, while you
-update your pages.
+The previous key keeps working for a grace period you choose (0 to 168 hours,
+24 by default; 0 stops it at once) while you update your pages.
 
 ## Pause, not archive
 
-A hosted agent is paused, never archived: `archive_agent` on one is refused
-with `agent_archive_use_pause`. Pausing, with `pause_agent` or **Pause** in the
-console, stops visitor calls and keeps the snippet, its versions and its
-settings; `resume_agent` or **Resume** puts it back
+A hosted agent is paused, never archived: archiving one is refused with
+`agent_archive_use_pause`. **Pause** in the console stops visitor calls and
+keeps the snippet, its versions and its settings; **Resume** puts it back
 ([Pause the assistant](/hosted/settings/#pause-the-assistant)).
 
 Its keys come with it, too. The live key and the preview keys behind
 [invites](/hosted/preview/) are the only keys a hosted agent
 takes: `create_api_key` on one is refused with `agent_hosted`. Replace the
-live key with `rotate_live_key`, and give someone a preview with
+live key with **Rotate key** in the console, and give someone a preview with
 `create_preview_invite`.
 
 ## Who may do what
@@ -59,11 +56,11 @@ Every step in this section can be taken in the console. A coding agent
 connected to the [MCP server](/hosted/mcp/) can create
 a hosted agent, rename it, teach it with a self study or a codebase study
 (re-checking chosen website tools included), read and edit knowledge, add
-notes, review, publish, change settings, pause and resume
-it, rotate its live key and manage client invites. These are in the console
-only:
+notes, review, publish, change settings and manage client invites. These are
+in the console only:
 
 - previewing in your own browser (a member invite);
+- pausing and resuming the agent, and rotating its live key;
 - the agent's goals;
 - turning the robots agreement off or on;
 - **Try it live**, running one proven website tool on your website.
