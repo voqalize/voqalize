@@ -169,7 +169,8 @@ Voqalize runs the brain. You test it on localhost before the app is public.
 
 An agent named in the console, or made by `start_build_from_code` or
 `create_agent(draft=True)`, starts as a **draft**: a name and a description, no
-brain and no key. Its `type` is `draft` and its `stage` is `unconfigured`, and a
+brain and no key. A draft counts towards your
+[plan's agents](/operate/usage/#agents-per-plan). Its `type` is `draft` and its `stage` is `unconfigured`, and a
 session for it is refused with `409 agent_not_configured`, whose message says it
 is not built yet.
 

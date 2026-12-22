@@ -1802,6 +1802,22 @@ facts:
       in the same file). The brain and its LLM remain in the developer's
       environment and its model bill remains theirs.
 
+  limits.agents:
+    value: 5 on Free; unlimited on Starter, Growth and Enterprise
+    source: marketing-website/src/data/pricing.ts PLANS
+    verified: 2026-12-22
+    reproduce: >-
+      grep -n 'agents:' ../marketing-website/src/data/pricing.ts
+    note: >-
+      Hosted and self-hosted agents count together, drafts and paused agents
+      included, archived ones left out. Creating or restoring one more is
+      `409 agent_limit_reached`; agents already there keep working. Plans were
+      sized by Projects until 2026-12-22. `operate/usage.md` states the numbers
+      and `hosted/limits.md` repeats them; every other page links there.
+    forbid:
+      - '\b[Uu]p to \d+ Projects?\b'
+      - '\bsized by Projects\b'
+
   limits.concurrent_calls:
     value: set per plan, as the pricing page lists
     source: marketing-website/src/data/pricing.ts
