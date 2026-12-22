@@ -200,7 +200,7 @@ Nothing is saved when a patch is refused:
 | `character_required` | The agent is created without a character. Every agent stores one; there is no default. |
 | `character_retired` | That character is retired and no longer offered. |
 | `accent_low_contrast` | The accent color is hidden by the background; the message names one to use. |
-| `site_archived` | The agent is archived, and takes no changes until you restore it with `unarchive_agent`. |
+| `site_archived` | The agent is archived, and takes no changes until you restore it in the console. |
 | `site_changed` | The agent's website changed since `expected_updated_at`. |
 
 ## Options on the tag

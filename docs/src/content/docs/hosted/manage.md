@@ -35,17 +35,13 @@ to make room for another.
 
 | | Pause | Archive |
 |---|---|---|
-| Tool | `pause_agent`, undone by `resume_agent` | `archive_agent`, undone by `unarchive_agent` |
+| In the agent's menu in the console | **Pause agent**, undone by **Resume agent** | **Archive agent**, undone by **Restore agent** |
 | New visitor calls | Stop | Stop |
 | A call in progress | Runs to its end | Runs to its end |
 | On your website | The button does not show | The button does not show |
 | History, settings and knowledge | Kept | Kept |
 | Counts towards your [plan's agents](/operate/usage/#agents-per-plan) | Yes | No |
 | Its website address | Stays with the agent | Free for a new hosted agent |
-
-Both are also in the console, in the agent's menu: **Pause agent** and
-**Archive agent**
-([Pause the assistant](/hosted/settings/#pause-the-assistant)).
 
 Restoring an archived agent brings it back as it was: an agent that was paused
 when you archived it is still paused. Its [preview invites](/hosted/preview/) end
