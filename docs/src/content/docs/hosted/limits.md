@@ -12,7 +12,7 @@ happens past it. The page that explains the feature is linked from each group.
 |---|---|---|
 | Agents in an organization, hosted and self-hosted together | Set by your plan: 5 on Free, unlimited on paid plans ([Agents per plan](/operate/usage/#agents-per-plan)) | `agent_limit_reached` |
 | Hosted agents per primary origin, per organization | One, not counting archived agents | `site_origin_exists`, naming the agent that has it. |
-| Previous live key after **Rotate key** or `rotate_live_key` | Works for `grace_hours`: 0 to 168, 24 by default | Refused. |
+| Previous live key after **Rotate key** | Works for the grace period chosen: 0 to 168 hours, 24 by default | Refused. |
 
 See [Roll back, roles and the console](/hosted/manage/#replace-the-key).
 

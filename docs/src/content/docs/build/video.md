@@ -17,10 +17,10 @@ What you get back, beside the audio, on a session with recording on:
 
 Every file starts at the same instant as the audio and runs the length of the
 session, so a moment in the transcript or in the session's events is the same
-offset in the video. A lane the page never turned on has no file. Read them with
-[`get_recordings`](/operate/recordings/#what-you-get-back), where `content_type`
-is `video/webm`, or download them from your server with
-[the public API](/reference/public-api/#recordings).
+offset in the video. A lane the page never turned on has no file. Play them on
+the session's page in the console, or download them from your server with
+[the public API](/reference/public-api/#recordings), where `content_type` is
+`video/webm`.
 
 Video follows the same consent as audio: `config.record` at
 [`sessions.connect`](/build/connect/#recording-is-a-per-session-decision), or
@@ -145,8 +145,8 @@ records whatever arrives.
 ## Compose it yourself
 
 To watch the lanes and the sound as one video, in the layout you want,
-download the files from
-[`get_recordings`](/operate/recordings/#what-you-get-back) and compose them:
+download the files with
+[the public API](/reference/public-api/#recordings) and compose them:
 
 | Role | What to take it for |
 | --- | --- |
