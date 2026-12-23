@@ -17,7 +17,7 @@ brain's logs.
 **Before and after launch**
 - [Going to production](/operate/production/) — Work this checklist before real users arrive: keys, an inbound route with redial on, a sized host, tests in text, consent for recording, the one-hour cap and what to read each day
 - [Usage and limits](/operate/usage/) — get_usage counts sessions and duration per month; the limits the code enforces are the plan's number of agents, the one-hour session, 120 MCP calls a minute and the metadata bounds; a wide created-to-started gap means a broken embed
-- [Recordings](/operate/recordings/) — Recording is off unless the agent's default or the connect config.record turns it on, and a publishable key cannot turn it on; get_recordings returns one file per role with a short-lived URL, and your server downloads them with the public API
+- [Recordings](/operate/recordings/) — Recording is off unless the agent's default or the connect config.record turns it on, and a publishable key cannot turn it on; there is one file per role, played on the session's page in the console and downloaded by your server with the public API
 - [Copy recordings to your storage](/operate/copy-recordings/) — A background job copies a session's recordings with the public API; it polls recording_status with backoff, downloads each content_url with resume, checks size and crc32c, then stores the file. One complete Python sample
 
 **Reference**

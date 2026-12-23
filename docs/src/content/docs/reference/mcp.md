@@ -1,6 +1,6 @@
 ---
 title: MCP server
-description: The hosted MCP endpoint your coding agent uses to create an agent, mint keys, set its brain URL and read back sessions, call records, logs, recordings and usage. Every tool, with signatures.
+description: The hosted MCP endpoint your coding agent uses to create an agent, mint keys, set its brain URL and read back sessions, call records, logs and usage. Every tool, with signatures, and what moved to the console.
 ---
 
 Your coding agent calls these tools to create an agent, mint its keys, point
@@ -43,6 +43,15 @@ returns JSON.
 In the signatures below, `organization` is always the slug string from
 `list_organizations`. An empty string for an optional argument means *leave it
 unchanged* on an update and *no filter* on a list.
+
+## Done in the console
+
+Some changes are made by a person in the console, not over MCP: managing
+members, archiving and labelling sessions, archiving agents, and pausing a
+hosted agent or replacing its key. The reads that lead to them (`get_agent`,
+`get_session`, `list_members`, `list_audit_events`) carry a `console_url`: a
+link to that page in the console, already in the right organization (it ends
+in `?o=<organization_id>`). Give that link to the person.
 
 ## Identity, organizations and docs
 
@@ -94,12 +103,18 @@ Every agent-returning tool returns one record: `id`, `name`, `description`,
 | `create_agent` | `(organization, name, description="", brain_url="", recording=None, draft=False) -> {agent, session_key: {value, note}}` | Create an agent. Owner or admin only. `session_key` is an `sk_` secret shown **once**, for your server to start sessions with. A `brain_url` sets `mode="inbound"`. `draft=True` makes a draft: a name and description only, `session_key` `null`, and `brain_url` and `recording` refused. Refused with `agent_limit_reached` past your plan's number of agents ([Agents per plan](/operate/usage/#agents-per-plan)). |
 | `start_build_from_code` | `(organization, agent="", name="", client="") -> {agent: {id, name, type}, build, steps, decision, docs}` | Start building an agent from the codebase your coding agent is in. Owner or admin only. `agent` is the id of the agent to build; leave it empty and pass `name` to create a draft, which counts towards your plan's agents (`agent_limit_reached` when it is full). `client` is your agent's own name (`claude-code`, `cursor`, `codex`), shown in the console; empty takes the name your MCP client sent. Records `build.started_at` (a second call keeps the first time). `steps` are done first, in order; `decision` holds each path (`self_hosted`, `hosted`) with that path's own `steps`, and `hosted.available` says whether it can be built from code yet; `docs` links the pages the steps point at. See [Build an agent from your codebase](/build/from-your-code/). |
 | `create_agent_credentials` | `(organization, agent_id, label="") -> {agent_id, agent_secret, cortex_url, key_id, expires, instructions, usage}` | Mint credentials for a brain that dials out over Cortex (local development, serverless, egress-only networks), and switch the agent to `cortex` mode. Refused on a hosted agent with `agent_brain_hosted_by_voqalize`. `agent_secret` is an `sk_` shown once that never expires; `usage` carries the environment variables and the `serve` call to paste. Minting revokes nothing: rotate by minting, redeploying, then `revoke_api_key` on the old one. See [Deploy the brain](/build/hosting/#a-brain-that-dials-out). |
-| `get_agent` | `(organization, agent_id, versions_cursor="") -> agent` | One agent. `versions_cursor` pages a hosted agent's versions ([MCP tools for hosted agents](/hosted/mcp/)). |
+| `get_agent` | `(organization, agent_id, versions_cursor="") -> agent` | One agent, plus `console_url`, the agent's settings page in the console. `versions_cursor` pages a hosted agent's versions ([MCP tools for hosted agents](/hosted/mcp/)). |
 | `list_agents` | `(organization, status=None, type=None, limit=20, cursor="") -> {agents, next_cursor}` | Agents of every type. `status` is `active` or `archived`; anything else is refused. `type` is `hosted`, `self_hosted` or `draft`, to list one kind only. `limit` is capped at 100; a null `next_cursor` is the last page, and a page can be short while `next_cursor` is set. |
 | `update_agent` | `(organization, agent_id, name="", description="", brain_url="", mode="", recording=None) -> agent` | Owner or admin only. Rename, re-describe, set the `brain_url`, or set the [recording](/operate/recordings/) default (`recording=None` leaves it). A `brain_url` sets `mode="inbound"`; `mode="cortex"` drops the `brain_url`. You rarely pass `mode`. |
 | `update_agent_voice` | `(organization, agent_id, languages, character, default_language="")` | Hosted agents only: see [MCP tools for hosted agents](/hosted/mcp/). A voice and language for an agent you write the brain for are set per session, not here. |
-| `archive_agent` | `(organization, agent_id) -> agent` | Archive an agent, hosted or self-hosted: refuse new sessions with `agent_archived`, keeping the agent and its history. Sessions in progress continue. New credentials are refused while archived. An archived agent does not count towards your plan's agents. A hosted agent also leaves its website and frees the address ([Pause or archive](/hosted/manage/#pause-or-archive)). |
-| `unarchive_agent` | `(organization, agent_id) -> agent` | Admit new sessions again, with the existing credentials. Refused with `agent_limit_reached` when your plan has no room, and, on a hosted agent, with `site_origin_exists` when another has taken its website. |
+
+Archive and restore an agent, hosted or self-hosted, on its settings page in the
+console, which `get_agent`'s `console_url` opens. An archived agent refuses new
+sessions with `agent_archived` and keeps its history; sessions in progress
+continue, and it does not count towards your plan's agents. A hosted agent also
+leaves its website and frees the address ([Pause or archive](/hosted/manage/#pause-or-archive)).
+Restoring is refused when your plan has no room (`agent_limit_reached`) and, on a
+hosted agent, when another has taken its website (`site_origin_exists`).
 
 A `brain_url` must be `wss://` (`ws://` only for `localhost` and `127.0.0.1`).
 An agent with neither a `brain_url` nor Cortex credentials refuses every session
@@ -158,14 +173,20 @@ after a session read `expired` or `lost` replaces that state.
 |---|---|---|
 | `list_sessions` | `(organization, agent_id="", state=None, since=None, until=None, include_archived=False, limit=20, cursor="") -> {sessions, next_cursor}` | Sessions, newest first. Filter by agent, by one `state`, and by `created_at`: `since` inclusive, `until` exclusive, ISO-8601 with an offset; a `since` in the future is refused. Archived sessions are left out unless `include_archived=True`. `limit` is capped at 100. A page can be short while `next_cursor` is set; only a null `next_cursor` is the last page. |
 | `get_session_health` | `(organization, agent_id="", since=None, until=None) -> {summary, joins_failed, joins_started, failed_share, hours, stuck_callers, …}` | How joins fared over a window (the last day by default, a week at most). A failed join is a session your backend created with an `sk_` key that nobody connected to before its token expired, so Voqalize has no log or recording for it. `stuck_callers` groups failed joins by the labels your client sent (`metadata` and scalar `init` fields) and says whether a later session got in. Read the sessions behind it with `get_session`, or list them with `list_sessions(state="expired")`. |
-| `get_session` | `(organization, session_id) -> session` | One session in full: the row above plus `mode`, `started_by`, `source`, `metadata`, the resolved `config`, `init`, a `recordings` summary (`id`, `role`, `state`, `duration_secs`, `failure_reason`), `video_stats`, and `files`. `files` says what became of the `call_record`, the `logs` and the `recording`; see [Reading a call back](/operate/reading-a-call/#whether-each-file-arrived). It is null until the session ends. `mode` is set only on a hosted agent's calls ([MCP tools for hosted agents](/hosted/mcp/)); it is null on yours. |
+| `get_session` | `(organization, session_id) -> session` | One session in full: the row above plus `mode`, `started_by`, `source`, `metadata`, the resolved `config`, `init`, a `recordings` summary (`id`, `role`, `state`, `duration_secs`, `failure_reason`), `video_stats`, `files`, `events` and `console_url`. `events` are Voqalize's milestones (created, connected, ended), each `{occurred_at, event_type, id, actor_id, actor, payload}` (`payload` left out when empty), written while the session runs, so they answer for a session in progress; `actor` is `{id, email, name}` when a person acted, `null` when Voqalize did. `console_url` is the session's page in the console. `files` says what became of the `call_record`, the `logs` and the `recording`; see [Reading a call back](/operate/reading-a-call/#whether-each-file-arrived). It is null until the session ends. `mode` is set only on a hosted agent's calls ([MCP tools for hosted agents](/hosted/mcp/)); it is null on yours. |
 | `get_call_record` | `(organization, session_id, limit=2000, include_events=False) -> {session_id, record, turns, pace, meta, …}` | **The contract**: what your brain and the user exchanged, turn by turn. `record` is `found`, `missing` or `unavailable`; read it before concluding a session was silent. `include_events=True` adds the raw messages under the turns; `limit` bounds those, never the turns. |
-| `get_session_events` | `(organization, session_id) -> {session_id, events: [{occurred_at, event_type, id, actor_id, actor, payload}]}` | Voqalize's milestones (created, connected, ended), written while the session runs, so they answer for a session in progress. `actor` is `{id, email, name}` when a person acted, `null` when Voqalize did. |
 | `get_session_logs` | `(organization, session_id, level="INFO", service="", limit=500) -> {session_id, logs, logs_availability, truncated}` | Voqalize's log lines for the session. `level` is a floor (`DEBUG` to `CRITICAL`); `service` matches one process's lines exactly; `limit` is capped at 5000. |
-| `get_recordings` | `(organization, session_id, ttl_seconds=1200) -> {session_id, recordings}` | One entry per recorded `role`, each with `state`, `content_type`, `size_bytes`, `started_at`, `ended_at`, `duration_secs`, `failure_reason`, `capture_object` (empty for sessions recorded since 2026-11-26), `timeline` (video lanes only) and, on entries with a file, a signed `download_url` and its `download_url_expires_at`. `ttl_seconds` is 60 to 1200. See [Recordings](/operate/recordings/). |
 | `get_usage` | `(organization, period="") -> {organization_id, period, sessions_created, sessions_started, sessions_completed, sessions_failed, duration_secs, agents}` | Counters for one `YYYY-MM` period in UTC (empty is the current month), with `agents` the same numbers per agent, busiest first. See [Usage and limits](/operate/usage/). |
-| `update_session` | `(organization, session_id, display_name="", metadata=None) -> session` | Label a session and set your own `metadata`. `metadata` **replaces** the whole map. |
-| `archive_session` | `(organization, session_id) -> session` | Take an ended session out of the default list. Its record, events and recordings are kept. A session in progress is refused, and no tool ends one. |
+
+To play or download a session's recordings, open its page in the console
+(`get_session`'s `console_url`). Code on your server reads them with the
+[public API](/reference/public-api/#recordings) and the agent's `sk_` key; a
+hosted agent has no `sk_`, so its recordings are in the console. See
+[Recordings](/operate/recordings/).
+
+Labelling a session and archiving an ended one are done on the session's page
+in the console too. An archived session leaves the default list; its record,
+events and recordings are kept.
 
 Every read is keyed on a `session_id`, the same id in your connect response, in
 `{brain_url}?session_id={session_id}` and in your brain's logs. There is no
@@ -187,16 +208,16 @@ that is too low, and the console shows the control disabled with the reason.
 
 | Tool | Signature | Does |
 |---|---|---|
-| `add_member` | `(organization, email, full_name="", role="member") -> member` | A **grant, not an invitation**: nothing is emailed, and whoever signs in with that address reaches every agent, session, recording and key in the organization at once. Tell the person yourself, and grant the narrowest role that works. |
-| `list_members` | `(organization, limit=50, cursor="") -> {members, next_cursor}` | The roster, paged. |
-| `update_member_role` | `(organization, member_id, role) -> member` | Change one member's role. |
-| `remove_member` | `(organization, member_id) -> member` | Take someone off the organization. |
+| `list_members` | `(organization, limit=50, cursor="") -> {members, next_cursor, console_url}` | The roster, paged. `console_url` is the console's Team page. |
+
+Add a member, change a role or remove someone on the Team page in the console,
+which `list_members`' `console_url` opens. Grant the narrowest role that works.
 
 ## Audit log
 
 | Tool | Signature | Does |
 |---|---|---|
-| `list_audit_events` | `(organization, action="", actor_id="", resource_id="", agent_id="", since=None, until=None, limit=20, cursor="") -> {events, next_cursor}` | The organization's audit log, newest first. Owner or admin only. One record per change a member or key made (an agent created or updated, a key minted or revoked, a member added) and per console sign-in (`auth.sign_in`, with the provider and browser in `after`). Each carries `agent_id` where one agent was concerned, `actor_email` and `actor_role` as they were at the time (`actor_label`, the key's label, when a key made the change), `source_ip` (null for a background task), and `before` and `after`. `action`, `actor_id` and `resource_id` match exactly, and `resource_id` gives one thing's history; `actor_id` and `resource_id` cannot be combined; `agent_id` is everything recorded about one agent, a hosted agent's website, knowledge, studies, settings and invites included (records from before 2026-11-30 carry none), and combines with `action` only; `since` is inclusive and `until` exclusive. `limit` is capped at 100. The console shows the same log under **Settings → Audit log**. |
+| `list_audit_events` | `(organization, action="", actor_id="", resource_id="", agent_id="", since=None, until=None, limit=20, cursor="") -> {events, next_cursor, console_url}` | The organization's audit log, newest first. Owner or admin only. One record per change a member or key made (an agent created or updated, a key minted or revoked, a member added) and per console sign-in (`auth.sign_in`, with the provider and browser in `after`). Each carries `agent_id` where one agent was concerned, `actor_email` and `actor_role` as they were at the time (`actor_label`, the key's label, when a key made the change), `source_ip` (null for a background task), and `before` and `after`. `action`, `actor_id` and `resource_id` match exactly, and `resource_id` gives one thing's history; `actor_id` and `resource_id` cannot be combined; `agent_id` is everything recorded about one agent, a hosted agent's website, knowledge, studies, settings and invites included (records from before 2026-11-30 carry none), and combines with `action` only; `since` is inclusive and `until` exclusive. `limit` is capped at 100. The answer's `console_url` opens the same log in the console, under **Settings → Audit log**. |
 
 ## Read next
 

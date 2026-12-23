@@ -48,14 +48,17 @@ differences:
   published version. One made through a [preview](/hosted/preview/) key has
   `mode` `preview`, served its `preview_version`, and `invite_id` names the invite.
 
-## Create, pause and replace the key
+## Create
 
 | Tool | Signature | Does |
 |---|---|---|
 | `create_hosted_agent` | `(organization, website_url, character, robots_acknowledgement_version="", languages=None, default_language="", name="", about="", agent="")` | Create a hosted agent for a website. Its free quick first read starts at once; your coding agent teaches it the rest with `start_self_study`. Answers with `agent_id`, `website`, `live_key` with its snippet (shown once), `next`, how to teach it the whole website, and `robots_acknowledgement_recorded`. `character` is **required**: the avatar the person picked, one whose own voice speaks every language, and it is final. Empty is refused with `character_required`, an unknown one with `character_unknown`, a retired one with `character_retired`, and one with no voice for every language with `character_language_unsupported`. Ask the person; there is no default. `languages` are [locales](/hosted/settings/#languages-are-locales), `en-US` when left out. `about` is the person's own description of the website, optional: studies read it as context, never as a fact. One hosted agent per website: a second is refused with `site_origin_exists`, whose `details.agent_id` names the agent that has it. Archived agents do not hold their website. Past your plan's number of agents it is refused with `agent_limit_reached`. `agent` is a draft's id, to make that draft this hosted agent, keeping its id and name; anything but a draft with no brain and no key is refused with `agent_kind_set`. See [robots.txt](/hosted/security/#robotstxt) and [If your website blocks automated visitors](/hosted/security/#if-your-website-blocks-automated-visitors). |
-| `pause_agent` | `(organization, agent_id)` | Pause the agent: its live key stops answering, so the installed button shows nothing, until `resume_agent`. Previews keep working and nothing stored changes. Pausing a paused agent changes nothing. See [Pause the assistant](/hosted/settings/#pause-the-assistant). |
-| `resume_agent` | `(organization, agent_id)` | Answer on the website again. Resuming an agent that is not paused changes nothing; `get_agent`'s `website.status` confirms it. |
-| `rotate_live_key` | `(organization, agent_id, grace_hours=24)` | A new live key with the same origins. Answers with `agent_id`, `live_key` (`shown_once`, `key_id`, `prefix` and `snippet`, the raw key only inside the snippet, shown once), `previous_key_id` and `previous_key_expires_at`. The old key works for `grace_hours`, 0 to 168; 0 stops it at once. See [Replace the key](/hosted/manage/#replace-the-key). |
+
+Pause, resume, archive and restore the agent in the console, on its settings
+page, which `get_agent`'s `console_url` opens; replace its live key with
+**Rotate key** on its Install page. `get_agent`'s `website.status` says whether
+it is paused. See [Pause or archive](/hosted/manage/#pause-or-archive) and
+[Replace the key](/hosted/manage/#replace-the-key).
 
 ## Settings
 
@@ -131,8 +134,8 @@ noted, and none touches a session in progress.
 |---|---|---|
 | `agent_not_hosted` | A call that needs a hosted agent (knowledge, studies, previews, website settings) named an agent whose brain you write. | Name the hosted agent, or create one with `create_hosted_agent`. |
 | `agent_brain_hosted_by_voqalize` | A change to a hosted agent's brain: its `brain_url`, its connection mode, or Cortex credentials. | Change only its name, description or recording default. |
-| `agent_hosted` | A key minted for a hosted agent with `create_api_key`. | Use the snippet's key, and replace it with `rotate_live_key` or **Install** in the console. Give someone a preview with `create_preview_invite`. |
-| `agent_limit_reached` | `create_hosted_agent`, or restoring an archived agent, when the organization has all the agents its plan allows. | Archive an agent in the console, or upgrade ([Agents per plan](/operate/usage/#agents-per-plan)). |
+| `agent_hosted` | A key minted for a hosted agent with `create_api_key`. | Use the snippet's key, and replace it with **Rotate key** on the console's Install page. Give someone a preview with `create_preview_invite`. |
+| `agent_limit_reached` | `create_hosted_agent`, or restoring an archived agent in the console, when the organization has all the agents its plan allows. | Archive an agent in the console, or upgrade ([Agents per plan](/operate/usage/#agents-per-plan)). |
 | `character_required` | `create_hosted_agent` with no `character`. | Ask the person which character; there is no default. |
 | `character_unknown` | No character by that name. | Pick one from the [catalog](/reference/catalog/). |
 | `character_retired` | The character is retired and no longer offered. | Pick another. |
@@ -147,7 +150,7 @@ noted, and none touches a session in progress.
 | `site_run_active` | A study of the agent's website is running, so a knowledge edit cannot be submitted and conflict choices on the published version cannot be saved. | Try again when the study ends. |
 | `site_changed` | The agent's website changed after the `expected_updated_at` you sent: any write to it moves that time, not only a settings save. Nothing was saved. | Read the agent again and send the patch again. |
 | `site_archived` | The agent is archived, so it takes no changes: settings, studies, notes, origins and its key. | Restore it in the console. |
-| `site_paused` | The agent is paused, so the quick first read cannot run again and no preview invite can be made. | Resume it with `resume_agent` or **Resume** in the console. |
+| `site_paused` | The agent is paused, so the quick first read cannot run again and no preview invite can be made. | Resume it with **Resume** in the console. |
 | `cloud_study_off` | A study Voqalize would run in its own cloud: the full study, a refresh, or a re-check of chosen website tools. Voqalize no longer studies websites in its cloud. | Teach the agent with your own coding agent: `start_self_study`, with `focus_actions` to re-check chosen website tools and `feedback` for what did not work ([Self studies](/hosted/self-study/)). |
 | `robots_acknowledgement_outdated` | `create_hosted_agent` with an older robots wording. | Pass the current version ([robots.txt](/hosted/security/#robotstxt)). |
 | `note_refused`, `too_many_notes`, `l1_too_large` | A note that states a price, stock or reviews; more than 50 notes; a note the core knowledge cannot hold. | [Notes](/hosted/knowledge/#notes). |

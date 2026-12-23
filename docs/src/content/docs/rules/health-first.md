@@ -14,7 +14,7 @@ When users say they clicked join and nothing happened, call the `get_session_hea
 - Then `joins_failed`, `joins_started` and `failed_share` for the window, and `hours`, the same split by UTC hour.
 - `stuck_callers` groups failed joins by the labels your client sent (`metadata`, and the scalar fields of `init`, such as an interview id), and lists each label that failed more than once. `got_in` says whether a later session under that label connected. Failed joins whose session carried no labels are counted in `unlabelled_failed_joins`, so label your sessions to see who they were.
 - `truncated` means the window held more sessions than one read scans. Narrow it for exact counts.
-- To read one stuck caller, use `get_session` and `get_session_events`, or `list_sessions` with `state="expired"` and the same window.
+- To read one stuck caller, use `get_session` (its `events` say how far it got), or `list_sessions` with `state="expired"` and the same window.
 
 ```json
 {

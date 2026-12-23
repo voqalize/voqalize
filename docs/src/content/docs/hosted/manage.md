@@ -21,12 +21,10 @@ later.
 
 The snippet's live key is shown once, when the agent is created; the console then
 lists only its prefix. If you lose it, or it leaks, **Rotate key** on the
-console's Install page, or `rotate_live_key(organization, agent_id,
-grace_hours=24)` over MCP, makes a new key with the same origins and a new
+console's Install page makes a new key with the same origins and a new
 snippet. The snippet is shown once and is the only place the new key appears.
-The previous key keeps working for `grace_hours` (0 to 168, 24 by default; 0
-stops it at once), until the answer's `previous_key_expires_at`, while you
-update your pages.
+The previous key keeps working for a grace period you choose (0 to 168 hours,
+24 by default; 0 stops it at once) while you update your pages.
 
 ## Pause or archive
 
@@ -58,7 +56,7 @@ with:
 A hosted agent's keys come with it. The live key and the preview keys behind
 [invites](/hosted/preview/) are the only keys a hosted agent
 takes: `create_api_key` on one is refused with `agent_hosted`. Replace the
-live key with `rotate_live_key`, and give someone a preview with
+live key with **Rotate key** in the console, and give someone a preview with
 `create_preview_invite`.
 
 ## Who may do what
@@ -83,6 +81,7 @@ it, archive and restore it, rotate its live key and manage client invites. These
 only:
 
 - previewing in your own browser (a member invite);
+- pausing and resuming the agent, and rotating its live key;
 - the agent's goals;
 - turning the robots agreement off or on;
 - **Try it live**, running one proven website tool on your website.

@@ -14,8 +14,8 @@ Work down the list before launch. Each line links the page or rule that owns it.
   [Keys and authentication](/build/keys/#publishable-keys-pk_)
 - [ ] **Know how you will rotate a key**: mint, redeploy, then revoke the old
   one. Practise it once. [Rotating a key](/build/keys/#rotating-a-key)
-- [ ] **Grant members the narrowest role**, and remember `add_member` grants
-  access at once. [MCP server](/reference/mcp/#members)
+- [ ] **Grant members the narrowest role** on the console's Team page.
+  [MCP server](/reference/mcp/#members)
 
 ## The brain
 
