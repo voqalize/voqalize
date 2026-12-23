@@ -47,7 +47,7 @@ managed service, and everything you need to build against it is here.
 ## Getting started
 
 The fastest on-ramp is the **hosted MCP server**. Connect it
-(`claude mcp add --transport http voqalize https://app.voqalize.com/mcp`) and your
+(`claude mcp add --transport http voqalize https://app.voqalize.com/mcp/`) and your
 editor's agent is handed the model on the first call plus links into
 [the docs](https://docs.voqalize.com), every page of which is also served as raw
 markdown at the same URL plus `.md`, indexed at
@@ -64,7 +64,7 @@ for the browser side.
 The Voqalize plugin for coding agents lives in
 [`plugins/voqalize/`](plugins/voqalize/). It gives your agent nine skills (the
 Voqalize playbooks and the Stage skills) and connects the Voqalize MCP server
-at `https://app.voqalize.com/mcp`. The server asks you to sign in on first
+at `https://app.voqalize.com/mcp/`. The server asks you to sign in on first
 use. Every install comes from the `prod` branch, the released plugin; `main`
 is development.
 
@@ -108,14 +108,14 @@ In VS Code with GitHub Copilot, add the server, then install the skills in
 your project. VS Code asks you to sign in when it first starts the server.
 
 ```sh
-code --add-mcp '{"name":"voqalize","type":"http","url":"https://app.voqalize.com/mcp"}'
+code --add-mcp '{"name":"voqalize","type":"http","url":"https://app.voqalize.com/mcp/"}'
 npx skills add voqalize/voqalize#prod -a github-copilot
 ```
 
 In opencode, add the server, sign in, then install the skills in your project:
 
 ```sh
-opencode mcp add voqalize --url https://app.voqalize.com/mcp
+opencode mcp add voqalize --url https://app.voqalize.com/mcp/
 opencode mcp auth voqalize
 npx skills add voqalize/voqalize#prod -a opencode
 ```
@@ -128,7 +128,7 @@ In Antigravity, add the server to its MCP config (`mcp_config.json`) through
   "mcpServers": {
     "voqalize": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://app.voqalize.com/mcp"]
+      "args": ["-y", "mcp-remote", "https://app.voqalize.com/mcp/"]
     }
   }
 }
@@ -147,7 +147,7 @@ npx skills add voqalize/voqalize#prod
 ```
 
 Any other MCP client can connect the server directly. It speaks HTTP at
-`https://app.voqalize.com/mcp`.
+`https://app.voqalize.com/mcp/`.
 
 ## The shape of a Voqalize app
 
