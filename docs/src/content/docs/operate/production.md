@@ -61,6 +61,8 @@ Work down the list before launch. Each line links the page or rule that owns it.
   agent or revoking its key refuses *new* sessions; calls already connected run
   until the caller or your brain ends them, or the hour cap does. To end one
   yourself, close the brain's socket for that session.
+- [ ] **Check your plan's number of agents.** Drafts and paused agents count,
+  archived ones do not. [Agents per plan](/operate/usage/#agents-per-plan)
 - [ ] **Stay inside the API and MCP rate limits** when you poll: read a session
   when something happened to it. [Usage and limits](/operate/usage/#limits)
 
