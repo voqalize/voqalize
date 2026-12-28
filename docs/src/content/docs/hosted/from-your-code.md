@@ -274,8 +274,9 @@ the upload exactly as the submit will, and stores nothing. It answers
 `{ok, problems, upload}`:
 
 - **`ok` false**: each problem is `{code, path, message}`. Fix the files, pack
-  again, upload to the new `upload` it gives (each URL takes one upload), and
-  check again.
+  again, upload to the `upload` it gives (each URL takes one upload), and
+  check again. After `upload_missing` (nothing arrived) that is the same
+  attempt's target; after any other problem it is a new one.
 - **`ok` true**: `upload` is `null`; submit with the same `bundle_sha256`.
 
 [What the server checks](/hosted/bundle/#what-the-server-checks) lists the

@@ -41,16 +41,26 @@ voqalize-agent-sdk==0.18.0 \
     --hash=sha256:1853eca9d4ae28c13da9458c1ead609a4f5c66474ca6ea0c2776710fcb3e0720
 ```
 
-Then install it with pip, or with uv:
+Then install it in two steps, with pip or with uv. The first installs only the
+SDK's own file, checked against those hashes; `--no-deps` keeps hash-checking
+mode from asking for a hash for every dependency:
 
 ```sh
-pip install --require-hashes -r requirements-voqalize.txt
-uv pip install --require-hashes -r requirements-voqalize.txt
+pip install --no-deps --require-hashes -r requirements-voqalize.txt
+uv pip install --no-deps --require-hashes -r requirements-voqalize.txt
 ```
 
-Hash-checking mode refuses any package without a hash, so add your other
-dependencies to the file with their hashes, or install them in a separate step.
-The SDK's own dependencies are resolved when you install, not fixed here.
+The second installs the SDK's dependencies. The SDK itself is already installed
+at 0.18.0, so it is not fetched again:
+
+```sh
+pip install voqalize-agent-sdk==0.18.0
+uv pip install voqalize-agent-sdk==0.18.0
+```
+
+The hashes pin the SDK only. Its dependencies are resolved from its own version
+ranges when you install, not fixed here; pin them in your own lock file if you
+need them fixed too.
 
 Browser:
 

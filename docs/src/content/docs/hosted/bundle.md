@@ -31,7 +31,7 @@ knowledge/L1.md           what the assistant always knows, in every call
 knowledge/l2/topics.json  the menu of deeper topics
 knowledge/l2/<topic>.md   one deeper topic, read whole when a question needs it
 knowledge/questions.md    a stub; the questions live in questions.json
-knowledge/coverage.md     a stub; Voqalize writes it on upload
+knowledge/coverage.md     written by Voqalize on upload from questions.json; leave it out
 facts.jsonl               one fact per line, with its page and quote (a website study's; optional here)
 settings.json             the assistant's look (leave it out; settings are set apart)
 checks/*.json             check reports (leave them out; Voqalize writes its own)
@@ -59,7 +59,8 @@ message names the field.
 | `knowledge/l2/topics.json` | [l2-topics](/schemas/site/l2-topics.schema.json) | Required; `[]` when there are no topics. |
 | `knowledge/l2/<topic>.md` | Markdown | One per entry of `topics.json`, and no others. |
 | `report.md` | Markdown | Required. |
-| `knowledge/questions.md`, `knowledge/coverage.md` | Markdown | Required; a one-line stub each. |
+| `knowledge/questions.md` | Markdown | Required; a one-line stub. |
+| `knowledge/coverage.md` | Markdown | Leave it out; Voqalize writes it from `questions.json`. |
 | `stage.json` | Stage Spec, below | Recommended; without it, a warning. |
 | `facts.jsonl` | [fact](/schemas/site/fact.schema.json), one per line | Optional; leave it out. |
 | `settings.json` | [settings](/schemas/site/settings.schema.json) | Leave it out. |
@@ -103,8 +104,9 @@ time). Keep the rest as shown.
 }
 ```
 
-- **`site.site_id` and `run_id` must be this study's.** Another value is a
-  problem, so a bundle from an earlier study cannot be uploaded to a new one.
+- **`site.site_id` must be this agent's.** Another value is the problem
+  `validate`. Voqalize writes this study's `run_id` over yours, so copy it for
+  tidiness; a stale one is not refused.
 - **Voqalize writes over** `status`, `coverage`, `checks`, `cost` and
   `site.languages` on upload: the status and coverage are recomputed from your
   files, and the languages are the agent's own at that moment. What you write
@@ -121,11 +123,12 @@ the same `platform` as the manifest:
 {"schema_version": "2", "platform": "nextjs", "blocked": false, "protocols": []}
 ```
 
-### The two stubs
+### knowledge/questions.md
 
-`knowledge/questions.md` and `knowledge/coverage.md` must exist. Write one line
-in each, for example `# Visitor questions` and `See questions.json.`. Voqalize
-writes `knowledge/coverage.md` again from `questions.json` on upload.
+Must exist. A one-line stub is enough, for example `# Visitor questions` and
+`See questions.json.`: the questions live in `questions.json`.
+`knowledge/coverage.md` is not yours to write: Voqalize writes it from
+`questions.json` on upload.
 
 ### adapter.json
 
@@ -393,7 +396,8 @@ These hold for `L1.md`, every L2 topic and every fact:
 ### questions.json
 
 The questions visitors ask, in their words, each routed to where it is
-answered:
+answered. The example shows three to show the shapes; a real
+`questions.json` needs **at least 20**, or it is a `validate` problem:
 
 ```json
 {"schema_version": "1", "questions": [
@@ -441,6 +445,11 @@ the page map (class `navigate`), `site.show` points at a region (class
       "claims": ["here is", "let me show you"],
       "objects": ["Clinic hours", "Cost factors", "Appointment request"],
       "say": "{show: Clinic hours} as you point at a part of the page."
+    },
+    {
+      "id": "site.fill_appointment", "class": "confirmed",
+      "claims": ["i'll fill in", "filling in", "let me fill in"],
+      "say": "as you type the visitor's details into the appointment request; the visitor presses Send."
     }
   ]
 }
@@ -451,6 +460,9 @@ the page map (class `navigate`), `site.show` points at a region (class
   labels.
 - `languages` lists every site language as a primary code (`en`, `es`), and
   each move's `claims` holds phrases in all of them.
+- **Each website tool that ships gets a `site.<tool id>` move** with its
+  `claims`, in the class the tool implies (`confirmed` for a `fill_form` tool).
+  A tool with no move draws a `stage_check` warning.
 - A `site.<tool id>` move is allowed only for a website tool that ships. A move
   for a tool that is left out is the problem `stage_tool_missing`.
 
@@ -530,7 +542,7 @@ curl --fail --silent --show-error -X PUT -H @upload-headers.txt \
 ```
 
 Each URL takes **one** upload; a second `PUT` to it fails. A check that finds
-problems hands out the next URL.
+problems in an upload hands out the next URL.
 
 ## What the server checks
 
@@ -541,8 +553,8 @@ order:
 1. **The upload**: it exists, it is at most `max_bytes`, and its bytes hash to
    `bundle_sha256`.
 2. **The tar**: the packing rules above.
-3. **The manifest**: it reads, it names this study's `site_id` and `run_id`,
-   and its status is not `blocked`.
+3. **The manifest**: it reads, it names this agent's `site_id`, and its status
+   is not `blocked`.
 4. **The website tools**: each tool that may not ship without a test run is
    taken out of `adapter.json` before the next checks, and named for the
    reviewer ([What ships](/hosted/from-your-code/#what-ships)).
@@ -550,30 +562,34 @@ order:
    rules, the questions' targets, the locator lint, `stage.json` against the
    tools that ship, and the version compiles.
 
-The answer is `{ok, problems, upload}`. Each problem is
-`{code, path, message}`: `path` names the file, and inside it the field
-(`$.tools[1].template`), and `message` says what to change. `ok` true means
-the bundle passes, `upload` is `null`, and `submit_code_study` with the same
-`bundle_sha256` takes it. `ok` false comes with a fresh `upload` for the next
-attempt: fix the files, pack again, upload to the new URL, and check again.
+The answer is `{ok, problems, upload}`, and each problem is
+`{code, path, message}`.
 
-Codes you may meet:
+- **`ok` true**: `upload` is `null`, and `submit_code_study` with the same
+  `bundle_sha256` takes the current upload.
+- **`ok` false with `upload_missing`**: nothing reached this attempt's URL. The
+  same attempt's `upload` comes back: upload to it and check again.
+- **`ok` false with any other problem**: `upload` is a fresh target for the
+  next attempt. Fix the files, pack again, upload to the new URL and check
+  again.
 
-| `code` | Means |
-|---|---|
-| `upload_missing` | Nothing was uploaded to this attempt's URL. |
-| `bundle_invalid` | The tar does not read, breaks a packing rule, or `manifest.json` is missing or does not read. |
-| `bundle_too_large` | Over 50 MiB or 2,000 files. |
-| `blocked` | The manifest's `status` is `blocked`. |
-| `validate` | The manifest names another site or study. |
-| `file_missing`, `json_invalid`, `schema` | A required file is missing, or a file does not parse or fit its schema. |
-| `l1_too_large`, `l2_too_large`, `l2_topic_files` | Knowledge over its limit, or L2 files that do not match `topics.json`. |
-| `instructions_in_knowledge`, `price_in_knowledge`, `conflict_marker` | Knowledge that breaks [What knowledge may say](#what-knowledge-may-say). |
-| `question_target` | A question routed to a topic that does not exist. |
-| `script_removed` | A script in the bundle. |
-| `css_class`, `regex_unsafe`, other lint codes | A locator or pattern the lint refuses. |
-| `stage_tool_missing`, other `stage_` codes | `stage.json` does not fit the tools and labels that ship. |
-| `pack` | The version does not compile. |
+`code` says which stage found the problem. For `validate` and `lint`, the
+message starts with the rule that failed (`schema:`, `file_missing:`,
+`question_target:`, `css_class:` ...), and `path` names the file, with the
+field inside it after a `:` where there is one (`adapter.json:$.tools[1]`).
+
+| `code` | `path` | Means |
+|---|---|---|
+| `upload_missing` | `bundle.tar.gz` | Nothing was uploaded to this attempt's URL. |
+| `upload_mismatch` | `bundle.tar.gz` | The uploaded bytes do not hash to `bundle_sha256`. Upload the file again, and name its own hash. |
+| `bundle_too_large` | `bundle.tar.gz` | Over 50 MiB or 2,000 files. |
+| `bundle_invalid` | `bundle.tar.gz` or `manifest.json` | The tar does not read or breaks a packing rule, or `manifest.json` is missing or does not read. |
+| `blocked` | `manifest.json` | The manifest's `status` is `blocked`. |
+| `validate` | The file, such as `brief.json` or `knowledge/L1.md` | A file is missing, does not parse or fit its schema, is over a limit, or breaks a knowledge rule ([What knowledge may say](#what-knowledge-may-say)); a question routed to nothing; a script in the bundle; the manifest names another agent. The message names the rule: `file_missing`, `json_invalid`, `schema`, `l1_too_large`, `l2_too_large`, `l2_topic_files`, `instructions_in_knowledge`, `price_in_knowledge`, `conflict_marker`, `question_target`, `script_removed`. |
+| `lint` | `adapter.json:$.…` | A locator or pattern the lint refuses; the message names the rule, such as `css_class` or `regex_unsafe`. |
+| `stage_tool_missing` | `stage.json:$.…` | A `site.<tool id>` move for a tool that does not ship, or a move that is neither a site move nor one the site performs. |
+| `stage_invalid`, `stage_class_mismatch`, `stage_args_mismatch`, `stage_text_arg`, `stage_check` | `stage.json:$.…` | `stage.json` does not load, or a move's class or arguments differ from its tool's; `stage_check` is usually a warning. |
+| `pack` | `pack.json` | The version does not compile. |
 
 ## The same files in a knowledge edit
 
