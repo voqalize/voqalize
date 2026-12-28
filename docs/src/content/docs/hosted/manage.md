@@ -74,8 +74,7 @@ owner or admin can agree to the robots notice for your website
 
 Every step in this section can be taken in the console. A coding agent
 connected to the [MCP server](/hosted/mcp/) can create
-a hosted agent, rename it, teach it with a self study or a codebase study
-(re-checking chosen website tools included), read and edit knowledge, add
+a hosted agent, rename it, teach it with a codebase study, read and edit knowledge, add
 notes, review, publish, change settings, pause and resume
 it, archive and restore it, rotate its live key and manage client invites. These are in the console
 only:

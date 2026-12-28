@@ -1,0 +1,423 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.voqalize.com/site/discovery.schema.json",
+  "$comment": "Validate with sitekit.validate.validate_json, not a stock validator: it asserts `format` (date-time, uri), reads `integer` as a JSON integer (not 1.0), `number` as finite, and a pattern's `$` as the end of the string (no final newline), as the models do.",
+  "$defs": {
+    "BlockedEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "http_status": {
+          "title": "Http Status",
+          "type": "integer"
+        },
+        "signals": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Signals",
+          "type": "array"
+        },
+        "vendor_guess": {
+          "enum": [
+            "akamai",
+            "cloudflare",
+            "imperva",
+            "aws_waf",
+            "other",
+            "unknown"
+          ],
+          "title": "Vendor Guess",
+          "type": "string"
+        },
+        "body_excerpt": {
+          "maxLength": 500,
+          "title": "Body Excerpt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "http_status",
+        "signals"
+      ],
+      "title": "BlockedEvidence",
+      "type": "object"
+    },
+    "Cart": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "shopify_ajax",
+            "woocommerce_store",
+            "theme_button",
+            "custom",
+            "none"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "add_endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Add Endpoint"
+        },
+        "count_source": {
+          "title": "Count Source",
+          "type": "string"
+        }
+      },
+      "title": "Cart",
+      "type": "object"
+    },
+    "FilterGrammar": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "description": "generic name, e.g. colour",
+          "title": "Key",
+          "type": "string"
+        },
+        "param": {
+          "description": "site URL param, e.g. filter.v.option.color",
+          "title": "Param",
+          "type": "string"
+        },
+        "value_form": {
+          "enum": [
+            "label",
+            "upper_snake",
+            "slug",
+            "id"
+          ],
+          "title": "Value Form",
+          "type": "string"
+        },
+        "multi": {
+          "enum": [
+            "repeat",
+            "comma",
+            "single"
+          ],
+          "title": "Multi",
+          "type": "string"
+        },
+        "tested_example": {
+          "title": "Tested Example",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "param",
+        "value_form"
+      ],
+      "title": "FilterGrammar",
+      "type": "object"
+    },
+    "PageInventory": {
+      "additionalProperties": false,
+      "properties": {
+        "types": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "page type → sample URLs",
+          "title": "Types",
+          "type": "object"
+        },
+        "one_off_pages": {
+          "items": {
+            "type": "string"
+          },
+          "title": "One Off Pages",
+          "type": "array"
+        },
+        "robots_disallowed_skipped": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Robots Disallowed Skipped",
+          "type": "array"
+        }
+      },
+      "title": "PageInventory",
+      "type": "object"
+    },
+    "ProtocolProbe": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "enum": [
+            "ucp_wellknown",
+            "ucp_mcp",
+            "shopify_mcp",
+            "llms_txt",
+            "llms_full_txt",
+            "agents_md",
+            "wp_pages",
+            "wc_store",
+            "markdown_accept",
+            "jsonld",
+            "robots",
+            "sitemap"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "request": {
+          "description": "e.g. 'POST /api/ucp/mcp tools/list'",
+          "title": "Request",
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "present",
+            "absent",
+            "error",
+            "blocked",
+            "mislabelled"
+          ],
+          "title": "Result",
+          "type": "string"
+        },
+        "endpoint": {
+          "title": "Endpoint",
+          "type": "string"
+        },
+        "tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tools",
+          "type": "array"
+        },
+        "notes": {
+          "maxLength": 500,
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "request",
+        "result"
+      ],
+      "title": "ProtocolProbe",
+      "type": "object"
+    },
+    "Search": {
+      "additionalProperties": false,
+      "properties": {
+        "ucp_endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ucp Endpoint"
+        },
+        "wc_store": {
+          "title": "Wc Store",
+          "type": "boolean"
+        },
+        "search_url_template": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. /search?q={query}",
+          "title": "Search Url Template"
+        },
+        "sort_param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sort Param"
+        },
+        "sort_values": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "generic sort name → site value, e.g. price_low_high → price-ascending",
+          "title": "Sort Values",
+          "type": "object"
+        },
+        "filter_grammar": {
+          "items": {
+            "$ref": "#/$defs/FilterGrammar"
+          },
+          "title": "Filter Grammar",
+          "type": "array"
+        }
+      },
+      "title": "Search",
+      "type": "object"
+    },
+    "Term": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "what a visitor says",
+          "title": "Name",
+          "type": "string"
+        },
+        "site_value": {
+          "description": "what the site/URL uses",
+          "title": "Site Value",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "site_value"
+      ],
+      "title": "Term",
+      "type": "object"
+    },
+    "Vocabulary": {
+      "additionalProperties": false,
+      "properties": {
+        "categories": {
+          "items": {
+            "$ref": "#/$defs/Term"
+          },
+          "title": "Categories",
+          "type": "array"
+        },
+        "filters": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/Term"
+            },
+            "type": "array"
+          },
+          "title": "Filters",
+          "type": "object"
+        },
+        "option_groups": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Option Groups",
+          "type": "object"
+        },
+        "sorts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sorts",
+          "type": "array"
+        }
+      },
+      "title": "Vocabulary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1",
+        "2"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "platform": {
+      "title": "Platform",
+      "type": "string"
+    },
+    "platform_evidence": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Platform Evidence",
+      "type": "array"
+    },
+    "blocked": {
+      "anyOf": [
+        {
+          "const": false,
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/BlockedEvidence"
+        }
+      ],
+      "title": "Blocked"
+    },
+    "protocols": {
+      "items": {
+        "$ref": "#/$defs/ProtocolProbe"
+      },
+      "title": "Protocols",
+      "type": "array"
+    },
+    "search": {
+      "$ref": "#/$defs/Search"
+    },
+    "vocabulary": {
+      "$ref": "#/$defs/Vocabulary"
+    },
+    "cart": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Cart"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "page_inventory": {
+      "$ref": "#/$defs/PageInventory"
+    }
+  },
+  "required": [
+    "schema_version",
+    "platform",
+    "blocked",
+    "protocols"
+  ],
+  "title": "Discovery",
+  "type": "object"
+}

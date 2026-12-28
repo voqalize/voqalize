@@ -1,0 +1,470 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.voqalize.com/site/settings.schema.json",
+  "$comment": "Validate with sitekit.validate.validate_json, not a stock validator: it asserts `format` (date-time, uri), reads `integer` as a JSON integer (not 1.0), `number` as finite, and a pattern's `$` as the end of the string (no final newline), as the models do.",
+  "$defs": {
+    "Assist": {
+      "additionalProperties": false,
+      "description": "Per-site switches for the assisted actions (FINAL LIST, 2026-10-14), each on\nunless the customer turns it off.",
+      "properties": {
+        "forms": {
+          "default": true,
+          "description": "fill declared forms; never submit",
+          "title": "Forms",
+          "type": "boolean"
+        },
+        "search_box": {
+          "default": true,
+          "description": "type into the declared search box",
+          "title": "Search Box",
+          "type": "boolean"
+        },
+        "account_pages": {
+          "default": true,
+          "description": "widget on account pages: point and explain only",
+          "title": "Account Pages",
+          "type": "boolean"
+        },
+        "cart_pages": {
+          "default": true,
+          "description": "widget on cart/checkout pages: LOOK only",
+          "title": "Cart Pages",
+          "type": "boolean"
+        },
+        "cart_edits": {
+          "default": true,
+          "description": "change a line's quantity or remove it",
+          "title": "Cart Edits",
+          "type": "boolean"
+        },
+        "coupon": {
+          "default": true,
+          "description": "apply a code the visitor says",
+          "title": "Coupon",
+          "type": "boolean"
+        },
+        "switchers": {
+          "default": true,
+          "description": "language, region and currency",
+          "title": "Switchers",
+          "type": "boolean"
+        },
+        "bookings": {
+          "default": true,
+          "description": "fill a booking flow up to confirm",
+          "title": "Bookings",
+          "type": "boolean"
+        },
+        "rating": {
+          "default": true,
+          "description": "say an item's live rating summary",
+          "title": "Rating",
+          "type": "boolean"
+        },
+        "site_tools": {
+          "default": true,
+          "description": "the site's own proven tools (rule 21)",
+          "title": "Site Tools",
+          "type": "boolean"
+        },
+        "open_actions": {
+          "default": true,
+          "description": "custom tools that change something reversibly (rule 21)",
+          "title": "Open Actions",
+          "type": "boolean"
+        },
+        "tools_off": {
+          "default": [],
+          "description": "site tools turned off one by one",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,40}$",
+            "type": "string"
+          },
+          "maxItems": 48,
+          "title": "Tools Off",
+          "type": "array"
+        }
+      },
+      "title": "Assist",
+      "type": "object"
+    },
+    "Avatar": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "character": {
+          "default": "tara",
+          "enum": [
+            "aaliyah",
+            "aditya",
+            "amara",
+            "ananya",
+            "andrei",
+            "arjun",
+            "chiara",
+            "daniel",
+            "elodie",
+            "emily",
+            "freya",
+            "ira",
+            "jasmine",
+            "javier",
+            "jordan",
+            "karthik",
+            "kasia",
+            "kavya",
+            "lukas",
+            "madison",
+            "marcus",
+            "meera",
+            "nikhil",
+            "oliver",
+            "priya",
+            "riya",
+            "rohan",
+            "ryan",
+            "samuel",
+            "sofia",
+            "tanvi",
+            "tanya",
+            "tara",
+            "tess",
+            "trisha",
+            "tushar",
+            "tyler"
+          ],
+          "title": "Character",
+          "type": "string"
+        }
+      },
+      "title": "Avatar",
+      "type": "object"
+    },
+    "Colours": {
+      "additionalProperties": false,
+      "properties": {
+        "accent": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Accent",
+          "type": "string"
+        },
+        "background": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Background",
+          "type": "string"
+        },
+        "text": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "title": "Colours",
+      "type": "object"
+    },
+    "GoalSettings": {
+      "additionalProperties": false,
+      "description": "How the assistant leads towards the site's goals (schema_version \"2\"; the\ncustomer's, edited in the console). `primary` names one of `adapter.goals` by\nid; a primary the served adapter does not declare is ignored, never an error,\nsince a later study can rename a goal. `style` \"consultative\" (the default)\nanswers first and offers the next step; \"direct\" names the next step sooner.\n`nudges` off: the assistant mentions a goal only when the visitor asks.",
+      "properties": {
+        "primary": {
+          "description": "an adapter.goals id",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Primary",
+          "type": "string"
+        },
+        "style": {
+          "default": "consultative",
+          "enum": [
+            "consultative",
+            "direct"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "nudges": {
+          "default": true,
+          "title": "Nudges",
+          "type": "boolean"
+        }
+      },
+      "title": "GoalSettings",
+      "type": "object"
+    },
+    "Hours": {
+      "additionalProperties": false,
+      "properties": {
+        "timezone": {
+          "default": "Asia/Kolkata",
+          "title": "Timezone",
+          "type": "string"
+        },
+        "weekly": {
+          "items": {
+            "$ref": "#/$defs/OpeningHours"
+          },
+          "title": "Weekly",
+          "type": "array"
+        }
+      },
+      "title": "Hours",
+      "type": "object"
+    },
+    "HumanContact": {
+      "additionalProperties": false,
+      "description": "Defaults to the bundle's \"Reaching a person\"; the customer can override.",
+      "properties": {
+        "phone": {
+          "title": "Phone",
+          "type": "string"
+        },
+        "email": {
+          "title": "Email",
+          "type": "string"
+        },
+        "whatsapp": {
+          "title": "Whatsapp",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "title": "HumanContact",
+      "type": "object"
+    },
+    "IdleLevel": {
+      "additionalProperties": false,
+      "description": "One silence level: after `after_s` seconds with nothing from the visitor\nsince the assistant last spoke, the assistant does what `intent` says, in its\nown words (the site brain's model writes the line from the intent, the\nconversation and the site's knowledge; nothing is said verbatim). `end_call`:\nthe assistant says its line, then hangs up. Only the last level may end the call.",
+      "properties": {
+        "after_s": {
+          "description": "seconds of silence since the assistant last spoke (or since the previous level)",
+          "maximum": 300,
+          "minimum": 5,
+          "title": "After S",
+          "type": "integer"
+        },
+        "intent": {
+          "description": "what the assistant should do at this level, in the site owner's words",
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Intent",
+          "type": "string"
+        },
+        "end_call": {
+          "default": false,
+          "description": "hang up after this level's line",
+          "title": "End Call",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "after_s",
+        "intent"
+      ],
+      "title": "IdleLevel",
+      "type": "object"
+    },
+    "IdleSettings": {
+      "additionalProperties": false,
+      "description": "What the assistant does while the visitor stays silent (owner, 2026-12-09):\neach level in turn, its timer counted from the assistant's previous line. The\nvisitor speaking, or opening another page, starts again from the first level.\nAbsent (the default): the assistant waits in silence, as before.",
+      "properties": {
+        "levels": {
+          "items": {
+            "$ref": "#/$defs/IdleLevel"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "title": "Levels",
+          "type": "array"
+        }
+      },
+      "required": [
+        "levels"
+      ],
+      "title": "IdleSettings",
+      "type": "object"
+    },
+    "OpeningHours": {
+      "additionalProperties": false,
+      "properties": {
+        "day": {
+          "enum": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "title": "Day",
+          "type": "string"
+        },
+        "open": {
+          "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+          "title": "Open",
+          "type": "string"
+        },
+        "close": {
+          "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+          "title": "Close",
+          "type": "string"
+        }
+      },
+      "required": [
+        "day",
+        "open",
+        "close"
+      ],
+      "title": "OpeningHours",
+      "type": "object"
+    },
+    "ShowOn": {
+      "additionalProperties": false,
+      "description": "Where the customer wants the widget: every page by default, nothing excluded.\n\nOne of two off-switches, both applied by the snippet's loader and by the runner:\nthe widget shows only where `show_on` allows it AND `refused.widget_hidden` is\nfalse (`assist.account_pages` / `assist.cart_pages` off). The customer's own\nexclusions always win. Neither switch changes `refused.private_read`: a private\npage is never read, widget or not.",
+      "properties": {
+        "include": {
+          "default": [
+            "/**"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "title": "Include",
+          "type": "array"
+        },
+        "exclude": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Exclude",
+          "type": "array"
+        }
+      },
+      "title": "ShowOn",
+      "type": "object"
+    },
+    "VoiceSettings": {
+      "additionalProperties": false,
+      "description": "`instructions` (2026-11-03, \"Language instructions\" in the avatar, languages and\ncaptions design): the site owner's own words for one language, plain text, keyed by\na name in `languages` in the settings' spelling. A key that is not one of\n`languages` is dropped. The brain adds each to that language's part of the prompt,\nafter its own rules. Absent, never null, when the owner wrote none, so settings\nstored before it read unchanged.",
+      "properties": {
+        "default_language": {
+          "default": "english",
+          "title": "Default Language",
+          "type": "string"
+        },
+        "languages": {
+          "default": [
+            "english"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "title": "Languages",
+          "type": "array"
+        },
+        "voice": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "a Voice enum name from the speech catalogue",
+          "title": "Voice"
+        },
+        "instructions": {
+          "additionalProperties": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "description": "the site owner's instructions per language: a `languages` name → plain text",
+          "title": "Instructions",
+          "type": "object"
+        }
+      },
+      "title": "VoiceSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "assistant_name": {
+      "default": "Assistant",
+      "maxLength": 40,
+      "title": "Assistant Name",
+      "type": "string"
+    },
+    "avatar": {
+      "$ref": "#/$defs/Avatar"
+    },
+    "voice": {
+      "$ref": "#/$defs/VoiceSettings"
+    },
+    "colours": {
+      "$ref": "#/$defs/Colours"
+    },
+    "position": {
+      "default": "bottom-right",
+      "enum": [
+        "bottom-right",
+        "bottom-left"
+      ],
+      "title": "Position",
+      "type": "string"
+    },
+    "launcher": {
+      "default": "pill",
+      "description": "the closed widget: a pill, or a circle of the character's face",
+      "enum": [
+        "pill",
+        "circle"
+      ],
+      "title": "Launcher",
+      "type": "string"
+    },
+    "greeting": {
+      "maxLength": 160,
+      "title": "Greeting",
+      "type": "string"
+    },
+    "show_on": {
+      "$ref": "#/$defs/ShowOn"
+    },
+    "hours": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Hours"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "human_contact": {
+      "$ref": "#/$defs/HumanContact"
+    },
+    "assist": {
+      "$ref": "#/$defs/Assist"
+    },
+    "goals": {
+      "$ref": "#/$defs/GoalSettings"
+    },
+    "idle": {
+      "$ref": "#/$defs/IdleSettings",
+      "description": "what the assistant does while the visitor stays silent"
+    }
+  },
+  "title": "SiteSettings",
+  "type": "object"
+}

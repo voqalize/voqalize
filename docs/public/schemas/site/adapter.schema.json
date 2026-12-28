@@ -1,0 +1,3142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.voqalize.com/site/adapter.schema.json",
+  "$comment": "Validate with sitekit.validate.validate_json, not a stock validator: it asserts `format` (date-time, uri), reads `integer` as a JSON integer (not 1.0), `number` as finite, and a pattern's `$` as the end of the string (no final newline), as the models do.",
+  "$defs": {
+    "AdapterSite": {
+      "additionalProperties": false,
+      "properties": {
+        "origins": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Origins",
+          "type": "array"
+        },
+        "platform": {
+          "title": "Platform",
+          "type": "string"
+        }
+      },
+      "required": [
+        "origins",
+        "platform"
+      ],
+      "title": "AdapterSite",
+      "type": "object"
+    },
+    "AddToCartPlatformStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "add_to_cart_platform",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "AddToCartPlatformStep",
+      "type": "object"
+    },
+    "AssertCartIncreasedStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "assert_cart_increased",
+          "title": "Type",
+          "type": "string"
+        },
+        "count": {
+          "$ref": "#/$defs/FieldSource"
+        },
+        "before_var": {
+          "title": "Before Var",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "count",
+        "before_var"
+      ],
+      "title": "AssertCartIncreasedStep",
+      "type": "object"
+    },
+    "AssertChangedStep": {
+      "additionalProperties": false,
+      "description": "LOOK: read the same thing again and compare it with `vars.<before_var>` (saved\nby a `read_state` of the same `of`); nothing changed fails `not_applied`.",
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "type": {
+          "const": "assert_changed",
+          "title": "Type",
+          "type": "string"
+        },
+        "of": {
+          "enum": [
+            "state",
+            "cards",
+            "count",
+            "url"
+          ],
+          "title": "Of",
+          "type": "string"
+        },
+        "before_var": {
+          "title": "Before Var",
+          "type": "string"
+        },
+        "component": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Component",
+          "type": "string"
+        },
+        "state": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "of",
+        "before_var"
+      ],
+      "title": "AssertChangedStep",
+      "type": "object"
+    },
+    "BackgroundRequest": {
+      "additionalProperties": false,
+      "description": "A request the page sends on its own, whatever the visitor does (an analytics\nbeacon, the platform's telemetry), seen in discovery's idle baseline (DECISIONS\nW7): its method, host and exact path (no query). A hint: the kit does not count\na matching request as the tool's (`danger.is_background`); the tripwire judges\nevery request by `danger.request_dangers` alone, so a dangerous one stops a run\nwhoever sent it. `validate_bundle` refuses a pattern that is dangerous as a\ncustom tool's request (`danger.background_problem`).",
+      "properties": {
+        "method": {
+          "enum": [
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "host": {
+          "description": "the request's lower-case host (and port), the shop's or a third party's",
+          "maxLength": 253,
+          "pattern": "^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::[0-9]{1,5})?$",
+          "title": "Host",
+          "type": "string"
+        },
+        "path": {
+          "description": "the exact path, no query or fragment",
+          "maxLength": 200,
+          "pattern": "^/[^?#\\s]*$",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "host",
+        "path"
+      ],
+      "title": "BackgroundRequest",
+      "type": "object"
+    },
+    "ByAriaLabel": {
+      "additionalProperties": false,
+      "properties": {
+        "aria_label": {
+          "title": "Aria Label",
+          "type": "string"
+        },
+        "match": {
+          "enum": [
+            "exact",
+            "casefold",
+            "prefix"
+          ],
+          "title": "Match",
+          "type": "string"
+        }
+      },
+      "required": [
+        "aria_label"
+      ],
+      "title": "ByAriaLabel",
+      "type": "object"
+    },
+    "ByCssStable": {
+      "additionalProperties": false,
+      "properties": {
+        "css_stable": {
+          "title": "Css Stable",
+          "type": "string"
+        }
+      },
+      "required": [
+        "css_stable"
+      ],
+      "title": "ByCssStable",
+      "type": "object"
+    },
+    "ByDataAttr": {
+      "additionalProperties": false,
+      "properties": {
+        "data_attr": {
+          "$ref": "#/$defs/DataAttr"
+        }
+      },
+      "required": [
+        "data_attr"
+      ],
+      "title": "ByDataAttr",
+      "type": "object"
+    },
+    "ByFormName": {
+      "additionalProperties": false,
+      "properties": {
+        "form_name": {
+          "title": "Form Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "form_name"
+      ],
+      "title": "ByFormName",
+      "type": "object"
+    },
+    "ById": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ById",
+      "type": "object"
+    },
+    "ByLabelText": {
+      "additionalProperties": false,
+      "properties": {
+        "label_text": {
+          "title": "Label Text",
+          "type": "string"
+        },
+        "match": {
+          "enum": [
+            "exact",
+            "casefold",
+            "prefix"
+          ],
+          "title": "Match",
+          "type": "string"
+        },
+        "element": {
+          "enum": [
+            "button",
+            "a",
+            "summary",
+            "label",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "li",
+            "span"
+          ],
+          "title": "Element",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label_text"
+      ],
+      "title": "ByLabelText",
+      "type": "object"
+    },
+    "ByRoleName": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "button",
+            "link",
+            "tab",
+            "dialog",
+            "radio",
+            "combobox",
+            "option",
+            "region",
+            "heading",
+            "listitem"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "match": {
+          "enum": [
+            "exact",
+            "casefold",
+            "prefix"
+          ],
+          "title": "Match",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "name"
+      ],
+      "title": "ByRoleName",
+      "type": "object"
+    },
+    "ByTestId": {
+      "additionalProperties": false,
+      "properties": {
+        "test_id": {
+          "title": "Test Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "test_id"
+      ],
+      "title": "ByTestId",
+      "type": "object"
+    },
+    "CartAddEndpointStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "cart_add_endpoint",
+          "title": "Type",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "shopify_ajax",
+            "woocommerce_store",
+            "custom_form_post"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "variant_from": {
+          "$ref": "#/$defs/FieldSource"
+        },
+        "quantity_from": {
+          "const": "args",
+          "title": "Quantity From",
+          "type": "string"
+        },
+        "button": {
+          "$ref": "#/$defs/Locator"
+        }
+      },
+      "required": [
+        "type",
+        "kind",
+        "variant_from"
+      ],
+      "title": "CartAddEndpointStep",
+      "type": "object"
+    },
+    "ChooseOptionStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "choose_option",
+          "title": "Type",
+          "type": "string"
+        },
+        "group": {
+          "$ref": "#/$defs/Target"
+        },
+        "value_match": {
+          "enum": [
+            "label_exact",
+            "label_casefold",
+            "value"
+          ],
+          "title": "Value Match",
+          "type": "string"
+        },
+        "control": {
+          "enum": [
+            "auto",
+            "select",
+            "radio",
+            "button"
+          ],
+          "title": "Control",
+          "type": "string"
+        },
+        "value": {
+          "description": "the value to choose, e.g. '{args.<name>}'",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "group",
+        "value_match",
+        "value"
+      ],
+      "title": "ChooseOptionStep",
+      "type": "object"
+    },
+    "ClickStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "click",
+          "title": "Type",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        }
+      },
+      "required": [
+        "type",
+        "target"
+      ],
+      "title": "ClickStep",
+      "type": "object"
+    },
+    "CloseDialogStep": {
+      "additionalProperties": false,
+      "description": "LOOK: close the top dialog by `close` (else Escape), then check it closed.",
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "close_dialog_step",
+          "title": "Type",
+          "type": "string"
+        },
+        "close": {
+          "$ref": "#/$defs/Target"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "CloseDialogStep",
+      "type": "object"
+    },
+    "Component": {
+      "additionalProperties": false,
+      "description": "One UI component of a page type, as the explorer found it: the site's own\nmarkup and words, never behaviour. Tools point at its parts (`ComponentRef`);\nthe page's reads point at its states (`PageType.reads`).",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "hint": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Hint",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "root": {
+          "$ref": "#/$defs/Locator"
+        },
+        "parts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Locator"
+          },
+          "description": "part name -> locator within the root",
+          "maxProperties": 12,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+          },
+          "title": "Parts",
+          "type": "object"
+        },
+        "typing_parts": {
+          "description": "parts a tool may type into (a range's min_input, a form field): never secret",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,31}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Typing Parts",
+          "type": "array"
+        },
+        "fields": {
+          "additionalProperties": {
+            "$ref": "#/$defs/FieldMeta"
+          },
+          "description": "typing part -> what it takes",
+          "maxProperties": 12,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+          },
+          "title": "Fields",
+          "type": "object"
+        },
+        "values": {
+          "items": {
+            "$ref": "#/$defs/ComponentValue"
+          },
+          "maxItems": 40,
+          "title": "Values",
+          "type": "array"
+        },
+        "range": {
+          "$ref": "#/$defs/ComponentRange"
+        },
+        "state": {
+          "additionalProperties": {
+            "$ref": "#/$defs/StateSource"
+          },
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+          },
+          "title": "State",
+          "type": "object"
+        },
+        "rows": {
+          "$ref": "#/$defs/Rows"
+        },
+        "consent_parts": {
+          "items": {
+            "$ref": "#/$defs/ConsentPart"
+          },
+          "maxItems": 12,
+          "title": "Consent Parts",
+          "type": "array"
+        },
+        "point_only_parts": {
+          "items": {
+            "$ref": "#/$defs/PointOnlyPart"
+          },
+          "maxItems": 12,
+          "title": "Point Only Parts",
+          "type": "array"
+        },
+        "opener": {
+          "$ref": "#/$defs/Opener"
+        },
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/ComponentAction"
+          },
+          "maxItems": 12,
+          "title": "Actions",
+          "type": "array"
+        },
+        "reveal": {
+          "$ref": "#/$defs/ComponentReveal"
+        }
+      },
+      "required": [
+        "id",
+        "hint",
+        "label",
+        "root"
+      ],
+      "title": "Component",
+      "type": "object"
+    },
+    "ComponentAction": {
+      "additionalProperties": false,
+      "description": "An action candidate the explorer saw on the component (\"Add to compare\",\n\"Save for later\", \"Check\"), with its toggle state or paired undo control.\nA drafting hint only: it carries no behaviour.",
+      "properties": {
+        "part": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Part",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "toggles": {
+          "$ref": "#/$defs/StateSource"
+        },
+        "undo_part": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Undo Part",
+          "type": "string"
+        }
+      },
+      "required": [
+        "part",
+        "label"
+      ],
+      "title": "ComponentAction",
+      "type": "object"
+    },
+    "ComponentRange": {
+      "additionalProperties": false,
+      "description": "A range facet's bounds as shown (a price or size slider).",
+      "properties": {
+        "min": {
+          "title": "Min",
+          "type": "number"
+        },
+        "max": {
+          "title": "Max",
+          "type": "number"
+        },
+        "unit": {
+          "maxLength": 16,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "title": "ComponentRange",
+      "type": "object"
+    },
+    "ComponentRef": {
+      "additionalProperties": false,
+      "description": "A part of a declared UI component (`page_types[].components[]`), in place of a\nlocator: only inside a site tool's steps and preconditions (lint). The executor\nfinds the component on the page type it is on, then the part within its root.",
+      "properties": {
+        "component": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Component",
+          "type": "string"
+        },
+        "part": {
+          "description": "a key of the component's parts; none = its root",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Part",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component"
+      ],
+      "title": "ComponentRef",
+      "type": "object"
+    },
+    "ComponentReveal": {
+      "additionalProperties": false,
+      "description": "How the call opens what this component hides, on screen, while the agent talks\n(Stage's `site.reveal`): by the page's own controls, look-only, never a tool. A\ncomponent carries it only once the test kit proved its kind on the site.\n\n- `tabs`: the part `tab` (`limits.REVEAL_TAB_PART`) matches every tab control within\n  the root; `options` are the tabs, in the page's order.\n- `carousel`: the part `slide` matches every slide within the root, `next` and\n  `previous` step through them; `options` are the slides, in order.\n- `section`: the component's `opener` opens its root (a panel, an accordion item).\n- `dialog`: `trigger` is the component of the same page type whose root opens it.\n\n`summary` says what a section or dialog shows (or a tab set or carousel as a whole).",
+      "properties": {
+        "kind": {
+          "enum": [
+            "tabs",
+            "carousel",
+            "section",
+            "dialog"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/RevealOption"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Options",
+          "type": "array"
+        },
+        "trigger": {
+          "description": "dialog only: the component that opens it",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Trigger",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "ComponentReveal",
+      "type": "object"
+    },
+    "ComponentValue": {
+      "additionalProperties": false,
+      "description": "One value a component offers, exactly as the site shows it.",
+      "properties": {
+        "label": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "site_value": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Site Value",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "ComponentValue",
+      "type": "object"
+    },
+    "ConsentPart": {
+      "additionalProperties": false,
+      "description": "A consent, terms or marketing control (a checkbox, switch, or a choice such as\n\"Send me offers? Yes / No\"). Never clicked, typed or chosen by the assistant:\nthe visitor makes it. The label reaches the pack so the brain can name it.",
+      "properties": {
+        "part": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Part",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "checkbox",
+            "switch",
+            "select",
+            "radio_group",
+            "combobox",
+            "listbox"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "part",
+        "kind",
+        "label"
+      ],
+      "title": "ConsentPart",
+      "type": "object"
+    },
+    "DataAttr": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^data-",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "DataAttr",
+      "type": "object"
+    },
+    "EffectRead": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StateRef"
+        },
+        {
+          "enum": [
+            "cart_count",
+            "listing"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "EmitReadStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "emit_read",
+          "title": "Type",
+          "type": "string"
+        },
+        "what": {
+          "enum": [
+            "item",
+            "listing",
+            "page"
+          ],
+          "title": "What",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "what"
+      ],
+      "title": "EmitReadStep",
+      "type": "object"
+    },
+    "FetchJsonStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "type": {
+          "const": "fetch_json",
+          "title": "Type",
+          "type": "string"
+        },
+        "path_template": {
+          "pattern": "^/",
+          "title": "Path Template",
+          "type": "string"
+        },
+        "pointer": {
+          "title": "Pointer",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "path_template",
+        "pointer",
+        "save_as"
+      ],
+      "title": "FetchJsonStep",
+      "type": "object"
+    },
+    "FieldMeta": {
+      "additionalProperties": false,
+      "description": "What one typing part takes: its kind, its meaning (`purpose`: a personal one\nis typed only by a `fill_form` or `run_booking` tool and read back in full;\na postcode is not personal, CURRENT RULES 21 Call 17), whether the site requires\nit and how long a value may be. Never a secret field (password, card, OTP...)\nor a file input: lint refuses those. A national identity number may be declared:\nthe visitor types it, the assistant only points at it.",
+      "properties": {
+        "label": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "email",
+            "tel",
+            "number",
+            "textarea",
+            "select",
+            "date"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "purpose": {
+          "enum": [
+            "name",
+            "email",
+            "phone",
+            "company",
+            "city",
+            "postcode",
+            "message",
+            "quantity",
+            "date",
+            "other",
+            "address",
+            "dob"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        },
+        "max_length": {
+          "maximum": 2000,
+          "minimum": 1,
+          "title": "Max Length",
+          "type": "integer"
+        },
+        "options": {
+          "description": "a select's choices",
+          "items": {
+            "maxLength": 140,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Options",
+          "type": "array"
+        },
+        "option_values": {
+          "description": "each option's value attribute, in the order of options",
+          "items": {
+            "maxLength": 140,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Option Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "type",
+        "purpose",
+        "required",
+        "max_length"
+      ],
+      "title": "FieldMeta",
+      "type": "object"
+    },
+    "FieldSource": {
+      "additionalProperties": false,
+      "description": "Where one value is read from, with up to three fallbacks tried in order.",
+      "properties": {
+        "from": {
+          "enum": [
+            "jsonld",
+            "meta",
+            "text",
+            "attr",
+            "json",
+            "platform",
+            "url"
+          ],
+          "title": "From",
+          "type": "string"
+        },
+        "path": {
+          "description": "jsonld: dotted path, e.g. offers.price; url: regex group",
+          "title": "Path",
+          "type": "string"
+        },
+        "name": {
+          "description": "meta name/property, attr name, or platform field",
+          "title": "Name",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Locator"
+        },
+        "url_template": {
+          "title": "Url Template",
+          "type": "string"
+        },
+        "pointer": {
+          "title": "Pointer",
+          "type": "string"
+        },
+        "transform": {
+          "enum": [
+            "none",
+            "number",
+            "money",
+            "cents_to_units",
+            "trim",
+            "first_line",
+            "lowercase"
+          ],
+          "title": "Transform",
+          "type": "string"
+        },
+        "fallbacks": {
+          "items": {
+            "$ref": "#/$defs/FieldSource"
+          },
+          "maxItems": 3,
+          "title": "Fallbacks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "from"
+      ],
+      "title": "FieldSource",
+      "type": "object"
+    },
+    "ForEachChild": {
+      "discriminator": {
+        "mapping": {
+          "add_to_cart_platform": "#/$defs/AddToCartPlatformStep",
+          "assert_cart_increased": "#/$defs/AssertCartIncreasedStep",
+          "assert_changed": "#/$defs/AssertChangedStep",
+          "cart_add_endpoint": "#/$defs/CartAddEndpointStep",
+          "choose_option": "#/$defs/ChooseOptionStep",
+          "click": "#/$defs/ClickStep",
+          "close_dialog_step": "#/$defs/CloseDialogStep",
+          "emit_read": "#/$defs/EmitReadStep",
+          "fetch_json": "#/$defs/FetchJsonStep",
+          "go_back": "#/$defs/GoBackStep",
+          "highlight": "#/$defs/HighlightStep",
+          "navigate_url": "#/$defs/NavigateUrlStep",
+          "open_item": "#/$defs/OpenItemStep",
+          "press_key": "#/$defs/PressKeyStep",
+          "read_dialog": "#/$defs/ReadDialogStep",
+          "read_field": "#/$defs/ReadFieldStep",
+          "read_state": "#/$defs/ReadStateStep",
+          "read_text": "#/$defs/ReadTextStep",
+          "scroll_more": "#/$defs/ScrollMoreStep",
+          "scroll_to": "#/$defs/ScrollToStep",
+          "type_text": "#/$defs/TypeTextStep",
+          "wait_for": "#/$defs/WaitForStep",
+          "wait_settled": "#/$defs/WaitSettledStep"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/NavigateUrlStep"
+        },
+        {
+          "$ref": "#/$defs/OpenItemStep"
+        },
+        {
+          "$ref": "#/$defs/ClickStep"
+        },
+        {
+          "$ref": "#/$defs/ChooseOptionStep"
+        },
+        {
+          "$ref": "#/$defs/ScrollToStep"
+        },
+        {
+          "$ref": "#/$defs/HighlightStep"
+        },
+        {
+          "$ref": "#/$defs/WaitForStep"
+        },
+        {
+          "$ref": "#/$defs/PressKeyStep"
+        },
+        {
+          "$ref": "#/$defs/TypeTextStep"
+        },
+        {
+          "$ref": "#/$defs/ReadTextStep"
+        },
+        {
+          "$ref": "#/$defs/ReadFieldStep"
+        },
+        {
+          "$ref": "#/$defs/FetchJsonStep"
+        },
+        {
+          "$ref": "#/$defs/CartAddEndpointStep"
+        },
+        {
+          "$ref": "#/$defs/AddToCartPlatformStep"
+        },
+        {
+          "$ref": "#/$defs/AssertCartIncreasedStep"
+        },
+        {
+          "$ref": "#/$defs/EmitReadStep"
+        },
+        {
+          "$ref": "#/$defs/GoBackStep"
+        },
+        {
+          "$ref": "#/$defs/ScrollMoreStep"
+        },
+        {
+          "$ref": "#/$defs/ReadDialogStep"
+        },
+        {
+          "$ref": "#/$defs/CloseDialogStep"
+        },
+        {
+          "$ref": "#/$defs/ReadStateStep"
+        },
+        {
+          "$ref": "#/$defs/AssertChangedStep"
+        },
+        {
+          "$ref": "#/$defs/WaitSettledStep"
+        }
+      ]
+    },
+    "ForEachStep": {
+      "additionalProperties": false,
+      "description": "The class of its children: run `steps` once per value of the `enum_multi`\nargument `arg` (at most `FOR_EACH_MAX` values), with `{args.<arg>}` the current\nvalue. Never nested (the schema), and its children count toward `STEPS_MAX`.",
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "type": {
+          "const": "for_each",
+          "title": "Type",
+          "type": "string"
+        },
+        "arg": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Arg",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/ForEachChild"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "arg",
+        "steps"
+      ],
+      "title": "ForEachStep",
+      "type": "object"
+    },
+    "GoBackStep": {
+      "additionalProperties": false,
+      "description": "NAVIGATE: history back to the URL the tool started on, then the URL is checked;\nrefused when that would leave the site or land on a refused or private page.",
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "go_back",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "GoBackStep",
+      "type": "object"
+    },
+    "Goal": {
+      "additionalProperties": false,
+      "description": "One of the site's calls to action, as the study found it (schema_version \"2\"):\nwhat the assistant guides a visitor towards. A goal carries no behaviour: the\nassistant points at it (`locator`, a `{show: ...}` target), may open its page\n(`page`, a page-map page id) and says what happens next (`next_step`, the\nsite's own process, never an offer). The visitor presses its final button; a\ngoal whose label is on the NEVER list is point-only for every tool too\n(`lint.goal_is_point_only`).",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "description": "the site's own words for it (\"Book a table\", \"Request a quote\")",
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "book",
+            "buy",
+            "demo",
+            "quote",
+            "contact",
+            "signup",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "description": "the page-map page it lives on",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Page",
+          "type": "string"
+        },
+        "locator": {
+          "$ref": "#/$defs/Locator",
+          "description": "its button or link, to point at"
+        },
+        "next_step": {
+          "description": "what happens after the visitor presses it, in the site's terms",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Next Step",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "next_step"
+      ],
+      "title": "Goal",
+      "type": "object"
+    },
+    "HighlightStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "highlight",
+          "title": "Type",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "card": {
+          "description": "1-based listing card, usually '{args.card}'",
+          "title": "Card",
+          "type": "string"
+        },
+        "ms": {
+          "maximum": 8000,
+          "title": "Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "HighlightStep",
+      "type": "object"
+    },
+    "ListingRead": {
+      "additionalProperties": false,
+      "description": "What a listing view carries, for every view (the visitor's own clicks too):\nthe cards from `grid`'s rows, and the count, page n of m, whether more can be\nloaded, the sort and the active filters from component states.",
+      "properties": {
+        "grid": {
+          "description": "the component whose rows are the cards",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Grid",
+          "type": "string"
+        },
+        "count": {
+          "$ref": "#/$defs/StateRef"
+        },
+        "page": {
+          "$ref": "#/$defs/StateRef"
+        },
+        "pages": {
+          "$ref": "#/$defs/StateRef"
+        },
+        "has_more": {
+          "$ref": "#/$defs/StateRef"
+        },
+        "sort": {
+          "$ref": "#/$defs/StateRef"
+        },
+        "active_filters": {
+          "$ref": "#/$defs/StateRef"
+        }
+      },
+      "required": [
+        "grid"
+      ],
+      "title": "ListingRead",
+      "type": "object"
+    },
+    "Locator": {
+      "additionalProperties": false,
+      "description": "How to find one element: the first strategy that yields exactly one wins.",
+      "properties": {
+        "any_of": {
+          "items": {
+            "$ref": "#/$defs/Strategy"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Any Of",
+          "type": "array"
+        },
+        "within": {
+          "$ref": "#/$defs/Locator"
+        },
+        "nth": {
+          "minimum": 1,
+          "title": "Nth",
+          "type": "integer"
+        },
+        "justification": {
+          "maxLength": 200,
+          "title": "Justification",
+          "type": "string"
+        }
+      },
+      "required": [
+        "any_of"
+      ],
+      "title": "Locator",
+      "type": "object"
+    },
+    "NavigateUrlStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "navigate_url",
+          "title": "Type",
+          "type": "string"
+        },
+        "url_template": {
+          "pattern": "^/",
+          "title": "Url Template",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "router",
+            "full_load"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "params_map": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "description": "param → {generic value → site value}",
+          "title": "Params Map",
+          "type": "object"
+        }
+      },
+      "required": [
+        "type",
+        "url_template",
+        "mode"
+      ],
+      "title": "NavigateUrlStep",
+      "type": "object"
+    },
+    "Navigation": {
+      "additionalProperties": false,
+      "properties": {
+        "router": {
+          "enum": [
+            "full_load",
+            "history_push",
+            "next",
+            "react_router"
+          ],
+          "title": "Router",
+          "type": "string"
+        },
+        "router_global": {
+          "description": "e.g. __reactRouterDataRouter or next.router",
+          "title": "Router Global",
+          "type": "string"
+        },
+        "settle_ms": {
+          "maximum": 5000,
+          "minimum": 0,
+          "title": "Settle Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "router",
+        "settle_ms"
+      ],
+      "title": "Navigation",
+      "type": "object"
+    },
+    "OpenItemStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "open_item",
+          "title": "Type",
+          "type": "string"
+        },
+        "by": {
+          "enum": [
+            "url",
+            "handle",
+            "id"
+          ],
+          "title": "By",
+          "type": "string"
+        },
+        "url_template": {
+          "title": "Url Template",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "by"
+      ],
+      "title": "OpenItemStep",
+      "type": "object"
+    },
+    "Opener": {
+      "additionalProperties": false,
+      "description": "How a component's hidden content is revealed (an accordion, a tab, a \"more\"\ntoggle) and closed again: by Escape, by the same opener (`toggle`), or by the\npart `close_part`.",
+      "properties": {
+        "part": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Part",
+          "type": "string"
+        },
+        "closes_with": {
+          "enum": [
+            "escape",
+            "toggle",
+            "close_part"
+          ],
+          "title": "Closes With",
+          "type": "string"
+        },
+        "close_part": {
+          "description": "closes_with close_part only",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Close Part",
+          "type": "string"
+        }
+      },
+      "required": [
+        "part",
+        "closes_with"
+      ],
+      "title": "Opener",
+      "type": "object"
+    },
+    "Overlay": {
+      "additionalProperties": false,
+      "description": "A site-wide popup. Before a tool's first click the executor may close a\nnewsletter, region or promo popup by its own `close` (a LOOK); it never touches\na `cookie` banner: consent is the visitor's act.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "root": {
+          "$ref": "#/$defs/Locator"
+        },
+        "close": {
+          "$ref": "#/$defs/Locator"
+        },
+        "kind": {
+          "enum": [
+            "newsletter",
+            "region",
+            "promo",
+            "cookie"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "root",
+        "kind"
+      ],
+      "title": "Overlay",
+      "type": "object"
+    },
+    "Page": {
+      "additionalProperties": false,
+      "description": "A one-off page the brain can open (or a named listing, in `listings`). The\npage of kind `cart` is the site's cart page (`tools.cart_page`).",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "path": {
+          "pattern": "^/",
+          "title": "Path",
+          "type": "string"
+        },
+        "kind": {
+          "const": "cart",
+          "description": "cart: the site's cart page",
+          "title": "Kind",
+          "type": "string"
+        },
+        "origin": {
+          "description": "the host this page lives on, one of site.origins other than the first; absent: the site's primary origin (owner decision 6)",
+          "pattern": "^https?://[^/?#\\s@]+$",
+          "title": "Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "path"
+      ],
+      "title": "Page",
+      "type": "object"
+    },
+    "PageMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "url_patterns": {
+          "description": "JS regexes on pathname",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Url Patterns",
+          "type": "array"
+        },
+        "requires": {
+          "$ref": "#/$defs/Locator"
+        },
+        "jsonld_type": {
+          "title": "Jsonld Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url_patterns"
+      ],
+      "title": "PageMatch",
+      "type": "object"
+    },
+    "PageReads": {
+      "additionalProperties": false,
+      "description": "Which component feeds which fixed event on this page type: `ItemViewed` from\n`item`'s states (name, price, currency, compare_at_price, availability, sku, ref,\nrating_value, rating_count; any other state is an extra), `ListingViewed` from\n`listing`, `CartViewed` from `cart`'s rows, the cart count from `cart_count`, and\nwhich components are dialogs (`DialogOpened.dialog_id`).",
+      "properties": {
+        "item": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Item",
+          "type": "string"
+        },
+        "listing": {
+          "$ref": "#/$defs/ListingRead"
+        },
+        "cart": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Cart",
+          "type": "string"
+        },
+        "cart_count": {
+          "$ref": "#/$defs/StateRef"
+        },
+        "dialogs": {
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+            "type": "string"
+          },
+          "maxItems": 24,
+          "title": "Dialogs",
+          "type": "array"
+        }
+      },
+      "title": "PageReads",
+      "type": "object"
+    },
+    "PageType": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "home",
+            "listing",
+            "item",
+            "cart",
+            "checkout",
+            "article",
+            "contact",
+            "policy",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "match": {
+          "$ref": "#/$defs/PageMatch"
+        },
+        "item_region": {
+          "$ref": "#/$defs/Locator"
+        },
+        "components": {
+          "items": {
+            "$ref": "#/$defs/Component"
+          },
+          "maxItems": 24,
+          "title": "Components",
+          "type": "array"
+        },
+        "reads": {
+          "$ref": "#/$defs/PageReads"
+        },
+        "background_requests": {
+          "description": "what the page sends on its own (W7 idle baseline); the tripwire ignores it",
+          "items": {
+            "$ref": "#/$defs/BackgroundRequest"
+          },
+          "maxItems": 20,
+          "title": "Background Requests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "match"
+      ],
+      "title": "PageType",
+      "type": "object"
+    },
+    "PointOnlyPart": {
+      "additionalProperties": false,
+      "description": "A part the assistant only points at (highlight, scroll_to), never presses: a\nform's submit, a booking's confirm. The label is the site's own words.",
+      "properties": {
+        "part": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Part",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "part",
+        "label"
+      ],
+      "title": "PointOnlyPart",
+      "type": "object"
+    },
+    "PressKeyStep": {
+      "additionalProperties": false,
+      "description": "Escape (close a dialog), or Enter in a search box's typing part (`target`),\nwhich only a `type_search` tool may press (`tools.TEMPLATE_GUARDS`): Enter\nanywhere else could submit a form, which is the visitor's COMMIT.",
+      "else": {
+        "not": {
+          "required": [
+            "target"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "key": {
+            "const": "Enter"
+          }
+        }
+      },
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "press_key",
+          "title": "Type",
+          "type": "string"
+        },
+        "key": {
+          "enum": [
+            "Escape",
+            "Enter"
+          ],
+          "title": "Key",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/ComponentRef",
+          "description": "Enter only: the typing part of the search box it is pressed in"
+        }
+      },
+      "required": [
+        "type",
+        "key"
+      ],
+      "then": {
+        "required": [
+          "target"
+        ]
+      },
+      "title": "PressKeyStep",
+      "type": "object"
+    },
+    "ReadBack": {
+      "additionalProperties": false,
+      "description": "What the executor reports after the steps (`ToolRan`).",
+      "properties": {
+        "what": {
+          "enum": [
+            "listing",
+            "item",
+            "dialog_text",
+            "state"
+          ],
+          "title": "What",
+          "type": "string"
+        },
+        "component": {
+          "description": "state only",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Component",
+          "type": "string"
+        },
+        "names": {
+          "description": "state only: which states",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,31}$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Names",
+          "type": "array"
+        }
+      },
+      "required": [
+        "what"
+      ],
+      "title": "ReadBack",
+      "type": "object"
+    },
+    "ReadDialogStep": {
+      "additionalProperties": false,
+      "description": "LOOK: the top open dialog's text into the read-back (capped as the watcher's\n`DialogOpened.text`); never on a private page.",
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "read_dialog",
+          "title": "Type",
+          "type": "string"
+        },
+        "max_chars": {
+          "maximum": 1500,
+          "minimum": 1,
+          "title": "Max Chars",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "ReadDialogStep",
+      "type": "object"
+    },
+    "ReadFieldStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "type": {
+          "const": "read_field",
+          "title": "Type",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/FieldSource"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "source",
+        "save_as"
+      ],
+      "title": "ReadFieldStep",
+      "type": "object"
+    },
+    "ReadStateStep": {
+      "additionalProperties": false,
+      "description": "LOOK: read one thing into `vars.<save_as>`: a component's declared state\n(`component` + `state`), or the listing's cards, count or the URL.",
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "type": {
+          "const": "read_state",
+          "title": "Type",
+          "type": "string"
+        },
+        "of": {
+          "enum": [
+            "state",
+            "cards",
+            "count",
+            "url"
+          ],
+          "title": "Of",
+          "type": "string"
+        },
+        "component": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Component",
+          "type": "string"
+        },
+        "state": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "State",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "of",
+        "save_as"
+      ],
+      "title": "ReadStateStep",
+      "type": "object"
+    },
+    "ReadTextStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "read_text",
+          "title": "Type",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "max_chars": {
+          "maximum": 2000,
+          "minimum": 1,
+          "title": "Max Chars",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type",
+        "target"
+      ],
+      "title": "ReadTextStep",
+      "type": "object"
+    },
+    "RevealOption": {
+      "additionalProperties": false,
+      "description": "One thing a reveal opens (a tab, a slide), in the site's own words, and a short\nsummary of what it shows (never a price, a promotion's terms or anything that\nchanges).",
+      "properties": {
+        "label": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "RevealOption",
+      "type": "object"
+    },
+    "Rows": {
+      "additionalProperties": false,
+      "description": "A component's repeated rows (a listing's cards, a cart's lines): `each` row,\nfound within the component's root, and what is read from each row. A row's\ntyped values (`input_value`) are never read (rule 8).",
+      "properties": {
+        "each": {
+          "$ref": "#/$defs/Locator"
+        },
+        "fields": {
+          "additionalProperties": {
+            "$ref": "#/$defs/FieldSource"
+          },
+          "description": "field name -> where it is read, relative to the row (ref, text, name, ...)",
+          "maxProperties": 8,
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+          },
+          "title": "Fields",
+          "type": "object"
+        }
+      },
+      "required": [
+        "each",
+        "fields"
+      ],
+      "title": "Rows",
+      "type": "object"
+    },
+    "ScrollMoreStep": {
+      "additionalProperties": false,
+      "description": "LOOK: scroll the listing grid's end into view, up to `times` times, until the\ncard count grows or `end_marker` shows (infinite scroll).",
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "scroll_more",
+          "title": "Type",
+          "type": "string"
+        },
+        "times": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Times",
+          "type": "integer"
+        },
+        "end_marker": {
+          "$ref": "#/$defs/Target"
+        }
+      },
+      "required": [
+        "type",
+        "times"
+      ],
+      "title": "ScrollMoreStep",
+      "type": "object"
+    },
+    "ScrollToStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "scroll_to",
+          "title": "Type",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "block": {
+          "enum": [
+            "start",
+            "center"
+          ],
+          "title": "Block",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "target"
+      ],
+      "title": "ScrollToStep",
+      "type": "object"
+    },
+    "Shortcut": {
+      "additionalProperties": false,
+      "description": "The URL that gives the same result as clicking: used only with a passing\nequality proof (`validate_bundle` refuses one without: shortcut_unproven).",
+      "properties": {
+        "url_template": {
+          "pattern": "^/",
+          "title": "Url Template",
+          "type": "string"
+        },
+        "params_map": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "description": "param -> {argument value -> site value}",
+          "title": "Params Map",
+          "type": "object"
+        }
+      },
+      "required": [
+        "url_template"
+      ],
+      "title": "Shortcut",
+      "type": "object"
+    },
+    "StateCheck": {
+      "additionalProperties": false,
+      "description": "A precondition on a component's declared state: `equals` a value, or\n`not_empty` (exactly one of them).",
+      "properties": {
+        "component": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Component",
+          "type": "string"
+        },
+        "state": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "State",
+          "type": "string"
+        },
+        "equals": {
+          "title": "Equals",
+          "type": "string"
+        },
+        "not_empty": {
+          "const": true,
+          "title": "Not Empty",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "component",
+        "state"
+      ],
+      "title": "StateCheck",
+      "type": "object"
+    },
+    "StateRef": {
+      "additionalProperties": false,
+      "description": "A declared state of a component on the same page type.",
+      "properties": {
+        "component": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Component",
+          "type": "string"
+        },
+        "state": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component",
+        "state"
+      ],
+      "title": "StateRef",
+      "type": "object"
+    },
+    "StateSource": {
+      "additionalProperties": false,
+      "description": "Where one state of a component is read: a fixed way, never a CSS class (lint\nrefuses class selectors), on `part` (default the component's root). On a\ncontainer part, `checked` and the `aria_*` reads give the labels of the controls\ninside it in that state; on one control, a boolean. `url_param` reads `param`\nfrom the URL; `text` reads `source` as text and `field` reads it as a value\n(JSON-LD, meta, platform, attr, a number or money after its transform).",
+      "properties": {
+        "read": {
+          "enum": [
+            "checked",
+            "aria_checked",
+            "aria_pressed",
+            "aria_selected",
+            "aria_current",
+            "aria_expanded",
+            "select_value",
+            "input_value",
+            "url_param",
+            "text",
+            "field"
+          ],
+          "title": "Read",
+          "type": "string"
+        },
+        "part": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Part",
+          "type": "string"
+        },
+        "param": {
+          "description": "url_param only",
+          "minLength": 1,
+          "title": "Param",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/FieldSource",
+          "description": "text and field only"
+        }
+      },
+      "required": [
+        "read"
+      ],
+      "title": "StateSource",
+      "type": "object"
+    },
+    "Steps": {
+      "items": {
+        "$ref": "#/$defs/ToolStep"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "type": "array"
+    },
+    "Strategy": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ByDataAttr"
+        },
+        {
+          "$ref": "#/$defs/ByTestId"
+        },
+        {
+          "$ref": "#/$defs/ByAriaLabel"
+        },
+        {
+          "$ref": "#/$defs/ByRoleName"
+        },
+        {
+          "$ref": "#/$defs/ByLabelText"
+        },
+        {
+          "$ref": "#/$defs/ById"
+        },
+        {
+          "$ref": "#/$defs/ByFormName"
+        },
+        {
+          "$ref": "#/$defs/ByCssStable"
+        }
+      ]
+    },
+    "SubmitFormStep": {
+      "additionalProperties": false,
+      "description": "CONFIRMED (DECISIONS 2026-10-19, owner: form submit with confirmation): click\nthe form's own submit control `target`, a part of the form component the\ntool's fill typed into, and nothing else. Only a `submit_form` tool, and the\nexecutor runs it only with `RunSiteTool.confirmed` and a `submit_confirmation`\nequal to the `FormFilled.confirmation_id` of that form's last fill, its fields\nunchanged since (the visitor heard them read back and said yes). The control\nmust send that same form (`refused.submit_signals`: its own submit, never one\nto checkout, payment, an order, a login, a register, a newsletter or a booking\nconfirm); the test kit proves all of that and stops before sending.",
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "submit_form",
+          "title": "Type",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/ComponentRef"
+        }
+      },
+      "required": [
+        "type",
+        "target"
+      ],
+      "title": "SubmitFormStep",
+      "type": "object"
+    },
+    "Target": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Locator"
+        },
+        {
+          "$ref": "#/$defs/ComponentRef"
+        }
+      ]
+    },
+    "Tool": {
+      "additionalProperties": false,
+      "description": "A per-site tool the explorer designed: open-ended at the tool level, closed at\nthe step level. Its class is its most sensitive step's (`tools.tool_class`); a\nCOMMIT step makes it invalid, and a REVERSIBLE one needs its guarded template's\nallowance or, in a custom tool, a declared and proven `undo`. The brain calls it\nas `site_<id>`; it reaches the page as `RunSiteTool`.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,40}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "template": {
+          "enum": [
+            "filter_listing",
+            "range_filter",
+            "clear_filters",
+            "remove_filter",
+            "sort_listing",
+            "go_to_page",
+            "next_page",
+            "prev_page",
+            "load_more",
+            "show_more",
+            "open_card",
+            "highlight_card",
+            "show_section",
+            "open_tab_and_read",
+            "read_modal_info",
+            "open_dialog",
+            "close_dialog",
+            "choose_option",
+            "add_to_cart",
+            "update_cart_line",
+            "remove_cart_line",
+            "apply_coupon",
+            "fill_form",
+            "submit_form",
+            "type_search",
+            "switch_locale",
+            "run_booking",
+            "point_account_section",
+            "custom"
+          ],
+          "title": "Template",
+          "type": "string"
+        },
+        "available_on": {
+          "description": "page type ids (when.page_types)",
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Available On",
+          "type": "array"
+        },
+        "when": {
+          "$ref": "#/$defs/ToolWhen"
+        },
+        "args": {
+          "items": {
+            "$ref": "#/$defs/ToolArg"
+          },
+          "maxItems": 4,
+          "title": "Args",
+          "type": "array"
+        },
+        "steps": {
+          "$ref": "#/$defs/Steps"
+        },
+        "read_back": {
+          "items": {
+            "$ref": "#/$defs/ReadBack"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Read Back",
+          "type": "array"
+        },
+        "shortcut": {
+          "$ref": "#/$defs/Shortcut"
+        },
+        "ends": {
+          "enum": [
+            "same_page",
+            "returns",
+            "navigates"
+          ],
+          "title": "Ends",
+          "type": "string"
+        },
+        "undo": {
+          "$ref": "#/$defs/ToolUndo"
+        },
+        "effect": {
+          "$ref": "#/$defs/ToolEffect"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "template",
+        "available_on",
+        "args",
+        "steps",
+        "read_back",
+        "ends"
+      ],
+      "title": "Tool",
+      "type": "object"
+    },
+    "ToolArg": {
+      "additionalProperties": false,
+      "description": "One typed argument. `enum` / `enum_multi` take `values` (labels of\n`from_component` when given); `live_enum` takes its values at call time from\n`from_component`'s `state` (an item's sizes, a cart line's ref); `number` takes\n`min`/`max`; `text` takes `max_length`, is always sensitive and is typed only\ninto a declared typing part; `map` fills the parts or groups in `keys`, each\nwith bounded text (`max_length`), and is sensitive like text.",
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "enum",
+            "enum_multi",
+            "live_enum",
+            "number",
+            "text",
+            "map"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        },
+        "from_component": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "From Component",
+          "type": "string"
+        },
+        "state": {
+          "description": "live_enum only: the state listing the values",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "State",
+          "type": "string"
+        },
+        "keys": {
+          "description": "map only",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,31}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Keys",
+          "type": "array"
+        },
+        "min": {
+          "title": "Min",
+          "type": "number"
+        },
+        "max": {
+          "title": "Max",
+          "type": "number"
+        },
+        "max_length": {
+          "description": "text: at most 80 (lint); map: per value",
+          "maximum": 2000,
+          "minimum": 1,
+          "title": "Max Length",
+          "type": "integer"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "required"
+      ],
+      "title": "ToolArg",
+      "type": "object"
+    },
+    "ToolEffect": {
+      "additionalProperties": false,
+      "description": "The state a REVERSIBLE tool changes, read before and after the run and after\nits undo by the reversibility proof, and by the brain for its read-back. Defaults\nto `read_back` when left out.",
+      "properties": {
+        "reads": {
+          "items": {
+            "$ref": "#/$defs/EffectRead"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Reads",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reads"
+      ],
+      "title": "ToolEffect",
+      "type": "object"
+    },
+    "ToolStep": {
+      "discriminator": {
+        "mapping": {
+          "add_to_cart_platform": "#/$defs/AddToCartPlatformStep",
+          "assert_cart_increased": "#/$defs/AssertCartIncreasedStep",
+          "assert_changed": "#/$defs/AssertChangedStep",
+          "cart_add_endpoint": "#/$defs/CartAddEndpointStep",
+          "choose_option": "#/$defs/ChooseOptionStep",
+          "click": "#/$defs/ClickStep",
+          "close_dialog_step": "#/$defs/CloseDialogStep",
+          "emit_read": "#/$defs/EmitReadStep",
+          "fetch_json": "#/$defs/FetchJsonStep",
+          "for_each": "#/$defs/ForEachStep",
+          "go_back": "#/$defs/GoBackStep",
+          "highlight": "#/$defs/HighlightStep",
+          "navigate_url": "#/$defs/NavigateUrlStep",
+          "open_item": "#/$defs/OpenItemStep",
+          "press_key": "#/$defs/PressKeyStep",
+          "read_dialog": "#/$defs/ReadDialogStep",
+          "read_field": "#/$defs/ReadFieldStep",
+          "read_state": "#/$defs/ReadStateStep",
+          "read_text": "#/$defs/ReadTextStep",
+          "scroll_more": "#/$defs/ScrollMoreStep",
+          "scroll_to": "#/$defs/ScrollToStep",
+          "submit_form": "#/$defs/SubmitFormStep",
+          "type_text": "#/$defs/TypeTextStep",
+          "wait_for": "#/$defs/WaitForStep",
+          "wait_settled": "#/$defs/WaitSettledStep"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/NavigateUrlStep"
+        },
+        {
+          "$ref": "#/$defs/OpenItemStep"
+        },
+        {
+          "$ref": "#/$defs/ClickStep"
+        },
+        {
+          "$ref": "#/$defs/ChooseOptionStep"
+        },
+        {
+          "$ref": "#/$defs/ScrollToStep"
+        },
+        {
+          "$ref": "#/$defs/HighlightStep"
+        },
+        {
+          "$ref": "#/$defs/WaitForStep"
+        },
+        {
+          "$ref": "#/$defs/PressKeyStep"
+        },
+        {
+          "$ref": "#/$defs/TypeTextStep"
+        },
+        {
+          "$ref": "#/$defs/ReadTextStep"
+        },
+        {
+          "$ref": "#/$defs/ReadFieldStep"
+        },
+        {
+          "$ref": "#/$defs/FetchJsonStep"
+        },
+        {
+          "$ref": "#/$defs/CartAddEndpointStep"
+        },
+        {
+          "$ref": "#/$defs/AddToCartPlatformStep"
+        },
+        {
+          "$ref": "#/$defs/AssertCartIncreasedStep"
+        },
+        {
+          "$ref": "#/$defs/EmitReadStep"
+        },
+        {
+          "$ref": "#/$defs/GoBackStep"
+        },
+        {
+          "$ref": "#/$defs/ScrollMoreStep"
+        },
+        {
+          "$ref": "#/$defs/ReadDialogStep"
+        },
+        {
+          "$ref": "#/$defs/CloseDialogStep"
+        },
+        {
+          "$ref": "#/$defs/ReadStateStep"
+        },
+        {
+          "$ref": "#/$defs/AssertChangedStep"
+        },
+        {
+          "$ref": "#/$defs/WaitSettledStep"
+        },
+        {
+          "$ref": "#/$defs/ForEachStep"
+        },
+        {
+          "$ref": "#/$defs/SubmitFormStep"
+        }
+      ]
+    },
+    "ToolUndo": {
+      "additionalProperties": false,
+      "description": "How a REVERSIBLE custom tool is undone: the paired tool `tool`, which names\nthis tool back, or the same control with the same arguments (`self`, a toggle).",
+      "properties": {
+        "tool": {
+          "pattern": "^[a-z][a-z0-9_]{0,40}$",
+          "title": "Tool",
+          "type": "string"
+        },
+        "self": {
+          "const": true,
+          "title": "Self",
+          "type": "boolean"
+        }
+      },
+      "title": "ToolUndo",
+      "type": "object"
+    },
+    "ToolWhen": {
+      "additionalProperties": false,
+      "description": "Where a tool works, beyond its `available_on` page types: the watcher reports\nthe tools whose preconditions hold (`ToolsAvailable`), and the executor checks\nthem again before step 1.",
+      "properties": {
+        "origins": {
+          "description": "a subset of site.origins; all of them when left out",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Origins",
+          "type": "array"
+        },
+        "requires": {
+          "description": "present and visible",
+          "items": {
+            "$ref": "#/$defs/ComponentRef"
+          },
+          "maxItems": 4,
+          "title": "Requires",
+          "type": "array"
+        },
+        "dialog": {
+          "description": "none_open | any | open:<component id>",
+          "pattern": "^(?:none_open|any|open:[a-z0-9][a-z0-9_-]{0,47})$",
+          "title": "Dialog",
+          "type": "string"
+        },
+        "state": {
+          "items": {
+            "$ref": "#/$defs/StateCheck"
+          },
+          "maxItems": 2,
+          "title": "State",
+          "type": "array"
+        }
+      },
+      "title": "ToolWhen",
+      "type": "object"
+    },
+    "TypeTextStep": {
+      "additionalProperties": false,
+      "description": "Type the tool's argument `arg` into a declared typing part of a component:\nthe native value setter plus input/change events. It never types anywhere the\nadapter did not declare, never clears what it did not fill, and never submits.\nA `map` argument types its value for the target part (`args[arg][part]`).",
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "type_text",
+          "title": "Type",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/ComponentRef"
+        },
+        "arg": {
+          "description": "the number, text or map argument it types",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Arg",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "target",
+        "arg"
+      ],
+      "title": "TypeTextStep",
+      "type": "object"
+    },
+    "WaitForStep": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "wait_for",
+          "title": "Type",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "url_matches": {
+          "title": "Url Matches",
+          "type": "string"
+        },
+        "dialog": {
+          "enum": [
+            "open",
+            "closed"
+          ],
+          "title": "Dialog",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "WaitForStep",
+      "type": "object"
+    },
+    "WaitSettledStep": {
+      "additionalProperties": false,
+      "description": "LOOK: wait until the grid (`target`, default the page type's listing) stops\nchanging for `settle_ms` (default `navigation.settle_ms`), the URL changes, or\nthe step's deadline passes.",
+      "properties": {
+        "timeout_ms": {
+          "maximum": 15000,
+          "minimum": 100,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "when": {
+          "description": "simple guard: 'page_type == item' | 'args.x != null'",
+          "title": "When",
+          "type": "string"
+        },
+        "save_as": {
+          "title": "Save As",
+          "type": "string"
+        },
+        "type": {
+          "const": "wait_settled",
+          "title": "Type",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "settle_ms": {
+          "maximum": 5000,
+          "minimum": 0,
+          "title": "Settle Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "WaitSettledStep",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "How the snippet works one site: its page types as components, its page map,\nits proven tools and its goals.",
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1",
+        "2"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "site": {
+      "$ref": "#/$defs/AdapterSite"
+    },
+    "navigation": {
+      "$ref": "#/$defs/Navigation"
+    },
+    "dialog_roots": {
+      "items": {
+        "$ref": "#/$defs/Locator"
+      },
+      "title": "Dialog Roots",
+      "type": "array"
+    },
+    "page_types": {
+      "items": {
+        "$ref": "#/$defs/PageType"
+      },
+      "minItems": 1,
+      "title": "Page Types",
+      "type": "array"
+    },
+    "pages": {
+      "items": {
+        "$ref": "#/$defs/Page"
+      },
+      "title": "Pages",
+      "type": "array"
+    },
+    "listings": {
+      "items": {
+        "$ref": "#/$defs/Page"
+      },
+      "title": "Listings",
+      "type": "array"
+    },
+    "tools": {
+      "items": {
+        "$ref": "#/$defs/Tool"
+      },
+      "maxItems": 48,
+      "title": "Tools",
+      "type": "array"
+    },
+    "overlays": {
+      "items": {
+        "$ref": "#/$defs/Overlay"
+      },
+      "maxItems": 6,
+      "title": "Overlays",
+      "type": "array"
+    },
+    "goals": {
+      "description": "the site's calls to action (schema_version 2)",
+      "items": {
+        "$ref": "#/$defs/Goal"
+      },
+      "maxItems": 12,
+      "title": "Goals",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "site",
+    "navigation",
+    "page_types",
+    "pages"
+  ],
+  "title": "Adapter",
+  "type": "object"
+}
