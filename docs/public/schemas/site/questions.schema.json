@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.voqalize.com/site/questions.schema.json",
+  "$comment": "Validate with sitekit.validate.validate_json, not a stock validator: it asserts `format` (date-time, uri), reads `integer` as a JSON integer (not 1.0), `number` as finite, and a pattern's `$` as the end of the string (no final newline), as the models do.",
+  "$defs": {
+    "Question": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^q[0-9]{3}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 300,
+          "title": "Text",
+          "type": "string"
+        },
+        "topic": {
+          "title": "Topic",
+          "type": "string"
+        },
+        "on_page_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "question asked while on this page type",
+          "title": "On Page Type"
+        },
+        "answered_by": {
+          "description": "'L1' | 'page_note' | 'l2/<topic>' | 'live:<search|page>'; empty = unanswered",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 1,
+          "title": "Answered By",
+          "type": "array"
+        },
+        "evidence": {
+          "description": "substring of the answering file",
+          "maxLength": 300,
+          "title": "Evidence",
+          "type": "string"
+        },
+        "needs_live": {
+          "title": "Needs Live",
+          "type": "boolean"
+        },
+        "follow_up_in": {
+          "description": "'l2/<topic>': L1 answers the question as asked and its follow-up is in this topic (coverage's 'L1 thin' tier); only with answered_by ['L1']",
+          "pattern": "^l2/[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Follow Up In",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "topic",
+        "answered_by"
+      ],
+      "title": "Question",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1",
+        "2"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/Question"
+      },
+      "maxItems": 120,
+      "minItems": 20,
+      "title": "Questions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "questions"
+  ],
+  "title": "Questions",
+  "type": "object"
+}

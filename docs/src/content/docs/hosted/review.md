@@ -7,35 +7,27 @@ Each study or edit writes a new version, and a review decides whether visitors g
 
 ## Teach it again
 
-When your website changes, your coding agent runs a
-[self study](/hosted/self-study/) again over [MCP](/hosted/mcp/). Voqalize no
-longer studies websites in its own cloud.
+Voqalize no longer studies websites in its own cloud. When your website
+changes:
 
-- **Start one with `start_self_study(organization, agent_id)`.** The study is
-  `refresh` when the agent has a study version to start from, else `initial`.
-  The new version waits for review, unless it is the agent's first
-  ([Which versions publish themselves](#which-versions-publish-themselves)).
-- **Re-check chosen website tools** with `focus_actions`: up to 10 website tools
-  of the published version, each `tool:<id>`. One the published version lacks
-  is refused with `tool_not_declared`, and before any version is published with
-  `no_version_to_focus`.
-- **Say what did not work** with `feedback`: up to 500 characters on what a
-  visitor hit.
+- **An agent built from your code** takes another
+  [codebase study](/hosted/from-your-code/#teach-it-again):
+  `start_code_study` on it starts a new one, and its version waits for review.
+- **Any agent with a studied version** takes a
+  [knowledge edit](/hosted/knowledge/#knowledge-edits): a draft from a stored
+  version, checked, submitted as a new version that waits for review.
+- **For one wrong fact, you need no new version.** A
+  [note](/hosted/knowledge/#notes) corrects it on the next call.
 - **One study of an agent runs at a time**, whoever runs it. Another start is
   refused with `run_in_progress`.
-- **For one wrong fact, you need no study.** A [note](/hosted/knowledge/#notes)
-  corrects it on the next call, and a
-  [knowledge edit](/hosted/knowledge/#knowledge-edits) changes a version
-  through a draft.
 
 ## Which versions publish themselves
 
 - **A quick first read** (`origin` `quick_study` or `starter`) is published at
   once.
-- **The first [self study](/hosted/self-study/)** publishes itself when it is
-  `ready_for_review` or `partial`, while the agent has published nothing but
-  its quick first read: it replaces the quick read as it is stored. Later self
-  studies wait for review.
+- **The first self study** of an agent, from when your coding agent could
+  study a live website, published itself the same way while the agent had
+  published nothing but its quick first read.
 - **The first version of a [codebase study](/hosted/from-your-code/)**
   publishes itself when it is `ready_for_review` or `partial`, so the agent
   answers in the app at once. Later codebase studies wait for review.
@@ -74,7 +66,7 @@ Each version also records its `origin`, what wrote it:
 | `starter` | A simpler first read, made when the quick study ends without a version; also the first version of an agent created before the quick study existed. Published at once. |
 | `managed_study` | A study Voqalize ran in its own cloud: the full study, a refresh or a re-check. That study is switched off, so no new ones are written. |
 | `knowledge_edit` | A draft someone submitted ([Edit the knowledge](/hosted/knowledge/)). |
-| `self_study` | A study your own coding agent ran ([Self studies](/hosted/self-study/)). |
+| `self_study` | A study of the live website your own coding agent ran. Self studies are no longer offered, so no new ones are written. |
 | `codebase_study` | A study your coding agent ran on the app's own code ([A hosted agent from your codebase](/hosted/from-your-code/)). |
 | `conflict_resolution` | Conflict choices saved on the published version: a copy of it with the choices in, published at once. `based_on_version` names the version it copied. |
 
@@ -144,8 +136,10 @@ with `decision` `approve` or `reject`:
 - **A `partial` version** needs `publish_anyway` naming every
   `partial_failures` id again.
 - **A website tool nobody has proven on its current definition** refuses the
-  publish with `reproof_needed`; a self study proves it again (name it in
-  `focus_actions`).
+  publish with `reproof_needed`, naming them in `details.tools`. Nothing
+  re-proves such a tool now: open a
+  [knowledge edit](/hosted/knowledge/#changed-website-tools) from the version
+  and remove those tools, or change them so they only look or navigate.
 
 On success the version is `published`, the one before it is `superseded`, and
 visitors get it on their next page load.

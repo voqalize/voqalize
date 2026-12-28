@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.voqalize.com/site/brief.schema.json",
+  "$comment": "Validate with sitekit.validate.validate_json, not a stock validator: it asserts `format` (date-time, uri), reads `integer` as a JSON integer (not 1.0), `number` as finite, and a pattern's `$` as the end of the string (no final newline), as the models do.",
+  "$defs": {
+    "BriefIntent": {
+      "additionalProperties": false,
+      "description": "What one kind of visitor comes for, and the site's own next step for it.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "visitor": {
+          "description": "a visitors[].id",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Visitor",
+          "type": "string"
+        },
+        "want": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Want",
+          "type": "string"
+        },
+        "next_step": {
+          "$ref": "#/$defs/BriefNextStep"
+        }
+      },
+      "required": [
+        "id",
+        "visitor",
+        "want",
+        "next_step"
+      ],
+      "title": "BriefIntent",
+      "type": "object"
+    },
+    "BriefNextStep": {
+      "additionalProperties": false,
+      "description": "The site's OWN next step for an intent: one of its goals (`adapter.goals`),\nor a page of the page map (`adapter.pages` / `adapter.listings`), or both (a\ngoal and the page it is on); `how` says how the visitor reaches it there.",
+      "if": {
+        "not": {
+          "required": [
+            "goal"
+          ]
+        }
+      },
+      "properties": {
+        "goal": {
+          "description": "an adapter.goals id",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Goal",
+          "type": "string"
+        },
+        "page": {
+          "description": "an adapter.pages or adapter.listings id",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Page",
+          "type": "string"
+        },
+        "how": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "How",
+          "type": "string"
+        }
+      },
+      "required": [
+        "how"
+      ],
+      "then": {
+        "required": [
+          "page"
+        ]
+      },
+      "title": "BriefNextStep",
+      "type": "object"
+    },
+    "BriefPersona": {
+      "additionalProperties": false,
+      "description": "Who the assistant is on this site and how it talks: the role the site's best\nperson at the counter plays, and the tone the site itself uses.",
+      "properties": {
+        "role": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Role",
+          "type": "string"
+        },
+        "tone": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Tone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "tone"
+      ],
+      "title": "BriefPersona",
+      "type": "object"
+    },
+    "BriefVisitor": {
+      "additionalProperties": false,
+      "description": "One kind of visitor the site serves, in the study's own words (\"someone\ncomparing mobile plans\", \"a resident looking for a council service\").",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "BriefVisitor",
+      "type": "object"
+    },
+    "PriceLocation": {
+      "additionalProperties": false,
+      "description": "WHERE the site shows prices (owner decision 5), never a price: a page of the\npage map (`page`) or every page of a page type (`page_type`, e.g. the product\npages), optionally one part of it (`region`, a component id of that page type).\n`scale` \"few\": a handful of offers on one page, read them all and sum up;\n\"catalogue\": many items, narrow first (a question, search, a filter) and read\nonly the cards on screen or give a range.",
+      "else": {
+        "required": [
+          "page_type"
+        ]
+      },
+      "if": {
+        "required": [
+          "page"
+        ]
+      },
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "description": "the site's words for what is priced there",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "page": {
+          "description": "an adapter.pages or adapter.listings id",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Page",
+          "type": "string"
+        },
+        "page_type": {
+          "description": "an adapter.page_types id",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Page Type",
+          "type": "string"
+        },
+        "region": {
+          "description": "a component id on that page's page type",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Region",
+          "type": "string"
+        },
+        "scale": {
+          "enum": [
+            "few",
+            "catalogue"
+          ],
+          "title": "Scale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "scale"
+      ],
+      "then": {
+        "not": {
+          "required": [
+            "page_type"
+          ]
+        }
+      },
+      "title": "PriceLocation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "`brief.json`: what the study found this site is FOR (owner decision 1): its\npurpose, who visits, what each kind of visitor wants and the site's own next step\nfor it, the persona and tone that fit, the languages its visitors are served in,\nand where its prices are shown (decision 5). Required fields, no list of site\ntypes: every site's purpose is discovered. Optional as a file (a bundle without it\nis unchanged); every reference is checked against adapter.json\n(`brief.brief_issues`).",
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1",
+        "2"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "purpose": {
+      "maxLength": 600,
+      "minLength": 1,
+      "title": "Purpose",
+      "type": "string"
+    },
+    "visitors": {
+      "items": {
+        "$ref": "#/$defs/BriefVisitor"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Visitors",
+      "type": "array"
+    },
+    "intents": {
+      "items": {
+        "$ref": "#/$defs/BriefIntent"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Intents",
+      "type": "array"
+    },
+    "persona": {
+      "$ref": "#/$defs/BriefPersona"
+    },
+    "languages": {
+      "items": {
+        "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+        "type": "string"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Languages",
+      "type": "array"
+    },
+    "price_locations": {
+      "description": "where prices are shown (owner decision 5); [] states that the site shows no prices; absent, the study did not say",
+      "items": {
+        "$ref": "#/$defs/PriceLocation"
+      },
+      "maxItems": 12,
+      "title": "Price Locations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "purpose",
+    "visitors",
+    "intents",
+    "persona",
+    "languages"
+  ],
+  "title": "SiteBrief",
+  "type": "object"
+}

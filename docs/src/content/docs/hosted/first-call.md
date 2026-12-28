@@ -1,20 +1,17 @@
 ---
 title: From creating a hosted agent to a visitor's first call
-description: Create the agent, let its quick first read go live, have your coding agent teach it the whole website, paste the script tag; a visitor can then talk to it.
+description: Create the agent, let its quick first read go live, paste the script tag, and teach it more with knowledge edits; a visitor can then talk to it.
 ---
 
-You create the agent with a website address, Voqalize reads the main pages, your coding agent teaches it the rest, and a visitor talks to it through
-one script tag. A hosted agent's brain is Voqalize's: you may rename it, re-describe it and set its recording default, and its brain, connection mode and credentials are not yours to change.
+You create the agent with a website address, Voqalize reads the main pages, a visitor talks to it through one script tag, and you teach it more as you go. A hosted agent's brain is Voqalize's: you may rename it, re-describe it and set its recording default, and its brain, connection mode and credentials are not yours to change.
 
 ```text
   you and your coding agent        Voqalize                           a visitor
   ─────────────────────────        ────────                           ─────────
   create the agent ──────────────▶ quick first read
                                      └─▶ starter version, published ─▶ "still learning"
-  self study: start, upload ─────▶ checks the upload
-                                     └─▶ first taught version, published ▶ the assistant
   paste site.js on your pages ──────────────────────────────────────▶ clicks, talks
-  teach it again as pages change ▶ review later versions, publish ──▶ kept current
+  knowledge edits and notes ─────▶ review, publish ─────────────────▶ kept current
 ```
 
 This page follows that path once. Each later page in this chapter picks the story up where the one before left it.
@@ -65,56 +62,29 @@ and tells visitors it is still learning the website. It is published
 without review, it cannot be edited, and once a studied version replaces it,
 it is never published again.
 
-## Teach it the whole website
+## Teach it more
 
-The quick first read is free and automatic, and it is all Voqalize reads on its
-own. Your own coding agent teaches the agent the rest of the website (every
-page, forms, website tools, many more facts) with a
-[self study](/hosted/self-study/) over [MCP](/hosted/mcp/): it calls
-`start_self_study` once `get_agent` shows `website.stage` `quick_ready`, runs
-Voqalize's study kit on your machine with your own model account, uploads the
-result, and calls `submit_self_study`. The `next` field of
-`create_hosted_agent`'s answer says the same.
+The quick first read is free and automatic, and it is all Voqalize reads of
+the website on its own. To teach the agent more, an owner or admin, or their
+coding agent over [MCP](/hosted/mcp/), changes what it knows:
 
-A study writes:
-
-- what the assistant always knows, in every call;
-- the deeper topics it reads when a question needs one;
-- every fact, with the page it came from and the quote on that page;
-- a map of the website's kinds of page and how to reach them;
-- the **website tools**: actions the assistant may run on your pages, such as
-  adding an item to the cart or filling a form, each proven by a run on your
-  website before it is kept.
-
-When the upload lands, Voqalize **checks** it: every fact's quote is on its
-page, the page map reads the pages it claims to, and every website tool passed
-its proof. Any failed check refuses the whole upload with its reasons, and your
-coding agent fixes it and uploads again. An upload that passes is stored as a
-new version.
+- **A [note](/hosted/knowledge/#notes)** corrects or adds one line, live on
+  the next call, with no review.
+- **A [knowledge edit](/hosted/knowledge/#knowledge-edits)** opens a draft
+  from a stored version and changes it: what the assistant always knows, its
+  deeper topics, facts with the page and the quote they came from, the page
+  map, regions and website tools. Voqalize checks the draft, reading each new
+  fact's page for its quote, and the submit stores a new version that waits for
+  [review](/hosted/review/). A draft starts from a studied version; a quick
+  first read cannot be edited (`starter_base`), so an agent that has only its
+  quick first read takes notes until it has one.
+- **For an app whose code you have**, a [codebase study](/hosted/from-your-code/)
+  builds the whole agent from the code, and its first version publishes
+  itself. It starts from a draft agent rather than from one created here.
 
 If your website's bot protection turns the reader away,
 [Bot protection and robots.txt](/hosted/security/#if-your-website-blocks-automated-visitors)
 says how to let it in.
-
-## The taught version goes live
-
-While the agent has published nothing but its quick first read, the first self
-study that stores a `ready_for_review` or `partial` version **publishes
-itself** as soon as it is stored, unless the robots agreement was turned off
-while it ran: visitors get it on their next page load, with no review. Read
-what went live with `get_knowledge_version` and `read_knowledge`, or in the
-console's review.
-
-After that, every self study and every knowledge edit waits for review: try it
-on your website with a [preview](/hosted/preview/), approve it with
-`review_knowledge_version` and publish it with `publish_knowledge_version`
-([Review in full](/hosted/review/#review-in-full)).
-
-The published version is now the studied one, and the starter's "still
-learning" greeting is gone. This first publish of a studied version also
-applies the assistant name, greeting, colors and corner the study chose,
-unless a person has already saved their own
-([Settings](/hosted/settings/)).
 
 ## Paste the tag
 

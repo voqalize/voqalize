@@ -21,18 +21,14 @@ See [Roll back, roles and the console](/hosted/manage/#replace-the-key).
 | Limit | Value | Past it |
 |---|---|---|
 | Studies running at once, per agent | One | `run_in_progress` |
+| Codebase study lifetime | 24 hours from its start | `canceled`, `detail` `expired` |
 | Quick first read | The home page and up to 10 key pages, within minutes | |
-| Self study lifetime | 24 hours from its start | `canceled`, `detail` `expired` |
-| Website tools re-checked by one self study (`focus_actions`) | 10 | `invalid_focus_actions` |
-| Self study `feedback` | 500 characters | `feedback_too_long` |
 | Upload size | 50 MiB | Refused |
 | Bundle entries | 2,000 | Refused |
 | Screenshots in a bundle | 40, at most 500 KiB each | Refused |
 | Uploads per upload URL | One; a refusal issues a new URL | The second `PUT` fails. |
-| Grader revision rounds | 3 | Recorded only, never a gate. |
-| Study kit link | One hour | Fetch a new one. |
 
-See [Teach it again](/hosted/review/#teach-it-again) and [Self studies](/hosted/self-study/).
+See [Teach it again](/hosted/review/#teach-it-again) and [The knowledge bundle](/hosted/bundle/#limits), which has the limits on each file.
 
 ## Drafts and knowledge
 

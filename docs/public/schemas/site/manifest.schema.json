@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.voqalize.com/site/manifest.schema.json",
+  "$comment": "Validate with sitekit.validate.validate_json, not a stock validator: it asserts `format` (date-time, uri), reads `integer` as a JSON integer (not 1.0), `number` as finite, and a pattern's `$` as the end of the string (no final newline), as the models do.",
+  "$defs": {
+    "CheckResult": {
+      "additionalProperties": false,
+      "description": "`manifest.checks.<name>` (§5.3): a report's status and counts, no detail.",
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "passed": {
+          "minimum": 0,
+          "title": "Passed",
+          "type": "integer"
+        },
+        "failed": {
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "notes": {
+          "maxLength": 500,
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "passed",
+        "failed"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "Checks": {
+      "additionalProperties": false,
+      "properties": {
+        "validate": {
+          "$ref": "#/$defs/CheckResult"
+        },
+        "lint": {
+          "$ref": "#/$defs/CheckResult"
+        },
+        "facts": {
+          "$ref": "#/$defs/CheckResult"
+        },
+        "adapter": {
+          "$ref": "#/$defs/CheckResult"
+        },
+        "coverage": {
+          "$ref": "#/$defs/CheckResult"
+        }
+      },
+      "required": [
+        "validate",
+        "lint",
+        "facts",
+        "adapter",
+        "coverage"
+      ],
+      "title": "Checks",
+      "type": "object"
+    },
+    "Conflict": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "topic": {
+          "title": "Topic",
+          "type": "string"
+        },
+        "fact_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Fact Ids",
+          "type": "array"
+        },
+        "summary": {
+          "maxLength": 300,
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "topic",
+        "fact_ids",
+        "summary"
+      ],
+      "title": "Conflict",
+      "type": "object"
+    },
+    "Cost": {
+      "additionalProperties": false,
+      "description": "Filled by the control plane after collection; the agent cannot know it.",
+      "properties": {
+        "list_cost_cents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "List Cost Cents"
+        },
+        "filled_by": {
+          "const": "controlplane",
+          "title": "Filled By",
+          "type": "string"
+        }
+      },
+      "title": "Cost",
+      "type": "object"
+    },
+    "Coverage": {
+      "additionalProperties": false,
+      "properties": {
+        "questions": {
+          "minimum": 0,
+          "title": "Questions",
+          "type": "integer"
+        },
+        "l1_or_live_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "L1 Or Live Pct",
+          "type": "number"
+        },
+        "one_lookup_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "One Lookup Pct",
+          "type": "number"
+        },
+        "unanswered": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unanswered",
+          "type": "array"
+        }
+      },
+      "required": [
+        "questions",
+        "l1_or_live_pct",
+        "one_lookup_pct",
+        "unanswered"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "DiscoveredHost": {
+      "additionalProperties": false,
+      "description": "Another host the study found a necessary part of the business on (owner\ndecision 6): a store, an ordering site, a booking page. `same_business`: a host\nof the site's own business domain (`danger.site_of` equals the primary\norigin's); it is in `site.origins` too, and the control plane adds it to the\nsite's origins with no owner step. `third_party`: someone else's host (an\noutside booking service); only noted for review, never an origin of the site\nand never a page-map entry's `origin`.",
+      "properties": {
+        "origin": {
+          "pattern": "^https?://[^/?#\\s@]+$",
+          "title": "Origin",
+          "type": "string"
+        },
+        "relation": {
+          "enum": [
+            "same_business",
+            "third_party"
+          ],
+          "title": "Relation",
+          "type": "string"
+        },
+        "reason": {
+          "description": "what the visitor does there, in the site's terms",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "found_on": {
+          "description": "the page whose main button or link led there",
+          "format": "uri",
+          "title": "Found On",
+          "type": "string"
+        }
+      },
+      "required": [
+        "origin",
+        "relation",
+        "reason"
+      ],
+      "title": "DiscoveredHost",
+      "type": "object"
+    },
+    "ManifestSite": {
+      "additionalProperties": false,
+      "properties": {
+        "site_id": {
+          "title": "Site Id",
+          "type": "string"
+        },
+        "origins": {
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Origins",
+          "type": "array"
+        },
+        "name": {
+          "maxLength": 120,
+          "title": "Name",
+          "type": "string"
+        },
+        "languages": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Languages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "site_id",
+        "origins",
+        "name"
+      ],
+      "title": "ManifestSite",
+      "type": "object"
+    },
+    "Network": {
+      "additionalProperties": false,
+      "properties": {
+        "blocked_hosts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Blocked Hosts",
+          "type": "array"
+        },
+        "user_agent": {
+          "title": "User Agent",
+          "type": "string"
+        }
+      },
+      "required": [
+        "blocked_hosts"
+      ],
+      "title": "Network",
+      "type": "object"
+    },
+    "RobotsOverride": {
+      "additionalProperties": false,
+      "description": "The customer's acknowledgement that the site reader may read every public page,\nincluding those robots.txt asks crawlers to skip (FINAL LIST item 10).\n\nRecorded at onboarding or in settings (the checkbox is unticked by default) and\npassed into discovery; without it robots.txt is obeyed. It never opens private\npages, commits or logins.",
+      "properties": {
+        "granted_by": {
+          "description": "who ticked it: the console user's id",
+          "minLength": 1,
+          "title": "Granted By",
+          "type": "string"
+        },
+        "granted_at": {
+          "format": "date-time",
+          "title": "Granted At",
+          "type": "string"
+        },
+        "text_version": {
+          "description": "which wording of the acknowledgement they saw",
+          "minLength": 1,
+          "title": "Text Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "granted_by",
+        "granted_at",
+        "text_version"
+      ],
+      "title": "RobotsOverride",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1",
+        "2"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "site": {
+      "$ref": "#/$defs/ManifestSite"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ready_for_review",
+        "partial",
+        "blocked"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "platform": {
+      "enum": [
+        "shopify",
+        "woocommerce",
+        "wordpress",
+        "magento",
+        "nextjs",
+        "react_spa",
+        "static",
+        "custom",
+        "unknown"
+      ],
+      "title": "Platform",
+      "type": "string"
+    },
+    "compiled_at": {
+      "format": "date-time",
+      "title": "Compiled At",
+      "type": "string"
+    },
+    "coverage": {
+      "$ref": "#/$defs/Coverage"
+    },
+    "conflicts": {
+      "items": {
+        "$ref": "#/$defs/Conflict"
+      },
+      "title": "Conflicts",
+      "type": "array"
+    },
+    "checks": {
+      "$ref": "#/$defs/Checks"
+    },
+    "network": {
+      "$ref": "#/$defs/Network"
+    },
+    "cost": {
+      "$ref": "#/$defs/Cost"
+    },
+    "reader_override_robots": {
+      "$ref": "#/$defs/RobotsOverride",
+      "description": "present only when the customer allowed reading robots-disallowed pages"
+    },
+    "discovered_hosts": {
+      "description": "other hosts the business uses (owner decision 6); absent when none",
+      "items": {
+        "$ref": "#/$defs/DiscoveredHost"
+      },
+      "maxItems": 10,
+      "title": "Discovered Hosts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "site",
+    "run_id",
+    "status",
+    "platform",
+    "compiled_at",
+    "coverage",
+    "conflicts",
+    "checks",
+    "network",
+    "cost"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

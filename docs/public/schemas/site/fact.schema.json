@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.voqalize.com/site/fact.schema.json",
+  "$comment": "Validate with sitekit.validate.validate_json, not a stock validator: it asserts `format` (date-time, uri), reads `integer` as a JSON integer (not 1.0), `number` as finite, and a pattern's `$` as the end of the string (no final newline), as the models do.",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^f[0-9]{4,6}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "statement": {
+      "description": "the fact as written in knowledge",
+      "maxLength": 400,
+      "title": "Statement",
+      "type": "string"
+    },
+    "url": {
+      "format": "uri",
+      "title": "Url",
+      "type": "string"
+    },
+    "quote": {
+      "description": "verbatim text on that page",
+      "maxLength": 600,
+      "minLength": 8,
+      "title": "Quote",
+      "type": "string"
+    },
+    "source_kind": {
+      "enum": [
+        "html",
+        "rendered",
+        "pdf",
+        "image_text",
+        "protocol"
+      ],
+      "title": "Source Kind",
+      "type": "string"
+    },
+    "used_in": {
+      "description": "knowledge file paths",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Used In",
+      "type": "array"
+    },
+    "topic": {
+      "title": "Topic",
+      "type": "string"
+    },
+    "retrieved_at": {
+      "format": "date-time",
+      "title": "Retrieved At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "statement",
+    "url",
+    "quote",
+    "used_in",
+    "retrieved_at"
+  ],
+  "title": "Fact",
+  "type": "object"
+}

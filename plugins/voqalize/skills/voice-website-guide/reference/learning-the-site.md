@@ -6,7 +6,7 @@ this: from the site's code when you have it
 ([A hosted agent from your codebase](https://docs.voqalize.com/hosted/from-your-code.md)),
 and from the public pages only when you do not
 ([Hosted agents](https://docs.voqalize.com/hosted.md),
-[Self studies](https://docs.voqalize.com/hosted/self-study.md)). For a self-hosted agent, you
+[From creating the agent to a visitor's first call](https://docs.voqalize.com/hosted/first-call.md)). For a self-hosted agent, you
 do it, with the developer, and record it in the knowledge your brain loads at session
 start. The `stage-explorer` skill turns a site you do not control into a Stage Spec.
 

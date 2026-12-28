@@ -18,11 +18,11 @@ Hosted agent was called `managed agent` until 2026-12-21
 
 **The path**
 
-- [From creating the agent to a visitor's first call](/hosted/first-call/) — Create the agent, let its quick first read go live, have your coding agent teach it the whole website, paste the script tag; a visitor can then talk to it
+- [From creating the agent to a visitor's first call](/hosted/first-call/) — Create the agent, let its quick first read go live, paste the script tag, and teach it more with knowledge edits; a visitor can then talk to it
 - [Versions and review](/hosted/review/) — Each study or edit writes a new version and a review decides whether visitors get it; this page says which versions publish themselves and names every state a version can be in
 - [Edit the knowledge](/hosted/knowledge/) — Correct what a hosted agent knows with a note at once, or with a checked draft that becomes a new version for review
-- [A hosted agent from your codebase](/hosted/from-your-code/) — A codebase study has your coding assistant read the app's own code, mark what the agent may show, and upload the hosted agent's knowledge; test it on localhost, then point it at the public address when the app goes live
-- [Self studies](/hosted/self-study/) — A self study has your own coding agent teach a hosted agent the whole website on your machine and upload the result; the agent's first self study publishes itself, and later ones wait for review
+- [A hosted agent from your codebase](/hosted/from-your-code/) — A codebase study has your coding assistant read the app's own code, write the hosted agent's knowledge bundle, check it with check_code_study and upload it; test it on localhost, then point it at the public address when the app goes live
+- [The knowledge bundle](/hosted/bundle/) — A hosted agent's version is built from a bundle: a gzip tar of a fixed set of JSON and markdown files. Every file, its schema, what a codebase study must write, the limits, how to pack it and its SHA-256, and what the server checks
 - [Previews and invites](/hosted/preview/) — A preview lets a person try an unpublished version on your live website through the Voqalize Preview extension, with no sign-in
 
 **Running it**

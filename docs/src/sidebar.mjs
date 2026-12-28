@@ -254,7 +254,7 @@ export const sidebar = [
       { label: "Versions and review", slug: "hosted/review" },
       { label: "Edit the knowledge", slug: "hosted/knowledge" },
       { label: "From your codebase", slug: "hosted/from-your-code" },
-      { label: "Self studies", slug: "hosted/self-study" },
+      { label: "The knowledge bundle", slug: "hosted/bundle" },
       { label: "Previews and invites", slug: "hosted/preview" },
       { label: "Settings", slug: "hosted/settings" },
       { label: "CSP, bot protection and data", slug: "hosted/security" },

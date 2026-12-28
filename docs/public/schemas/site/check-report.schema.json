@@ -1,0 +1,546 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.voqalize.com/site/check-report.schema.json",
+  "$comment": "Validate with sitekit.validate.validate_json, not a stock validator: it asserts `format` (date-time, uri), reads `integer` as a JSON integer (not 1.0), `number` as finite, and a pattern's `$` as the end of the string (no final newline), as the models do.",
+  "$defs": {
+    "CheckIssue": {
+      "additionalProperties": false,
+      "description": "One finding. `path` is a JSONPath into the file it names, or a bundle path.",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "path",
+        "message"
+      ],
+      "title": "CheckIssue",
+      "type": "object"
+    },
+    "CoverageCheck": {
+      "additionalProperties": false,
+      "description": "`checks/coverage.json`, written by `coverage.py` (`sitekit.coverage`).",
+      "properties": {
+        "schema_version": {
+          "enum": [
+            "1",
+            "2"
+          ],
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "warn",
+            "fail",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "passed": {
+          "minimum": 0,
+          "title": "Passed",
+          "type": "integer"
+        },
+        "failed": {
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "notes": {
+          "maxLength": 500,
+          "title": "Notes",
+          "type": "string"
+        },
+        "errors": {
+          "items": {
+            "$ref": "#/$defs/CheckIssue"
+          },
+          "title": "Errors",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/$defs/CheckIssue"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "check": {
+          "const": "coverage",
+          "title": "Check",
+          "type": "string"
+        },
+        "metrics": {
+          "$ref": "#/$defs/CoverageMetrics"
+        }
+      },
+      "required": [
+        "schema_version",
+        "status",
+        "passed",
+        "failed",
+        "errors",
+        "warnings",
+        "check",
+        "metrics"
+      ],
+      "title": "CoverageCheck",
+      "type": "object"
+    },
+    "CoverageMetrics": {
+      "additionalProperties": false,
+      "description": "The numbers `manifest.coverage` copies, plus the per-tier counts.",
+      "properties": {
+        "questions": {
+          "minimum": 0,
+          "title": "Questions",
+          "type": "integer"
+        },
+        "l1_or_live_pct": {
+          "description": "answered by L1, L1 thin or live data",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "L1 Or Live Pct",
+          "type": "number"
+        },
+        "one_lookup_pct": {
+          "description": "answered with at most one L2 read",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "One Lookup Pct",
+          "type": "number"
+        },
+        "unanswered": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unanswered",
+          "type": "array"
+        },
+        "tiers": {
+          "$ref": "#/$defs/CoverageTiers"
+        }
+      },
+      "required": [
+        "questions",
+        "l1_or_live_pct",
+        "one_lookup_pct",
+        "unanswered",
+        "tiers"
+      ],
+      "title": "CoverageMetrics",
+      "type": "object"
+    },
+    "CoverageTiers": {
+      "additionalProperties": false,
+      "description": "Questions per coverage.md tier (§1.6).",
+      "properties": {
+        "l1": {
+          "minimum": 0,
+          "title": "L1",
+          "type": "integer"
+        },
+        "l1_thin": {
+          "minimum": 0,
+          "title": "L1 Thin",
+          "type": "integer"
+        },
+        "l2": {
+          "minimum": 0,
+          "title": "L2",
+          "type": "integer"
+        },
+        "live": {
+          "minimum": 0,
+          "title": "Live",
+          "type": "integer"
+        },
+        "unanswered": {
+          "minimum": 0,
+          "title": "Unanswered",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "l1",
+        "l1_thin",
+        "l2",
+        "live",
+        "unanswered"
+      ],
+      "title": "CoverageTiers",
+      "type": "object"
+    },
+    "FactsCheck": {
+      "additionalProperties": false,
+      "description": "`checks/facts.json`, written by `check_facts.py` (Phase 2: it loads pages).",
+      "properties": {
+        "schema_version": {
+          "enum": [
+            "1",
+            "2"
+          ],
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "warn",
+            "fail",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "passed": {
+          "minimum": 0,
+          "title": "Passed",
+          "type": "integer"
+        },
+        "failed": {
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "notes": {
+          "maxLength": 500,
+          "title": "Notes",
+          "type": "string"
+        },
+        "errors": {
+          "items": {
+            "$ref": "#/$defs/CheckIssue"
+          },
+          "title": "Errors",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/$defs/CheckIssue"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "check": {
+          "const": "facts",
+          "title": "Check",
+          "type": "string"
+        },
+        "metrics": {
+          "$ref": "#/$defs/FactsMetrics"
+        }
+      },
+      "required": [
+        "schema_version",
+        "status",
+        "passed",
+        "failed",
+        "errors",
+        "warnings",
+        "check",
+        "metrics"
+      ],
+      "title": "FactsCheck",
+      "type": "object"
+    },
+    "FactsMetrics": {
+      "additionalProperties": false,
+      "properties": {
+        "total": {
+          "minimum": 0,
+          "title": "Total",
+          "type": "integer"
+        },
+        "matched": {
+          "minimum": 0,
+          "title": "Matched",
+          "type": "integer"
+        },
+        "matched_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Matched Pct",
+          "type": "number"
+        },
+        "unmatched": {
+          "description": "fact ids whose quote was not found",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unmatched",
+          "type": "array"
+        },
+        "protocol_only": {
+          "description": "fact ids sourced from a protocol, not a page",
+          "items": {
+            "type": "string"
+          },
+          "title": "Protocol Only",
+          "type": "array"
+        }
+      },
+      "required": [
+        "total",
+        "matched",
+        "matched_pct",
+        "unmatched",
+        "protocol_only"
+      ],
+      "title": "FactsMetrics",
+      "type": "object"
+    },
+    "LintCheck": {
+      "additionalProperties": false,
+      "description": "`checks/lint.json`, written by `lint_adapter.py` (`sitekit.lint`).",
+      "properties": {
+        "schema_version": {
+          "enum": [
+            "1",
+            "2"
+          ],
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "warn",
+            "fail",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "passed": {
+          "minimum": 0,
+          "title": "Passed",
+          "type": "integer"
+        },
+        "failed": {
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "notes": {
+          "maxLength": 500,
+          "title": "Notes",
+          "type": "string"
+        },
+        "errors": {
+          "items": {
+            "$ref": "#/$defs/CheckIssue"
+          },
+          "title": "Errors",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/$defs/CheckIssue"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "check": {
+          "const": "lint",
+          "title": "Check",
+          "type": "string"
+        },
+        "metrics": {
+          "$ref": "#/$defs/LintMetrics"
+        }
+      },
+      "required": [
+        "schema_version",
+        "status",
+        "passed",
+        "failed",
+        "errors",
+        "warnings",
+        "check",
+        "metrics"
+      ],
+      "title": "LintCheck",
+      "type": "object"
+    },
+    "LintMetrics": {
+      "additionalProperties": false,
+      "properties": {
+        "rules": {
+          "description": "rules run; passed + failed",
+          "minimum": 0,
+          "title": "Rules",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rules"
+      ],
+      "title": "LintMetrics",
+      "type": "object"
+    },
+    "ValidateCheck": {
+      "additionalProperties": false,
+      "description": "`checks/validate.json`, written by `validate_bundle.py` (`sitekit.validate`).",
+      "properties": {
+        "schema_version": {
+          "enum": [
+            "1",
+            "2"
+          ],
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "warn",
+            "fail",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "passed": {
+          "minimum": 0,
+          "title": "Passed",
+          "type": "integer"
+        },
+        "failed": {
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "notes": {
+          "maxLength": 500,
+          "title": "Notes",
+          "type": "string"
+        },
+        "errors": {
+          "items": {
+            "$ref": "#/$defs/CheckIssue"
+          },
+          "title": "Errors",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/$defs/CheckIssue"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "check": {
+          "const": "validate",
+          "title": "Check",
+          "type": "string"
+        },
+        "metrics": {
+          "$ref": "#/$defs/ValidateMetrics"
+        }
+      },
+      "required": [
+        "schema_version",
+        "status",
+        "passed",
+        "failed",
+        "errors",
+        "warnings",
+        "check",
+        "metrics"
+      ],
+      "title": "ValidateCheck",
+      "type": "object"
+    },
+    "ValidateMetrics": {
+      "additionalProperties": false,
+      "properties": {
+        "documents": {
+          "description": "JSON documents checked (one per facts.jsonl line)",
+          "minimum": 0,
+          "title": "Documents",
+          "type": "integer"
+        },
+        "l1_tokens": {
+          "description": "L1.md's chars/4 estimate",
+          "minimum": 0,
+          "title": "L1 Tokens",
+          "type": "integer"
+        },
+        "l2_topics": {
+          "minimum": 0,
+          "title": "L2 Topics",
+          "type": "integer"
+        },
+        "l2_max_tokens": {
+          "description": "the largest L2 file's estimate; 0 without L2",
+          "minimum": 0,
+          "title": "L2 Max Tokens",
+          "type": "integer"
+        },
+        "screenshots": {
+          "minimum": 0,
+          "title": "Screenshots",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "documents",
+        "l1_tokens",
+        "l2_topics",
+        "l2_max_tokens",
+        "screenshots"
+      ],
+      "title": "ValidateMetrics",
+      "type": "object"
+    }
+  },
+  "description": "One test-kit report; `check` says which (validate, lint, facts or coverage).",
+  "discriminator": {
+    "mapping": {
+      "coverage": "#/$defs/CoverageCheck",
+      "facts": "#/$defs/FactsCheck",
+      "lint": "#/$defs/LintCheck",
+      "validate": "#/$defs/ValidateCheck"
+    },
+    "propertyName": "check"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ValidateCheck"
+    },
+    {
+      "$ref": "#/$defs/LintCheck"
+    },
+    {
+      "$ref": "#/$defs/FactsCheck"
+    },
+    {
+      "$ref": "#/$defs/CoverageCheck"
+    }
+  ],
+  "title": "CheckReport"
+}

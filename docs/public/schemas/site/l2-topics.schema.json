@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.voqalize.com/site/l2-topics.schema.json",
+  "$comment": "Validate with sitekit.validate.validate_json, not a stock validator: it asserts `format` (date-time, uri), reads `integer` as a JSON integer (not 1.0), `number` as finite, and a pattern's `$` as the end of the string (no final newline), as the models do.",
+  "$defs": {
+    "L2Topic": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "description": {
+          "description": "a trigger condition: when the brain should read it",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "description"
+      ],
+      "title": "L2Topic",
+      "type": "object"
+    }
+  },
+  "description": "The DEEPER MATERIAL menu; may be empty.",
+  "items": {
+    "$ref": "#/$defs/L2Topic"
+  },
+  "maxItems": 30,
+  "title": "L2Menu",
+  "type": "array"
+}

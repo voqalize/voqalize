@@ -94,7 +94,7 @@ export const redirects = {
   "/build/site-agent": "/hosted",
   "/build/site-agent/refresh": "/hosted/review",
   "/build/site-agent/knowledge": "/hosted/knowledge",
-  "/build/site-agent/self-study": "/hosted/self-study",
+  "/build/site-agent/self-study": "/hosted/from-your-code",
   "/build/site-agent/preview": "/hosted/preview",
   "/build/site-agent/settings": "/hosted/settings",
   "/build/site-agent/security": "/hosted/security",
@@ -108,7 +108,7 @@ export const redirects = {
   "/build/managed-agents": "/hosted",
   "/build/managed-agents/refresh": "/hosted/review",
   "/build/managed-agents/knowledge": "/hosted/knowledge",
-  "/build/managed-agents/self-study": "/hosted/self-study",
+  "/build/managed-agents/self-study": "/hosted/from-your-code",
   "/build/managed-agents/preview": "/hosted/preview",
   "/build/managed-agents/settings": "/hosted/settings",
   "/build/managed-agents/security": "/hosted/security",
@@ -131,6 +131,10 @@ export const redirects = {
   "/managed/preview": "/hosted/preview",
   "/managed/review": "/hosted/review",
   "/managed/security": "/hosted/security",
-  "/managed/self-study": "/hosted/self-study",
+  "/managed/self-study": "/hosted/from-your-code",
   "/managed/settings": "/hosted/settings",
+  // 2026-12-28 (owner): self studies left the MCP tools with the study kit; a
+  // hosted agent is taught from its code (a codebase study) or by knowledge
+  // edits. The page went with them.
+  "/hosted/self-study": "/hosted/from-your-code",
 };

@@ -1,0 +1,790 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.voqalize.com/site/adapter-test.schema.json",
+  "$comment": "Validate with sitekit.validate.validate_json, not a stock validator: it asserts `format` (date-time, uri), reads `integer` as a JSON integer (not 1.0), `number` as finite, and a pattern's `$` as the end of the string (no final newline), as the models do.",
+  "$defs": {
+    "ActionResult": {
+      "additionalProperties": false,
+      "description": "One navigation the test kit ran (`open_page`, `open_item`, `open_listing`):\nthe proof of a page-map entry. `cache_key` is the entry's `tools.page_map_key`;\nthe kit keeps a row only on the entry's current key, so a moved path, a new\nrouter or a changed page-type match re-tests it.",
+      "properties": {
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "args": {
+          "additionalProperties": true,
+          "title": "Args",
+          "type": "object"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "cache_key": {
+          "description": "the page-map entry's tools.page_map_key",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Cache Key",
+          "type": "string"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "step_index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Index"
+        },
+        "detail": {
+          "maxLength": 300,
+          "title": "Detail",
+          "type": "string"
+        },
+        "evidence": {
+          "additionalProperties": true,
+          "description": "e.g. {cart_before: 0, cart_after: 1}",
+          "title": "Evidence",
+          "type": "object"
+        },
+        "screenshot": {
+          "pattern": "^checks/screenshots/[a-z0-9_-]+\\.png$",
+          "title": "Screenshot",
+          "type": "string"
+        },
+        "duration_ms": {
+          "title": "Duration Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action",
+        "url",
+        "args",
+        "ok"
+      ],
+      "title": "ActionResult",
+      "type": "object"
+    },
+    "AdapterTestSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "actions_passed": {
+          "title": "Actions Passed",
+          "type": "integer"
+        },
+        "actions_failed": {
+          "title": "Actions Failed",
+          "type": "integer"
+        },
+        "item_read_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Item Read Pct",
+          "type": "number"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "actions_passed",
+        "actions_failed",
+        "item_read_pct",
+        "status"
+      ],
+      "title": "AdapterTestSummary",
+      "type": "object"
+    },
+    "ComponentRead": {
+      "additionalProperties": false,
+      "description": "One declared component state, read once on a sample page.",
+      "properties": {
+        "page_type": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Page Type",
+          "type": "string"
+        },
+        "component": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Component",
+          "type": "string"
+        },
+        "state": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "State",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "cache_key": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Cache Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "page_type",
+        "component",
+        "state",
+        "url",
+        "ok",
+        "cache_key"
+      ],
+      "title": "ComponentRead",
+      "type": "object"
+    },
+    "ItemRead": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "fields": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Fields",
+          "type": "object"
+        },
+        "missing": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing",
+          "type": "array"
+        }
+      },
+      "required": [
+        "url",
+        "ok",
+        "fields"
+      ],
+      "title": "ItemRead",
+      "type": "object"
+    },
+    "PageTypeMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "expected": {
+          "title": "Expected",
+          "type": "string"
+        },
+        "got": {
+          "title": "Got",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "expected",
+        "got"
+      ],
+      "title": "PageTypeMatch",
+      "type": "object"
+    },
+    "ProvenRequest": {
+      "additionalProperties": false,
+      "description": "One non-GET request a passing reversibility proof saw: its method and its path\nwith ids and numbers as `{n}` and the query cut.",
+      "properties": {
+        "method": {
+          "pattern": "^[A-Z]+$",
+          "title": "Method",
+          "type": "string"
+        },
+        "path_template": {
+          "pattern": "^/",
+          "title": "Path Template",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "path_template"
+      ],
+      "title": "ProvenRequest",
+      "type": "object"
+    },
+    "RequestProofResult": {
+      "additionalProperties": false,
+      "description": "The test kit's record of one run of one site tool with every request watched\n(`lint.request_proofs`): non-GET requests blocked and listed in a `dry` run,\nlet through in a `live` run and in its `undo`. A LOOK or NAVIGATE tool passes\nwith none; a REVERSIBLE one only within its guarded template's endpoints or the\nset its passing reversibility proof recorded (`proven`).",
+      "properties": {
+        "path": {
+          "description": "the tool: $.tools[i]",
+          "pattern": "^\\$\\.tools\\[[0-9]+\\]$",
+          "title": "Path",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "non_get_requests": {
+          "items": {
+            "$ref": "#/$defs/RequestSeen"
+          },
+          "title": "Non Get Requests",
+          "type": "array"
+        },
+        "args": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ToolArgValue"
+          },
+          "description": "the arguments it ran with (one row per run)",
+          "title": "Args",
+          "type": "object"
+        },
+        "phase": {
+          "description": "a REVERSIBLE tool's proof: requests aborted (dry), run (live) or its undo",
+          "enum": [
+            "dry",
+            "live",
+            "undo"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "proven": {
+          "description": "a passing live or undo run: the non-GET requests it made, as templates",
+          "items": {
+            "$ref": "#/$defs/ProvenRequest"
+          },
+          "title": "Proven",
+          "type": "array"
+        }
+      },
+      "required": [
+        "path",
+        "ok",
+        "non_get_requests"
+      ],
+      "title": "RequestProofResult",
+      "type": "object"
+    },
+    "RequestSeen": {
+      "additionalProperties": false,
+      "description": "A non-GET request the test kit saw while exercising a control, as\n`reserved.request_facts` reads it: the dispatcher keys' values only (never what\nthe visitor typed), every body key name, and a batch's request paths. Validate\njudges it with `reserved.allowed_post` / `is_reserved` / `is_multiplexed` and\n`danger.request_dangers`, as the executor does live; `document` marks a\nrequest that loaded a page (a form submit); `host` is its host when it is not\nthe page's own (a third party's, an API subdomain).",
+      "properties": {
+        "method": {
+          "pattern": "^[A-Z]+$",
+          "title": "Method",
+          "type": "string"
+        },
+        "host": {
+          "description": "the request's lower-case host, when not the page's own",
+          "maxLength": 253,
+          "pattern": "^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::[0-9]{1,5})?$",
+          "title": "Host",
+          "type": "string"
+        },
+        "path": {
+          "description": "the request's path, query cut",
+          "title": "Path",
+          "type": "string"
+        },
+        "query": {
+          "additionalProperties": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "description": "the query's dispatcher keys (reserved.DISPATCH_KEYS)",
+          "maxProperties": 8,
+          "title": "Query",
+          "type": "object"
+        },
+        "body": {
+          "additionalProperties": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "description": "the body's dispatcher keys; a code or label kept as present",
+          "maxProperties": 8,
+          "title": "Body",
+          "type": "object"
+        },
+        "body_keys": {
+          "description": "every body key name (form or JSON), never a value",
+          "items": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Body Keys",
+          "type": "array"
+        },
+        "batch_paths": {
+          "description": "a batch request's inner request paths",
+          "items": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Batch Paths",
+          "type": "array"
+        },
+        "document": {
+          "description": "it loaded a page (a navigation request: a form submit)",
+          "title": "Document",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "method",
+        "path"
+      ],
+      "title": "RequestSeen",
+      "type": "object"
+    },
+    "Reversibility": {
+      "additionalProperties": false,
+      "description": "A REVERSIBLE custom tool's two-phase proof on one sample page: the effect's\nstate before, after the run, after a retry, after the undo and after a reload;\nwhether the run changed it, the retry changed nothing more, the undo restored\nit; the NEVER-list signals and personal data seen (none, to pass).",
+      "properties": {
+        "before": {
+          "additionalProperties": true,
+          "title": "Before",
+          "type": "object"
+        },
+        "after_run": {
+          "additionalProperties": true,
+          "title": "After Run",
+          "type": "object"
+        },
+        "after_retry": {
+          "additionalProperties": true,
+          "title": "After Retry",
+          "type": "object"
+        },
+        "after_undo": {
+          "additionalProperties": true,
+          "title": "After Undo",
+          "type": "object"
+        },
+        "after_reload": {
+          "additionalProperties": true,
+          "title": "After Reload",
+          "type": "object"
+        },
+        "changed": {
+          "title": "Changed",
+          "type": "boolean"
+        },
+        "retry_safe": {
+          "title": "Retry Safe",
+          "type": "boolean"
+        },
+        "restored": {
+          "title": "Restored",
+          "type": "boolean"
+        },
+        "never_signals": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Never Signals",
+          "type": "array"
+        },
+        "personal_data": {
+          "title": "Personal Data",
+          "type": "boolean"
+        },
+        "undo_tool": {
+          "description": "the paired undo tool; none for `self`",
+          "pattern": "^[a-z][a-z0-9_]{0,40}$",
+          "title": "Undo Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "before",
+        "after_run",
+        "after_retry",
+        "after_undo",
+        "changed",
+        "retry_safe",
+        "restored",
+        "never_signals",
+        "personal_data"
+      ],
+      "title": "Reversibility",
+      "type": "object"
+    },
+    "ToolArgValue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "ToolEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "before": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Before"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "After"
+        },
+        "changed": {
+          "title": "Changed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "changed"
+      ],
+      "title": "ToolEvidence",
+      "type": "object"
+    },
+    "ToolResult": {
+      "additionalProperties": false,
+      "description": "One run of one site tool by the test kit, on one sample page and viewport.\n`finalize` keeps a row only when its `cache_key` is the shipped definition's\n(`tools.tool_cache_key`).",
+      "properties": {
+        "tool_id": {
+          "pattern": "^[a-z][a-z0-9_]{0,40}$",
+          "title": "Tool Id",
+          "type": "string"
+        },
+        "args": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ToolArgValue"
+          },
+          "title": "Args",
+          "type": "object"
+        },
+        "page_type": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+          "title": "Page Type",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "viewport": {
+          "enum": [
+            "desktop",
+            "phone"
+          ],
+          "title": "Viewport",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "step_index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Index"
+        },
+        "via": {
+          "enum": [
+            "click",
+            "shortcut"
+          ],
+          "title": "Via",
+          "type": "string"
+        },
+        "readback_ok": {
+          "title": "Readback Ok",
+          "type": "boolean"
+        },
+        "shortcut_equal": {
+          "description": "via shortcut: same count, same first cards and same applied state as the click",
+          "title": "Shortcut Equal",
+          "type": "boolean"
+        },
+        "evidence": {
+          "$ref": "#/$defs/ToolEvidence"
+        },
+        "cache_key": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Cache Key",
+          "type": "string"
+        },
+        "run": {
+          "additionalProperties": true,
+          "title": "Run",
+          "type": "object"
+        },
+        "duration_ms": {
+          "minimum": 0,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "template": {
+          "enum": [
+            "filter_listing",
+            "range_filter",
+            "clear_filters",
+            "remove_filter",
+            "sort_listing",
+            "go_to_page",
+            "next_page",
+            "prev_page",
+            "load_more",
+            "show_more",
+            "open_card",
+            "highlight_card",
+            "show_section",
+            "open_tab_and_read",
+            "read_modal_info",
+            "open_dialog",
+            "close_dialog",
+            "choose_option",
+            "add_to_cart",
+            "update_cart_line",
+            "remove_cart_line",
+            "apply_coupon",
+            "fill_form",
+            "submit_form",
+            "type_search",
+            "switch_locale",
+            "run_booking",
+            "point_account_section",
+            "custom"
+          ],
+          "title": "Template",
+          "type": "string"
+        },
+        "guards": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "a guarded template's guards the kit asserted, by name",
+          "title": "Guards",
+          "type": "object"
+        },
+        "reversibility": {
+          "$ref": "#/$defs/Reversibility"
+        }
+      },
+      "required": [
+        "tool_id",
+        "args",
+        "page_type",
+        "url",
+        "viewport",
+        "ok",
+        "via",
+        "readback_ok",
+        "cache_key"
+      ],
+      "title": "ToolResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1",
+        "2"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "executor_version": {
+      "title": "Executor Version",
+      "type": "string"
+    },
+    "ran_at": {
+      "format": "date-time",
+      "title": "Ran At",
+      "type": "string"
+    },
+    "page_type_matches": {
+      "items": {
+        "$ref": "#/$defs/PageTypeMatch"
+      },
+      "title": "Page Type Matches",
+      "type": "array"
+    },
+    "item_reads": {
+      "items": {
+        "$ref": "#/$defs/ItemRead"
+      },
+      "title": "Item Reads",
+      "type": "array"
+    },
+    "actions": {
+      "items": {
+        "$ref": "#/$defs/ActionResult"
+      },
+      "title": "Actions",
+      "type": "array"
+    },
+    "summary": {
+      "$ref": "#/$defs/AdapterTestSummary"
+    },
+    "request_proofs": {
+      "description": "one per run of each site tool",
+      "items": {
+        "$ref": "#/$defs/RequestProofResult"
+      },
+      "title": "Request Proofs",
+      "type": "array"
+    },
+    "tool_results": {
+      "items": {
+        "$ref": "#/$defs/ToolResult"
+      },
+      "title": "Tool Results",
+      "type": "array"
+    },
+    "component_reads": {
+      "items": {
+        "$ref": "#/$defs/ComponentRead"
+      },
+      "title": "Component Reads",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "executor_version",
+    "ran_at",
+    "page_type_matches",
+    "item_reads",
+    "actions",
+    "summary"
+  ],
+  "title": "AdapterTest",
+  "type": "object"
+}
