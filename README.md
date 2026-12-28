@@ -149,6 +149,50 @@ npx skills add voqalize/voqalize#prod
 Any other MCP client can connect the server directly. It speaks HTTP at
 `https://app.voqalize.com/mcp/`.
 
+### Install the SDK
+
+The plugin does not install anything. Your brain uses the Python SDK
+`voqalize-agent-sdk`, and your web page uses `@voqalize/client-transport` (and
+`@voqalize/stage` if you add Stage). Install them yourself, at these exact
+versions and checksums.
+
+Python: save this as `requirements-voqalize.txt`. Each `--hash` is the PyPI
+SHA-256 of one file of 0.18.0 (the wheel, then the source archive).
+
+```
+voqalize-agent-sdk==0.18.0 \
+    --hash=sha256:74d521669491e1c0e613239f8d14615ae9c853beb2ee8ab564a17872c6142b6e \
+    --hash=sha256:1853eca9d4ae28c13da9458c1ead609a4f5c66474ca6ea0c2776710fcb3e0720
+```
+
+Then install it with pip, or with uv:
+
+```sh
+pip install --require-hashes -r requirements-voqalize.txt
+uv pip install --require-hashes -r requirements-voqalize.txt
+```
+
+Hash-checking mode refuses any package without a hash, so add your other
+dependencies to the file with their hashes, or install them in a separate step.
+The SDK's own dependencies are resolved when you install, not fixed here.
+
+Browser:
+
+```sh
+npm install --save-exact @voqalize/client-transport@0.6.0 @voqalize/stage@0.2.0
+```
+
+Your lockfile must then show these `integrity` values:
+
+| Package | Integrity (sha512) |
+|---|---|
+| `@voqalize/client-transport@0.6.0` | `sha512-zH7L4JGh1TULPu4+Uc5Jyfj7LNDjPOg5X2GKRfd0Tm3iUawzCgya+Q+ZsQd9HUroyFErP3oOzLFh6HEMTYMn0w==` |
+| `@voqalize/stage@0.2.0` | `sha512-J9h6Hw7Xl85X2HmhQ2kWFU8qbpvyNMPufQdLblRlLPlw++IaEX7q597l8ADYbtLHZFNmLVA4Jo3YOCdvZyDifg==` |
+
+To check against the registry, run `npm view @voqalize/client-transport@0.6.0 dist.integrity`
+and `npm view @voqalize/stage@0.2.0 dist.integrity`. Their dependencies are
+resolved when you install.
+
 ## The shape of a Voqalize app
 
 A brain is a single WebSocket URL. Voqalize dials `{brain_url}?session_id={session_id}`,

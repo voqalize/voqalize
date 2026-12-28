@@ -10,7 +10,7 @@ builds on it, and repeats none of it.
 
 A playbook holds judgement. Facts (APIs, limits, signatures, versions) live in the docs.
 Read a docs page with the Voqalize MCP tool `read_docs` when your client has it, for
-example `read_docs("build/brain/tools.md")`. Otherwise fetch the page's URL: every page is
+example `read_docs("build/brain/tools.md")`. Every page is also served as
 markdown at `https://docs.voqalize.com/<path>.md`, and
 [llms.txt](https://docs.voqalize.com/llms.txt) lists them all.
 
