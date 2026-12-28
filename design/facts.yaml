@@ -1839,3 +1839,16 @@ facts:
     note: >-
       Point at the pricing page for support by plan; no response time beyond
       what a plan states is committed.
+
+  # ---- security and compliance ----------------------------------------------
+
+  company.security.standards:
+    value: Voqalize is ISO/IEC 27001:2022 certified and SOC 2 Type II compliant, and complies with GDPR and India's DPDP Act.
+    source: https://voqalize.com/security/
+    verified: 2026-12-28
+    reproduce: >-
+      curl -fsS https://voqalize.com/security/ | grep -o 'ISO/IEC 27001:2022[^<]*'
+    note: >-
+      These are the only standards a surface may name, in this wording. Write
+      no other certification, attestation or framework, and no date or scope,
+      without the owner's approval.

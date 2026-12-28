@@ -163,7 +163,64 @@ docs step of `cloudbuild.web.yaml` (`_AVATAR_AGENT` and `_AVATAR_PK`, read as
 on: the docs page sends `avatar-docs` and gets the avatar explaining itself; anything
 else is the demo, a Harry Potter chat with any of thirty characters in any locale its
 voice speaks (`avatar/backend/potter.py`). `bin/regen-actions.sh` regenerates both
-pages' `actions.gen.ts` from it.
+pages' `actions.gen.ts` from it. `avatar/` stays a demo even though the docs have their
+own avatar page (owner, 2026-11-04): one brain and one agent serve both, so its prompt
+stays neutral about which page it is on except where `init.surface` says.
+
+`forge` is Flowforge, a voice workflow studio; its design is in
+[`forge/README.md`](forge/README.md).
+
+## Rules every demo follows
+
+### Voice on a screen
+
+When an agent drives a screen, the screen carries the detail (menu paths, tables,
+steps, balances) and the voice stays short: one or two sentences that point at
+what is shown and add the human touch. Never read the screen aloud, and never
+cover one answer three ways (speech, an article and a video). A cross-sell is one
+natural, optional offer. The knowledge base is for getting the fact right, not
+for reciting. **Why:** the listener already sees the screen; a voice that
+repeats it is slower than reading and buries the one thing only the voice adds.
+
+### Indian-market demos
+
+The voice is Hindi; the whole screen is English in Latin script, with no
+Devanagari anywhere, including push nudges and presenter hints (write those as
+romanised Hinglish, e.g. "Volini de do"). Devanagari appears only in speech text
+that never renders. Keep LLM tool arguments English-only: orderdesk's brain
+rejects a non-ASCII tool argument and makes the model call again
+(`orderdesk/backend/brain.py`, "The English-only guard"). **Why:** users in the
+trade prefer English on screen and Hindi when talking; that split is the
+product insight, and a tool argument in Devanagari is one the catalogue cannot
+match.
+
+### A ref-backed store needs its tick in the Provider's memo deps
+
+A store that keeps state in a ref and bumps a `tick` on commit, with the
+Provider value in `useMemo(…, [])` and stable children, lets React skip the
+subtree, so the screen never updates. Put `tick` (and any React state the value
+carries) in the deps, as `forge/frontend/src/store.tsx` does.
+
+### No side effects in a `useState` initializer or a render body
+
+React's StrictMode runs both twice in development, so a side effect there (a
+connection opened, a timer started, a module-level flag set) happens twice, or
+leaves state the second run trips over. Put it in an effect with a cleanup.
+**Why:** the failure shows only in development, so it looks like a broken local
+setup rather than a bug, and can go unnoticed for a long time.
+
+### One broken brain can break every demo
+
+`discover()` (`voqalize_demos/discovery.py`) loads every `demos/<name>/backend/`
+in one pass, and the umbrella app and every demo test go through it. A backend
+whose imports do not resolve is skipped with a warning and drops out of
+`/_healthz`'s `demos` list; any other failure while loading it (a syntax error, a
+missing `NAME`/`router`/`build`, a `NAME` that disagrees with the folder) raises,
+so the umbrella app does not start and no demo test is collected. The brains
+deploy would then ship a container that cannot boot, and because the SDK release
+runs the demo suite (`release-python-sdk.yml` calls `ci.yml`), a red demo also
+blocks the PyPI publish. Before deleting an SDK module, check that no demo
+imports it.
 
 ## Running it
 

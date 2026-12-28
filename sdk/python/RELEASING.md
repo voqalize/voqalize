@@ -29,6 +29,17 @@ PyPI, where a version number can never be reused.
 If the publish fails after CI passed, fix the cause and re-run: **Actions →
 release python sdk → Run workflow**, picking the *tag* as the ref.
 
+That re-run only helps when the cause lives outside the repo (a PyPI setting, a
+flaky runner). A run on the tag uses the workflow file and the code *at the
+tag*, so a fix you commit afterwards is not in it. When the fix is in the tree,
+delete the tag (locally and on `origin`), commit the fix, tag the new commit and
+push the tag again. A version PyPI never accepted can be re-tagged this way; one
+it did accept cannot.
+
+Push a tag by name, as above. `git push --follow-tags` pushes only annotated
+tags, and `git tag python-sdk-v…` makes a lightweight one, so it stays behind
+silently and nothing releases.
+
 ## Versioning
 
 The public series starts at `0.0.1`, and PyPI now serves `0.0.1`, `0.0.2`,

@@ -35,5 +35,11 @@ SDK that consumes it — the Python stub into
 `*.proto`. The generated `gen/` tree is git-ignored; the copied-in stub is
 committed with the SDK.
 
+**Never read `gen/` as the contract.** Because it is ignored, the copy on your
+disk is whatever the last `buf generate` in this checkout produced, from
+whatever branch was checked out then, so it can carry fields `frames.proto`
+does not have. The contract is `voqalize/frames/frames.proto` and the SDK's
+`wire/` module that is committed beside it.
+
 The private platform repo's control plane and voice runtime are built against
 this same schema.

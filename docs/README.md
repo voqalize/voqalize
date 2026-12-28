@@ -17,6 +17,25 @@ prefixes.
 Covers the developer guides, the SDK references, and the **voice / model /
 language catalog** exposed by the speech tier.
 
+## How a page is shaped
+
+- **Index pages** (a section's `index.md`, and the root) are lists of one-line
+  entries, `[Title](page) — hook`, grouped under short headings. The hook states
+  the point itself, so a reader or an agent can act on the index alone.
+  `rules/index.md` is the model.
+- **Leaf pages** open with the point in a line or two: the rule, the fact, or
+  what the thing is. Then **Why:**, ideally what went wrong in production. Then
+  **How to apply:**, with the code, steps and edge cases.
+- **The `description:` frontmatter is the page's index line.** `llms.txt`
+  prints it beside the page's link (`src/pages/llms.txt.ts`), so write it as the
+  hook and keep it in step with the section index.
+- When restructuring, write the index line first. Name things, never count
+  them: a count is a copy of the list that goes stale when the list changes.
+
+**Why:** an agent reads `llms.txt` and the index pages before it reads any
+page, and most human readers stop at the index too. An index of bare titles
+makes both open every page to find the one they need.
+
 ## Every page is also markdown
 
 `/build/client` is for a person; `/build/client.md` is the same page as raw

@@ -1008,6 +1008,24 @@ Both ends rely on these, and a brain that implements the wire directly owes them
   A brain cannot know in advance which of its units will be silent, and an
   absent report is indistinguishable from a late one.
 
+### Why the wire looks like this
+
+- **The envelope carries no fields.** Every id lives in the body that mints or
+  references it, and the envelope is the `oneof` and nothing else. Correlation
+  fields on the envelope would be fields every message carries, holding facts
+  that are true of only some messages.
+- **`SessionStart` is the session's first turn.** A brain that greets answers
+  the turn `SessionStart` carries, so it never speaks on no turn at all. After
+  that, only `UserMessage` and `UserIdle` open turns, and speech must name the
+  turn it answers.
+- **`Interruption` is a one-way watermark.** It is never acknowledged or
+  echoed. An acknowledgement coming back could overtake speech still queued
+  behind it, end the drain early and let stale audio through; a watermark that
+  only rises needs no reply.
+- **The browser leg is RTVI**, tunnelled as `RTVIFrame`, because that
+  vocabulary is the client's own and it already speaks it. Voqalize forwards
+  the whitelisted types and interprets nothing else about them.
+
 ### Changing the wire
 
 The schema is append-only within a version.

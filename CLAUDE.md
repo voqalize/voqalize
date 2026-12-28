@@ -55,7 +55,9 @@ repo keeps the Stage skills; edit the plugin copy. The root `skills` symlink and
 a repository's root.
 
 Read `README.md` for what each directory is and `demos/README.md` for how a demo
-is built and deployed. This file is only the things that will bite you.
+is built and deployed and the rules every demo follows. `docs/README.md` says how
+a docs page is shaped, and `proto/README.md` which file is the wire contract.
+This file is only the things that will bite you.
 
 ## Two branches: `main` → dev, `prod` → production
 
@@ -171,6 +173,16 @@ differ between a `main` push and its promotion:
 ```sh
 for h in brain.dev.voqalize.com brain.voqalize.com; do curl -fsS https://$h/_healthz; echo; done
 ```
+
+## The SDK owns the session, never the brain
+
+Voqalize owns the session and the turn loop, and every hard part of how voice
+feels. It delegates the inside of each inference to the customer: their LLM,
+prompt, tools and data stay behind a URL we dial and never inspect, and the LLM
+and tool loop run inside their `Brain` callback. `GeminiBrain`, `OpenAIBrain`
+and `LiteLLMBrain` are conveniences on that seam, not the seam. A framework
+adapter, if one is ever built, is a thin optional `Brain` subclass, never a
+constructor that swallows the customer's runner.
 
 ## Voice and language: the brain owns it, per session
 
@@ -370,18 +382,25 @@ Footguns found writing them (see `demos/tests/_harness.py`):
 ```sh
 uv run ruff format --check . && uv run ruff check .
 uv run pyright                       # whole repo, and it is clean — keep it that way
+cd demos && bin/regen-actions.sh && git diff --exit-code -- '*/frontend/src/actions.gen.ts' '../docs/src/scripts/*actions.gen.ts'
+uv run --with pyyaml python3 design/check_facts.py   # numbers and words, below
 cd sdk/python && uv run pytest -q
 cd demos && uv run pytest tests/     # every demo's brain over the real wire, about seven minutes
-uv run --with pyyaml python3 design/check_facts.py   # numbers and words, below
+cd docs && pnpm typecheck && pnpm build && python3 check_navigation.py   # ci-web.yml, below
 cd sdk/python && uv run python ../../design/voice_catalog.py check   # the voice roster, below
 ```
 
-Everything above the roster line is what `.github/workflows/ci.yml` runs, in the
+Run them with `set -e` (or join them with `&&`), never `;` or a pipe before
+`$?`. **Why:** a gate whose failure scrolls past while the next line runs is
+not a gate; a pipe reports the exit code of its last command, not the check's.
+
+Everything above the docs line is what `.github/workflows/ci.yml` runs, in the
 same order (on a `main` push it runs the demo tests `demos/bin/select-tests.py`
 picks; `bin/select-tests.py origin/main` prints the same choice for your branch),
 on the Python version `demos/Dockerfile` ships (3.12) with `uv sync --frozen` — so
 a lockfile that has drifted from `pyproject.toml` fails CI before it fails the
-image build.
+image build. The docs line is part of what `.github/workflows/ci-web.yml` runs, and that
+workflow runs only when the web paths change.
 
 The roster line is the exception, and `.github/workflows/voice-catalog.yml` runs
 it on a schedule instead: it fetches a deployed speech node over the network, so
