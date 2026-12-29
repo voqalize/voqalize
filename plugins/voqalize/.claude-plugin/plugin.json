@@ -1,6 +1,6 @@
 {
   "name": "voqalize",
-  "description": "Build Voqalize voice agents from your coding agent: playbooks for designing and building them, the Stage skills, and the Voqalize MCP server.",
+  "description": "Build Voqalize voice agents from your coding agent: playbooks for designing and building them, and the Stage skills. Use with the Voqalize connector (MCP server).",
   "author": {
     "name": "Voqalize",
     "url": "https://voqalize.com"
@@ -20,11 +20,5 @@
     "mcp",
     "stage",
     "skills"
-  ],
-  "mcpServers": {
-    "voqalize": {
-      "type": "http",
-      "url": "https://app.voqalize.com/mcp/"
-    }
-  }
+  ]
 }
