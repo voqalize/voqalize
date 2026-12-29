@@ -15,12 +15,12 @@ keeps the prompt and the tool declarations.
 
 ``inputs.py`` holds what to ask, and nothing else::
 
-    from pytable import call, idle, message, say, tool
+    from pytable import call, idle, message, redial, say, tool
     from voqalize_demos._loaded.shopping import catalog
 
     CALLS = [
         call(tool("open_product", product_id="pixel-8"), tool("go_home")),
-        call(message("ui-event", {...}), idle(1), init={"language": "hi"}),
+        call(message("ui-event", {...}), idle(1), redial(), init={"language": "hi"}),
     ]
 
     def tables():                      # optional: whatever else the port must equal
@@ -113,6 +113,12 @@ def idle(level: int, *replies: Reply) -> Step:
 def message(kind: str, data: Any, *replies: Reply) -> Step:
     """The page sends an RTVI message, such as ``message("ui-event", {"event": ...})``."""
     return Step({"message": {"type": kind, "data": data}}, replies)
+
+
+def redial() -> Step:
+    """The socket drops, and Voqalize dials again: a new brain, with the same session id
+    and init. What the step holds is that brain's opening."""
+    return Step({"redial": True})
 
 
 # ─── The model ───────────────────────────────────────────────────────────────
@@ -247,9 +253,10 @@ class _Voqalize:
     """The runtime's side of one call. It answers a request at once, and plays every
     word of a unit before the next step."""
 
-    def __init__(self, init: dict[str, Any]) -> None:
+    def __init__(self, session_id: str, init: dict[str, Any]) -> None:
+        self._id = session_id
         self._wire = WireSerializer()
-        self._inbox: asyncio.Queue[bytes] = asyncio.Queue()
+        self._inbox: asyncio.Queue[bytes | None] = asyncio.Queue()
         self._init = init
         self._turn = 1
         self._now = _Turn()
@@ -281,7 +288,8 @@ class _Voqalize:
                 if frame.data["command"] == _HookDone.__voqal_action__:
                     self._hooks -= 1
                 else:
-                    now.shown.append(frame.data)
+                    turn = {"turn": frame.turn_id} if frame.turn_id else {}
+                    now.shown.append(frame.data | turn)
             case wire.EndFrame():
                 now.ended = True
             case wire.ErrorFrame():
@@ -291,7 +299,12 @@ class _Voqalize:
         self._changed.set()
 
     async def recv(self) -> bytes:
-        return await self._inbox.get()
+        if (data := await self._inbox.get()) is None:
+            raise ConnectionError("the socket dropped")
+        return data
+
+    def drop(self) -> None:
+        self._inbox.put_nowait(None)
 
     # Voqalize's end.
 
@@ -326,7 +339,7 @@ class _Voqalize:
         self._hooks = 1
         await self._put(
             wire.SessionStartFrame(
-                session_id="s1",
+                session_id=self._id,
                 turn_id=1,
                 init=self._init,
                 wire_version=wire.WIRE_VERSION,
@@ -415,18 +428,25 @@ def _file_reply(reply: Reply) -> dict[str, Any]:
     return out
 
 
-async def _play(build: Any, model: Any, asked: Call) -> dict[str, Any]:
+async def _play(build: Any, model: Any, asked: Call, session_id: str) -> dict[str, Any]:
     built: list[Any] = []
 
     def brain() -> Any:
         built.append(build(model))
-        _watch(built[0])
-        return built[0]
+        _watch(built[-1])
+        return built[-1]
 
-    end = _Voqalize(asked.init)
-    session = asyncio.create_task(
-        run_session(end, brain=brain, session_id="s1", allow_unverified=True)
-    )
+    def dial() -> tuple[_Voqalize, asyncio.Task[None]]:
+        end = _Voqalize(session_id, asked.init)
+        return end, asyncio.create_task(
+            run_session(end, brain=brain, session_id=session_id, allow_unverified=True)
+        )
+
+    async def drop() -> None:
+        end.drop()
+        await asyncio.gather(session, return_exceptions=True)
+
+    end, session = dial()
     try:
         opening = await end.open()
         out: dict[str, Any] = {"init": asked.init, "opening": _file_turn(opening)}
@@ -441,12 +461,17 @@ async def _play(build: Any, model: Any, asked: Call) -> dict[str, Any]:
                     raise SystemExit(f"the brain ended the call before {step.ask}")
                 break
             before = len(model.asked)
-            offered = {t.__name__ for t in built[0].tools}
+            offered = {t.__name__ for t in built[-1].tools}
             if unknown := {n for r in step.replies for n, _ in r.calls} - offered:
                 raise SystemExit(f"{step.ask}: no tool {unknown}; there are {offered}")
             model.played = []
-            model.next = [_reply(model, built[0], r) for r in step.replies]
-            turn = await end.play(step.ask)
+            model.next = [_reply(model, built[-1], r) for r in step.replies]
+            if "redial" in step.ask:
+                await drop()
+                end, session = dial()
+                turn = await end.open()
+            else:
+                turn = await end.play(step.ask)
             ended = turn.ended
             if model.next:
                 raise SystemExit(f"{step.ask}: the model was not asked for {model.next}")
@@ -470,8 +495,7 @@ async def _play(build: Any, model: Any, asked: Call) -> dict[str, Any]:
                 entry["results"] = results
         return out | {"steps": steps}
     finally:
-        session.cancel()
-        await asyncio.gather(session, return_exceptions=True)
+        await drop()
 
 
 def _file_turn(turn: _Turn) -> dict[str, Any]:
@@ -549,7 +573,7 @@ async def _record(name: str, folder: Path) -> dict[str, Any]:
     for i, asked in enumerate(inputs.CALLS):
         try:
             async with asyncio.timeout(FAILSAFE_S):
-                calls.append(await _play(backend.build, model(), asked))
+                calls.append(await _play(backend.build, model(), asked, f"call {i}"))
         except TimeoutError:
             raise SystemExit(f"call {i} did not end") from None
         # Tools and prompt are long, and most calls begin with the same.

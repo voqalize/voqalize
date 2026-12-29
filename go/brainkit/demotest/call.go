@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -29,6 +31,10 @@ type Demo struct {
 	// Init is the data the page starts the call with; nil for none.
 	Init any
 }
+
+// sessions counts the calls of this process, which must not share an id: a brain
+// may remember them (kit.Rejoin).
+var sessions atomic.Int64
 
 // Reply is a model reply of words alone.
 func Reply(text string) scripted.Reply { return scripted.Reply{Text: text} }
@@ -54,6 +60,9 @@ type Turn struct {
 type Command struct {
 	Command string         `json:"command"`
 	Payload map[string]any `json:"payload"`
+	// Turn is the turn the action is marked with; 0 for one from outside a turn. A
+	// call's greeting is turn 1.
+	Turn uint64 `json:"turn,omitempty"`
 }
 
 // Call is one call of the real brain: the SDK's session on one side, over a channel
@@ -70,9 +79,12 @@ type Call struct {
 
 	t       testing.TB
 	ctx     context.Context
+	session string
+	init    wire.JSON
+	factory voqalize.BrainFactory
 	model   *scripted.Server
-	inbox   chan []byte
 	changed chan struct{} // holds one: something below is new
+	socket  *socket
 
 	mu      sync.Mutex
 	turn    uint64
@@ -82,7 +94,14 @@ type Call struct {
 	units   map[uint64]string
 	unheard []uint64 // units that are over and not finalized
 	open    []uint64
-	over    bool // RunSession has returned, with err
+}
+
+// socket is one connection of a call, and the brain's end of it.
+type socket struct {
+	c       *Call
+	inbox   chan []byte
+	dropped chan struct{} // closed when the connection is
+	over    chan struct{} // closed when RunSession has returned err
 	err     error
 }
 
@@ -100,44 +119,71 @@ func (d Demo) Dial(t testing.TB, replies ...scripted.Reply) *Call {
 		init = nil
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), failsafe)
-	c := &Call{t: t, ctx: ctx, model: d.Model(replies), inbox: make(chan []byte, 256),
-		changed: make(chan struct{}, 1), turn: 1, hooks: 1, units: map[uint64]string{}}
+	c := &Call{t: t, ctx: ctx, init: init, model: d.Model(replies), changed: make(chan struct{}, 1),
+		session: fmt.Sprintf("call %d", sessions.Add(1))}
 	deps := d.deps(c.model)
-	ended := make(chan struct{})
-	go func() {
-		defer close(ended)
-		err := voqalize.RunSession(ctx, channel{c}, func(ctx context.Context, id voqalize.Identity) (voqalize.Brain, error) {
-			b, err := d.Brain.New(ctx, deps, id)
-			if err != nil {
-				return nil, err
-			}
-			all, ok := b.(hooks)
-			if !ok {
-				return nil, errors.New("demotest: the brain does not have every hook, as one that embeds GeminiBrain or OpenAIBrain does")
-			}
-			return watched{all}, nil
-		}, voqalize.RunOptions{SessionID: "s1", AllowUnverified: true})
-		c.mu.Lock()
-		c.over, c.err = true, err
-		c.mu.Unlock()
-		c.wake()
-	}()
+	c.factory = func(ctx context.Context, id voqalize.Identity) (voqalize.Brain, error) {
+		b, err := d.Brain.New(ctx, deps, id)
+		if err != nil {
+			return nil, err
+		}
+		all, ok := b.(hooks)
+		if !ok {
+			return nil, errors.New("demotest: the brain does not have every hook, as one that embeds GeminiBrain or OpenAIBrain does")
+		}
+		return watched{all}, nil
+	}
 	t.Cleanup(func() {
 		cancel()
-		<-ended
-		if c.err != nil && !errors.Is(c.err, context.Canceled) {
-			t.Errorf("the session ended with %v", c.err)
-		}
+		c.ended()
 		if err := c.model.Err(); err != nil {
 			t.Error(err)
 		}
 		c.model.Close()
 	})
-	c.send(&wire.SessionStartFrame{SessionID: "s1", TurnID: 1, Init: init, WireVersion: wire.WireVersion,
+	c.Opening = c.connect()
+	return c
+}
+
+// Redial has the socket drop under the brain, whatever it is doing, and Voqalize dial
+// again: a new brain, for the same session and with the same init. It returns that
+// brain's opening, whose greeting Voqalize would not speak. What was spoken and not
+// yet finalized never is.
+func (c *Call) Redial() Turn {
+	c.t.Helper()
+	close(c.socket.dropped)
+	c.ended()
+	return c.connect()
+}
+
+// connect opens a socket and plays what a brain does before the first turn.
+func (c *Call) connect() Turn {
+	c.t.Helper()
+	k := &socket{c: c, inbox: make(chan []byte, 256), dropped: make(chan struct{}), over: make(chan struct{})}
+	c.mu.Lock()
+	c.socket = k
+	c.turn, c.now, c.hooks, c.greets = 1, Turn{}, 1, false
+	c.units, c.unheard, c.open = map[uint64]string{}, nil, nil // their ids begin again
+	c.mu.Unlock()
+	go func() {
+		defer close(k.over)
+		k.err = voqalize.RunSession(c.ctx, k, c.factory, voqalize.RunOptions{SessionID: c.session, AllowUnverified: true})
+	}()
+	c.send(&wire.SessionStartFrame{SessionID: c.session, TurnID: 1, Init: c.init, WireVersion: wire.WireVersion,
 		Capabilities: []wire.Capability{wire.CapabilitySpeechCancel, wire.CapabilityStringConfig,
 			wire.CapabilityTurnSteps, wire.CapabilityRedial, wire.CapabilityLate}})
-	c.Opening = c.Settle()
-	return c
+	return c.Settle()
+}
+
+// ended waits for the session of a closed socket, and fails if it ended another way.
+func (c *Call) ended() {
+	if c.socket == nil {
+		return
+	}
+	<-c.socket.over
+	if err := c.socket.err; err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, errDropped) {
+		c.t.Errorf("the session ended with %v", err)
+	}
 }
 
 // deps are a host's, with both providers at model: the brain uses the one it knows.
@@ -271,16 +317,15 @@ func (c *Call) wait(otherwise string, ready func() bool) {
 	c.t.Helper()
 	for {
 		c.mu.Lock()
-		ok, over, err, now := ready(), c.over, c.err, c.now
+		ok, now := ready(), c.now
 		c.mu.Unlock()
 		if ok {
 			return
 		}
-		if over {
-			c.t.Fatalf("%s: the session is over (%v); so far %+v", otherwise, err, now)
-		}
 		select {
 		case <-c.changed:
+		case <-c.socket.over:
+			c.t.Fatalf("%s: the session is over (%v); so far %+v", otherwise, c.socket.err, now)
 		case <-c.ctx.Done():
 			c.t.Fatalf("%s; so far %+v", otherwise, now)
 		}
@@ -296,18 +341,18 @@ func (c *Call) wake() {
 
 func (c *Call) send(f wire.Frame) {
 	c.t.Helper()
-	if err := c.put(c.ctx, f); err != nil {
+	if err := c.socket.put(c.ctx, f); err != nil {
 		c.t.Fatalf("the brain did not take %T: %v", f, err)
 	}
 }
 
-func (c *Call) put(ctx context.Context, f wire.Frame) error {
+func (k *socket) put(ctx context.Context, f wire.Frame) error {
 	data, err := wire.WireSerializer{}.Serialize(f)
 	if err != nil {
 		return err
 	}
 	select {
-	case c.inbox <- data:
+	case k.inbox <- data:
 		return nil
 	case <-ctx.Done():
 		return ctx.Err()
@@ -354,6 +399,9 @@ func (c *Call) took(f wire.Frame) (answer wire.Frame, err error) {
 		if err := json.Unmarshal(f.Data, &shown); err != nil {
 			return nil, err
 		}
+		if f.TurnID != nil {
+			shown.Turn = *f.TurnID
+		}
 		if shown.Command == (hookDone{}).ActionName() {
 			if c.greets = shown.Payload["greets"] == true; !c.greets {
 				c.hooks--
@@ -369,26 +417,28 @@ func (c *Call) took(f wire.Frame) (answer wire.Frame, err error) {
 	return nil, nil
 }
 
-// channel is the brain's end.
-type channel struct{ c *Call }
+var errDropped = errors.New("demotest: the socket dropped")
 
-func (ch channel) Send(ctx context.Context, data []byte) error {
+// Send and Recv are what the brain's session calls.
+func (k *socket) Send(ctx context.Context, data []byte) error {
 	f, err := wire.WireSerializer{}.Deserialize(data)
 	if err != nil {
 		return err
 	}
-	answer, err := ch.c.took(f)
-	ch.c.wake()
+	answer, err := k.c.took(f)
+	k.c.wake()
 	if err != nil || answer == nil {
 		return err
 	}
-	return ch.c.put(ctx, answer)
+	return k.put(ctx, answer)
 }
 
-func (ch channel) Recv(ctx context.Context) ([]byte, error) {
+func (k *socket) Recv(ctx context.Context) ([]byte, error) {
 	select {
-	case data := <-ch.c.inbox:
+	case data := <-k.inbox:
 		return data, nil
+	case <-k.dropped:
+		return nil, errDropped
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}

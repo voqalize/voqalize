@@ -11,7 +11,7 @@ import (
 
 // Generated checks the files a demo's page is built with against the ones its Go brain
 // makes: actions.gen.ts, and for a demo on Stage scene.gen.ts and the brain's own
-// stage_gen.go. A page with neither fails.
+// scene/scene.go. A page with neither fails.
 //
 // demos is the folder of the module that has the demos and the voqalize tool.
 func Generated(t *testing.T, demos, name string) {
@@ -23,7 +23,7 @@ func Generated(t *testing.T, demos, name string) {
 	staged := exists(filepath.Join(demos, scene(name)))
 	if staged {
 		t.Run("scene", func(t *testing.T) { Scene(t, demos, name) })
-		t.Run("stage_gen.go", func(t *testing.T) { sameMoves(t, demos, name) })
+		t.Run("scene.go", func(t *testing.T) { sameMoves(t, demos, name) })
 	}
 	if !staged && !exists(actions) && exists(filepath.Join(demos, name, "frontend")) {
 		t.Errorf("%s has a page and no generated file", name)
@@ -60,18 +60,18 @@ func Scene(t testing.TB, demos, name string) {
 	}
 }
 
-// sameMoves compares the brain's stage_gen.go with what its scene makes.
+// sameMoves compares the brain's moves with what its scene makes. They are a package of
+// their own, because the names in it are short: Go, Set, Line.
 func sameMoves(t testing.TB, demos, name string) {
 	t.Helper()
-	pkg := strings.ReplaceAll(name, "_", "")
-	file := filepath.Join(name, "backend-go", "stage_gen.go")
+	file := filepath.Join(name, "backend-go", "scene", "scene.go")
 	if !exists(filepath.Join(demos, file)) {
-		t.Fatalf("no %s; in demos, run\n\tgo tool voqalize stage gen %s --go %s --go-package %s", file, scene(name), file, pkg)
+		t.Fatalf("no %s; in demos, run\n\tgo tool voqalize stage gen %s --go-package scene --go %s", file, scene(name), file)
 	}
 	_, got, _ := strings.Cut(read(t, filepath.Join(demos, file)), "\n\n") // the header
-	_, want, _ := strings.Cut(generate(t, demos, "stage", "gen", scene(name), "--go-package", pkg, "--go"), "\n\n")
+	_, want, _ := strings.Cut(generate(t, demos, "stage", "gen", scene(name), "--go-package", "scene", "--go"), "\n\n")
 	if got != want {
-		t.Errorf("stage_gen.go is not what the scene makes; - is the tool's, + the file:\n%s", firstDifference(got, want))
+		t.Errorf("scene.go is not what the scene makes; - is the tool's, + the file:\n%s", firstDifference(got, want))
 	}
 }
 

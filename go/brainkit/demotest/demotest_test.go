@@ -29,6 +29,8 @@ type toy struct {
 	bye   string
 	boom  bool
 	greet string
+
+	started func(*voqalize.Session)
 }
 
 type LampSet struct {
@@ -49,6 +51,13 @@ func newToy(edit func(*toy)) func(b hooks, note func(string)) voqalize.Brain {
 		edit(t)
 		return t
 	}
+}
+
+func (b *toy) OnSessionStart(ctx context.Context, s *voqalize.Session) error {
+	if b.started != nil {
+		b.started(s)
+	}
+	return nil
 }
 
 func (b *toy) Greet(context.Context, *voqalize.Session) (string, error) { return b.greet, nil }
@@ -198,6 +207,33 @@ func TestABrainThatOpensSilently(t *testing.T) {
 	})
 }
 
+// A brain that remembers its calls tells a redial from a new one by the session.
+func TestARedialHasTheSessionOfItsCall(t *testing.T) {
+	each(t, nil, func(t *testing.T, d Demo) {
+		var ids []string
+		made := d.Brain.New
+		d.Brain.New = func(ctx context.Context, deps *host.Deps, id voqalize.Identity) (voqalize.Brain, error) {
+			b, err := made(ctx, deps, id)
+			b.(*toy).started = func(s *voqalize.Session) { ids = append(ids, s.ID()) }
+			return b, err
+		}
+		d.Dial(t)
+		held := scripted.Reply{Chunks: []string{"One. ", "Two."}, Hold: scripted.NewHold(1)}
+		c := d.Dial(t, held, Reply("Hello again."))
+		c.Begin("Count.")
+		c.Hears("One.")
+		if got := c.Redial(); !slices.Equal(got.Spoken, []string{"Hello."}) {
+			t.Errorf("the new brain opens with %q", got.Spoken)
+		}
+		if got := c.Says("Hi."); !slices.Equal(got.Spoken, []string{"Hello again."}) {
+			t.Errorf("the new brain says %q", got.Spoken)
+		}
+		if len(ids) != 3 || ids[0] == ids[1] || ids[1] != ids[2] {
+			t.Errorf("the sessions are %q", ids)
+		}
+	})
+}
+
 func TestToyConforms(t *testing.T) {
 	each(t, func(b *toy) { b.bye = "" }, func(t *testing.T, d Demo) { d.Conformance(t) })
 }
@@ -262,13 +298,14 @@ const recorded = `{"now": "2026-12-08T05:00:00+00:00", "tables": {}, "calls": [{
 	"opening": {"spoken": ["Hello."]},
 	"steps": [
 		{"say": "Light.", "replies": [{"calls": [{"name": "lamp", "args": {"on": true}}]}],
-			"shown": [{"command": "lamp_set", "payload": {"on": true}}],
+			"shown": [{"command": "lamp_set", "payload": {"on": true}, "turn": 2}],
 			"read": ["Light."], "prompt": "Be brief.", "results": ["{'on': true}"]},
 		{"idle": 2, "replies": [], "spoken": ["Still there?"]},
 		{"message": {"type": "ui-event", "data": "tap"}, "replies": [],
 			"configured": [{"tts": {"language": "hi"}, "stt": {"language": "hi", "languages": ["hi"]}}]},
 		{"say": "Goodbye.", "replies": [{"text": "Bye."}], "spoken": ["Bye."], "ended": true,
-			"read": ["[The page said \"tap\"]", "Goodbye."]}
+			"read": ["[The page said \"tap\"]", "Goodbye."]},
+		{"redial": true, "replies": [], "spoken": ["Hello."]}
 	]}]}`
 
 func TestReplayFindsEveryDifference(t *testing.T) {
@@ -289,7 +326,9 @@ func TestReplayFindsEveryDifference(t *testing.T) {
 		}
 		for _, change := range [][2]string{
 			{`["Hello."]`, `["Hullo."]`},
-			{`{"on": true}}],`, `{"on": false}}],`},
+			{`"redial": true, "replies": [], "spoken": ["Hello."]`, `"redial": true, "replies": []`},
+			{`"payload": {"on": true}`, `"payload": {"on": false}`},
+			{`, "turn": 2}`, `}`},
 			{`"shown": [{"command": "lamp_set"`, `"shown": [{"command": "lamp"`},
 			{`"read": ["Light."]`, `"read": ["Lights."]`},
 			{`"prompt": "Be brief."`, `"prompt": "Be brief"`},

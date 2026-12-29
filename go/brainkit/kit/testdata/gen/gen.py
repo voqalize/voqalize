@@ -60,7 +60,10 @@ from voqalize_demos._loaded.cannonhome.brain import (  # noqa: E402
     language_of as cannonhome_language_of,
 )
 from voqalize_demos._loaded.clini.brain import language_of as clini_language_of  # noqa: E402
+from voqalize_demos._loaded.ethics.spoken import inr as ethics_inr  # noqa: E402
 from voqalize_demos._loaded.explora.brain import language_of as explora_language_of  # noqa: E402
+from voqalize_demos._loaded.holidays.engine import money as holidays_money  # noqa: E402
+from voqalize_demos._loaded.payroll_site.data import inr as payroll_inr  # noqa: E402
 from voqalize_demos._loaded.payroll_site.rejoin import Rejoin  # noqa: E402
 from voqalize_demos._loaded.shopping.catalog import CATALOG, summary  # noqa: E402
 from voqalize_demos._loaded.support.catalog import ORDERS, order_detail  # noqa: E402
@@ -628,7 +631,9 @@ def rejoins() -> list[Any]:
     """Runs of ``[seconds since the last, what, session, brain, what take gave]``."""
     r = random.Random(22)
     runs: list[Any] = []
-    for _ in range(120):
+    for run in range(160):
+        # Some with one call and one brain, whose socket is said to drop twice.
+        sessions, serving = ("a", 1) if run % 4 == 0 else ("ab", 4)
         now = [0.0]
         calls: Rejoin[Any] = Rejoin(clock=lambda now=now: now[0])
         # An object each, as the brains are: Python tells them apart with `is`.
@@ -637,7 +642,11 @@ def rejoins() -> list[Any]:
         for _ in range(r.randrange(4, 25)):
             wait = r.choice([0, 0, 1, 60, 119, 120, 121, 3600, 43199, 43200, 43201])
             now[0] += wait
-            what, sid, i = r.choice(["hold", "take", "dropped"]), r.choice("ab"), r.randrange(4)
+            what, sid, i = (
+                r.choice(["hold", "take", "dropped"]),
+                r.choice(sessions),
+                r.randrange(serving),
+            )
             gave = None
             if what == "take":
                 took = calls.take(sid)
@@ -647,6 +656,23 @@ def rejoins() -> list[Any]:
             steps.append([wait, what, sid, i, gave])
         runs.append(steps)
     return runs
+
+
+# ─── Rupees ───────────────────────────────────────────────────────────────────
+
+
+def rupees() -> list[Any]:
+    """What every demo that has this helper writes, which must be one thing."""
+    r = random.Random(23)
+    ns: list[int | float] = [0, -0.3, 0.5, 1.5, 2.5, -2.5, 999, 999.5, 1000, 99999, 100000, -125999]
+    ns += [r.randrange(-(10 ** r.randrange(1, 13)), 10 ** r.randrange(1, 13)) for _ in range(200)]
+    ns += [r.randrange(10**7) + r.choice([0.5, 0.49, 0.51]) for _ in range(100)]
+    rows: list[Any] = []
+    for n in ns:
+        said = {inr(n) for inr in (payroll_inr, ethics_inr, holidays_money)}
+        assert len(said) == 1, (n, said)
+        rows.append({"n": tag(n), "said": said.pop()})
+    return rows
 
 
 # ─── pytables.go ──────────────────────────────────────────────────────────────
@@ -710,6 +736,7 @@ def main() -> None:
         "json": jsons,
         "strip": strips,
         "rejoin": rejoins,
+        "rupees": rupees,
     }
     for name, table in tables.items():
         rows = table()

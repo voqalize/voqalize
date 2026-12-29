@@ -34,6 +34,7 @@ type PythonStep struct {
 	// One of these is what happened; Language goes with Say.
 	Say, Language string
 	Idle          int
+	Redial        bool
 	Message       *struct {
 		Type wire.RTVIType
 		Data any
@@ -121,6 +122,8 @@ func (p PythonCall) replay(t testing.TB, d Demo) {
 		case step.Message != nil:
 			c.Message(step.Message.Type, step.Message.Data)
 			got = c.Settle()
+		case step.Redial:
+			got = c.Redial()
 		case step.Idle > 0:
 			got = c.Idle(step.Idle)
 		default:
@@ -193,6 +196,8 @@ func (s PythonStep) name(i int) string {
 	case s.Message != nil:
 		data, _ := json.Marshal(s.Message.Data)
 		what = string(s.Message.Type) + " " + string(data)
+	case s.Redial:
+		what = "redial"
 	case s.Idle > 0:
 		what = fmt.Sprintf("idle %d", s.Idle)
 	}
