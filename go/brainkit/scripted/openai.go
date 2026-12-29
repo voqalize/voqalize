@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 )
 
@@ -58,7 +59,12 @@ func (openai) tools(body map[string]any) map[string]map[string]any {
 
 func (openai) mayCall(body map[string]any, tool string) bool {
 	if choice := object(body["tool_choice"]); choice != nil {
-		return str(choice["name"]) == tool
+		// One named tool, or a list of the allowed ones.
+		named := []any{choice}
+		if str(choice["type"]) == "allowed_tools" {
+			named = list(choice["tools"])
+		}
+		return slices.ContainsFunc(named, func(t any) bool { return str(object(t)["name"]) == tool })
 	}
 	return str(body["tool_choice"]) != "none"
 }
@@ -71,35 +77,65 @@ func (openai) errorBody(status int, message string) any {
 	return map[string]any{"error": map[string]any{"message": message, "type": kind, "param": nil, "code": nil}}
 }
 
-// events is the speech as text deltas, each call as a finished function_call
-// item, then response.completed. OpenAI takes a tool's fields as they are.
-func (openai) events(r Reply, calls []Call, _ map[string]map[string]any, model string) []event {
+// events is response.created, the speech as one message of text deltas, each call
+// as a finished function_call item, then response.completed with the whole
+// output; or, for a reply that fails, an error event after the speech. These are
+// the events openai's own stream helpers need, not every one the API sends.
+// OpenAI takes a tool's fields as they are.
+func (openai) events(r Reply, calls []sentCall, model string) []event {
 	var out []event
 	add := func(kind string, fields map[string]any) {
 		fields["type"], fields["sequence_number"] = kind, len(out)
-		out = append(out, event{name: kind, data: fields})
+		out = append(out, event{name: kind, data: fields, speech: kind == "response.output_text.delta"})
 	}
-	for _, text := range r.spoken() {
-		add("response.output_text.delta", map[string]any{
-			"item_id": "msg_0", "output_index": 0, "content_index": 0, "delta": text, "logprobs": []any{},
+	output := []any{}
+	response := func(status string) map[string]any {
+		return map[string]any{
+			"id": "resp_0", "object": "response", "created_at": 0, "status": status, "model": model,
+			"output": output, "parallel_tool_calls": true, "tool_choice": "auto", "tools": []any{},
+		}
+	}
+	message := func(status string, content ...any) map[string]any {
+		return map[string]any{
+			"type": "message", "id": "msg_0", "role": "assistant", "status": status, "content": append([]any{}, content...),
+		}
+	}
+	part := func(text string) map[string]any {
+		return map[string]any{"type": "output_text", "text": text, "annotations": []any{}}
+	}
+
+	add("response.created", map[string]any{"response": response("in_progress")})
+	if spoken := r.spoken(); len(spoken) > 0 {
+		add("response.output_item.added", map[string]any{"output_index": 0, "item": message("in_progress")})
+		add("response.content_part.added", map[string]any{
+			"item_id": "msg_0", "output_index": 0, "content_index": 0, "part": part(""),
 		})
+		for _, text := range spoken {
+			add("response.output_text.delta", map[string]any{
+				"item_id": "msg_0", "output_index": 0, "content_index": 0, "delta": text, "logprobs": []any{},
+			})
+		}
+		output = append(output, message("completed", part(strings.Join(spoken, ""))))
 	}
-	for i, c := range calls {
-		arguments, _ := json.Marshal(c.fields()) // newServer checked the script
-		id := fmt.Sprintf("call_%d_%s", i, c.Name)
-		add("response.output_item.done", map[string]any{"output_index": i + 1, "item": map[string]any{
-			"type": "function_call", "id": "fc_" + id, "call_id": id, "name": c.Name,
+	if r.Error != "" {
+		add("error", map[string]any{"code": "server_error", "message": r.Error, "param": nil})
+		return out
+	}
+	for _, c := range calls {
+		arguments, _ := json.Marshal(c.fields()) // Script.check made sure it can be
+		item := map[string]any{
+			"type": "function_call", "id": "fc_" + c.id, "call_id": c.id, "name": c.Name,
 			"arguments": string(arguments), "status": "completed",
-		}})
+		}
+		add("response.output_item.done", map[string]any{"output_index": len(output), "item": item})
+		output = append(output, item)
 	}
-	add("response.completed", map[string]any{"response": map[string]any{
-		"id": "resp_0", "object": "response", "created_at": 0, "status": "completed", "model": model,
-		"output": []any{}, "parallel_tool_calls": true, "tool_choice": "auto", "tools": []any{},
-		"usage": map[string]any{
-			"input_tokens": 0, "input_tokens_details": map[string]any{"cached_tokens": 0, "cache_write_tokens": 0},
-			"output_tokens": 0, "output_tokens_details": map[string]any{"reasoning_tokens": 0},
-			"total_tokens": 0,
-		},
-	}})
+	completed := response("completed")
+	completed["usage"] = map[string]any{
+		"input_tokens": 0, "input_tokens_details": map[string]any{"cached_tokens": 0, "cache_write_tokens": 0},
+		"output_tokens": 0, "output_tokens_details": map[string]any{"reasoning_tokens": 0},
+		"total_tokens": 0,
+	}
+	add("response.completed", map[string]any{"response": completed})
 	return out
 }

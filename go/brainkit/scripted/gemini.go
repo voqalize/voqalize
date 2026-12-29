@@ -42,10 +42,14 @@ func (gemini) tools(body map[string]any) map[string]map[string]any {
 	for _, t := range list(body["tools"]) {
 		for _, f := range list(object(t)["functionDeclarations"]) {
 			fn := object(f)
-			// A JSON Schema, or Gemini's own older Schema type.
-			params := object(fn["parametersJsonSchema"])
-			if params == nil {
-				params = object(fn["parameters"])
+			var params map[string]any
+			// Gemini's own Schema type; a JSON Schema as Go's genai spells the
+			// field; and as Python's google-genai does.
+			for _, key := range []string{"parameters", "parametersJsonSchema", "parameters_json_schema"} {
+				if p := object(fn[key]); len(p) > 0 {
+					params = p
+					break
+				}
 			}
 			out[str(fn["name"])] = params
 		}
@@ -70,9 +74,9 @@ func (gemini) errorBody(status int, message string) any {
 	return map[string]any{"error": map[string]any{"code": status, "message": message, "status": name}}
 }
 
-// events is the speech, the calls, then an empty chunk with the finish reason.
-// A reply with Text and calls carries both in one chunk, as the Python fake's.
-func (gemini) events(r Reply, calls []Call, tools map[string]map[string]any, _ string) []event {
+// events is a chunk for each piece of speech and each call, then one with only
+// the finish reason; or, for a reply that fails, the error after the speech.
+func (g gemini) events(r Reply, calls []sentCall, _ string) []event {
 	chunk := func(finish string, parts ...any) event {
 		candidate := map[string]any{"content": map[string]any{"role": "model", "parts": append([]any{}, parts...)}}
 		if finish != "" {
@@ -80,22 +84,19 @@ func (gemini) events(r Reply, calls []Call, tools map[string]map[string]any, _ s
 		}
 		return event{data: map[string]any{"candidates": []any{candidate}}}
 	}
-	var callParts []any
-	for i, c := range calls {
-		callParts = append(callParts, map[string]any{"functionCall": map[string]any{
-			"id": fmt.Sprintf("call_%d_%s", i, c.Name), "name": c.Name, "args": wrap(c.fields(), tools[c.Name]),
-		}})
-	}
 	var out []event
 	for _, text := range r.spoken() {
-		out = append(out, chunk("", map[string]any{"text": text}))
+		e := chunk("", map[string]any{"text": text})
+		e.speech = true
+		out = append(out, e)
 	}
-	switch {
-	case len(callParts) == 0:
-	case len(r.Chunks) == 0 && r.Text != "" && r.Hold == nil:
-		out = []event{chunk("", append([]any{map[string]any{"text": r.Text}}, callParts...)...)}
-	default:
-		out = append(out, chunk("", callParts...))
+	if r.Error != "" {
+		return append(out, event{data: g.errorBody(http.StatusInternalServerError, r.Error)})
+	}
+	for _, c := range calls {
+		out = append(out, chunk("", map[string]any{"functionCall": map[string]any{
+			"id": c.id, "name": c.Name, "args": wrap(c.fields(), c.params),
+		}}))
 	}
 	return append(out, chunk("STOP"))
 }

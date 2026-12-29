@@ -34,11 +34,17 @@
 //     server wraps the fields in the name the request declares.
 package scripted
 
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+)
+
 // Script is the replies of one call, in order: one per model request.
 type Script []Reply
 
 // Reply is one model response. It reads from JSON as an entry of a parity
-// scenario's "model" list.
+// scenario's "model" list, and a key that is not one of those is an error.
 type Reply struct {
 	// Match is a substring of the last user text of the request this reply
 	// answers; "" matches any request.
@@ -49,8 +55,11 @@ type Reply struct {
 	Chunks []string `json:"chunks,omitempty"`
 	// Calls are the tool calls the model makes after it has spoken.
 	Calls []Call `json:"calls,omitempty"`
-	// Error makes the request fail as a provider outage with this message (HTTP
-	// 500 in the provider's own error format); nothing else is sent.
+	// Error makes the provider fail with this message. In a reply with no speech
+	// the request itself fails: HTTP 500 in the provider's own error format. In
+	// one with Text or Chunks the speech is streamed first and then the stream
+	// breaks, with the error event the provider sends mid-stream. A reply with an
+	// Error makes no Calls.
 	Error string `json:"error,omitempty"`
 	// Hold stops the stream part-way until the test lets it go on; nil for none.
 	Hold *Hold `json:"-"`
@@ -80,6 +89,41 @@ func (c Call) fields() map[string]any {
 		return map[string]any{}
 	}
 	return c.Args
+}
+
+// UnmarshalJSON reads a reply, refusing a key it does not know: a misspelt one
+// would otherwise change what the script means without a word.
+func (r *Reply) UnmarshalJSON(b []byte) error {
+	type plain Reply
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.DisallowUnknownFields()
+	return d.Decode((*plain)(r))
+}
+
+// check panics on a script that cannot mean what it says: a mistake in the
+// test, reported where the test made it.
+func (s Script) check() {
+	held := map[*Hold]bool{}
+	for i, r := range s {
+		_, err := json.Marshal(r)
+		var wrong string
+		switch {
+		case err != nil:
+			wrong = "cannot be written as JSON: " + err.Error()
+		case r.Text != "" && len(r.Chunks) > 0:
+			wrong = "has both Text and Chunks"
+		case r.Error != "" && len(r.Calls) > 0:
+			wrong = "has both an Error and Calls, which would never be made"
+		case r.Hold != nil && r.Error != "" && len(r.spoken()) == 0:
+			wrong = "has a Hold, but only an Error and no stream to hold"
+		case r.Hold != nil && held[r.Hold]:
+			wrong = "has the Hold of an earlier reply"
+		}
+		if wrong != "" {
+			panic(fmt.Sprintf("scripted: reply %d %s", i+1, wrong))
+		}
+		held[r.Hold] = true
+	}
 }
 
 // Hold stops one reply's stream at a known point, so that a test can act while

@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
-	"net/http/httptest"
 	"slices"
 	"strings"
 	"sync"
@@ -16,11 +16,17 @@ import (
 // concurrent requests; they take the replies in the order they arrive.
 type Server struct {
 	api  api
-	http *httptest.Server
+	http http.Server
+	url  string
+	// done is closed when Close starts: every hold ends, and a request that
+	// arrives later is refused.
+	done      chan struct{}
+	closeOnce sync.Once
 
 	mu       sync.Mutex
 	script   Script
 	next     int
+	calls    int // calls sent, which number their ids
 	requests []Request
 	failures []error
 }
@@ -37,35 +43,39 @@ type api interface {
 	mayCall(body map[string]any, tool string) bool
 	// errorBody is a failed request's response body.
 	errorBody(status int, message string) any
-	// events is the reply as the stream's events. When the reply has a hold,
-	// the first len(r.spoken()) events carry one speech chunk each.
-	events(r Reply, calls []Call, tools map[string]map[string]any, model string) []event
+	// events is the reply as the stream's events, one for each speech chunk.
+	events(r Reply, calls []sentCall, model string) []event
 }
 
 // event is one server-sent event; name "" sends no event line.
 type event struct {
-	name string
-	data any
+	name   string
+	data   any
+	speech bool // carries a speech chunk
+}
+
+// sentCall is one scripted call as it is sent: its id, unique in the server,
+// and the declared parameters of its tool.
+type sentCall struct {
+	Call
+	id     string
+	params map[string]any
 }
 
 func newServer(a api, script Script) *Server {
-	if _, err := json.Marshal(script); err != nil {
-		panic(fmt.Sprintf("scripted: a script JSON cannot hold: %v", err))
+	script.check()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		panic(fmt.Sprintf("scripted: %v", err))
 	}
-	held := map[*Hold]bool{}
-	for _, r := range script {
-		if r.Hold != nil && held[r.Hold] {
-			panic("scripted: one Hold is used by two replies")
-		}
-		held[r.Hold] = true
-	}
-	s := &Server{api: a, script: slices.Clone(script)}
-	s.http = httptest.NewServer(s)
+	s := &Server{api: a, script: slices.Clone(script), url: "http://" + ln.Addr().String(), done: make(chan struct{})}
+	s.http.Handler = s
+	go func() { _ = s.http.Serve(ln) }()
 	return s
 }
 
 // URL is the base URL to give the real client.
-func (s *Server) URL() string { return s.http.URL }
+func (s *Server) URL() string { return s.url }
 
 // Requests returns every request received, in order, those that failed included.
 func (s *Server) Requests() []Request {
@@ -96,42 +106,50 @@ func (s *Server) Err() error {
 	return errors.Join(errs...)
 }
 
-// Close stops the server and ends any stream still open, a held one included.
+// Close stops the server and breaks any stream still open, a held one included.
+// It waits for no request, and one that arrives while it runs is refused.
 // Closing it again does nothing.
 func (s *Server) Close() {
-	s.http.CloseClientConnections()
-	s.http.Close()
+	s.closeOnce.Do(func() { close(s.done) })
+	_ = s.http.Close()
 }
 
 // ServeHTTP answers one model request with the next reply.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	reply, events, err := s.take(r)
-	if err != nil {
+	// Read to the end: only then does net/http watch for the client leaving,
+	// which is how a held stream learns of a barge-in. And read before taking
+	// the lock, so a slow request holds up no other.
+	raw, err := io.ReadAll(r.Body)
+	select {
+	case <-s.done:
+		panic(http.ErrAbortHandler)
+	default:
+	}
+	reply, events, err := s.take(r, raw, err)
+	switch {
+	case err != nil:
 		s.fail(w, http.StatusBadRequest, err.Error())
-		return
-	}
-	if reply.Error != "" {
+	case events == nil:
 		s.fail(w, http.StatusInternalServerError, reply.Error)
-		return
+	default:
+		s.stream(w, r, reply, events)
 	}
-	s.stream(w, r, reply, events)
 }
 
-// take records the request and picks its reply. An error is a failure of the
-// script, already recorded.
-func (s *Server) take(r *http.Request) (reply Reply, events []event, err error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+// take records the request and picks its reply; no events means the request
+// fails with the reply's Error. An error is a failure of the script, already
+// recorded.
+func (s *Server) take(r *http.Request, raw []byte, bad error) (reply Reply, events []event, err error) {
 	req := Request{Path: r.URL.Path}
-	// Read to the end: only then does net/http watch for the client leaving,
-	// which is how a held stream learns of a barge-in.
-	raw, bad := io.ReadAll(r.Body)
 	if bad == nil {
 		bad = json.Unmarshal(raw, &req.Body)
 	}
 	if bad == nil {
 		req.Model, bad = s.api.open(r, req.Body)
 	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	s.requests = append(s.requests, req)
 	defer func() {
 		if err != nil {
@@ -154,21 +172,23 @@ func (s *Server) take(r *http.Request) (reply Reply, events []event, err error) 
 		return reply, nil, fmt.Errorf("the last user text is %q, but reply %d matches %q", said, s.next+1, reply.Match)
 	}
 	s.next++
-	if reply.Error != "" {
+	if reply.Error != "" && len(reply.spoken()) == 0 {
 		return reply, nil, nil
 	}
 
 	tools := s.api.tools(req.Body)
-	var calls []Call
+	var calls []sentCall
 	for _, c := range reply.Calls {
-		if _, ok := tools[c.Name]; !ok {
+		params, ok := tools[c.Name]
+		if !ok {
 			return reply, nil, fmt.Errorf("reply %d calls %q, which the request does not declare", s.next, c.Name)
 		}
 		if s.api.mayCall(req.Body, c.Name) {
-			calls = append(calls, c)
+			s.calls++
+			calls = append(calls, sentCall{c, fmt.Sprintf("call_%d", s.calls), params})
 		}
 	}
-	return reply, s.api.events(reply, calls, tools, req.Model), nil
+	return reply, s.api.events(reply, calls, req.Model), nil
 }
 
 // lastText is the newest text that is not empty; a message that holds only tool
@@ -200,15 +220,13 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request, reply Reply, eve
 	flush := http.NewResponseController(w)
 	// A held stream shows the client its headers.
 	_ = flush.Flush()
-	holdAt := -1
-	if reply.Hold != nil {
-		holdAt = max(0, min(reply.Hold.After, len(reply.spoken())))
-	}
-	for i, e := range events {
-		if i == holdAt && !wait(r, reply.Hold) {
-			return
+	hold, said := reply.Hold, 0
+	for _, e := range events {
+		if hold != nil && said >= min(hold.After, len(reply.spoken())) {
+			s.wait(r, hold)
+			hold = nil
 		}
-		data, _ := json.Marshal(e.data) // newServer checked the script
+		data, _ := json.Marshal(e.data) // Script.check made sure it can be
 		if e.name != "" {
 			_, _ = fmt.Fprintf(w, "event: %s\n", e.name)
 		}
@@ -216,19 +234,24 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request, reply Reply, eve
 		if flush.Flush() != nil {
 			return
 		}
+		if e.speech {
+			said++
+		}
 	}
 }
 
-// wait holds the stream; false means it is over.
-func wait(r *http.Request, h *Hold) bool {
+// wait holds the stream until the test releases it. When the client or the
+// server went away instead, it breaks the stream off.
+func (s *Server) wait(r *http.Request, h *Hold) {
 	close(h.Reached)
 	select {
 	case <-h.Release:
-		return true
+		return
+	case <-s.done:
 	case <-r.Context().Done():
-		close(h.Abandoned)
-		return false
 	}
+	close(h.Abandoned)
+	panic(http.ErrAbortHandler)
 }
 
 // ─── Reading decoded JSON ────────────────────────────────────────────────────

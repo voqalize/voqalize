@@ -1,12 +1,15 @@
 package scripted_test
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"slices"
 	"strings"
@@ -23,6 +26,7 @@ import (
 	"github.com/voqalize/voqalize-go/gemini"
 	"github.com/voqalize/voqalize-go/openai"
 	"github.com/voqalize/voqalize-go/voice"
+	"github.com/voqalize/voqalize-go/wire"
 
 	"github.com/voqalize/voqalize/go/brainkit/scripted"
 )
@@ -82,16 +86,26 @@ func (b *shop) tools() []voice.Tool {
 	}
 }
 
-// ended files how a turn's model loop went, then says the brain's own line.
-func (b *shop) ended(ctx context.Context, err error, say func(string) error) error {
+// turnOver is the last thing a brain sends on a turn that ran to its end. The
+// socket keeps the order, so once the driver has it, it has everything the turn said.
+type turnOver struct{}
+
+// ended files how a turn's model loop went, says the brain's own line, and marks
+// the turn as over.
+func (b *shop) ended(ctx context.Context, s *voqalize.Session, err error, say func(string) error) error {
 	b.mu.Lock()
 	b.turns = append(b.turns, err)
 	after := b.after
 	b.mu.Unlock()
-	if after == "" || ctx.Err() != nil {
-		return nil
+	if ctx.Err() != nil {
+		return nil // cut by a barge-in
 	}
-	return say(after)
+	if after != "" {
+		if err := say(after); err != nil {
+			return err
+		}
+	}
+	return s.Dispatch(turnOver{})
 }
 
 type geminiShop struct {
@@ -100,7 +114,7 @@ type geminiShop struct {
 }
 
 func (b geminiShop) OnUserMessage(ctx context.Context, s *voqalize.Session, m voqalize.UserMessage, out voqalize.Speaker) error {
-	return b.shop.ended(ctx, b.GeminiBrain.OnUserMessage(ctx, s, m, out), func(line string) error {
+	return b.shop.ended(ctx, s, b.GeminiBrain.OnUserMessage(ctx, s, m, out), func(line string) error {
 		return b.SayLine(out, line, voice.SayLineOptions{})
 	})
 }
@@ -111,7 +125,7 @@ type openaiShop struct {
 }
 
 func (b openaiShop) OnUserMessage(ctx context.Context, s *voqalize.Session, m voqalize.UserMessage, out voqalize.Speaker) error {
-	return b.shop.ended(ctx, b.OpenAIBrain.OnUserMessage(ctx, s, m, out), func(line string) error {
+	return b.shop.ended(ctx, s, b.OpenAIBrain.OnUserMessage(ctx, s, m, out), func(line string) error {
 		return b.SayLine(out, line, voice.SayLineOptions{})
 	})
 }
@@ -156,10 +170,14 @@ var providers = []provider{
 
 type rig struct {
 	*conformance.VoqalizeDriver
+	conn *conformance.DirectConnection
 	t    *testing.T
 	srv  *scripted.Server
 	shop *shop
 }
+
+// bound ends a broken run; no test waits it out or depends on it.
+const bound = time.Minute
 
 // each runs a test on both providers.
 func each(t *testing.T, test func(t *testing.T, start func(s *shop, script scripted.Script) rig)) {
@@ -182,32 +200,60 @@ func (p provider) start(t *testing.T, s *shop, maxHops int, script scripted.Scri
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = brains.Close() })
-	d := conformance.NewVoqalizeDriver(conformance.NewDirectConnection(brains.URL(), "s1", ""), "s1")
-	d.DefaultTimeout = 10 * time.Second // a bound for a broken run, never waited out
-	d.QuietFor = 20 * time.Millisecond
+	conn := conformance.NewDirectConnection(brains.URL(), "s1", "")
+	d := conformance.NewVoqalizeDriver(conn, "s1")
+	d.DefaultTimeout = bound
 	if err := d.Open(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = d.Close() })
+	// The brains greet with silence, which there is no event to wait for: this
+	// sends the session's start and goes on.
 	if _, err := d.StartSession(t.Context(), conformance.StartOptions{GreetingTimeout: time.Millisecond}); err != nil {
 		t.Fatal(err)
 	}
-	return rig{d, t, srv, s}
+	return rig{d, conn, t, srv, s}
 }
 
-func (r rig) says(text string) *conformance.Turn {
+func (r rig) send(f wire.Frame) {
 	r.t.Helper()
-	turn, err := r.UserSays(r.t.Context(), text, conformance.TurnOptions{})
+	payload, err := wire.WireSerializer{}.Serialize(f)
+	if err == nil {
+		err = r.conn.SendPayload(r.t.Context(), payload)
+	}
 	if err != nil {
 		r.t.Fatal(err)
+	}
+}
+
+// says plays one user turn to its end, and reports everything the brain spoke
+// as heard. The driver's own UserSays takes a turn as over when the brain has
+// been quiet for a while, which a busy machine breaks; this waits for the
+// brain's turnOver.
+func (r rig) says(text string) conformance.TurnObs {
+	r.t.Helper()
+	over := len(r.UICommands()) + 1
+	id := r.NextTurn()
+	r.send(&wire.UserMessageFrame{TurnID: id, Text: text})
+	if n := len(r.CollectUICommands(r.t.Context(), over, bound)); n != over {
+		r.t.Fatalf("%q: %d turns ended, want %d (script: %v)", text, n, over, r.srv.Err())
+	}
+	turn := r.Turns()[id]
+	for _, u := range turn.Units {
+		r.send(&wire.FinalizeFrame{SpeechID: u.SpeechID, HeardText: u.Text()})
 	}
 	return turn
 }
 
-func (r rig) heard(turn *conformance.Turn, want string) {
+// heard checks the text of each speech unit of a turn.
+func (r rig) heard(turn conformance.TurnObs, want ...string) {
 	r.t.Helper()
-	if turn.Text() != want {
-		r.t.Fatalf("the brain said %q, want %q (script: %v)", turn.Text(), want, r.srv.Err())
+	var got []string
+	for _, u := range turn.Units {
+		got = append(got, u.Text())
+	}
+	if !slices.Equal(got, want) {
+		r.t.Fatalf("the brain said %q, want %q (script: %v)", got, want, r.srv.Err())
 	}
 }
 
@@ -246,7 +292,7 @@ func arrived(t *testing.T, what string, ch <-chan struct{}) {
 	t.Helper()
 	select {
 	case <-ch:
-	case <-time.After(20 * time.Second):
+	case <-time.After(bound):
 		t.Fatalf("never happened: %s", what)
 	}
 }
@@ -270,7 +316,7 @@ func TestText(t *testing.T) {
 }
 
 // chunks is the speech chunks the brain sent on a turn's one unit.
-func chunks(t *testing.T, turn *conformance.Turn) []string {
+func chunks(t *testing.T, turn conformance.TurnObs) []string {
 	t.Helper()
 	if len(turn.Units) != 1 {
 		t.Fatalf("%d speech units, want 1", len(turn.Units))
@@ -319,7 +365,7 @@ func TestNeedsResultNowAsksAgain(t *testing.T) {
 			{Match: "cart", Text: "Let me look.", Calls: []scripted.Call{{Name: "read_cart"}}},
 			{Match: "cart", Text: "Two phones."},
 		})
-		r.heard(r.says("What is in my cart?"), "Let me look. Two phones.")
+		r.heard(r.says("What is in my cart?"), "Let me look.", "Two phones.")
 		r.ran("read_cart")
 		r.ok(2)
 		second, err := json.Marshal(r.srv.Requests()[1].Body)
@@ -370,11 +416,38 @@ func TestProviderError(t *testing.T) {
 			t.Fatalf("the turn ended with %v (%T), not a provider error", err, err)
 		}
 		// Not retried: the next reply is still there for the next turn.
-		r.heard(r.says("Try again"), "Two. Sorry.")
+		r.heard(r.says("Try again"), "Two.", "Sorry.")
 		r.ok(2)
 	})
 }
 
+func TestProviderErrorMidStream(t *testing.T) {
+	each(t, func(t *testing.T, start func(*shop, scripted.Script) rig) {
+		s := &shop{}
+		r := start(s, scripted.Script{
+			{Match: "camera", Chunks: []string{"The Pixel ", "is "}, Error: "the stream broke"},
+			{Match: "price", Text: "It is ", Error: "the stream broke"},
+			{Match: "there", Text: "Yes."},
+		})
+		r.heard(r.says("A good camera"), "The Pixel is ")
+		r.heard(r.says("What price?"), "It is ")
+		r.heard(r.says("Are you there?"), "Yes.")
+		r.ok(3)
+		for i := range 2 {
+			err := s.turnErr(t, i)
+			if g, ok := errors.AsType[genai.APIError](err); ok {
+				if g.Code != 500 || g.Message != "the stream broke" || g.Status != "INTERNAL" {
+					t.Fatalf("Gemini error %+v", g)
+				}
+			} else if err == nil || err.Error() != "OpenAI stream error: the stream broke" {
+				t.Fatalf("turn %d ended with %v", i, err)
+			}
+		}
+	})
+}
+
+// The quiet the driver waits for after its interruption only times the heard
+// text it sends, which it took before: nothing here depends on it.
 func TestBargeInMidStream(t *testing.T) {
 	each(t, func(t *testing.T, start func(*shop, scripted.Script) rig) {
 		hold := scripted.NewHold(1)
@@ -415,7 +488,7 @@ func TestReleasedHoldPlaysTheRest(t *testing.T) {
 func TestMismatch(t *testing.T) {
 	each(t, func(t *testing.T, start func(*shop, scripted.Script) rig) {
 		r := start(&shop{after: "Sorry."}, scripted.Script{{Match: "phones", Text: "Two."}, {Match: "price", Text: "Ten."}})
-		r.heard(r.says("Which phones?"), "Two. Sorry.")
+		r.heard(r.says("Which phones?"), "Two.", "Sorry.")
 		// "phones" is in the conversation, but not in the last user text.
 		r.heard(r.says("Which colour?"), "Sorry.")
 		r.failed(
@@ -499,6 +572,9 @@ func post(t *testing.T, url, body string) (int, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if resp.StatusCode == 200 && resp.Header.Get("Content-Type") != "text/event-stream" {
+		t.Fatalf("content type %q", resp.Header.Get("Content-Type"))
+	}
 	return resp.StatusCode, string(raw)
 }
 
@@ -509,20 +585,23 @@ const geminiPath = "/v1beta/models/m:streamGenerateContent?alt=sse"
 func TestGeminiWrapsFieldsInTheDeclaredParameter(t *testing.T) {
 	model := `{"type":"object","properties":{"id":{"type":"string"}}}`
 	for name, tc := range map[string]struct{ declaration, want string }{
-		"go":             {`"parametersJsonSchema":{"type":"object","properties":{"args":` + model + `}}`, `{"args":{"id":"x"}}`},
-		"python name":    {`"parametersJsonSchema":{"type":"object","properties":{"action":` + model + `}}`, `{"action":{"id":"x"}}`},
-		"older Schema":   {`"parameters":{"type":"OBJECT","properties":{"action":{"type":"OBJECT"}}}`, `{"action":{"id":"x"}}`},
-		"$ref":           {`"parametersJsonSchema":{"properties":{"node":{"$ref":"#/$defs/Node"}},"$defs":{"Node":` + model + `}}`, `{"node":{"id":"x"}}`},
-		"optional":       {`"parametersJsonSchema":{"properties":{"node":{"anyOf":[` + model + `,{"type":"null"}]}}}`, `{"node":{"id":"x"}}`},
-		"one flat field": {`"parametersJsonSchema":{"type":"object","properties":{"id":{"type":"string"}}}`, `{"id":"x"}`},
-		"flat fields":    {`"parametersJsonSchema":{"type":"object","properties":{"id":{"type":"object"},"n":{"type":"object"}}}`, `{"id":"x"}`},
-		"no parameters":  {`"description":"d"`, `{"id":"x"}`},
+		"go":                  {`"parametersJsonSchema":{"type":"object","properties":{"args":` + model + `}}`, `{"args":{"id":"x"}}`},
+		"python name":         {`"parametersJsonSchema":{"type":"object","properties":{"action":` + model + `}}`, `{"action":{"id":"x"}}`},
+		"as Python spells it": {`"parameters_json_schema":{"type":"object","properties":{"action":` + model + `}}`, `{"action":{"id":"x"}}`},
+		"allOf":               {`"parametersJsonSchema":{"properties":{"node":{"allOf":[` + model + `]}}}`, `{"node":{"id":"x"}}`},
+		"endless $ref":        {`"parametersJsonSchema":{"properties":{"node":{"$ref":"#/$defs/N"}},"$defs":{"N":{"$ref":"#/$defs/N"}}}`, `{"id":"x"}`},
+		"older Schema":        {`"parameters":{"type":"OBJECT","properties":{"action":{"type":"OBJECT"}}}`, `{"action":{"id":"x"}}`},
+		"$ref":                {`"parametersJsonSchema":{"properties":{"node":{"$ref":"#/$defs/Node"}},"$defs":{"Node":` + model + `}}`, `{"node":{"id":"x"}}`},
+		"optional":            {`"parametersJsonSchema":{"properties":{"node":{"anyOf":[` + model + `,{"type":"null"}]}}}`, `{"node":{"id":"x"}}`},
+		"one flat field":      {`"parametersJsonSchema":{"type":"object","properties":{"id":{"type":"string"}}}`, `{"id":"x"}`},
+		"flat fields":         {`"parametersJsonSchema":{"type":"object","properties":{"id":{"type":"object"},"n":{"type":"object"}}}`, `{"id":"x"}`},
+		"no parameters":       {`"description":"d"`, `{"id":"x"}`},
 	} {
 		t.Run(name, func(t *testing.T) {
 			srv := scripted.NewGemini(scripted.Script{{Calls: []scripted.Call{{Name: "f", Args: map[string]any{"id": "x"}}}}})
 			defer srv.Close()
 			status, got := post(t, srv.URL()+geminiPath, `{"contents":[],"tools":[{"functionDeclarations":[{"name":"f",`+tc.declaration+`}]}]}`)
-			if status != 200 || !strings.Contains(got, `"args":`+tc.want+`,"id":"call_0_f"`) {
+			if status != 200 || !strings.Contains(got, `"args":`+tc.want+`,"id":"call_1"`) {
 				t.Fatalf("%d %s\nwant args %s", status, got, tc.want)
 			}
 		})
@@ -534,7 +613,7 @@ func TestNamedToolChoice(t *testing.T) {
 	script := scripted.Script{{Calls: []scripted.Call{{Name: "a"}, {Name: "b"}}}}
 	check := func(t *testing.T, status int, got string) {
 		t.Helper()
-		if status != 200 || strings.Contains(got, "call_0_a") || !strings.Contains(got, "call_0_b") {
+		if status != 200 || strings.Contains(got, `"name":"a"`) || !strings.Contains(got, `"name":"b"`) {
 			t.Fatalf("%d %s", status, got)
 		}
 	}
@@ -546,10 +625,12 @@ func TestNamedToolChoice(t *testing.T) {
 		check(t, status, got)
 	})
 	t.Run("openai", func(t *testing.T) {
-		srv := scripted.NewOpenAI(script)
+		srv := scripted.NewOpenAI(append(script, script...))
 		defer srv.Close()
-		status, got := post(t, srv.URL()+"/responses", `{"stream":true,"tools":[{"type":"function","name":"a"},{"type":"function","name":"b"}],
-			"tool_choice":{"type":"function","name":"b"}}`)
+		const tools = `{"stream":true,"tools":[{"type":"function","name":"a"},{"type":"function","name":"b"}],"tool_choice":`
+		status, got := post(t, srv.URL()+"/responses", tools+`{"type":"allowed_tools","mode":"auto","tools":[{"type":"function","name":"b"}]}}`)
+		check(t, status, got)
+		status, got = post(t, srv.URL()+"/responses", tools+`{"type":"function","name":"b"}}`)
 		check(t, status, got)
 		// The API sends the arguments as JSON text, which openai-go does not insist on.
 		if !strings.Contains(got, `"arguments":"{}"`) {
@@ -583,6 +664,213 @@ func TestARequestThatIsNotAStreamIsAFailure(t *testing.T) {
 	}
 }
 
+// The streams byte for byte: what a client ignores, no other test would miss.
+func TestTheWholeStream(t *testing.T) {
+	script := scripted.Script{
+		{Match: "one two", Chunks: []string{"Hi ", "there."}, Calls: []scripted.Call{{Name: "f", Args: map[string]any{"id": "x"}}, {Name: "f"}}},
+		{Calls: []scripted.Call{{Name: "g"}}},
+	}
+	for name, tc := range map[string]struct {
+		srv                   *scripted.Server
+		path, request         string
+		wantFirst, wantSecond []string
+	}{
+		"gemini": {scripted.NewGemini(script), geminiPath,
+			`{"contents":[{"role":"user","parts":[{"text":"one "},{"text":"two"}]}],
+			  "tools":[{"functionDeclarations":[{"name":"f"}]},{"functionDeclarations":[{"name":"g"}]}]}`,
+			[]string{
+				`data: {"candidates":[{"content":{"parts":[{"text":"Hi "}],"role":"model"}}]}`,
+				`data: {"candidates":[{"content":{"parts":[{"text":"there."}],"role":"model"}}]}`,
+				`data: {"candidates":[{"content":{"parts":[{"functionCall":{"args":{"id":"x"},"id":"call_1","name":"f"}}],"role":"model"}}]}`,
+				`data: {"candidates":[{"content":{"parts":[{"functionCall":{"args":{},"id":"call_2","name":"f"}}],"role":"model"}}]}`,
+				`data: {"candidates":[{"content":{"parts":[],"role":"model"},"finishReason":"STOP"}]}`,
+			},
+			[]string{
+				`data: {"candidates":[{"content":{"parts":[{"functionCall":{"args":{},"id":"call_3","name":"g"}}],"role":"model"}}]}`,
+				`data: {"candidates":[{"content":{"parts":[],"role":"model"},"finishReason":"STOP"}]}`,
+			}},
+		"openai": {scripted.NewOpenAI(script), "/responses",
+			`{"stream":true,"model":"m","input":"one two","tools":[{"type":"function","name":"f"},{"type":"function","name":"g"}]}`,
+			[]string{
+				"event: response.created\n" + `data: {"response":{"created_at":0,"id":"resp_0","model":"m","object":"response","output":[],"parallel_tool_calls":true,"status":"in_progress","tool_choice":"auto","tools":[]},"sequence_number":0,"type":"response.created"}`,
+				"event: response.output_item.added\n" + `data: {"item":{"content":[],"id":"msg_0","role":"assistant","status":"in_progress","type":"message"},"output_index":0,"sequence_number":1,"type":"response.output_item.added"}`,
+				"event: response.content_part.added\n" + `data: {"content_index":0,"item_id":"msg_0","output_index":0,"part":{"annotations":[],"text":"","type":"output_text"},"sequence_number":2,"type":"response.content_part.added"}`,
+				"event: response.output_text.delta\n" + `data: {"content_index":0,"delta":"Hi ","item_id":"msg_0","logprobs":[],"output_index":0,"sequence_number":3,"type":"response.output_text.delta"}`,
+				"event: response.output_text.delta\n" + `data: {"content_index":0,"delta":"there.","item_id":"msg_0","logprobs":[],"output_index":0,"sequence_number":4,"type":"response.output_text.delta"}`,
+				"event: response.output_item.done\n" + `data: {"item":{"arguments":"{\"id\":\"x\"}","call_id":"call_1","id":"fc_call_1","name":"f","status":"completed","type":"function_call"},"output_index":1,"sequence_number":5,"type":"response.output_item.done"}`,
+				"event: response.output_item.done\n" + `data: {"item":{"arguments":"{}","call_id":"call_2","id":"fc_call_2","name":"f","status":"completed","type":"function_call"},"output_index":2,"sequence_number":6,"type":"response.output_item.done"}`,
+				"event: response.completed\n" + `data: {"response":{"created_at":0,"id":"resp_0","model":"m","object":"response","output":[` +
+					`{"content":[{"annotations":[],"text":"Hi there.","type":"output_text"}],"id":"msg_0","role":"assistant","status":"completed","type":"message"},` +
+					`{"arguments":"{\"id\":\"x\"}","call_id":"call_1","id":"fc_call_1","name":"f","status":"completed","type":"function_call"},` +
+					`{"arguments":"{}","call_id":"call_2","id":"fc_call_2","name":"f","status":"completed","type":"function_call"}],` +
+					`"parallel_tool_calls":true,"status":"completed","tool_choice":"auto","tools":[],` + openaiUsage + `},"sequence_number":7,"type":"response.completed"}`,
+			},
+			[]string{
+				"event: response.created\n" + `data: {"response":{"created_at":0,"id":"resp_0","model":"m","object":"response","output":[],"parallel_tool_calls":true,"status":"in_progress","tool_choice":"auto","tools":[]},"sequence_number":0,"type":"response.created"}`,
+				"event: response.output_item.done\n" + `data: {"item":{"arguments":"{}","call_id":"call_3","id":"fc_call_3","name":"g","status":"completed","type":"function_call"},"output_index":0,"sequence_number":1,"type":"response.output_item.done"}`,
+				"event: response.completed\n" + `data: {"response":{"created_at":0,"id":"resp_0","model":"m","object":"response","output":[` +
+					`{"arguments":"{}","call_id":"call_3","id":"fc_call_3","name":"g","status":"completed","type":"function_call"}],` +
+					`"parallel_tool_calls":true,"status":"completed","tool_choice":"auto","tools":[],` + openaiUsage + `},"sequence_number":2,"type":"response.completed"}`,
+			}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			defer tc.srv.Close()
+			for i, want := range [][]string{tc.wantFirst, tc.wantSecond} {
+				status, got := post(t, tc.srv.URL()+tc.path, tc.request)
+				if whole := strings.Join(want, "\n\n") + "\n\n"; status != 200 || got != whole {
+					t.Fatalf("response %d: %d\n%s\nwant\n%s", i+1, status, got, whole)
+				}
+			}
+		})
+	}
+}
+
+const openaiUsage = `"usage":{"input_tokens":0,"input_tokens_details":{"cache_write_tokens":0,"cached_tokens":0},` +
+	`"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":0}`
+
+// A tool of another kind is not a function the model can call.
+func TestOnlyFunctionsAreDeclaredTools(t *testing.T) {
+	srv := scripted.NewOpenAI(scripted.Script{{Calls: []scripted.Call{{Name: "f"}}}})
+	defer srv.Close()
+	status, got := post(t, srv.URL()+"/responses", `{"stream":true,"tools":[{"type":"custom","name":"f"}]}`)
+	if status != 400 || !strings.Contains(got, "does not declare") {
+		t.Fatalf("%d %s", status, got)
+	}
+}
+
+func TestEveryUnusedReplyIsReported(t *testing.T) {
+	srv := scripted.NewGemini(scripted.Script{{Match: "a"}, {Match: "b"}})
+	defer srv.Close()
+	want := "scripted: reply 1 (match \"a\") was not used\nscripted: reply 2 (match \"b\") was not used"
+	if err := srv.Err(); err == nil || err.Error() != want {
+		t.Fatalf("%v", err)
+	}
+}
+
+func TestTheScriptIsTheServersOwn(t *testing.T) {
+	script := scripted.Script{{Text: "before"}}
+	srv := scripted.NewOpenAI(script)
+	defer srv.Close()
+	script[0] = scripted.Reply{Text: "after"}
+	if _, got := post(t, srv.URL()+"/responses", `{"stream":true}`); !strings.Contains(got, "before") {
+		t.Fatal(got)
+	}
+}
+
+// Requests may overlap, and what they did may be read meanwhile (-race).
+func TestRequestsAtOnce(t *testing.T) {
+	const n = 20
+	srv := scripted.NewOpenAI(slices.Repeat(scripted.Script{{Text: "a"}}, n))
+	defer srv.Close()
+	var wg sync.WaitGroup
+	for range n {
+		wg.Go(func() {
+			resp, err := http.Post(srv.URL()+"/responses", "application/json", strings.NewReader(`{"stream":true}`))
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			_ = resp.Body.Close()
+		})
+		wg.Go(func() { _, _, _ = srv.Requests(), srv.Unused(), srv.Err() })
+	}
+	wg.Wait()
+	if err := srv.Err(); err != nil || len(srv.Requests()) != n {
+		t.Fatalf("%v, %d requests", err, len(srv.Requests()))
+	}
+}
+
+// A request whose body is still arriving holds up nothing else.
+func TestASlowBodyBlocksNoOther(t *testing.T) {
+	srv := scripted.NewOpenAI(scripted.Script{{Text: "a"}})
+	defer srv.Close()
+	slow, err := net.Dial("tcp", strings.TrimPrefix(srv.URL(), "http://"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer slow.Close()
+	_, err = io.WriteString(slow, "POST /responses HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\nExpect: 100-continue\r\n\r\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// net/http says Continue when the handler begins to read the body.
+	if line, err := bufio.NewReader(slow).ReadString('\n'); err != nil || !strings.Contains(line, "100 Continue") {
+		t.Fatalf("%q %v", line, err)
+	}
+	other := make(chan struct{})
+	go func() {
+		defer close(other)
+		srv.Requests()
+		resp, err := http.Post(srv.URL()+"/responses", "application/json", strings.NewReader(`{"stream":true}`))
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		_ = resp.Body.Close()
+	}()
+	arrived(t, "another request was answered", other)
+}
+
+// The handler of a request that was already on its way when Close began takes
+// no reply and holds nothing.
+func TestARequestAfterCloseIsRefused(t *testing.T) {
+	hold := scripted.NewHold(0)
+	srv := scripted.NewOpenAI(scripted.Script{{Text: "a", Hold: hold}})
+	srv.Close()
+	if conn, err := net.Dial("tcp", strings.TrimPrefix(srv.URL(), "http://")); err == nil {
+		_ = conn.Close()
+		t.Fatal("still listening")
+	}
+	defer func() {
+		if r := recover(); r != http.ErrAbortHandler {
+			t.Fatalf("recovered %v", r)
+		}
+		if len(srv.Unused()) != 1 || len(srv.Requests()) != 0 {
+			t.Fatal("the request was taken")
+		}
+	}()
+	srv.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("POST", "/responses", strings.NewReader(`{"stream":true}`)))
+	t.Fatal("the request was answered")
+}
+
+// A stream held on a connection Close did not see (one accepted as it ran) is
+// broken off all the same: it does not hang, and does not look finished.
+func TestCloseBreaksOffAHoldByItself(t *testing.T) {
+	hold := scripted.NewHold(0)
+	srv := scripted.NewOpenAI(scripted.Script{{Text: "a", Hold: hold}})
+	ended := make(chan struct{})
+	var how any
+	go func() {
+		defer close(ended)
+		defer func() { how = recover() }()
+		srv.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("POST", "/responses", strings.NewReader(`{"stream":true}`)))
+	}()
+	arrived(t, "the hold was reached", hold.Reached)
+	srv.Close()
+	arrived(t, "the held request ended", ended)
+	arrived(t, "the hold was abandoned", hold.Abandoned)
+	if how != http.ErrAbortHandler {
+		t.Fatalf("the request ended with %v", how)
+	}
+}
+
+func TestAHoldPastTheEndStopsAfterTheLastChunk(t *testing.T) {
+	hold := scripted.NewHold(9)
+	srv := scripted.NewGemini(scripted.Script{{Text: "Hi.", Error: "the stream broke", Hold: hold}})
+	defer srv.Close()
+	resp, err := http.Post(srv.URL()+geminiPath, "application/json", strings.NewReader(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	arrived(t, "the hold was reached", hold.Reached)
+	close(hold.Release)
+	raw, err := io.ReadAll(resp.Body)
+	if err != nil || !bytes.Contains(raw, []byte("Hi.")) || !bytes.Contains(raw, []byte("the stream broke")) {
+		t.Fatalf("%q %v", raw, err)
+	}
+}
+
 func TestHoldBeforeTheFirstChunk(t *testing.T) {
 	hold := scripted.NewHold(0)
 	srv := scripted.NewOpenAI(scripted.Script{{Text: "late", Hold: hold}})
@@ -595,9 +883,10 @@ func TestHoldBeforeTheFirstChunk(t *testing.T) {
 	arrived(t, "the hold was reached", hold.Reached)
 	// Closing the server ends a held stream, with nothing sent.
 	srv.Close()
-	if raw, _ := io.ReadAll(resp.Body); len(raw) != 0 {
-		t.Fatalf("sent %q while held", raw)
+	if raw, err := io.ReadAll(resp.Body); len(raw) != 0 || err == nil {
+		t.Fatalf("sent %q while held, then %v", raw, err)
 	}
+	arrived(t, "the hold was abandoned", hold.Abandoned)
 }
 
 // With a hold after the speech, the calls wait for the release.
@@ -624,9 +913,9 @@ func TestHoldBetweenTextAndCalls(t *testing.T) {
 
 func TestAScriptReadsFromAScenario(t *testing.T) {
 	var got scripted.Script
-	err := json.Unmarshal([]byte(`[{"match":"a","text":"b","chunks":["c"],"calls":[{"name":"d","args":{"e":1}}]},{"match":"f","error":"g"}]`), &got)
+	err := json.Unmarshal([]byte(`[{"match":"a","chunks":["c"],"calls":[{"name":"d","args":{"e":1}}]},{"match":"f","error":"g"}]`), &got)
 	want := scripted.Script{
-		{Match: "a", Text: "b", Chunks: []string{"c"}, Calls: []scripted.Call{{Name: "d", Args: map[string]any{"e": 1.0}}}},
+		{Match: "a", Chunks: []string{"c"}, Calls: []scripted.Call{{Name: "d", Args: map[string]any{"e": 1.0}}}},
 		{Match: "f", Error: "g"},
 	}
 	if err != nil || !reflect.DeepEqual(got, want) {
@@ -634,11 +923,23 @@ func TestAScriptReadsFromAScenario(t *testing.T) {
 	}
 }
 
+func TestAScenarioWithAnUnknownKeyIsRefused(t *testing.T) {
+	for _, text := range []string{`[{"txt":"b"}]`, `[{"calls":[{"name":"d","arguments":{}}]}]`} {
+		var got scripted.Script
+		if err := json.Unmarshal([]byte(text), &got); err == nil || !strings.Contains(err.Error(), "unknown field") {
+			t.Fatalf("%s: %v", text, err)
+		}
+	}
+}
+
 func TestABadScriptPanicsAtOnce(t *testing.T) {
 	hold := scripted.NewHold(0)
 	for name, script := range map[string]scripted.Script{
-		"shared hold": {{Hold: hold}, {Hold: hold}},
-		"not JSON":    {{Calls: []scripted.Call{{Name: "f", Args: map[string]any{"c": make(chan int)}}}}},
+		"text and chunks":  {{Text: "a", Chunks: []string{"b"}}},
+		"error and calls":  {{Text: "a", Calls: openCall("x"), Error: "down"}},
+		"hold on an error": {{Error: "down", Hold: hold}},
+		"shared hold":      {{Hold: hold}, {Hold: hold}},
+		"not JSON":         {{Calls: []scripted.Call{{Name: "f", Args: map[string]any{"c": make(chan int)}}}}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			defer func() {
