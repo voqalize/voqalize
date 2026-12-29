@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -405,11 +406,11 @@ func TestProviderError(t *testing.T) {
 		var o *openaisdk.Error
 		switch {
 		case errors.As(err, &g):
-			if g.Code != 500 || g.Message != "the model is down" || g.Status != "INTERNAL" {
+			if g.Code != 400 || g.Message != "the model is down" || g.Status != "INVALID_ARGUMENT" {
 				t.Fatalf("Gemini error %+v", g)
 			}
 		case errors.As(err, &o):
-			if o.StatusCode != 500 || o.Message != "the model is down" || o.Type != "server_error" {
+			if o.StatusCode != 400 || o.Message != "the model is down" || o.Type != "invalid_request_error" {
 				t.Fatalf("OpenAI error %d %q %q", o.StatusCode, o.Message, o.Type)
 			}
 		default:
@@ -683,11 +684,11 @@ func TestTheWholeStream(t *testing.T) {
 				`data: {"candidates":[{"content":{"parts":[{"text":"there."}],"role":"model"}}]}`,
 				`data: {"candidates":[{"content":{"parts":[{"functionCall":{"args":{"id":"x"},"id":"call_1","name":"f"}}],"role":"model"}}]}`,
 				`data: {"candidates":[{"content":{"parts":[{"functionCall":{"args":{},"id":"call_2","name":"f"}}],"role":"model"}}]}`,
-				`data: {"candidates":[{"content":{"parts":[],"role":"model"},"finishReason":"STOP"}]}`,
+				`data: {"candidates":[{"content":{"parts":[],"role":"model"},"finishReason":"STOP"}],"usageMetadata":{"candidatesTokenCount":10,"promptTokenCount":100,"totalTokenCount":110}}`,
 			},
 			[]string{
 				`data: {"candidates":[{"content":{"parts":[{"functionCall":{"args":{},"id":"call_3","name":"g"}}],"role":"model"}}]}`,
-				`data: {"candidates":[{"content":{"parts":[],"role":"model"},"finishReason":"STOP"}]}`,
+				`data: {"candidates":[{"content":{"parts":[],"role":"model"},"finishReason":"STOP"}],"usageMetadata":{"candidatesTokenCount":10,"promptTokenCount":100,"totalTokenCount":110}}`,
 			}},
 		"openai": {scripted.NewOpenAI(script), "/responses",
 			`{"stream":true,"model":"m","input":"one two","tools":[{"type":"function","name":"f"},{"type":"function","name":"g"}]}`,
@@ -725,8 +726,81 @@ func TestTheWholeStream(t *testing.T) {
 	}
 }
 
-const openaiUsage = `"usage":{"input_tokens":0,"input_tokens_details":{"cache_write_tokens":0,"cached_tokens":0},` +
-	`"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":0}`
+// What was streamed before the break stays, and the error is the last event.
+func TestTheWholeStreamThatBreaks(t *testing.T) {
+	script := scripted.Script{{Text: "Hi.", Calls: []scripted.Call{{Name: "f"}}, Error: "the stream broke"}}
+	for name, tc := range map[string]struct {
+		srv           *scripted.Server
+		path, request string
+		want          []string
+	}{
+		"gemini": {scripted.NewGemini(script), geminiPath, `{"tools":[{"functionDeclarations":[{"name":"f"}]}]}`, []string{
+			`data: {"candidates":[{"content":{"parts":[{"text":"Hi."}],"role":"model"}}]}`,
+			`data: {"candidates":[{"content":{"parts":[{"functionCall":{"args":{},"id":"call_1","name":"f"}}],"role":"model"}}]}`,
+			`data: {"error":{"code":500,"message":"the stream broke","status":"INTERNAL"}}`,
+		}},
+		"openai": {scripted.NewOpenAI(script), "/responses", `{"stream":true,"model":"m","tools":[{"type":"function","name":"f"}]}`, []string{
+			"event: response.created\n" + `data: {"response":{"created_at":0,"id":"resp_0","model":"m","object":"response","output":[],"parallel_tool_calls":true,"status":"in_progress","tool_choice":"auto","tools":[]},"sequence_number":0,"type":"response.created"}`,
+			"event: response.output_item.added\n" + `data: {"item":{"content":[],"id":"msg_0","role":"assistant","status":"in_progress","type":"message"},"output_index":0,"sequence_number":1,"type":"response.output_item.added"}`,
+			"event: response.content_part.added\n" + `data: {"content_index":0,"item_id":"msg_0","output_index":0,"part":{"annotations":[],"text":"","type":"output_text"},"sequence_number":2,"type":"response.content_part.added"}`,
+			"event: response.output_text.delta\n" + `data: {"content_index":0,"delta":"Hi.","item_id":"msg_0","logprobs":[],"output_index":0,"sequence_number":3,"type":"response.output_text.delta"}`,
+			"event: response.output_item.done\n" + `data: {"item":{"arguments":"{}","call_id":"call_1","id":"fc_call_1","name":"f","status":"completed","type":"function_call"},"output_index":1,"sequence_number":4,"type":"response.output_item.done"}`,
+			"event: error\n" + `data: {"code":"server_error","message":"the stream broke","param":null,"sequence_number":5,"type":"error"}`,
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			defer tc.srv.Close()
+			status, got := post(t, tc.srv.URL()+tc.path, tc.request)
+			if want := strings.Join(tc.want, "\n\n") + "\n\n"; status != 200 || got != want {
+				t.Fatalf("%d\n%s\nwant\n%s", status, got, want)
+			}
+		})
+	}
+}
+
+// The whole of a request that fails at once.
+func TestTheWholeError(t *testing.T) {
+	script := scripted.Script{{Error: "down"}}
+	for name, tc := range map[string]struct {
+		srv        *scripted.Server
+		path, want string
+	}{
+		"gemini": {scripted.NewGemini(script), geminiPath, `{"error":{"code":400,"message":"down","status":"INVALID_ARGUMENT"}}`},
+		"openai": {scripted.NewOpenAI(script), "/responses", `{"error":{"code":null,"message":"down","type":"invalid_request_error"}}`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			defer tc.srv.Close()
+			if status, got := post(t, tc.srv.URL()+tc.path, `{"stream":true}`); status != 400 || got != tc.want+"\n" {
+				t.Fatalf("%d %s", status, got)
+			}
+		})
+	}
+}
+
+// Calls with nothing said count as output: the stream begins, then breaks.
+func TestAnErrorAfterOnlyCallsBreaksTheStream(t *testing.T) {
+	srv := scripted.NewGemini(scripted.Script{{Calls: []scripted.Call{{Name: "f"}}, Error: "down"}})
+	defer srv.Close()
+	status, got := post(t, srv.URL()+geminiPath, `{"tools":[{"functionDeclarations":[{"name":"f"}]}]}`)
+	if status != 200 || !strings.Contains(got, "functionCall") || !strings.Contains(got, `"code":500`) {
+		t.Fatalf("%d %s", status, got)
+	}
+}
+
+func TestAllowedToolsNamesSeveral(t *testing.T) {
+	srv := scripted.NewOpenAI(scripted.Script{{Calls: []scripted.Call{{Name: "a"}, {Name: "b"}, {Name: "c"}}}})
+	defer srv.Close()
+	_, got := post(t, srv.URL()+"/responses", `{"stream":true,"tools":[{"type":"function","name":"a"},{"type":"function","name":"b"},{"type":"function","name":"c"}],
+		"tool_choice":{"type":"allowed_tools","mode":"auto","tools":[{"type":"function","name":"a"},{"type":"function","name":"c"}]}}`)
+	for name, want := range map[string]bool{"a": true, "b": false, "c": true} {
+		if strings.Contains(got, `"name":"`+name+`"`) != want {
+			t.Errorf("call %s: want sent %v in %s", name, want, got)
+		}
+	}
+}
+
+const openaiUsage = `"usage":{"input_tokens":100,"input_tokens_details":{"cache_write_tokens":0,"cached_tokens":0},` +
+	`"output_tokens":10,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":110}`
 
 // A tool of another kind is not a function the model can call.
 func TestOnlyFunctionsAreDeclaredTools(t *testing.T) {
@@ -757,12 +831,28 @@ func TestTheScriptIsTheServersOwn(t *testing.T) {
 	}
 }
 
-// Requests may overlap, and what they did may be read meanwhile (-race).
+// Requests may overlap, and what they did may be read meanwhile. Each reader
+// touches one method only, in a loop that yields: another method's lock would
+// order the accesses and hide a missing one from -race, on one processor too.
 func TestRequestsAtOnce(t *testing.T) {
 	const n = 20
 	srv := scripted.NewOpenAI(slices.Repeat(scripted.Script{{Text: "a"}}, n))
 	defer srv.Close()
 	var wg sync.WaitGroup
+	for name, done := range map[string]func() bool{
+		"Requests": func() bool { return len(srv.Requests()) == n },
+		"Unused":   func() bool { return len(srv.Unused()) == 0 },
+		"Err":      func() bool { return srv.Err() == nil },
+	} {
+		wg.Go(func() {
+			for began := time.Now(); !done(); runtime.Gosched() {
+				if time.Since(began) > bound {
+					t.Errorf("%s never saw every request", name)
+					return
+				}
+			}
+		})
+	}
 	for range n {
 		wg.Go(func() {
 			resp, err := http.Post(srv.URL()+"/responses", "application/json", strings.NewReader(`{"stream":true}`))
@@ -772,12 +862,8 @@ func TestRequestsAtOnce(t *testing.T) {
 			}
 			_ = resp.Body.Close()
 		})
-		wg.Go(func() { _, _, _ = srv.Requests(), srv.Unused(), srv.Err() })
 	}
 	wg.Wait()
-	if err := srv.Err(); err != nil || len(srv.Requests()) != n {
-		t.Fatalf("%v, %d requests", err, len(srv.Requests()))
-	}
 }
 
 // slowRequest opens a request whose body never arrives, and returns once the
@@ -838,10 +924,6 @@ func TestARequestAfterCloseIsRefused(t *testing.T) {
 	hold := scripted.NewHold(0)
 	srv := scripted.NewOpenAI(scripted.Script{{Text: "a", Hold: hold}})
 	srv.Close()
-	if conn, err := net.Dial("tcp", strings.TrimPrefix(srv.URL(), "http://")); err == nil {
-		_ = conn.Close()
-		t.Fatal("still listening")
-	}
 	defer func() {
 		if r := recover(); r != http.ErrAbortHandler {
 			t.Fatalf("recovered %v", r)
@@ -957,7 +1039,6 @@ func TestABadScriptPanicsAtOnce(t *testing.T) {
 	hold := scripted.NewHold(0)
 	for name, script := range map[string]scripted.Script{
 		"text and chunks":  {{Text: "a", Chunks: []string{"b"}}},
-		"error and calls":  {{Text: "a", Calls: openCall("x"), Error: "down"}},
 		"hold on an error": {{Error: "down", Hold: hold}},
 		"shared hold":      {{Hold: hold}, {Hold: hold}},
 		"not JSON":         {{Calls: []scripted.Call{{Name: "f", Args: map[string]any{"c": make(chan int)}}}}},

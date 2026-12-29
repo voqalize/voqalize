@@ -42,15 +42,21 @@ type api interface {
 	// mayCall reports whether the request lets the model call this tool.
 	mayCall(body map[string]any, tool string) bool
 	// errorBody is a failed request's response body.
-	errorBody(status int, message string) any
+	errorBody(message string) any
 	// events is the reply as the stream's events, one for each speech chunk.
 	events(r Reply, calls []sentCall, model string) []event
 }
 
+// The usage every finished reply reports, as the parity bench's server does.
+const (
+	inputTokens  = 100
+	outputTokens = 10
+)
+
 // event is one server-sent event; name "" sends no event line.
 type event struct {
 	name   string
-	data   any
+	data   map[string]any
 	speech bool // carries a speech chunk
 }
 
@@ -129,9 +135,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	reply, events, err := s.take(r, raw, err)
 	switch {
 	case err != nil:
-		s.fail(w, http.StatusBadRequest, err.Error())
+		s.fail(w, err.Error())
 	case events == nil:
-		s.fail(w, http.StatusInternalServerError, reply.Error)
+		s.fail(w, reply.Error)
 	default:
 		s.stream(w, r, reply, events)
 	}
@@ -173,7 +179,7 @@ func (s *Server) take(r *http.Request, raw []byte, bad error) (reply Reply, even
 		return reply, nil, fmt.Errorf("the last user text is %q, but reply %d matches %q", said, s.next+1, reply.Match)
 	}
 	s.next++
-	if reply.Error != "" && len(reply.spoken()) == 0 {
+	if reply.failsAtOnce() {
 		return reply, nil, nil
 	}
 
@@ -203,14 +209,12 @@ func lastText(texts []string) string {
 	return ""
 }
 
-// fail answers with the provider's error format.
-func (s *Server) fail(w http.ResponseWriter, status int, message string) {
+// fail answers with the provider's error format. The status is 400 because the
+// clients retry a 5xx, and a retry would take the next reply.
+func (s *Server) fail(w http.ResponseWriter, message string) {
 	w.Header().Set("Content-Type", "application/json")
-	// OpenAI's clients retry a 5xx unless told not to, and a retry would take
-	// the next reply.
-	w.Header().Set("X-Should-Retry", "false")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(s.api.errorBody(status, message))
+	w.WriteHeader(http.StatusBadRequest)
+	_ = json.NewEncoder(w).Encode(s.api.errorBody(message))
 }
 
 // stream sends the events, each flushed as it is written, stopping at the

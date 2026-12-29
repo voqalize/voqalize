@@ -69,17 +69,13 @@ func (openai) mayCall(body map[string]any, tool string) bool {
 	return str(body["tool_choice"]) != "none"
 }
 
-func (openai) errorBody(status int, message string) any {
-	kind := "server_error"
-	if status == http.StatusBadRequest {
-		kind = "invalid_request_error"
-	}
-	return map[string]any{"error": map[string]any{"message": message, "type": kind, "param": nil, "code": nil}}
+func (openai) errorBody(message string) any {
+	return map[string]any{"error": map[string]any{"message": message, "type": "invalid_request_error", "code": nil}}
 }
 
 // events is response.created, the speech as one message of text deltas, each call
 // as a finished function_call item, then response.completed with the whole
-// output; or, for a reply that fails, an error event after the speech. These are
+// output; or, for a reply that fails, an error event in its place. These are
 // the events openai's own stream helpers need, not every one the API sends.
 // OpenAI takes a tool's fields as they are.
 func (openai) events(r Reply, calls []sentCall, model string) []event {
@@ -117,10 +113,6 @@ func (openai) events(r Reply, calls []sentCall, model string) []event {
 		}
 		output = append(output, message("completed", part(strings.Join(spoken, ""))))
 	}
-	if r.Error != "" {
-		add("error", map[string]any{"code": "server_error", "message": r.Error, "param": nil})
-		return out
-	}
 	for _, c := range calls {
 		arguments, _ := json.Marshal(c.fields()) // Script.check made sure it can be
 		item := map[string]any{
@@ -130,11 +122,15 @@ func (openai) events(r Reply, calls []sentCall, model string) []event {
 		add("response.output_item.done", map[string]any{"output_index": len(output), "item": item})
 		output = append(output, item)
 	}
+	if r.Error != "" {
+		add("error", map[string]any{"code": "server_error", "message": r.Error, "param": nil})
+		return out
+	}
 	completed := response("completed")
 	completed["usage"] = map[string]any{
-		"input_tokens": 0, "input_tokens_details": map[string]any{"cached_tokens": 0, "cache_write_tokens": 0},
-		"output_tokens": 0, "output_tokens_details": map[string]any{"reasoning_tokens": 0},
-		"total_tokens": 0,
+		"input_tokens": inputTokens, "input_tokens_details": map[string]any{"cached_tokens": 0, "cache_write_tokens": 0},
+		"output_tokens": outputTokens, "output_tokens_details": map[string]any{"reasoning_tokens": 0},
+		"total_tokens": inputTokens + outputTokens,
 	}
 	add("response.completed", map[string]any{"response": completed})
 	return out

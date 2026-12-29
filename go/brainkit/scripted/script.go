@@ -55,14 +55,19 @@ type Reply struct {
 	Chunks []string `json:"chunks,omitempty"`
 	// Calls are the tool calls the model makes after it has spoken.
 	Calls []Call `json:"calls,omitempty"`
-	// Error makes the provider fail with this message. In a reply with no speech
-	// the request itself fails: HTTP 500 in the provider's own error format. In
-	// one with Text or Chunks the speech is streamed first and then the stream
-	// breaks, with the error event the provider sends mid-stream. A reply with an
-	// Error makes no Calls.
+	// Error makes the provider fail with this message. In a reply with nothing
+	// else the request itself fails: HTTP 400 in the provider's own error format,
+	// the status its clients do not retry. In one with speech or calls those are
+	// streamed first and then the stream breaks, with the error event the
+	// provider sends mid-stream.
 	Error string `json:"error,omitempty"`
 	// Hold stops the stream part-way until the test lets it go on; nil for none.
 	Hold *Hold `json:"-"`
+}
+
+// failsAtOnce reports whether the reply is only an error: no stream is begun.
+func (r Reply) failsAtOnce() bool {
+	return r.Error != "" && len(r.spoken()) == 0 && len(r.Calls) == 0
 }
 
 // spoken is the speech as the chunks it is streamed in.
@@ -112,9 +117,7 @@ func (s Script) check() {
 			wrong = "cannot be written as JSON: " + err.Error()
 		case r.Text != "" && len(r.Chunks) > 0:
 			wrong = "has both Text and Chunks"
-		case r.Error != "" && len(r.Calls) > 0:
-			wrong = "has both an Error and Calls, which would never be made"
-		case r.Hold != nil && r.Error != "" && len(r.spoken()) == 0:
+		case r.Hold != nil && r.failsAtOnce():
 			wrong = "has a Hold, but only an Error and no stream to hold"
 		case r.Hold != nil && held[r.Hold]:
 			wrong = "has the Hold of an earlier reply"

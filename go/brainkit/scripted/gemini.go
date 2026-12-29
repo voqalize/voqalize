@@ -66,17 +66,17 @@ func (gemini) mayCall(body map[string]any, tool string) bool {
 	return len(allowed) == 0 || slices.Contains(allowed, any(tool))
 }
 
-func (gemini) errorBody(status int, message string) any {
-	name := "INTERNAL"
-	if status == http.StatusBadRequest {
-		name = "INVALID_ARGUMENT"
-	}
-	return map[string]any{"error": map[string]any{"code": status, "message": message, "status": name}}
+func (gemini) errorBody(message string) any {
+	return geminiError(http.StatusBadRequest, "INVALID_ARGUMENT", message)
 }
 
-// events is a chunk for each piece of speech and each call, then one with only
-// the finish reason; or, for a reply that fails, the error after the speech.
-func (g gemini) events(r Reply, calls []sentCall, _ string) []event {
+func geminiError(code int, status, message string) map[string]any {
+	return map[string]any{"error": map[string]any{"code": code, "message": message, "status": status}}
+}
+
+// events is a chunk for each piece of speech and each call, then one with the
+// finish reason and the usage; or, for a reply that fails, the error.
+func (gemini) events(r Reply, calls []sentCall, _ string) []event {
 	chunk := func(finish string, parts ...any) event {
 		candidate := map[string]any{"content": map[string]any{"role": "model", "parts": append([]any{}, parts...)}}
 		if finish != "" {
@@ -90,15 +90,19 @@ func (g gemini) events(r Reply, calls []sentCall, _ string) []event {
 		e.speech = true
 		out = append(out, e)
 	}
-	if r.Error != "" {
-		return append(out, event{data: g.errorBody(http.StatusInternalServerError, r.Error)})
-	}
 	for _, c := range calls {
 		out = append(out, chunk("", map[string]any{"functionCall": map[string]any{
 			"id": c.id, "name": c.Name, "args": wrap(c.fields(), c.params),
 		}}))
 	}
-	return append(out, chunk("STOP"))
+	if r.Error != "" {
+		return append(out, event{data: geminiError(http.StatusInternalServerError, "INTERNAL", r.Error)})
+	}
+	last := chunk("STOP")
+	last.data["usageMetadata"] = map[string]any{
+		"promptTokenCount": inputTokens, "candidatesTokenCount": outputTokens, "totalTokenCount": inputTokens + outputTokens,
+	}
+	return append(out, last)
 }
 
 // wrap puts a call's fields under the parameter the declaration names, when it
