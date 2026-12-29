@@ -32,32 +32,38 @@ func ConfigureSoon(ctx context.Context, s *voqalize.Session, cfg wire.Config) er
 	if err := cfg.Validate(); err != nil {
 		return err
 	}
-	w := &sendWatch{Context: context.WithoutCancel(ctx), sent: make(chan struct{})}
+	queued := make(chan struct{})
+	startConfigure(ctx, s, cfg, func() { close(queued) })
+	<-queued
+	return nil
+}
+
+// startConfigure sends cfg from a goroutine of its own and logs a refusal. It calls
+// queued once, from that goroutine: when the request is in the session's queue, or
+// when Configure has ended without sending one.
+func startConfigure(ctx context.Context, s *voqalize.Session, cfg wire.Config, queued func()) {
+	w := &sendWatch{Context: context.WithoutCancel(ctx), queued: sync.OnceFunc(queued)}
 	Go(w, "configure", func(ctx context.Context) {
-		defer w.mark() // refused before it was sent
+		defer w.queued() // refused before it was sent, or panicked
 		err := s.Configure(ctx, cfg)
 		// The session ended first: there is nothing left to configure.
 		if err != nil && !errors.Is(err, context.Canceled) {
 			slog.WarnContext(ctx, "configure was not applied: "+err.Error())
 		}
 	})
-	<-w.sent
-	return nil
 }
 
 // sendWatch is a context that tells when Session.Configure starts waiting on it.
-// Configure sends its request and only then waits for the answer or for its
-// context, so the first call to Done means the request has been sent. The SDK has
-// no other way to say so.
+// Configure queues its request and only then waits for the answer or for its
+// context, so the first call to Done means the request is queued. The SDK has no
+// other way to say so; TestConfigureSoonReturnsOnceTheRequestIsQueued fails on an
+// SDK that calls Done sooner.
 type sendWatch struct {
 	context.Context
-	once sync.Once
-	sent chan struct{}
+	queued func()
 }
 
-func (w *sendWatch) mark() { w.once.Do(func() { close(w.sent) }) }
-
 func (w *sendWatch) Done() <-chan struct{} {
-	w.mark()
+	w.queued()
 	return w.Context.Done()
 }

@@ -16,29 +16,38 @@ import (
 //
 //	kit.PyRepr(kit.Dict{{"status", "shown"}, {"count", 3}}) // {'status': 'shown', 'count': 3}
 //
-// Give each key once in a literal; [Dict.Set] replaces the value of a key that is
-// there, in its place, as Python's d[key] = value does.
+// Give each key once in a literal. [Dict.Get] and [Dict.Set] find a key as Python
+// does, by what it is in Python and not by its Go type: 1, int64(1), 1.0 and true are
+// one key, and so are a string and a named string type. Like Python, they refuse a
+// list or a dict as a key: they panic. A NaN is found by no key.
 type Dict []struct{ Key, Value any }
 
 // Get returns the value of key, and whether the dict has it.
 func (d Dict) Get(key any) (any, bool) {
-	for _, item := range d {
-		if item.Key == key {
-			return item.Value, true
-		}
+	if i := d.find(key); i >= 0 {
+		return d[i].Value, true
 	}
 	return nil, false
 }
 
-// Set gives key a value: a new key goes last, one already there keeps its place.
+// Set gives key a value: a new key goes last, one already there keeps its place and
+// its first spelling, as Python's d[key] = value does.
 func (d *Dict) Set(key, value any) {
-	for i := range *d {
-		if (*d)[i].Key == key {
-			(*d)[i].Value = value
-			return
-		}
+	if i := d.find(key); i >= 0 {
+		(*d)[i].Value = value
+		return
 	}
 	*d = append(*d, struct{ Key, Value any }{key, value})
+}
+
+func (d Dict) find(key any) int {
+	mustHash(key)
+	for i, item := range d {
+		if sameKey(item.Key, key) {
+			return i
+		}
+	}
+	return -1
 }
 
 // Tuple is a Python tuple. Any other slice is a list.

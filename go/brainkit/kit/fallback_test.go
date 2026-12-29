@@ -192,6 +192,47 @@ func TestOverlappingTurnsKeepTheirOwnLines(t *testing.T) {
 	})
 }
 
+// One turn's tools may land from goroutines of their own, while the turn ends.
+func TestLandedFromSeveralGoroutines(t *testing.T) {
+	const n = 100
+	record := &landings{}
+	ctx := context.WithValue(t.Context(), landedKey{}, record)
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	for range n {
+		wg.Go(func() { <-start; Landed(ctx, "Here it is.") })
+		wg.Go(func() { <-start; record.last() })
+	}
+	close(start)
+	wg.Wait()
+	if len(record.calls) != n {
+		t.Errorf("%d of %d landings kept", len(record.calls), n)
+	}
+}
+
+// Turns that end together choose one after the other. With two lines to choose from
+// that means they alternate, so each is said as often.
+func TestLinesPickedFromSeveralGoroutines(t *testing.T) {
+	const n = 100
+	var fallback FallbackLine
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	said := make(chan string, n)
+	for range n {
+		wg.Go(func() { <-start; said <- fallback.pick([]string{"One.", "Two."}) })
+	}
+	close(start)
+	wg.Wait()
+	close(said)
+	count := map[string]int{}
+	for line := range said {
+		count[line]++
+	}
+	if count["One."] != n/2 || count["Two."] != n/2 {
+		t.Errorf("picked %v", count)
+	}
+}
+
 type lockedSayer struct {
 	mu sync.Mutex
 	sayer

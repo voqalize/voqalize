@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -103,6 +104,27 @@ func (s *state) UnmarshalJSON(data []byte) error {
 	return json.Unmarshal(data, &[]any{&s.readTool, &s.actor, &s.steps})
 }
 
+// Each method takes the lock: the race detector sees one that does not, and a lost
+// change shows in the version.
+func TestScreenStateFromSeveralGoroutines(t *testing.T) {
+	const n = 50
+	s := NewScreenState("read_screen", "")
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	for _, f := range []func(){
+		func() { s.Moved("moved") }, func() { s.Happened("It moved.") }, s.Read, func() { s.Stale() }, func() { s.Version() },
+	} {
+		for range n {
+			wg.Go(func() { <-start; f() })
+		}
+	}
+	close(start)
+	wg.Wait()
+	if got := s.Version(); got != 2*n {
+		t.Errorf("%d changes counted as %d", 2*n, got)
+	}
+}
+
 type prose struct {
 	where value
 	actor string
@@ -121,8 +143,14 @@ func TestScreen(t *testing.T) {
 	atLeast(t, "prose", want.Prose, 1500)
 	atLeast(t, "states", want.States, 200)
 	for i, p := range want.Prose {
-		if got := ScreenProse(p.where.v.(Dict), p.actor); got != p.want.v {
-			t.Errorf("prose %d: ScreenProse(%s, %q)\n got %q\nwant %q", i, PyRepr(p.where.v), p.actor, got, p.want.v)
+		for spelling := range 3 {
+			where := slices.Clone(p.where.v.(Dict))
+			for k := range where {
+				where[k].Key = respell(where[k].Key, spelling)
+			}
+			if got := ScreenProse(where, p.actor); got != p.want.v {
+				t.Errorf("prose %d: ScreenProse(%s, %q)\n got %q\nwant %q", i, PyRepr(where), p.actor, got, p.want.v)
+			}
 		}
 	}
 	for i, st := range want.States {

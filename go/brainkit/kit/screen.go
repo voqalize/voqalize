@@ -97,7 +97,7 @@ func ScreenProse(where Dict, actor string) string {
 	}
 	lines := []string{fmt.Sprintf("The %s is on the %s screen.", actor, spaced(PyStr(screen)))}
 	for _, item := range where {
-		if item.Key != "screen" {
+		if !sameKey(item.Key, "screen") {
 			lines = outline(lines, PyStr(item.Key), item.Value, 0)
 		}
 	}

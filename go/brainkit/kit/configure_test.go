@@ -79,6 +79,57 @@ func TestConfigureSoonIsSentInOrderAndNotWaitedFor(t *testing.T) {
 	}
 }
 
+// ConfigureSoon returns when queued is called, so the request must be in the
+// session's queue by then. Holding the sending goroutine at that very moment leaves
+// it no time to catch up: what is on the wire was queued before.
+func TestConfigureSoonReturnsOnceTheRequestIsQueued(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		var sess *voqalize.Session
+		c := dial(t, &hookBrain{message: func(_ context.Context, s *voqalize.Session, _ voqalize.Speaker) error {
+			sess = s
+			return nil
+		}})
+		c.send(&wire.UserMessageFrame{TurnID: 2, Text: "hola"})
+		c.frames()
+		queued, hold := make(chan struct{}), make(chan struct{})
+		startConfigure(t.Context(), sess, speakIn("hi"), func() { close(queued); <-hold })
+		<-queued
+		synctest.Wait() // the session's writer sends all it has
+		n := 0
+		for _, f := range c.frames() {
+			if _, ok := f.(*wire.ConfigureFrame); ok {
+				n++
+			}
+		}
+		close(hold)
+		c.hangUp()
+		if n != 1 {
+			t.Errorf("%d requests were queued when ConfigureSoon would return, want 1", n)
+		}
+	})
+}
+
+// A panic in Configure is logged, and the caller is let go.
+func TestConfigureSoonReturnsWhenConfigurePanics(t *testing.T) {
+	log := captureLog(t)
+	synctest.Test(t, func(t *testing.T) {
+		returned := make(chan error, 1)
+		go func() { returned <- ConfigureSoon(t.Context(), nil, speakIn("hi")) }()
+		synctest.Wait()
+		select {
+		case err := <-returned:
+			if err != nil {
+				t.Error(err)
+			}
+		default:
+			t.Fatal("ConfigureSoon is still waiting")
+		}
+	})
+	if lines := log.with("background work configure panicked"); len(lines) != 1 {
+		t.Errorf("logged %q", lines)
+	}
+}
+
 func TestConfigureSoonLogsWhatWasNotApplied(t *testing.T) {
 	for _, c := range []struct {
 		name   string
@@ -253,7 +304,8 @@ func TestGo(t *testing.T) {
 	})
 	for name, says := range map[string]string{"export": "no such file", "index": "nil map"} {
 		lines := log.with("background work " + name)
-		if len(lines) != 1 || !strings.Contains(lines[0], says) || !strings.Contains(lines[0], sessionID) ||
+		// The stack names the function that panicked, in this file.
+		if len(lines) != 1 || !strings.Contains(lines[0], says) || !strings.Contains(lines[0], "configure_test.go:") || !strings.Contains(lines[0], sessionID) ||
 			!strings.Contains(lines[0], "ERROR") {
 			t.Errorf("%s was logged as %q", name, lines)
 		}

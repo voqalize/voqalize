@@ -289,7 +289,7 @@ def screens() -> dict[str, Any]:
         None,
     )
     for _ in range(1500):
-        where = {text(r, 8): value(r) for _ in range(r.randrange(5))}
+        where = {key(r): value(r) for _ in range(r.randrange(5))}
         if r.random() < 0.7:
             where["screen"] = r.choice([text(r), value(r), "check_in", "home"])
         add(where, r.choice([None, "travel agent", "patient", "व्यक्ति"]))
@@ -318,6 +318,44 @@ def screens() -> dict[str, Any]:
                     steps.append(["stale", "", state.stale() or "", state.version])
         states.append([read_tool, actor or "", steps])
     return {"prose": prose, "states": states}
+
+
+# ─── Dict keys ────────────────────────────────────────────────────────────────
+
+
+def any_key(r: random.Random) -> Any:
+    """A key from a small pool, so that equal ones in other spellings meet. A NaN is a
+    new object each time: Python finds the same object again, which Go cannot say."""
+    pool = [
+        True, 1, 1.0, False, 0, 0.0, -0.0, None, 2, 2.0, 1.5, -1, -1.0,
+        2**53, 2.0**53, 2**53 + 1, 2**63, 2.0**63, 2**64, 2.0**64, 10**400, 1e300, int(1e300),
+        math.inf, -math.inf, float("nan"), 0.1, 5e-324,
+        "", "1", "a", "A", "None", "True", "é", "e\u0301", "\ud800", "\udcff", "\ud83d\ude42", "\U0001f642",
+    ]  # fmt: skip
+    if r.random() < 0.75:
+        return r.choice(pool)
+    return tuple(r.choice([any_key(r), r.choice(pool)]) for _ in range(r.randrange(3)))
+
+
+def dicts() -> list[Any]:
+    r = random.Random(1001)
+    unhashable: list[Any] = [[], [1], {}, {"a": 1}, ([],), (1, ({},))]
+    out: list[Any] = []
+    for _ in range(1500):
+        d: dict[Any, Any] = {}
+        steps: list[Any] = []
+        for n in range(r.randrange(1, 16)):
+            k = r.choice(unhashable) if r.random() < 0.02 else any_key(r)
+            try:
+                if r.random() < 0.65:
+                    d[k] = n
+                    steps.append(["set", tag(k), n])
+                else:
+                    steps.append(["get", tag(k), d.get(k, -1)])
+            except TypeError:
+                steps.append(["refused", tag(k), 0])
+        out.append([steps, repr(d)])
+    return out
 
 
 # ─── Language hold ────────────────────────────────────────────────────────────
@@ -582,6 +620,7 @@ def main() -> None:
         "locale": locales,
         "repr": reprs,
         "screen": screens,
+        "dict": dicts,
         "hold": holds,
         "fallback": fallbacks,
         "config": configs,
