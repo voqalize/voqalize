@@ -120,19 +120,24 @@ opencode mcp auth voqalize
 npx skills add voqalize/voqalize#prod -a opencode
 ```
 
-In Antigravity, add the server to its MCP config (`mcp_config.json`) through
-`mcp-remote`, then install the skills in your project:
+In Antigravity, add the server to `~/.gemini/config/mcp_config.json`:
 
 ```json
 {
   "mcpServers": {
     "voqalize": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://app.voqalize.com/mcp/"]
+      "serverUrl": "https://app.voqalize.com/mcp/"
     }
   }
 }
 ```
+
+Then sign in. In the app, open Plugins, then Installed, and click Authenticate
+next to voqalize under MCP Servers. In the CLI, run `/mcp`, choose voqalize, then
+Authenticate. After you sign in, the browser shows a code: paste it into
+Antigravity, and never send it to anyone, because it gives access to your account.
+
+Install the skills in your project:
 
 ```sh
 npx skills add voqalize/voqalize#prod -a antigravity
