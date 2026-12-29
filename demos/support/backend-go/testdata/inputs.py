@@ -189,7 +189,13 @@ def _photo(image: str) -> dict[str, Any]:
 
 
 def tables() -> dict[str, Any]:
+    more: catalog.Order = {
+        **catalog.ORDERS[0],
+        "lines": [{"item_id": ITEM, "qty": 3}, {"item_id": "buds-sonic", "qty": 2}],
+    }
     return {
+        # The shopper has one of each, which says nothing about how a total is made.
+        "more": str(catalog.order_detail(more)),
         "photos": [_photo(f"{h},{t}") for h in HEADERS for t in TAILS]
         + [_photo(t) for t in ("", "x", PNG)]
         + [_photo(f"data:image/png;base64,{t}") for t in _texts()],
