@@ -17,7 +17,7 @@ import (
 type Server struct {
 	api  api
 	http http.Server
-	url  string
+	ln   net.Listener
 	// done is closed when Close starts: every hold ends, and a request that
 	// arrives later is refused.
 	done      chan struct{}
@@ -68,14 +68,14 @@ func newServer(a api, script Script) *Server {
 	if err != nil {
 		panic(fmt.Sprintf("scripted: %v", err))
 	}
-	s := &Server{api: a, script: slices.Clone(script), url: "http://" + ln.Addr().String(), done: make(chan struct{})}
+	s := &Server{api: a, script: slices.Clone(script), ln: ln, done: make(chan struct{})}
 	s.http.Handler = s
 	go func() { _ = s.http.Serve(ln) }()
 	return s
 }
 
 // URL is the base URL to give the real client.
-func (s *Server) URL() string { return s.url }
+func (s *Server) URL() string { return "http://" + s.ln.Addr().String() }
 
 // Requests returns every request received, in order, those that failed included.
 func (s *Server) Requests() []Request {
@@ -111,6 +111,7 @@ func (s *Server) Err() error {
 // Closing it again does nothing.
 func (s *Server) Close() {
 	s.closeOnce.Do(func() { close(s.done) })
+	_ = s.ln.Close() // http.Server closes it only once Serve has begun
 	_ = s.http.Close()
 }
 

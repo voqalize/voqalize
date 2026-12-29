@@ -780,23 +780,44 @@ func TestRequestsAtOnce(t *testing.T) {
 	}
 }
 
-// A request whose body is still arriving holds up nothing else.
-func TestASlowBodyBlocksNoOther(t *testing.T) {
-	srv := scripted.NewOpenAI(scripted.Script{{Text: "a"}})
-	defer srv.Close()
-	slow, err := net.Dial("tcp", strings.TrimPrefix(srv.URL(), "http://"))
+// slowRequest opens a request whose body never arrives, and returns once the
+// server is reading it.
+func slowRequest(t *testing.T, srv *scripted.Server) *bufio.Reader {
+	t.Helper()
+	conn, err := net.Dial("tcp", strings.TrimPrefix(srv.URL(), "http://"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer slow.Close()
-	_, err = io.WriteString(slow, "POST /responses HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\nExpect: 100-continue\r\n\r\n")
+	t.Cleanup(func() { _ = conn.Close() })
+	_, err = io.WriteString(conn, "POST /responses HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\nExpect: 100-continue\r\n\r\n")
 	if err != nil {
 		t.Fatal(err)
 	}
 	// net/http says Continue when the handler begins to read the body.
-	if line, err := bufio.NewReader(slow).ReadString('\n'); err != nil || !strings.Contains(line, "100 Continue") {
+	r := bufio.NewReader(conn)
+	if line, err := r.ReadString('\n'); err != nil || !strings.Contains(line, "100 Continue") {
 		t.Fatalf("%q %v", line, err)
 	}
+	return r
+}
+
+func TestCloseDropsARequestStillArriving(t *testing.T) {
+	srv := scripted.NewOpenAI(nil)
+	conn := slowRequest(t, srv)
+	srv.Close()
+	dropped := make(chan struct{})
+	go func() {
+		defer close(dropped)
+		_, _ = io.Copy(io.Discard, conn) // until the server closes it
+	}()
+	arrived(t, "the connection was closed", dropped)
+}
+
+// A request whose body is still arriving holds up nothing else.
+func TestASlowBodyBlocksNoOther(t *testing.T) {
+	srv := scripted.NewOpenAI(scripted.Script{{Text: "a"}})
+	defer srv.Close()
+	slowRequest(t, srv)
 	other := make(chan struct{})
 	go func() {
 		defer close(other)
