@@ -12,7 +12,9 @@ A brain is a subclass of `Brain`. Voqalize opens one WebSocket per session, and
 what arrives on it reaches your code as a callback, each handed the `Session`
 for that call. This page is every signature on that surface,
 read out of `voqalize-agent-sdk` 0.18.0 and speaking wire version 3. The
-practices behind them are in [the rules](/rules/).
+practices behind them are in [the rules](/rules/). For the Go SDK, see
+[Python names in Go](/build/go-sdk/#python-names-in-go) and
+[pkg.go.dev](https://pkg.go.dev/github.com/voqalize/voqalize-go).
 
 ## The import surface
 

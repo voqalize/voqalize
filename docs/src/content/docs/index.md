@@ -28,9 +28,9 @@ hero:
 
 Voqalize puts an agent in your web or mobile app that users talk to. Every
 agent has a **brain**: one WebSocket endpoint that receives each finished user
-turn as text and returns what to say and what to show on screen. You write it,
-usually as a Python class on our SDK, with your own model, prompts, tools and
-data. Voqalize runs everything between the microphone and that text.
+turn as text and returns what to say and what to show on screen. You write it on
+our Python SDK or our [Go SDK](/build/go-sdk/), with your own model, prompts,
+tools and data. Voqalize runs everything between the microphone and that text.
 
 ## Who does what
 

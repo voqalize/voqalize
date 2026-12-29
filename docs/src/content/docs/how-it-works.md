@@ -5,7 +5,7 @@ description: Every agent has a brain you write — one WebSocket endpoint that g
 
 Voqalize puts an agent in your app that users talk to. Every agent has a
 **brain**, which decides what the agent says and what it shows on screen. You
-write the brain: one WebSocket endpoint, usually a Python class on our SDK, that
+write the brain: one WebSocket endpoint, on our Python or Go SDK, that
 receives each finished user turn as text and streams back speech and screen
 actions. Voqalize runs the rest of the conversation, so your code never touches
 audio.
@@ -187,7 +187,7 @@ None of these is needed for a first session, and each is a change to one side:
 
 | Term | Meaning |
 |---|---|
-| **Brain** | Your code: one WebSocket endpoint that receives user turns as text and returns speech and actions. In Python, a `Brain` subclass. [Build the brain](/build/brain/). |
+| **Brain** | Your code: one WebSocket endpoint that receives user turns as text and returns speech and actions. In Python, a `Brain` subclass; in Go, a type with `OnUserMessage`. [Build the brain](/build/brain/), [Write the brain in Go](/build/go-sdk/). |
 | **Agent** | What your users talk to. Every agent has a brain; the agent record names how Voqalize reaches it (`mode` and `brain_url`) and its recording default. |
 | **Organization** | The account that owns your agents, keys, sessions and members. |
 | **Session** | One conversation: one connect, one WebSocket to the brain, one record. It lasts at most one hour. |

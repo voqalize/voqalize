@@ -7,7 +7,10 @@ You write a brain in one file, create an agent for it, run the brain on your
 laptop and talk to it in the browser. There is no page to build and no tunnel to
 set up: the brain dials out to Voqalize through the Cortex relay.
 
-You need Python 3.12 or later and a Google account to sign in to Voqalize.
+You need Python 3.12 or later and a Google account to sign in to Voqalize. To
+write the brain in Go, take its code from [Write the brain in Go](/build/go-sdk/)
+(`brain.go` and `cortex.go`), then follow steps 3 to 5 here with `go run .` in place
+of `python brain.py`.
 
 ## With a coding agent
 
