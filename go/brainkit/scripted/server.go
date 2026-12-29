@@ -26,7 +26,8 @@ type Server struct {
 	mu       sync.Mutex
 	script   Script
 	next     int
-	calls    int // calls sent, which number their ids
+	extra    func(Request) Reply // answers when the script is used up; nil for a failure
+	calls    int                 // calls sent, which number their ids
 	requests []Request
 	failures []error
 }
@@ -58,6 +59,7 @@ type event struct {
 	name   string
 	data   map[string]any
 	speech bool // carries a speech chunk
+	call   bool // carries a tool call
 }
 
 // sentCall is one scripted call as it is sent: its id, unique in the server,
@@ -95,6 +97,16 @@ func (s *Server) Unused() []Reply {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return slices.Clone(s.script[s.next:])
+}
+
+// Otherwise has answer give the reply to each request that comes when the script is used
+// up, which is a failure without it: for a test that cannot know how many requests the
+// brain makes. answer is called for one request at a time and must not call the Server. The
+// reply's Match is not looked at.
+func (s *Server) Otherwise(answer func(Request) Reply) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.extra = answer
 }
 
 // Err returns everything that went wrong with the script, joined: each request
@@ -169,16 +181,21 @@ func (s *Server) take(r *http.Request, raw []byte, bad error) (reply Reply, even
 	}
 
 	said := lastText(s.api.userTexts(req.Body))
-	if s.next == len(s.script) {
+	switch {
+	case s.next < len(s.script):
+		reply = s.script[s.next]
+	case s.extra != nil:
+		reply = s.extra(req)
+		reply.Match = ""
+	default:
 		return reply, nil, fmt.Errorf("no reply is left for %q", said)
 	}
-	reply = s.script[s.next]
 	if !strings.Contains(said, reply.Match) {
 		// The reply stays the next one, so it is reported unused too unless a
 		// later request takes it.
 		return reply, nil, fmt.Errorf("the last user text is %q, but reply %d matches %q", said, s.next+1, reply.Match)
 	}
-	s.next++
+	s.next = min(s.next+1, len(s.script))
 	if reply.failsAtOnce() {
 		return reply, nil, nil
 	}
@@ -225,11 +242,9 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request, reply Reply, eve
 	flush := http.NewResponseController(w)
 	// A held stream shows the client its headers.
 	_ = flush.Flush()
-	hold, said := reply.Hold, 0
-	for _, e := range events {
-		if hold != nil && said >= min(hold.After, len(reply.spoken())) {
-			s.wait(r, hold)
-			hold = nil
+	for i, e := range events {
+		if reply.Hold != nil && i == reply.Hold.before(events) {
+			s.wait(r, reply.Hold)
 		}
 		data, _ := json.Marshal(e.data) // Script.check made sure it can be
 		if e.name != "" {
@@ -239,10 +254,23 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request, reply Reply, eve
 		if flush.Flush() != nil {
 			return
 		}
-		if e.speech {
-			said++
+	}
+}
+
+// before is the index of the event the hold keeps back. There always is one: a stream ends
+// with an event that is neither speech nor a call.
+func (h *Hold) before(events []event) int {
+	at, n, counts := 0, h.After, func(e event) bool { return e.speech }
+	if h.Calls > 0 {
+		// A request that may not call a tool is sent no call: stop at its end.
+		at, n, counts = len(events)-1, h.Calls, func(e event) bool { return e.call }
+	}
+	for i, e := range events {
+		if n > 0 && counts(e) {
+			at, n = i+1, n-1
 		}
 	}
+	return at
 }
 
 // wait holds the stream until the test releases it. When the client or the
