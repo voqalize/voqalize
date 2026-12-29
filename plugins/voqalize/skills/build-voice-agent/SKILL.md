@@ -18,5 +18,5 @@ description: Build a Voqalize voice agent from this codebase with the Voqalize M
    made, or a `name` for a new one, and your own name as `client`. Follow the
    steps it returns, in order.
 
-If the `voqalize` MCP server is not connected, ask the user to connect it:
-`https://app.voqalize.com/mcp/` over HTTP.
+If the Voqalize tools are not available, ask the user to connect the Voqalize connector
+from the Claude directory.

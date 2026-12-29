@@ -1,17 +1,17 @@
 # Voqalize plugin
 
 Build Voqalize voice agents from your coding agent. The plugin adds nine skills
-and connects the Voqalize MCP server at `https://app.voqalize.com/mcp/`.
+and works with the Voqalize connector in the Claude directory.
 
-- `build-voice-agent` builds a voice agent from your codebase through the MCP
-  server's `start_build_from_code` steps.
+- `build-voice-agent` builds a voice agent from your codebase through the Voqalize
+  connector's `start_build_from_code` steps.
 - `voice-agent-design`, `voice-sales` and `voice-website-guide` are playbooks:
   what to ask, how to design the agent, what to avoid.
 - `stage-author`, `stage-debug`, `stage-explorer`, `stage-move` and
   `stage-review` add Stage to your web app, so the agent can show and do things
   on screen while it talks.
 
-The MCP server asks you to sign in on first use.
+The Voqalize connector asks you to sign in when you connect it.
 
 In Claude Code, from the `prod` branch (the released plugin; `main` is
 development):
