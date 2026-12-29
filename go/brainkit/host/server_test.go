@@ -145,7 +145,7 @@ func TestPanicsStayInTheirCall(t *testing.T) {
 
 	broken := newID("p-new")
 	c := dial(t, s.ws("/new?session_id="+broken), "")
-	c.wantClose(`1000 ""`)
+	c.wantClose(`1011 ""`)
 	if l := logs.find(t, broken, "host: New panicked"); len(l) != 1 || l[0].Fields["panic"] != "new boom" || l[0].Fields["stack"] == "" {
 		t.Errorf("log lines %+v", l)
 	}
@@ -194,7 +194,7 @@ func TestMissingKeyFailsOneCall(t *testing.T) {
 	s := serve(t, Config{OpenAIAPIKey: "k"}, Brain{Name: "g", New: needsGemini}, Brain{Name: "o", New: needsOpenAI})
 	live := start(t, s.ws("/o"), "key-live", "")
 	missing := newID("key-missing")
-	dial(t, s.ws("/g?session_id="+missing), "").wantClose(`1000 ""`)
+	dial(t, s.ws("/g?session_id="+missing), "").wantClose(`1011 ""`)
 	l := logs.find(t, missing, "host: call failed")
 	if len(l) != 1 || !strings.Contains(fmt.Sprint(l[0].Fields["err"]), "GEMINI_API_KEY") {
 		t.Errorf("log lines %+v", l)

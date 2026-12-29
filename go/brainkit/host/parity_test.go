@@ -36,8 +36,34 @@ func TestConformance(t *testing.T) {
 	}
 }
 
+// How today's Python demo host (demos/voqalize_demos/session.py under uvicorn)
+// ends each of these calls, from running it on 2026-12-29:
+//
+//	the call                                    Python        this server
+//	clean End, or Cancel                        1000          1000
+//	the factory raises, a missing key included  1011          1011
+//	the factory returns no brain                1000 [a]      1011
+//	on_session_start raises                     1000 [b]      1000
+//	greet raises                                1000 [b]      1000
+//	a turn, on_rtvi or on_session_end raises    1000 [c]      1000
+//	the session itself fails (a lane overflow)  1011          1011
+//	the peer vanishes, or closes                no close [d]  no close
+//	a rejected token                            4000          4000
+//	no session_id                               HTTP 403 [e]  1008
+//	an empty session_id                         4000 [e]      1008
+//
+// [a] Python hands the missing brain on and stays silent until Voqalize gives
+// up; refused here, as a failed New. [b] The brain sends a fatal ErrorFrame,
+// then End: the peer knows, and the call ends cleanly. [c] Logged; the call goes
+// on. [d] Not an error, and not logged as one. [e] The contract takes the SDK's
+// code here.
+//
+// After an End, Python closes only when the socket next delivers a message, so
+// the 1000s were read after sending it an empty one.
+
 // parityCase is one way a call can go. Its expected end is written down, and
-// voqalize.Handler must give the same end and the same frames.
+// voqalize.Handler must give the same end and the same frames. Where it does not,
+// the case names the SDK's end in sdkWant; that is for a failed call alone.
 type parityCase struct {
 	name       string
 	query      string // "?session_id=s1" when empty
@@ -46,6 +72,7 @@ type parityCase struct {
 	token      func(t *testing.T) string
 	drive      func(c *client)
 	want       string
+	sdkWant    string // want when empty
 }
 
 func startFrame() wire.Frame {
@@ -94,10 +121,25 @@ func parityCases() []parityCase {
 				}
 				return tok
 			}},
-		{name: "New fails", token: good, newBrain: fixed(nil, errors.New("no")), want: `1000 ""`},
-		{name: "New returns nil", token: good, newBrain: fixed(nil, nil), want: `1000 ""`},
+		{name: "New fails", token: good, newBrain: fixed(nil, errors.New("no")), want: `1011 ""`, sdkWant: `1000 ""`},
+		{name: "New returns nil", token: good, newBrain: fixed(nil, nil), want: `1011 ""`, sdkWant: `1000 ""`},
+		{name: "session start fails", token: good, newBrain: fixed(&fnBrain{startErr: errors.New("no")}, nil), want: `1000 ""`,
+			drive: func(c *client) { c.send(startFrame()); c.untilFatal("no"); c.send(&wire.EndFrame{}) }},
+		{name: "turn fails", token: good, want: `1000 ""`,
+			newBrain: fixed(&fnBrain{greet: "hi there", onMessage: func(context.Context, *voqalize.Session, voqalize.UserMessage, voqalize.Speaker) error {
+				return errors.New("no")
+			}}, nil),
+			drive: func(c *client) {
+				c.send(startFrame())
+				c.until("hi there")
+				c.send(&wire.UserMessageFrame{TurnID: 2, Text: "x"})
+				c.send(&wire.EndFrame{})
+			}},
+		{name: "session end fails", token: good, want: `1000 ""`,
+			newBrain: fixed(&fnBrain{greet: "hi there", onEnd: func(context.Context) error { return errors.New("no") }}, nil),
+			drive:    func(c *client) { c.send(startFrame()); c.until("hi there"); c.send(&wire.EndFrame{}) }},
 		{name: "greeting fails", token: good, newBrain: fixed(&fnBrain{greetErr: errors.New("no")}, nil), want: `1000 ""`,
-			drive: func(c *client) { c.send(startFrame()); c.send(&wire.EndFrame{}) }},
+			drive: func(c *client) { c.send(startFrame()); c.untilFatal("greet failed: no"); c.send(&wire.EndFrame{}) }},
 		{name: "text message is skipped", token: good, newBrain: greeter, want: `1000 ""`, drive: func(c *client) {
 			if err := c.conn.Write(context.Background(), websocket.MessageText, []byte("hello?")); err != nil {
 				c.t.Fatal(err)
@@ -152,8 +194,12 @@ func TestCloseCodesMatchTheSDK(t *testing.T) {
 			}
 			sdkFrames, sdkEnd := play("ws" + strings.TrimPrefix(sdk.URL, "http") + "/")
 			frames, end := play(ours.ws("/b"))
-			if end != tc.want || sdkEnd != tc.want {
-				t.Errorf("closed with %s, the SDK with %s, want %s", end, sdkEnd, tc.want)
+			sdkWant := tc.want
+			if tc.sdkWant != "" {
+				sdkWant = tc.sdkWant
+			}
+			if end != tc.want || sdkEnd != sdkWant {
+				t.Errorf("closed with %s, want %s; the SDK with %s, want %s", end, tc.want, sdkEnd, sdkWant)
 			}
 			if !reflect.DeepEqual(frames, sdkFrames) {
 				t.Errorf("frames:\n%s\nthe SDK's:\n%s", strings.Join(frames, "\n"), strings.Join(sdkFrames, "\n"))
@@ -179,7 +225,42 @@ func TestPlainRequestMatchesTheSDK(t *testing.T) {
 	}
 }
 
-// The peer vanishing ends the session on both.
+// A session that fails while it runs: a stalled brain, and more interruptions
+// than the priority lane holds. The SDK says 1000 to that too.
+func TestFailedSessionCloses1011(t *testing.T) {
+	t.Parallel()
+	for name, want := range map[string]string{"the SDK": `1000 ""`, "ours": `1011 ""`} {
+		stalled, release := make(chan struct{}), make(chan struct{})
+		b := &fnBrain{greet: "hi there", onError: func() { close(stalled); <-release }}
+		var url string
+		if name == "ours" {
+			url = serve(t, Config{}, Brain{Name: "b", New: always(b)}).ws("/b")
+		} else {
+			srv := httptest.NewServer(voqalize.Handler(func(context.Context, voqalize.Identity) (voqalize.Brain, error) { return b, nil },
+				voqalize.HandlerOptions{AllowUnverified: true}))
+			defer srv.Close()
+			url = "ws" + strings.TrimPrefix(srv.URL, "http") + "/"
+		}
+		id := newID("overflow")
+		c := start(t, url, id, "")
+		c.send(&wire.ErrorFrame{Code: wire.ErrorCodeInternal, Message: "x"})
+		await(t, stalled, "the brain to stall")
+		for range 40 {
+			c.send(&wire.InterruptionFrame{ThroughTurn: 1})
+		}
+		for deadline := time.Now().Add(failsafe); len(logs.find(t, id, "voqalize: session failed")) == 0; {
+			if time.Now().After(deadline) {
+				t.Fatal("the session did not fail")
+			}
+		}
+		close(release)
+		if _, end := c.closed(); end != want {
+			t.Errorf("%s closed with %s, want %s", name, end, want)
+		}
+	}
+}
+
+// The peer vanishing ends the session on both, and is no failure.
 func TestHangUpEndsTheSession(t *testing.T) {
 	t.Parallel()
 	ended := make(chan struct{}, 2)
@@ -192,8 +273,18 @@ func TestHangUpEndsTheSession(t *testing.T) {
 		return newBrain(ctx, id)
 	}})
 	for _, url := range []string{"ws" + strings.TrimPrefix(sdk.URL, "http") + "/", ours.ws("/b")} {
-		c := start(t, url, "s1", "")
+		id := newID("hangup")
+		c := start(t, url, id, "")
 		_ = c.conn.CloseNow()
 		await(t, ended, "OnSessionEnd after a hang-up")
+		if url != ours.ws("/b") {
+			continue
+		}
+		if err := ours.Drain(context.Background()); err != nil { // the call is over, and logged
+			t.Fatal(err)
+		}
+		if len(logs.find(t, id, "host: call ended")) != 1 || len(logs.find(t, id, "host: call failed")) != 0 {
+			t.Error("a hang-up was not logged as a normal end")
+		}
 	}
 }

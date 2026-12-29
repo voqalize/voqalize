@@ -115,7 +115,18 @@ type fnBrain struct {
 	greet     string
 	onMessage func(ctx context.Context, s *voqalize.Session, m voqalize.UserMessage, out voqalize.Speaker) error
 	onEnd     func(ctx context.Context) error
+	onError   func()
+	startErr  error
 	greetErr  error
+}
+
+func (b *fnBrain) OnSessionStart(context.Context, *voqalize.Session) error { return b.startErr }
+
+func (b *fnBrain) OnError(context.Context, *voqalize.Session, voqalize.Error) error {
+	if b.onError != nil {
+		b.onError()
+	}
+	return nil
 }
 
 func (b *fnBrain) Greet(context.Context, *voqalize.Session) (string, error) {
@@ -280,6 +291,20 @@ func (c *client) until(text string) {
 			c.t.Fatalf("waiting for %q: %v", text, err)
 		}
 		if ch, ok := f.(*wire.SpeechChunkFrame); ok && strings.Contains(ch.Text, text) {
+			return
+		}
+	}
+}
+
+// untilFatal reads until the brain's fatal ErrorFrame.
+func (c *client) untilFatal(text string) {
+	c.t.Helper()
+	for {
+		f, err := c.recv()
+		if err != nil {
+			c.t.Fatalf("waiting for a fatal error: %v", err)
+		}
+		if e, ok := f.(*wire.ErrorFrame); ok && e.Fatal && strings.Contains(e.Message, text) {
 			return
 		}
 	}

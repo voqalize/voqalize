@@ -148,10 +148,10 @@ func TestEveryForcedCallHears1012(t *testing.T) {
 }
 
 // The same when the session's own close gets there first, every time. A
-// verdict on the token stands: it is permanent, and 1012 asks for a retry.
+// refusal stands: it is permanent, and 1012 asks for a retry.
 func TestForcedCallNeverCloses1000(t *testing.T) {
 	t.Parallel()
-	for code, want := range map[websocket.StatusCode]string{1000: restart, closeRejected: `4000 ""`} {
+	for code, want := range map[websocket.StatusCode]string{1000: restart, 1011: restart, 1008: `1008 ""`, closeRejected: `4000 ""`} {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			conn, err := websocket.Accept(w, r, nil)
 			if err != nil {

@@ -18,8 +18,10 @@ import (
 
 // voqalize.Handler owns its socket and always ends it with a code of its own,
 // so a server built on it cannot say 1012. This file is that handler again over
-// the exported RunSession, with one addition: call.force. Everything else must
-// stay as the SDK has it; parity_test.go runs the same calls against both.
+// the exported RunSession, with two differences: call.force, and a call that
+// fails closes with 1011 where the SDK's says 1000, as the Python demo host
+// does. Everything else must stay as the SDK has it; parity_test.go runs the
+// same calls against both.
 
 const (
 	closeRejected websocket.StatusCode = 4000 // Voqalize: permanent, do not retry
@@ -68,11 +70,13 @@ func (c *call) attach(conn *websocket.Conn) {
 }
 
 // close closes the socket once; a later caller waits for the first to finish.
-// force also ends the session, which then wants to close with 1000, and either
-// may get here first: the peer must hear 1012 from both.
+// force also ends the session, which then wants to close with 1000, or with 1011
+// when it ended New, and either may get here first: the peer must hear 1012 from
+// both. A refusal (1008, 4000) stands.
 func (c *call) close(code websocket.StatusCode, reason string) {
 	c.closing.Do(func() {
-		if code == websocket.StatusNormalClosure && c.forced.Err() != nil {
+		ended := code == websocket.StatusNormalClosure || code == websocket.StatusInternalError
+		if ended && c.forced.Err() != nil {
 			code = websocket.StatusServiceRestart
 		}
 		_ = c.conn.Close(code, reason)
@@ -143,9 +147,10 @@ func (s *Server) serveCall(b *hosted, w http.ResponseWriter, r *http.Request) {
 		"restarted", c.forced.Err() != nil}
 	if err != nil {
 		slog.ErrorContext(ctx, "host: call failed", append(attrs, "err", err)...)
-	} else {
-		slog.InfoContext(ctx, "host: call ended", attrs...)
+		c.close(websocket.StatusInternalError, "")
+		return
 	}
+	slog.InfoContext(ctx, "host: call ended", attrs...)
 	c.close(websocket.StatusNormalClosure, "")
 }
 
