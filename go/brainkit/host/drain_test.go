@@ -159,7 +159,7 @@ func TestForcedCallNeverCloses1000(t *testing.T) {
 			}
 			c := newCall()
 			c.conn = conn
-			c.cancelForce() // force, before its own close has run
+			c.cancel(errRestart) // cut, before its own close has run
 			c.close(code, "")
 		}))
 		conn, _, err := websocket.Dial(t.Context(), srv.URL, nil)
@@ -338,7 +338,7 @@ func TestDrainSeesACallStillUpgrading(t *testing.T) {
 				if c == nil {
 					t.Fatal("the upgrading call is not counted")
 				}
-				await(t, c.forced.Done(), "the call to be forced")
+				await(t, c.ended.Done(), "the call to be forced")
 			}
 			select {
 			case err := <-done:

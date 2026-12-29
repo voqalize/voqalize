@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"net"
+	"net/http"
 	"os"
 	"os/exec"
 	"strings"
@@ -30,7 +32,12 @@ func child(mode string) {
 			}
 			return say(out, "echo: "+m.Text)
 		},
-	})}
+	}), Routes: func(mux *http.ServeMux, _ *Deps) {
+		mux.HandleFunc("POST /stuck", func(_ http.ResponseWriter, r *http.Request) {
+			slog.InfoContext(r.Context(), "stuck route")
+			_, _ = io.Copy(io.Discard, r.Body)
+		})
+	}}
 	switch mode {
 	case "main":
 		Main(b)
@@ -104,9 +111,11 @@ func (p *process) call(sessionID string) *client {
 	return start(p.t, "ws://"+p.addr+"/b", sessionID, token(p.t, sessionID, "agent-9"))
 }
 
-func (p *process) signal() {
+func (p *process) signal() { p.t.Helper(); p.send(syscall.SIGTERM) }
+
+func (p *process) send(sig os.Signal) {
 	p.t.Helper()
-	if err := p.cmd.Process.Signal(syscall.SIGTERM); err != nil {
+	if err := p.cmd.Process.Signal(sig); err != nil {
 		p.t.Fatal(err)
 	}
 }
@@ -128,6 +137,64 @@ func TestMainDrainsOnSIGTERM(t *testing.T) {
 	c.send(&wire.EndFrame{})
 	c.wantClose(`1000 ""`)
 	if err := await(t, p.exit, "the process to exit"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestMainDrainsOnSIGINT(t *testing.T) {
+	t.Parallel()
+	p := spawn(t, "main", "VOQALIZE_ALLOW_UNVERIFIED=1")
+	p.line("host: tokens are NOT checked (AllowUnverified); for local development only")
+	p.send(syscall.SIGINT)
+	p.line("host: drained")
+	if err := await(t, p.exit, "the process to exit"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A drain that cut no call is clean, whatever a plain HTTP client does.
+func TestMainExitsCleanlyPastAStuckRequest(t *testing.T) {
+	t.Parallel()
+	p := spawn(t, "short-grace")
+	c := p.call("proc-4")
+	conn, err := net.Dial("tcp", p.addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	_, _ = io.WriteString(conn, "POST /stuck HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\nx")
+	p.line("stuck route")
+	p.signal()
+	p.line("host: draining")
+	c.send(&wire.EndFrame{})
+	c.wantClose(`1000 ""`)
+	if err := await(t, p.exit, "the process to exit"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// The end of Run's ctx is a signal to drain, not the end of the drain.
+func TestRunCtxStartsADrain(t *testing.T) {
+	t.Parallel()
+	s, err := New(Config{AllowUnverified: true}, Brain{Name: "b", New: hello})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- s.run(ctx, ln, nil) }()
+	c := start(t, "ws://"+ln.Addr().String()+"/b", "runctx", "")
+	cancel()
+	awaitDraining(t, s)
+	c.send(&wire.UserMessageFrame{TurnID: 2, Text: "ping"})
+	c.until("echo: ping")
+	c.send(&wire.EndFrame{})
+	c.wantClose(`1000 ""`)
+	if err := await(t, done, "run"); err != nil {
 		t.Fatal(err)
 	}
 }

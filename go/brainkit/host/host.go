@@ -42,17 +42,34 @@ func (d *Deps) Gemini() (*genai.Client, error) { return d.gemini() }
 // OpenAI returns the process's OpenAI client.
 func (d *Deps) OpenAI() (*openaisdk.Client, error) { return d.openai() }
 
-// Config configures a [Server].
+// Config configures a [Server]. The zero value serves on :8080 and checks tokens
+// against the SDK's embedded keys.
 type Config struct {
-	Addr            string
-	GitSHA          string
-	PublicKeys      []string
+	// Addr is the TCP address to listen on; "" means ":8080".
+	Addr string
+	// GitSHA is the commit /_healthz reports; "" means "unknown".
+	GitSHA string
+	// PublicKeys are the PEM public keys a call's token is checked against, any
+	// of which may have signed it; nil means the SDK's embedded keys. One that
+	// does not load is refused by New.
+	PublicKeys []string
+	// AllowUnverified checks no token, and so no agent: local development only.
 	AllowUnverified bool
-	RequireAgents   bool
-	GeminiAPIKey    string
-	OpenAIAPIKey    string
-	GeminiBaseURL   string
-	OpenAIBaseURL   string
-	DrainTimeout    time.Duration
-	CloseGrace      time.Duration
+	// RequireAgents makes New refuse a brain that names no Agents.
+	RequireAgents bool
+	// GeminiAPIKey is the key of Deps.Gemini; without it that call fails.
+	GeminiAPIKey string
+	// OpenAIAPIKey is the key of Deps.OpenAI; without it that call fails.
+	OpenAIAPIKey string
+	// GeminiBaseURL replaces Google's own; for a fake server in tests.
+	GeminiBaseURL string
+	// OpenAIBaseURL replaces OpenAI's own: https, or http on a loopback host
+	// for a fake server in tests.
+	OpenAIBaseURL string
+	// DrainTimeout is how long Run lets live calls go on after a signal; 0
+	// means 60 minutes. Server.Drain goes by its ctx instead.
+	DrainTimeout time.Duration
+	// CloseGrace is how long calls that were cut have to finish, and plain HTTP
+	// requests once the server closes; 0 means 10 seconds.
+	CloseGrace time.Duration
 }

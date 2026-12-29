@@ -24,6 +24,15 @@ const (
 	defaultCloseGrace   = 10 * time.Second
 )
 
+// Limits on plain HTTP; net/http lifts them all from an upgraded call, and the
+// request's once its body is in. There is no limit on a response: a brain's
+// route may stream.
+const (
+	headerTimeout  = 10 * time.Second
+	requestTimeout = 30 * time.Second // header and body
+	idleTimeout    = 60 * time.Second
+)
+
 // healthPath is the health route; no brain may take it.
 const healthPath = "/_healthz"
 
@@ -55,7 +64,7 @@ type hosted struct {
 // refuses what would otherwise fail every call: no brains, an empty or
 // duplicate name or path, a nil Brain.New, a path that is reserved or not one
 // plain absolute path, a brain without agents when Config.RequireAgents, an
-// empty agent id, a negative MaxCalls, public keys that are set but blank, an
+// empty agent id, a negative MaxCalls, public keys that are set but not all good, an
 // OpenAI base URL that would send the key in the clear off this machine, and a
 // Brain.Routes that panics (as http.ServeMux does on a conflicting route).
 func New(cfg Config, brains ...Brain) (*Server, error) {
@@ -74,9 +83,15 @@ func New(cfg Config, brains ...Brain) (*Server, error) {
 	if cfg.CloseGrace <= 0 {
 		cfg.CloseGrace = defaultCloseGrace
 	}
-	notBlank := func(k string) bool { return strings.TrimSpace(k) != "" }
-	if cfg.PublicKeys != nil && !cfg.AllowUnverified && !slices.ContainsFunc(cfg.PublicKeys, notBlank) {
-		return nil, errors.New("host: Config.PublicKeys holds no key; leave it nil for the SDK's embedded keys")
+	if cfg.PublicKeys != nil {
+		keys, err := checkPublicKeys(cfg.PublicKeys)
+		if err != nil {
+			return nil, fmt.Errorf("host: Config.PublicKeys: %w", err)
+		}
+		if len(keys) == 0 && !cfg.AllowUnverified {
+			return nil, errors.New("host: Config.PublicKeys holds no key; leave it nil for the SDK's embedded keys")
+		}
+		cfg.PublicKeys = keys
 	}
 	if _, err := openaiEndpoint(cfg.OpenAIBaseURL); err != nil {
 		return nil, err
@@ -124,7 +139,9 @@ func New(cfg Config, brains ...Brain) (*Server, error) {
 	s.http = &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           s.handler,
-		ReadHeaderTimeout: 10 * time.Second,
+		ReadHeaderTimeout: headerTimeout,
+		ReadTimeout:       requestTimeout,
+		IdleTimeout:       idleTimeout,
 		ErrorLog:          slog.NewLogLogger(slog.Default().Handler(), slog.LevelWarn),
 	}
 	return s, nil
@@ -183,7 +200,7 @@ func recoverRoutes(next http.Handler) http.Handler {
 			}
 			if err, ok := p.(error); !ok || !errors.Is(err, http.ErrAbortHandler) {
 				slog.ErrorContext(r.Context(), "host: route panicked", "route", r.Pattern,
-					"panic", fmt.Sprint(p), "stack", string(debug.Stack()))
+					"panic", clip(fmt.Sprint(p)), "stack", string(debug.Stack()))
 			}
 			panic(http.ErrAbortHandler)
 		}()
@@ -213,15 +230,18 @@ func (s *Server) ListenAndServe() error {
 	return s.Serve(ln)
 }
 
-// Close stops listening and waits up to Config.CloseGrace for plain HTTP
-// requests to finish. It does not touch calls: Drain them first.
+// Close stops listening, waits up to Config.CloseGrace for plain HTTP requests
+// to finish and cuts those that do not. It does not touch calls: Drain them
+// first.
 func (s *Server) Close() error {
 	ctx, cancel := context.WithTimeout(context.Background(), s.cfg.CloseGrace)
 	defer cancel()
-	if err := s.http.Shutdown(ctx); err != nil {
-		return errors.Join(err, s.http.Close())
+	err := s.http.Shutdown(ctx)
+	if errors.Is(err, context.DeadlineExceeded) {
+		slog.Warn("host: cutting plain HTTP requests that did not finish")
+		err = s.http.Close()
 	}
-	return nil
+	return err
 }
 
 // Active returns each brain's live calls by name, every brain listed.
@@ -292,7 +312,7 @@ func (s *Server) Drain(ctx context.Context) error {
 	s.mu.Lock()
 	live = len(s.calls)
 	for c := range s.calls {
-		c.force()
+		c.cut(errRestart)
 	}
 	s.mu.Unlock()
 	slog.WarnContext(ctx, "host: drain deadline reached, closing calls", "calls", live)

@@ -5,10 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"net"
 	"net/http"
 	"runtime/debug"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/coder/websocket"
@@ -18,75 +19,108 @@ import (
 
 // voqalize.Handler owns its socket and always ends it with a code of its own,
 // so a server built on it cannot say 1012. This file is that handler again over
-// the exported RunSession, with two differences: call.force, and a call that
-// fails closes with 1011 where the SDK's says 1000, as the Python demo host
-// does. Everything else must stay as the SDK has it; parity_test.go runs the
-// same calls against both.
+// the exported RunSession, with these differences: call.cut, for a drain and for
+// a peer that is gone (keepalive.go); 1011 for a call that fails, where the SDK's
+// says 1000, as the Python demo host does; and a limit on session_id. Everything
+// else must stay as the SDK has it; parity_test.go runs the same calls against
+// both.
 
 const (
 	closeRejected websocket.StatusCode = 4000 // Voqalize: permanent, do not retry
 	readLimit                          = 1 << 20
+	// maxCallerValue bounds a value the caller chose: a longer session_id is
+	// refused, and no log line holds more of one.
+	maxCallerValue = 256
+)
+
+// Why a call was cut. The peer hears 1012 for the first, 1011 for the rest.
+var (
+	errRestart  = errors.New("host: drain deadline reached")
+	errNoPong   = errors.New("host: the peer stopped answering pings")
+	errNotTaken = errors.New("host: the peer stopped taking what we send")
 )
 
 // call is one connection, from before its upgrade until its socket is closed.
 type call struct {
 	counted bool // in its brain's active; guarded by Server.mu
 
-	forced      context.Context // done once Drain gave up waiting
-	cancelForce context.CancelFunc
+	// ended is done once the call is cut, its cause one of the errors above, or
+	// over.
+	ended  context.Context
+	cancel context.CancelCauseFunc
 
 	mu   sync.Mutex
 	conn *websocket.Conn // nil until the upgrade is done
 
-	closing sync.Once
+	closing atomic.Bool
+	closed  chan struct{} // the one close is done
 }
 
 func newCall() *call {
-	c := &call{}
-	c.forced, c.cancelForce = context.WithCancel(context.Background())
+	c := &call{closed: make(chan struct{})}
+	c.ended, c.cancel = context.WithCancelCause(context.Background())
 	return c
 }
 
-// force ends the call for a restart: its session sees the socket as gone, and
-// the peer is told 1012 without waiting for the brain's hooks. It never blocks.
-func (c *call) force() {
+// cut ends the call from our side: its session sees the socket as gone, and the
+// peer is told without waiting for the brain's hooks. The first cause stands. It
+// never blocks.
+func (c *call) cut(cause error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.cancelForce()
+	if c.ended.Err() != nil {
+		return
+	}
+	c.cancel(cause)
 	if c.conn != nil {
-		go c.close(websocket.StatusServiceRestart, "")
+		go c.close(websocket.StatusInternalError, "")
 	}
 }
 
-// attach gives the call its socket; a call forced during its upgrade is closed
-// here, since force had nothing to close.
+// attach gives the call its socket; a call cut during its upgrade is closed
+// here, since cut had nothing to close.
 func (c *call) attach(conn *websocket.Conn) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.conn = conn
-	if c.forced.Err() != nil {
-		go c.close(websocket.StatusServiceRestart, "")
+	if c.ended.Err() != nil {
+		go c.close(websocket.StatusInternalError, "")
 	}
 }
 
 // close closes the socket once; a later caller waits for the first to finish.
-// force also ends the session, which then wants to close with 1000, or with 1011
-// when it ended New, and either may get here first: the peer must hear 1012 from
-// both. A refusal (1008, 4000) stands.
+// cut also ends the session, which then wants to close with 1000, or with 1011
+// when it ended New, and either may get here first: the peer must hear the cut's
+// code from both. A refusal (1008, 4000) stands.
 func (c *call) close(code websocket.StatusCode, reason string) {
-	c.closing.Do(func() {
-		ended := code == websocket.StatusNormalClosure || code == websocket.StatusInternalError
-		if ended && c.forced.Err() != nil {
+	if c.closing.Swap(true) {
+		<-c.closed
+		return
+	}
+	defer close(c.closed)
+	if code == websocket.StatusNormalClosure || code == websocket.StatusInternalError {
+		switch context.Cause(c.ended) {
+		case errRestart:
 			code = websocket.StatusServiceRestart
+		case errNoPong, errNotTaken:
+			code = websocket.StatusInternalError
 		}
-		_ = c.conn.Close(code, reason)
-	})
+	}
+	_ = c.conn.Close(code, reason)
+}
+
+// clip is a caller's value as a log line may hold it.
+func clip(s string) string {
+	if len(s) <= maxCallerValue {
+		return s
+	}
+	return strings.ToValidUTF8(s[:maxCallerValue], "")
 }
 
 // serveCall runs one call of b.
 func (s *Server) serveCall(b *hosted, w http.ResponseWriter, r *http.Request) {
 	sessionID := r.URL.Query().Get("session_id")
-	ctx := voqalize.WithSession(r.Context(), sessionID, "")
+	ctx := voqalize.WithSession(r.Context(), clip(sessionID), "")
 	c, refusal := s.admit(b)
 	if c == nil {
 		slog.WarnContext(ctx, "host: call refused", "brain", b.Name, "reason", refusal)
@@ -94,7 +128,7 @@ func (s *Server) serveCall(b *hosted, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer s.remove(b, c)
-	defer c.cancelForce()
+	defer c.cancel(nil)
 
 	// Any Origin, as the SDK: the caller is a server, the token is the check.
 	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{InsecureSkipVerify: true})
@@ -114,20 +148,28 @@ func (s *Server) serveCall(b *hosted, w http.ResponseWriter, r *http.Request) {
 		c.close(websocket.StatusInternalError, "")
 	}()
 
-	if sessionID == "" {
-		slog.WarnContext(ctx, "host: call without session_id", "brain", b.Name)
+	if sessionID == "" || len(sessionID) > maxCallerValue {
+		reason := "expected ?session_id="
+		if sessionID != "" {
+			reason = "session_id is too long"
+		}
+		slog.WarnContext(ctx, "host: call refused", "brain", b.Name, "reason", reason, "bytes", len(sessionID))
 		s.settle(b, c)
-		c.close(websocket.StatusPolicyViolation, "expected ?session_id=")
+		c.close(websocket.StatusPolicyViolation, reason)
 		return
 	}
 
-	ch := newWSChannel(conn, c.forced)
+	ch := newWSChannel(conn, c.ended, func(cause error) {
+		s.settle(b, c) // now, not once the brain has noticed
+		c.cut(cause)
+	})
 	defer ch.stop()
 	started := time.Now()
 	err = voqalize.RunSession(ctx, ch,
 		func(fctx context.Context, id voqalize.Identity) (voqalize.Brain, error) {
 			ctx = voqalize.WithSession(ctx, sessionID, id.AgentID) // for the lines below
 			slog.InfoContext(fctx, "host: call started", "brain", b.Name)
+			ch.begin() // the token is good: from here on the peer is answered
 			return s.build(fctx, b, c, id)
 		},
 		voqalize.RunOptions{
@@ -139,12 +181,18 @@ func (s *Server) serveCall(b *hosted, w http.ResponseWriter, r *http.Request) {
 		})
 	active := s.settle(b, c)
 	if errors.Is(err, voqalize.ErrSessionRejected) {
-		slog.WarnContext(ctx, "host: call rejected", "brain", b.Name, "err", err)
+		slog.WarnContext(ctx, "host: call rejected", "brain", b.Name, "err", clip(err.Error()))
 		c.close(closeRejected, "unauthorized")
 		return
 	}
 	attrs := []any{"brain", b.Name, "seconds", time.Since(started).Seconds(), "active", active,
-		"restarted", c.forced.Err() != nil}
+		"restarted", context.Cause(c.ended) == errRestart}
+	if cause := context.Cause(c.ended); cause == errNoPong || cause == errNotTaken {
+		err = cause // to the session it is a hang-up
+	}
+	if errors.Is(ch.readErr, websocket.ErrMessageTooBig) {
+		slog.WarnContext(ctx, "host: message too big", "brain", b.Name, "limit", readLimit)
+	}
 	if err != nil {
 		slog.ErrorContext(ctx, "host: call failed", append(attrs, "err", err)...)
 		c.close(websocket.StatusInternalError, "")
@@ -155,7 +203,7 @@ func (s *Server) serveCall(b *hosted, w http.ResponseWriter, r *http.Request) {
 }
 
 // build calls Brain.New. A panic is that call's error. The ctx New gets also
-// ends when the call is forced: no hook runs yet, so nothing else would tell it.
+// ends when the call is cut: no hook runs yet, so nothing else would tell it.
 func (s *Server) build(ctx context.Context, b *hosted, c *call, id voqalize.Identity) (brain voqalize.Brain, err error) {
 	defer func() {
 		if p := recover(); p != nil {
@@ -167,78 +215,6 @@ func (s *Server) build(ctx context.Context, b *hosted, c *call, id voqalize.Iden
 	// Not cancelled when New returns: a brain may keep this ctx for the call.
 	// It ends with the request's, which is when serveCall returns.
 	nctx, cancel := context.WithCancel(ctx)
-	context.AfterFunc(c.forced, cancel)
+	context.AfterFunc(c.ended, cancel)
 	return b.New(nctx, s.deps, id)
-}
-
-// wsChannel is the SDK's own wsChannel (host.go there) plus forced: a
-// coder/websocket connection as a voqalize.Channel. A text message reads as
-// empty, which the session skips. Reads run on a goroutine of their own, since
-// coder/websocket drops a connection whose Read is cancelled, which would lose
-// the close code.
-type wsChannel struct {
-	conn    *websocket.Conn
-	forced  context.Context
-	msgs    chan wsMessage
-	done    chan struct{}
-	start   sync.Once
-	stopped sync.Once
-	readErr error // the last read error, once Recv has returned it
-}
-
-type wsMessage struct {
-	data []byte
-	err  error
-}
-
-func newWSChannel(conn *websocket.Conn, forced context.Context) *wsChannel {
-	return &wsChannel{conn: conn, forced: forced, msgs: make(chan wsMessage), done: make(chan struct{})}
-}
-
-func (c *wsChannel) Send(ctx context.Context, data []byte) error {
-	return c.conn.Write(ctx, websocket.MessageBinary, data)
-}
-
-func (c *wsChannel) Recv(ctx context.Context) ([]byte, error) {
-	if c.readErr != nil {
-		return nil, c.readErr
-	}
-	c.start.Do(func() { go c.readLoop() })
-	select {
-	case m := <-c.msgs:
-		if m.err != nil {
-			c.readErr = m.err
-		}
-		return m.data, m.err
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	case <-c.forced.Done():
-		// The session ends as if the peer hung up. Cancelling its ctx instead
-		// would abort a Send in flight, and with it the socket before the 1012.
-		return nil, net.ErrClosed
-	case <-c.done:
-		return nil, net.ErrClosed
-	}
-}
-
-func (c *wsChannel) readLoop() {
-	for {
-		typ, data, err := c.conn.Read(context.Background())
-		if err == nil && typ == websocket.MessageText {
-			data = []byte{}
-		}
-		select {
-		case c.msgs <- wsMessage{data: data, err: err}:
-		case <-c.done:
-			return
-		}
-		if err != nil {
-			return
-		}
-	}
-}
-
-// stop releases the read goroutine once the session is over.
-func (c *wsChannel) stop() {
-	c.stopped.Do(func() { close(c.done) })
 }

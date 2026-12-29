@@ -90,6 +90,7 @@ func parityCases() []parityCase {
 	return []parityCase{
 		{name: "end after a turn", token: good, newBrain: greeter, want: `1000 ""`, drive: func(c *client) {
 			c.send(startFrame())
+			c.until("hi there")
 			c.send(&wire.UserMessageFrame{TurnID: 2, Text: "ping"})
 			c.until("echo: ping")
 			c.send(&wire.EndFrame{})
@@ -150,6 +151,7 @@ func parityCases() []parityCase {
 		}},
 		{name: "largest message", token: good, newBrain: greeter, want: `1000 ""`, drive: func(c *client) {
 			c.send(startFrame())
+			c.until("hi there")
 			if err := c.conn.Write(context.Background(), websocket.MessageText, make([]byte, 1<<20)); err != nil {
 				c.t.Fatal(err)
 			}

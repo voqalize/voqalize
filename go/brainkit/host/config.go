@@ -17,7 +17,9 @@ import (
 
 // ConfigFromEnv reads the environment CONTRACT.md lists. It first decodes every
 // NAME_B64 into NAME in the process's own environment (and removes NAME_B64),
-// so a brain's own variables arrive the same way. A value that is set but
+// so a brain's own variables arrive the same way; a decoded value holding a NUL,
+// which no environment can carry, is refused, where the shell would drop the NUL.
+// A value that is set but
 // unusable is an error: a server that started without it would refuse calls
 // one by one instead. Errors never quote a value.
 func ConfigFromEnv() (Config, error) {
@@ -66,12 +68,13 @@ var b64Name = regexp.MustCompile(`^([A-Za-z_][A-Za-z0-9_]*)_B64$`)
 // $(...), it drops the value's trailing newlines.
 func decodeB64Env() error {
 	for _, kv := range os.Environ() {
-		full, encoded, _ := strings.Cut(kv, "=")
+		full, _, _ := strings.Cut(kv, "=")
 		m := b64Name.FindStringSubmatch(full)
 		if m == nil {
 			continue
 		}
-		raw, err := base64.StdEncoding.DecodeString(encoded)
+		encoded := os.Getenv(full) // now: X_B64_B64 may just have set X_B64
+		raw, err := decodeB64(encoded)
 		if err != nil {
 			return fmt.Errorf("host: %s is not base64", full)
 		}
@@ -85,6 +88,46 @@ func decodeB64Env() error {
 		slog.Info("host: decoded an environment variable", "from", full, "to", m[1], "bytes", len(value))
 	}
 	return nil
+}
+
+// decodeB64 is `base64 -d`: newlines are skipped, nothing else is (a carriage
+// return is an error, where Go's decoder skips it), and padding may end one part
+// of several joined together.
+func decodeB64(encoded string) ([]byte, error) {
+	encoded = strings.ReplaceAll(encoded, "\n", "")
+	if strings.Contains(encoded, "\r") {
+		return nil, errors.New("carriage return")
+	}
+	var out []byte
+	for len(encoded) > 0 {
+		end := len(encoded)
+		if pad := strings.IndexByte(encoded, '='); pad >= 0 {
+			end = min(end, (pad/4+1)*4)
+		}
+		part, err := base64.StdEncoding.DecodeString(encoded[:end])
+		if err != nil {
+			return nil, err
+		}
+		out, encoded = append(out, part...), encoded[end:]
+	}
+	return out, nil
+}
+
+// checkPublicKeys is splitPEMBundle for each of the keys of a Config, so that
+// none reaches the SDK that it would silently skip or half read.
+func checkPublicKeys(given []string) ([]string, error) {
+	keys := []string{}
+	for i, text := range given {
+		split, err := splitPEMBundle(text)
+		if err == nil && split == nil {
+			err = errors.New("blank")
+		}
+		if err != nil {
+			return nil, fmt.Errorf("entry %d: %w", i+1, err)
+		}
+		keys = append(keys, split...)
+	}
+	return keys, nil
 }
 
 // splitPEMBundle splits concatenated public keys into one PEM each. Blank gives
@@ -103,7 +146,7 @@ func splitPEMBundle(bundle string) ([]string, error) {
 		if err := checkPublicKey(block); err != nil {
 			return nil, fmt.Errorf("key %d: %w", len(keys)+1, err)
 		}
-		keys = append(keys, string(pem.EncodeToMemory(block)))
+		keys = append(keys, string(pem.EncodeToMemory(&pem.Block{Type: block.Type, Bytes: block.Bytes})))
 	}
 	// pem.Decode steps over a block it cannot read, without saying so.
 	if begun := strings.Count(bundle, "-----BEGIN "); begun != len(keys) || begun == 0 {
@@ -126,8 +169,8 @@ func checkPublicKey(block *pem.Block) error {
 	if err != nil {
 		return errors.New("does not parse")
 	}
-	if _, ok := key.(*rsa.PublicKey); !ok {
-		return errors.New("not an RSA key")
+	if rk, ok := key.(*rsa.PublicKey); !ok || rk.N.BitLen() < 1024 { // Go verifies with no less
+		return errors.New("not an RSA key of 1024 bits or more")
 	}
 	return nil
 }

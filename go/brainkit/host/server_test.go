@@ -5,17 +5,21 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"reflect"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/coder/websocket"
 	"google.golang.org/genai"
 
 	"github.com/voqalize/voqalize-go"
+	"github.com/voqalize/voqalize-go/conformance"
 	"github.com/voqalize/voqalize-go/wire"
 )
 
@@ -45,7 +49,14 @@ func TestNewRefuses(t *testing.T) {
 		{"agents required", Config{RequireAgents: true}, []Brain{ok}, "names no agents"},
 		{"empty agent", Config{}, []Brain{with(func(b *Brain) { b.Agents = []string{""} })}, "empty agent id"},
 		{"negative limit", Config{}, []Brain{with(func(b *Brain) { b.MaxCalls = -1 })}, "MaxCalls"},
-		{"blank keys", Config{PublicKeys: []string{" "}}, []Brain{ok}, "holds no key"},
+		{"no keys", Config{PublicKeys: []string{}}, []Brain{ok}, "holds no key"},
+		{"blank key", Config{PublicKeys: []string{" "}}, []Brain{ok}, "entry 1: blank"},
+		{"no PEM", Config{PublicKeys: []string{"secret-ish"}}, []Brain{ok}, "entry 1"},
+		{"private key", Config{PublicKeys: []string{string(keys().PrivatePEM)}}, []Brain{ok}, "not a public key"},
+		{"good and blank", Config{PublicKeys: []string{keys().PublicPEM, ""}}, []Brain{ok}, "entry 2: blank"},
+		{"good and damaged", Config{PublicKeys: []string{keys().PublicPEM, keys().PublicPEM[:200]}}, []Brain{ok}, "entry 2"},
+		{"good and private in one", Config{PublicKeys: []string{keys().PublicPEM + string(keys().PrivatePEM)}}, []Brain{ok}, "entry 1: key 2"},
+		{"damaged, though unverified", Config{AllowUnverified: true, PublicKeys: []string{"x"}}, []Brain{ok}, "entry 1"},
 		{"Routes panics", Config{}, []Brain{with(func(b *Brain) { b.Routes = func(*http.ServeMux, *Deps) { panic("boom") } })}, `brain "a": Routes panicked: boom`},
 		{"Routes takes a brain's path", Config{}, []Brain{ok, {Name: "b", New: hello, Routes: route("GET /a")}}, `brain "b": Routes panicked`},
 		{"Routes takes the health path", Config{}, []Brain{with(func(b *Brain) { b.Routes = route("GET /_healthz") })}, "Routes panicked"},
@@ -57,6 +68,97 @@ func TestNewRefuses(t *testing.T) {
 	}
 	if _, err := New(Config{RequireAgents: true}, with(func(b *Brain) { b.Agents = []string{"x"} })); err != nil {
 		t.Error(err)
+	}
+}
+
+// Several keys in one entry are all used: the SDK alone would read the first.
+func TestKeysInOneEntry(t *testing.T) {
+	t.Parallel()
+	other, err := conformance.GenerateKeypair()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := serve(t, Config{PublicKeys: []string{other.PublicPEM + keys().PublicPEM}}, Brain{Name: "b", New: hello})
+	start(t, s.ws("/b"), "bundle", token(t, "bundle", "a"))
+}
+
+func TestPathSlashIsThatPathAlone(t *testing.T) {
+	t.Parallel()
+	s := serve(t, Config{}, Brain{Name: "root", Path: "/", New: hello})
+	start(t, s.ws("/"), "root", "")
+	if _, status, _ := tryDial(s.ws("/elsewhere?session_id=x"), ""); status != http.StatusNotFound {
+		t.Fatalf("/elsewhere got %d", status)
+	}
+}
+
+func TestSessionIDLimit(t *testing.T) {
+	t.Parallel()
+	s := serve(t, Config{}, Brain{Name: "b", New: hello})
+	name := newID("long") + "-"
+	id := name + strings.Repeat("a", 255-len(name)) + "b"
+	start(t, s.ws("/b"), url.QueryEscape(id), "")
+	if !strings.Contains(logs.text(), id) {
+		t.Error("an id within the limit is not logged whole")
+	}
+	id = name + strings.Repeat("é", 200) // 256 falls inside a character
+	dial(t, s.ws("/b?session_id="+url.QueryEscape(id)), "").wantClose(`1008 "session_id is too long"`)
+	n := 0
+	for line := range strings.SplitSeq(logs.text(), "\n") {
+		if strings.Contains(line, name) {
+			n++
+			if len(line) > 2000 || strings.Count(line, `\\u00e9`) > 128 {
+				t.Errorf("a log line holds too much of the session id: %s", line)
+			}
+		}
+	}
+	if n < 2 {
+		t.Errorf("%d log lines", n)
+	}
+}
+
+// The cause of a 1009 is in the log.
+func TestTooBigIsLogged(t *testing.T) {
+	t.Parallel()
+	s := serve(t, Config{}, Brain{Name: "b", New: hello})
+	id := newID("big")
+	c := start(t, s.ws("/b"), id, "")
+	_ = c.conn.Write(context.Background(), websocket.MessageBinary, make([]byte, 1<<20+1))
+	c.closed()
+	if err := s.Drain(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(logs.find(t, id, "host: message too big")) != 1 {
+		t.Error("no log line")
+	}
+}
+
+// Not in the lines of a call that is served, refused by its token or fails.
+func TestNoTokenInTheLog(t *testing.T) {
+	t.Parallel()
+	s := serve(t, Config{PublicKeys: []string{keys().PublicPEM}}, Brain{Name: "b", New: hello, Agents: []string{"a"}},
+		Brain{Name: "bad", New: func(context.Context, *Deps, voqalize.Identity) (voqalize.Brain, error) { panic("no") }})
+	id := newID("quiet")
+	good, wrongAgent, garbage := token(t, id, "a"), token(t, id, "z"), "GARBAGE"+id+".x.y"
+	c := start(t, s.ws("/b"), id, good)
+	c.send(&wire.EndFrame{})
+	c.closed()
+	for _, tok := range []string{wrongAgent, garbage} {
+		dial(t, s.ws("/b?session_id="+id), tok).closed()
+	}
+	dial(t, s.ws("/bad?session_id="+id), good).closed()
+	if err := s.Drain(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	all := logs.text()
+	for _, tok := range []string{good, wrongAgent, garbage} {
+		for part := range strings.SplitSeq(tok, ".") {
+			if len(part) > 5 && strings.Contains(all, part) {
+				t.Errorf("the log holds %.12s...", part)
+			}
+		}
+	}
+	if !strings.Contains(all, id) {
+		t.Fatal("the calls were not logged")
 	}
 }
 
@@ -177,6 +279,58 @@ func TestPanicsStayInTheirCall(t *testing.T) {
 	other.until("echo: ping")
 }
 
+// A panic on the goroutine that serves the call, outside New and the hooks: here
+// from a request's ctx, once the call has been let in.
+func TestPanicOutsideTheHooks(t *testing.T) {
+	t.Parallel()
+	s := serve(t, Config{}, Brain{Name: "b", New: hello})
+	done := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer close(done)
+		s.serveCall(&hosted{Brain: Brain{Name: "broken"}, path: "/x"}, w, r.WithContext(panicky{r.Context()}))
+	}))
+	defer srv.Close()
+	dial(t, "ws"+strings.TrimPrefix(srv.URL, "http")+"/x?session_id=outside", "").wantClose(`1011 ""`)
+	await(t, done, "serveCall to return")
+	start(t, s.ws("/b"), "after-outside", "")
+}
+
+// Close waits its grace for a plain request, then cuts it.
+func TestCloseCutsSlowRequests(t *testing.T) {
+	t.Parallel()
+	in, out := make(chan struct{}), make(chan struct{})
+	s, err := New(Config{AllowUnverified: true, CloseGrace: 50 * time.Millisecond}, Brain{Name: "b", New: hello, Routes: func(mux *http.ServeMux, _ *Deps) {
+		mux.HandleFunc("GET /slow", func(_ http.ResponseWriter, r *http.Request) {
+			close(in)
+			<-r.Context().Done()
+			close(out)
+		})
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	served := make(chan error, 1)
+	go func() { served <- s.Serve(ln) }()
+	conn, err := net.Dial("tcp", ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	fmt.Fprint(conn, "GET /slow HTTP/1.1\r\nHost: x\r\n\r\n")
+	await(t, in, "the request")
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	await(t, out, "the request to be cut")
+	if err := await(t, served, "Serve"); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestMissingKeyFailsOneCall(t *testing.T) {
 	t.Parallel()
 	needsGemini := func(_ context.Context, d *Deps, _ voqalize.Identity) (voqalize.Brain, error) {
@@ -292,3 +446,7 @@ func TestLogLinesCarryTheCall(t *testing.T) {
 		t.Errorf("rejected: %+v", l)
 	}
 }
+
+type panicky struct{ context.Context }
+
+func (panicky) Done() <-chan struct{} { panic("ctx boom") }

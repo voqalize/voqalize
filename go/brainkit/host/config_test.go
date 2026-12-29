@@ -71,6 +71,53 @@ func TestConfigFromEnv(t *testing.T) {
 	}
 }
 
+func TestOnlyOneAllowsUnverified(t *testing.T) {
+	for _, v := range []string{"", "0", " 1", "1 ", "01", "2", "11", "true", "TRUE", "yes", "1\n"} {
+		setEnv(t, map[string]string{"VOQALIZE_ALLOW_UNVERIFIED": v})
+		if cfg, err := ConfigFromEnv(); err != nil || cfg.AllowUnverified {
+			t.Errorf("%q allows unverified calls (%v)", v, err)
+		}
+	}
+}
+
+// What docker-entrypoint.sh's base64 -d and $(...) make of each; "" is refused.
+func TestDecodingMatchesTheEntrypoint(t *testing.T) {
+	for encoded, want := range map[string]string{
+		"YWJj": "abc", "YW\nJj": "abc", "YWJj\n": "abc", "YQ==Yg==": "ab", "YWJjYQ==\nYg==": "abcab",
+		b64(" a \t\r\n\n"): " a \t\r",
+		"YWJj\r\n":         "", "YW Jj": "", "YWI": "", "_-__": "", "YWJj!": "", "=": "", "YQ=": "", "YQ==Y": "", "Y=Q=": "",
+	} {
+		setEnv(t, map[string]string{"GEMINI_API_KEY_B64": encoded})
+		cfg, err := ConfigFromEnv()
+		if cfg.GeminiAPIKey != want || (err == nil) != (want != "") {
+			t.Errorf("%q: %q, %v; want %q", encoded, cfg.GeminiAPIKey, err, want)
+		}
+	}
+}
+
+func TestDecodingTwice(t *testing.T) {
+	setEnv(t, map[string]string{"GEMINI_API_KEY_B64_B64": b64(b64("twice"))})
+	os.Unsetenv("GEMINI_API_KEY_B64")
+	os.Setenv("GEMINI_API_KEY_B64", "old") // after it in the environment's order
+	if cfg, err := ConfigFromEnv(); err != nil || cfg.GeminiAPIKey != "twice" {
+		t.Fatalf("%q, %v", cfg.GeminiAPIKey, err)
+	}
+}
+
+func TestDecodedValueIsNotLogged(t *testing.T) {
+	setEnv(t, map[string]string{"GEMINI_API_KEY_B64": b64("very-private-value")})
+	if _, err := ConfigFromEnv(); err != nil {
+		t.Fatal(err)
+	}
+	all := logs.text()
+	if strings.Contains(all, "very-private-value") || strings.Contains(all, b64("very-private-value")) {
+		t.Error("the log holds the value")
+	}
+	if !strings.Contains(all, "GEMINI_API_KEY_B64") {
+		t.Error("the decoding was not logged")
+	}
+}
+
 func TestConfigRefuses(t *testing.T) {
 	ec, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {

@@ -14,8 +14,8 @@ import (
 
 // Main is a brain binary's whole main function: it logs JSON to stderr, serves
 // brains as the environment configures them (see [ConfigFromEnv]) and drains on
-// SIGTERM or SIGINT. It returns after a clean drain, and exits with status 1 if
-// the server could not run or calls had to be cut.
+// SIGTERM or SIGINT. It returns after a drain that cut no call, and exits with
+// status 1 if the server could not run or a drain cut calls.
 func Main(brains ...Brain) { MainWith(nil, brains...) }
 
 // MainWith is Main with a last word on the configuration, for what the

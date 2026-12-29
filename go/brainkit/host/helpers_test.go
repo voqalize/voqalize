@@ -63,6 +63,14 @@ func (l *logBuffer) Write(p []byte) (int, error) {
 	return l.buf.Write(p)
 }
 
+// text is everything logged so far. Every slog call in the process waits on mu,
+// and the buffer grows with -count, so it is read outside the lock.
+func (l *logBuffer) text() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.buf.String()
+}
+
 type logLine struct {
 	Level     string         `json:"level"`
 	Message   string         `json:"message"`
@@ -80,18 +88,13 @@ func newID(name string) string { return fmt.Sprintf("%s-%d", name, sessions.Add(
 // find returns the lines of one session with this message.
 func (l *logBuffer) find(t *testing.T, sessionID, message string) []logLine {
 	t.Helper()
-	// Every slog call in the process waits on mu, and the buffer grows with
-	// -count: copy under the lock, and parse outside it, only likely lines.
-	l.mu.Lock()
-	all := bytes.Clone(l.buf.Bytes())
-	l.mu.Unlock()
 	var out []logLine
-	for raw := range bytes.Lines(all) {
-		if !bytes.Contains(raw, []byte(message)) || !bytes.Contains(raw, []byte(sessionID)) {
-			continue
+	for raw := range strings.Lines(l.text()) {
+		if !strings.Contains(raw, message) || !strings.Contains(raw, sessionID) {
+			continue // parse only likely lines
 		}
 		var line logLine
-		if err := json.Unmarshal(raw, &line); err != nil {
+		if err := json.Unmarshal([]byte(raw), &line); err != nil {
 			t.Fatalf("not a JSON line: %s", raw)
 		}
 		if line.SessionID == sessionID && line.Message == message {
@@ -282,16 +285,22 @@ func (c *client) recv() (wire.Frame, error) {
 	return wire.WireSerializer{}.DeserializeMessage(b)
 }
 
-// until reads until the brain says text.
+// until reads until the brain has said text, to the end of the unit it is in:
+// an End or a message sent any earlier may overtake the unit's last frame.
 func (c *client) until(text string) {
 	c.t.Helper()
-	for {
+	for said := false; ; {
 		f, err := c.recv()
 		if err != nil {
 			c.t.Fatalf("waiting for %q: %v", text, err)
 		}
-		if ch, ok := f.(*wire.SpeechChunkFrame); ok && strings.Contains(ch.Text, text) {
-			return
+		switch f := f.(type) {
+		case *wire.SpeechChunkFrame:
+			said = said || strings.Contains(f.Text, text)
+		case *wire.SpeechEndFrame:
+			if said {
+				return
+			}
 		}
 	}
 }
