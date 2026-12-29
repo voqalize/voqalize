@@ -1,11 +1,16 @@
 package payrollsite
 
 import (
+	"context"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/voqalize/voqalize-go"
+	"github.com/voqalize/voqalize-go/wire"
+
 	"github.com/voqalize/voqalize/go/brainkit/demotest"
+	"github.com/voqalize/voqalize/go/brainkit/host"
 	"github.com/voqalize/voqalize/go/brainkit/scripted"
 )
 
@@ -79,4 +84,59 @@ func TestCallsShareNothing(t *testing.T) {
 	if got := second.Says("Yes."); moves(got.Shown) != nil || !slices.Equal(got.Spoken, []string{"Yes to what?"}) {
 		t.Errorf("a yes in another call got %+v", got)
 	}
+}
+
+// old is a Voqalize that cannot dial again: one connection, on which the brain gets no
+// more than the start of the session.
+type old struct {
+	start  []byte
+	first  chan wire.Frame
+	closed context.Context
+}
+
+func (o *old) Recv(context.Context) ([]byte, error) {
+	if start := o.start; start != nil {
+		o.start = nil
+		return start, nil
+	}
+	<-o.closed.Done()
+	return nil, o.closed.Err()
+}
+
+func (o *old) Send(_ context.Context, data []byte) error {
+	f, err := wire.WireSerializer{}.Deserialize(data)
+	if err != nil {
+		return err
+	}
+	select {
+	case o.first <- f:
+	default:
+	}
+	return nil
+}
+
+// Where redial is not offered, asking for it fails the start of the call.
+func TestRedialIsAskedOnlyWhereItIsOffered(t *testing.T) {
+	ctx, hangUp := context.WithCancel(t.Context())
+	defer hangUp()
+	start, err := wire.WireSerializer{}.Serialize(&wire.SessionStartFrame{SessionID: "old", TurnID: 1,
+		WireVersion: wire.WireVersion, Capabilities: []wire.Capability{wire.CapabilityStringConfig}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := &old{start: start, first: make(chan wire.Frame, 1), closed: ctx}
+	deps := host.NewDeps(host.Config{OpenAIAPIKey: "test"})
+	over := make(chan struct{})
+	go func() {
+		defer close(over)
+		_ = voqalize.RunSession(ctx, line, func(ctx context.Context, id voqalize.Identity) (voqalize.Brain, error) {
+			return Brain.New(ctx, deps, id)
+		}, voqalize.RunOptions{SessionID: "old", AllowUnverified: true})
+	}()
+	got, ok := (<-line.first).(*wire.ConfigureFrame)
+	if !ok || got.Config.Redial != nil || *got.Config.TTS.Language != "en" {
+		t.Errorf("the call opens with %+v", got)
+	}
+	hangUp()
+	<-over
 }

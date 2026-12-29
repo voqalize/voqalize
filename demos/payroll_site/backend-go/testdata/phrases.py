@@ -1,6 +1,6 @@
 """Records what the Python module answers, for the Go port's tests to match.
 
-    cd demos && uv run --frozen --python 3.12 python payroll_site/backend-go/spoken/testdata/phrases.py
+    cd demos && uv run --frozen --python 3.12 python payroll_site/backend-go/testdata/phrases.py
 
 asks the real ``payroll_site/backend/spoken.py`` and writes ``phrases.json`` beside this
 file, one row a line. ``--check`` only fails if the file would change. For a larger table
@@ -34,7 +34,7 @@ from voqalize_demos import discovery
 from voqalize.sdk import Speech, SpeechChunk, SpeechEnd, SpeechStart
 
 HERE = Path(__file__).resolve().parent
-discovery._load_backend_package("payroll_site", HERE.parents[2] / "backend")
+discovery._load_backend_package("payroll_site", HERE.parents[1] / "backend")
 
 from voqalize_demos._loaded.payroll_site import spoken  # noqa: E402
 

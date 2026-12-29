@@ -1,6 +1,6 @@
 // Package spoken is amounts and counts in speech, both ways, for the payroll site's
 // brain. It is backend/spoken.py in Go and answers as Python does, oddities included:
-// testdata/phrases.json holds Python's answers.
+// ../testdata/phrases.json holds Python's answers.
 //
 // Out, brain to voice. The screen shows ₹1,25,000 and ₹16.8 lakh, and the voice must say
 // them as an Indian payroll person does. [Text] writes the amounts that Voqalize's text

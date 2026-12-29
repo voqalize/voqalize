@@ -63,6 +63,7 @@ func TestSwitchesAtOnceLeaveOneLanguage(t *testing.T) {
 				for _, l := range []string{"en", "hi"} {
 					switches.Go(func() { _ = b.speak(ctx, s, l, s.Configure) })
 					switches.Go(func() { _ = b.speak(ctx, s, l, soon(s)) })
+					switches.Go(func() { b.language() }) // the voice asks at any time
 				}
 			}
 			switches.Wait()

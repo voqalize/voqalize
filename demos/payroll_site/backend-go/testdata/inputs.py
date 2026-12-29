@@ -30,9 +30,7 @@ def changed(name: str, by: str | None = "visitor", /, **data: Any) -> Step:
 
 def answered(ref: int, move: str, outcome: str, **more: Any) -> Step:
     """The page says what became of the brain's ref-th move."""
-    return event(
-        "stage_result", {"call_ref": f"c{ref}", "move": move, "outcome": outcome, **more}
-    )
+    return event("stage_result", {"call_ref": f"c{ref}", "move": move, "outcome": outcome, **more})
 
 
 def toggle(language: str) -> Step:
@@ -78,8 +76,18 @@ CALLS: list[Call] = [
         *(
             tool("update_lead", email=email, email_confirmed=True)
             for email in (
-                "asha", "a b@c.d", "a@b@c.d", "@c.d", "a@.d", "a@cd.", "a@c..", "a@\u2003c.d",
-                " a@c.d\n", "a@c.d.e", "it's", "\u0130@c.d",
+                "asha",
+                "a b@c.d",
+                "a@b@c.d",
+                "@c.d",
+                "a@.d",
+                "a@cd.",
+                "a@c..",
+                "a@\u2003c.d",
+                " a@c.d\n",
+                "a@c.d.e",
+                "it's",
+                "\u0130@c.d",
             )
         ),
         idle(1),
@@ -104,8 +112,17 @@ CALLS: list[Call] = [
         *(
             tool("open_page", page=page)
             for page in (
-                "/", "", "pricing", "/pricing/?a=b", "/tax#slabs", "modules/tax", "/modules/tax/x",
-                "/modules/", "/modules/espresso", "/careers", "/demos/payroll_site/customers//",
+                "/",
+                "",
+                "pricing",
+                "/pricing/?a=b",
+                "/tax#slabs",
+                "modules/tax",
+                "/modules/tax/x",
+                "/modules/",
+                "/modules/espresso",
+                "/careers",
+                "/demos/payroll_site/customers//",
                 "Pricing",
             )
         ),
@@ -125,8 +142,16 @@ CALLS: list[Call] = [
         tool("price_plan", headcount=40, modules=["tax", "api", "api", "x", "y"], billing="annual"),
         tool("price_plan", headcount=5000, billing="annual", filing=True),
         tool("price_plan", headcount=5, billing="weekly"),
-        changed("pricing.changed", None, headcount=30, modules=["api"], billing="annual",
-                filing=True, plan="Scale", monthly=39999),
+        changed(
+            "pricing.changed",
+            None,
+            headcount=30,
+            modules=["api"],
+            billing="annual",
+            filing=True,
+            plan="Scale",
+            monthly=39999,
+        ),
         say("Hm."),
         changed("pricing.changed", headcount=30),
         say("Hm."),
@@ -139,10 +164,19 @@ CALLS: list[Call] = [
         *(
             tool("demo_slots", day=day, part=part)
             for day, part in (
-                (None, "any"), ("", "morning"), ("tomorrow", "evening"), (" Thursday ", "any"),
-                ("fri", "afternoon"), ("2026-12-14", "evening"), ("14 december", "morning"),
-                ("December 14", "any"), ("saturday", "any"), ("2026-12-25", "any"), (" ", "any"),
-                ("thursday", "evening"), ("10 Dec", "any"),
+                (None, "any"),
+                ("", "morning"),
+                ("tomorrow", "evening"),
+                (" Thursday ", "any"),
+                ("fri", "afternoon"),
+                ("2026-12-14", "evening"),
+                ("14 december", "morning"),
+                ("December 14", "any"),
+                ("saturday", "any"),
+                ("2026-12-25", "any"),
+                (" ", "any"),
+                ("thursday", "evening"),
+                ("10 Dec", "any"),
             )
         ),
         tool("demo_slots"),
@@ -152,9 +186,19 @@ CALLS: list[Call] = [
         *(
             hold(slot)
             for slot in (
-                "first", TAKEN, "2027-01-04-1000-kavya", "2026-12-10-1000-kavya", " 2026-12-10-1000-arjun ",
-                "2026-12-31-1000-arjun", "2026-11-31-1000-arjun", "2026-13-01-1000-arjun", "a-b-c-d-e",
-                "2026-12-10-1000", "2026-12-10-1000-arjun-x", "2026-12-011-1000-kavya", "0-0-0-1000-arjun",
+                "first",
+                TAKEN,
+                "2027-01-04-1000-kavya",
+                "2026-12-10-1000-kavya",
+                " 2026-12-10-1000-arjun ",
+                "2026-12-31-1000-arjun",
+                "2026-11-31-1000-arjun",
+                "2026-13-01-1000-arjun",
+                "a-b-c-d-e",
+                "2026-12-10-1000",
+                "2026-12-10-1000-arjun-x",
+                "2026-12-011-1000-kavya",
+                "0-0-0-1000-arjun",
             )
         ),
         hold(email=None),
@@ -188,30 +232,59 @@ CALLS: list[Call] = [
         init=BOOK,
     ),
     *(
-        call(hold(), say("Go ahead."), answered(6, "booking.confirm", outcome, **more), idle(1), idle(1), init=init)
+        call(
+            hold(),
+            say("Go ahead."),
+            answered(6, "booking.confirm", outcome, **more),
+            idle(1),
+            idle(1),
+            init=init,
+        )
         for init in (BOOK, BOOK | HINDI)
         for outcome, more in (
             ("partial", {"detail": "Booked, invite pending"}),
             ("failed", {}),
             ("applied", {"moved": True}),
-            ("refused", {"refused": [
-                {"arg": "email", "why": "still missing: email", "options": ["name", "email"]},
-                {"arg": "topic", "why": "no topic"},
-            ]}),
+            (
+                "refused",
+                {
+                    "refused": [
+                        {
+                            "arg": "email",
+                            "why": "still missing: email",
+                            "options": ["name", "email"],
+                        },
+                        {"arg": "topic", "why": "no topic"},
+                    ]
+                },
+            ),
             ("unknown", {"detail": "the page went away {why}"}),
         )
     ),
     # A yes, a no, both, neither, and the known bug.
     *(
         call(hold(), say(answer), init=BOOK)
-        for answer in ("Don't book it.", "Okay, no.", "हाँ जी", "नहीं।", "ठीक है, कर दो", "go,ahead", "Nope")
+        for answer in (
+            "Don't book it.",
+            "Okay, no.",
+            "हाँ जी",
+            "नहीं।",
+            "ठीक है, कर दो",
+            "go,ahead",
+            "Nope",
+        )
     ),
     # Moves that did not land.
     call(
         tool("open_page", page="/tax"),
         answered(1, "site.go", "applied", moved=True),
         event("stage_progress", {"call_ref": "c1", "move": "site.go", "phase": "loading", "ms": 9}),
-        answered(1, "site.go", "refused", refused=[{"arg": "path", "why": "no link", "options": ["/a", "/b"]}]),
+        answered(
+            1,
+            "site.go",
+            "refused",
+            refused=[{"arg": "path", "why": "no link", "options": ["/a", "/b"]}],
+        ),
         answered(1, "site.go", "refused"),
         tool("open_page", page="/tax"),
         answered(2, "site.go", "undone"),
@@ -235,13 +308,32 @@ CALLS: list[Call] = [
         changed("screen.viewed", "agent", path="/pricing", title="Pricing"),
         say("Hm."),
         changed("screen.viewed", path=None),
-        changed("lead.changed", company="Kestrel", name="Ravi", headcount=120, states=["Goa"],
-                current_tool="in_house", pains=["leave"], recommended_plan="growth",
-                modules=["leave"], has_email=True, field="pains"),
+        changed(
+            "lead.changed",
+            company="Kestrel",
+            name="Ravi",
+            headcount=120,
+            states=["Goa"],
+            current_tool="in_house",
+            pains=["leave"],
+            recommended_plan="growth",
+            modules=["leave"],
+            has_email=True,
+            field="pains",
+        ),
         say("Hm."),
         tool("update_lead", pains=["statutory"]),
-        changed("lead.changed", company=None, headcount=None, states=None, pains=None,
-                recommended_plan=None, modules=None, has_email=False, field="pains"),
+        changed(
+            "lead.changed",
+            company=None,
+            headcount=None,
+            states=None,
+            pains=None,
+            recommended_plan=None,
+            modules=None,
+            has_email=False,
+            field="pains",
+        ),
         say("Hm."),
         changed("lead.changed", "agent", field="name"),
         changed("page.exploded", why="?"),
@@ -285,7 +377,14 @@ CALLS: list[Call] = [
         cues("₹16.8 lakh, ₹1.25 crore, 8.65-9.4%."),
     ),
     call(say("मेरे पास डेढ़ हज़ार लोग हैं", Reply("ठीक है।")), say("English please.")),
-    call(hold(), say("हाँ"), answered(6, "booking.confirm", "applied"), toggle("en"), idle(1), init=BOOK),
+    call(
+        hold(),
+        say("हाँ"),
+        answered(6, "booking.confirm", "applied"),
+        toggle("en"),
+        idle(1),
+        init=BOOK,
+    ),
     # How a call begins.
     *(
         call(say("Hi."), init=init)
@@ -372,10 +471,27 @@ def tables() -> dict[str, Any]:
         "titles": [
             [path, brain.canonical(path), brain.page_title(brain.canonical(path))]
             for path in (
-                "", "/", "//", "?", "#", "/pricing", "/modules", "/modules/", "/modules/tax",
-                "/modules/tax/deep", "/modules/soup", "/modules//tax", "/Tax", "/tax/#a?b", "/x?a#b",
-                "/demos/payroll_site", "/demos/payroll_site/", "/demos/payroll_site/tax",
-                "x/demos/payroll_site", "/\u0130", "/demos/payroll_site/demos/payroll_site",
+                "",
+                "/",
+                "//",
+                "?",
+                "#",
+                "/pricing",
+                "/modules",
+                "/modules/",
+                "/modules/tax",
+                "/modules/tax/deep",
+                "/modules/soup",
+                "/modules//tax",
+                "/Tax",
+                "/tax/#a?b",
+                "/x?a#b",
+                "/demos/payroll_site",
+                "/demos/payroll_site/",
+                "/demos/payroll_site/tax",
+                "x/demos/payroll_site",
+                "/\u0130",
+                "/demos/payroll_site/demos/payroll_site",
             )
         ],
     }

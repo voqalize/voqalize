@@ -16,10 +16,10 @@ import (
 	"golang.org/x/text/unicode/norm"
 )
 
-// Another table that testdata/phrases.py wrote can be tried in place of the committed one.
-var tableFile = flag.String("table", "testdata/phrases.json", "what Python answers")
+// Another table that ../testdata/phrases.py wrote can be tried in place of the committed one.
+var tableFile = flag.String("table", "../testdata/phrases.json", "what Python answers")
 
-// python is a table: what spoken.py answered. testdata/phrases.py says what is in a row.
+// python is a table: what spoken.py answered. ../testdata/phrases.py says what is in a row.
 type python struct {
 	WordChars [][2]rune `json:"word_chars"`
 	Spaces    [][2]rune
