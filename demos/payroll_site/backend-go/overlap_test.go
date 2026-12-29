@@ -2,11 +2,13 @@ package payrollsite
 
 import (
 	"context"
+	"encoding/json"
 	"slices"
 	"sync"
 	"testing"
 
 	"github.com/voqalize/voqalize-go"
+	"github.com/voqalize/voqalize-go/voice"
 
 	"github.com/voqalize/voqalize/go/brainkit/demotest"
 )
@@ -22,6 +24,16 @@ func (r rushed) OnUserMessage(ctx context.Context, s *voqalize.Session, _ voqali
 	return nil
 }
 
+// toolOf is one of the brain's tools, as the model calls it.
+func toolOf(t *testing.T, b *brain, name string) func(context.Context, *voqalize.Session, json.RawMessage) (any, error) {
+	tools := b.Tools()
+	i := slices.IndexFunc(tools, func(tool voice.Tool) bool { return tool.Name == name })
+	if i < 0 {
+		t.Fatalf("no tool %s", name)
+	}
+	return tools[i].Fn
+}
+
 // Turns that overlap fill the card at once. The page keeps the last list it is sent, so
 // each has to hold what the one before had, and the last is what the brain believes.
 func TestTheCardFillsInOrder(t *testing.T) {
@@ -30,10 +42,10 @@ func TestTheCardFillsInOrder(t *testing.T) {
 		b = made
 		return rushed{b, func(ctx context.Context, s *voqalize.Session) {
 			b.lead.states = nil
-			fill := oneStep(b.call, b.updateLead)
+			fill := toolOf(t, b, "update_lead")
 			var updates sync.WaitGroup
 			for _, state := range site.Lead.States {
-				updates.Go(func() { _, _ = fill(ctx, s, LeadUpdate{States: &[]string{state}}) })
+				updates.Go(func() { _, _ = fill(ctx, s, json.RawMessage(`{"states": ["`+state+`"]}`)) })
 			}
 			updates.Wait()
 		}}
@@ -90,10 +102,10 @@ func TestAHeldSlotIsConfirmedOnce(t *testing.T) {
 		return rushed{b, func(ctx context.Context, s *voqalize.Session) {
 			picked, _ := parseSlot("2026-12-10-1000-arjun")
 			b.held, b.turns = &hold{slot: picked}, 1
-			confirm := oneStep(b.call, b.confirmBooking)
+			confirm := toolOf(t, b, "confirm_booking")
 			var turns sync.WaitGroup
 			for range 8 {
-				turns.Go(func() { _, _ = confirm(ctx, s, ConfirmRequest{VisitorSaidYes: true}) })
+				turns.Go(func() { _, _ = confirm(ctx, s, json.RawMessage(`{"visitor_said_yes": true}`)) })
 			}
 			turns.Wait()
 		}}
