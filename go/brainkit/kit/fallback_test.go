@@ -279,6 +279,18 @@ func TestNoLineAfterAnErrorOrABargeIn(t *testing.T) {
 	}
 }
 
+// A line may hold a name or a number, and logs are kept.
+func TestTheLogHasTheLinesLengthAndNotItsText(t *testing.T) {
+	log := captureLog(t)
+	const line = "Merci, Zoé."
+	if err := new(FallbackLine).SpeakIfSilent(t.Context(), &sayer{}, &voiceOf{}, script([][]string{{"land", line}}), nil); err != nil {
+		t.Fatal(err)
+	}
+	if lines := log.with("the brain says"); len(lines) != 1 || !strings.HasSuffix(lines[0], " chars=11") || strings.Contains(lines[0], "Zo") {
+		t.Errorf("logged %q", lines)
+	}
+}
+
 // ─── Through the real brains ──────────────────────────────────────────────────
 
 // step is one thing a scripted model does in a response: say some text, or call
