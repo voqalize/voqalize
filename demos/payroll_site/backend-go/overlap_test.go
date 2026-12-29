@@ -103,6 +103,18 @@ func TestAHeldSlotIsConfirmedOnce(t *testing.T) {
 	}
 }
 
+// A slot held by a turn that began after the yes was said is not what the yes was for.
+func TestAYesIsNotForALaterHold(t *testing.T) {
+	c := dial(t, inside(onCalendar, func(b *brain) voqalize.Brain {
+		picked, _ := parseSlot("2026-12-10-1000-arjun")
+		b.held = &hold{slot: picked, turn: 2}
+		return b
+	}), demotest.Reply("Shall I?"))
+	if got := moves(c.Says("Yes.").Shown); got != nil {
+		t.Errorf("the page was sent %v", got)
+	}
+}
+
 // The visitor's changes on the page come beside a turn that reads and writes the same
 // card. The race detector is the judge.
 func TestThePageBesideATurn(t *testing.T) {

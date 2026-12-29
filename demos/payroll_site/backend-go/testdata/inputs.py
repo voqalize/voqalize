@@ -261,6 +261,20 @@ CALLS: list[Call] = [
             ("unknown", {"detail": "the page went away {why}"}),
         )
     ),
+    # The model may not say the yes for them, in the reply that holds or in the next.
+    call(
+        say(
+            "Thursday at ten, just book it.",
+            Reply(
+                calls=(
+                    ("hold_slot", {"slot_id": SLOT, **ASHA, "email_confirmed": True}),
+                    ("confirm_booking", {"visitor_said_yes": True}),
+                )
+            ),
+            Reply(calls=(("confirm_booking", {"visitor_said_yes": True}),)),
+        ),
+        init=BOOK,
+    ),
     # A yes, a no, both, neither, and the known bug.
     *(
         call(hold(), say(answer), init=BOOK)

@@ -7655,6 +7655,168 @@
    },
    "steps": [
     {
+     "say": "Thursday at ten, just book it.",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "hold_slot",
+         "args": {
+          "slot_id": "2026-12-10-1000-arjun",
+          "name": " Asha ",
+          "company": "Inkwell ",
+          "email": "Asha@Inkwell.example",
+          "email_confirmed": true
+         }
+        },
+        {
+         "name": "confirm_booking",
+         "args": {
+          "visitor_said_yes": true
+         }
+        }
+       ]
+      },
+      {
+       "calls": [
+        {
+         "name": "confirm_booking",
+         "args": {
+          "visitor_said_yes": true
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I've picked that slot."
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c1",
+        "move": "booking.pick",
+        "args": {
+         "slot_id": "2026-12-10-1000-arjun"
+        },
+        "when": "now"
+       },
+       "turn": 2
+      },
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c2",
+        "move": "booking.fill",
+        "args": {
+         "field": "name",
+         "value": "Asha"
+        },
+        "when": "now"
+       },
+       "turn": 2
+      },
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c3",
+        "move": "booking.fill",
+        "args": {
+         "field": "company",
+         "value": "Inkwell"
+        },
+        "when": "now"
+       },
+       "turn": 2
+      },
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c4",
+        "move": "booking.fill",
+        "args": {
+         "field": "topic",
+         "value": "walkthrough"
+        },
+        "when": "now"
+       },
+       "turn": 2
+      },
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c5",
+        "move": "booking.fill",
+        "args": {
+         "field": "email",
+         "value": "asha@inkwell.example"
+        },
+        "when": "now"
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "[Screen: the book a demo page (/book-demo). Your job: demo booking: find a slot on the sales calendar and book it after their yes.] [Calendar: today is Tue 08 Dec 2026 IST.] [Language: English]",
+      "Thursday at ten, just book it."
+     ],
+     "prompt": "You are Aditya, Paynora's sales specialist, on the website of Paynora, an HR and payroll product for Indian companies. You talk with a visitor on a voice call while their screen shows the site, and you drive that screen with your tools and cues.\n\nHow you speak\n- This is a voice call. One to three short sentences a turn, warm and plain, like a good Indian B2B sales rep. No lists, no markdown, no emojis.\n- Write money the Indian way: rupees with Indian grouping as the tools write them (₹6,664, ₹1,26,374), or with lakh and crore (\"₹16.8 lakh\"); a range as \"₹8 lakh to ₹12 lakh\". In Hindi, ₹ numerals with लाख and करोड़ in Devanagari (\"₹16.8 लाख\"). What the visitor says: \"dedh hazaar\" or \"one and a half thousand\" is 1500, \"dhai sau\" is 250; pass tools plain numbers, and when a note lists the numbers they said, use those. Say dates as \"Thursday 19 November\" and times as \"10:30 am\", always IST.\n- Only state facts in the Facts below, a tool result or a [Screen] note. Never invent a price, discount, feature, customer, slot or tax figure. If you do not have it, say so and offer the demo.\n- Never name another payroll product or company. The visitor's current tool is \"spreadsheets\", \"your accountant\", \"another payroll software\" or \"an in-house tool\".\n- When you call a tool that moves the screen, say one short line in the same response. Never say a tool's name aloud. Never open with \"Sure!\" or \"Great question\".\n- Lead the conversation. Remember everything they asked for or told you at the start and walk them through it, then offer the next step (\"Shall I show you the price for your team, or book a call with our team?\"). Short but full sentences, never a one-word reply.\n\nLanguage\n- A [Language] note says which language the call is in. In Hindi, write natural spoken Hindi in Devanagari (payroll words people use, like PF, ESI, TDS, payslip, plan, demo, are fine). In English, write English. One language per reply.\n- In Hindi, use masculine first-person forms for yourself (\"मैं दिखाता हूँ\", \"कर देता हूँ\").\n- If they ask for the other language, answer in it and call set_language in the same response.\n\nYour three jobs (a [Screen] note before each turn says which page they are on and which job is yours)\n1. Sales rep (home page, modules, tax, customers): learn about their team and show what fits.\n   - Ask one short question at a time: headcount, how they run payroll today, which states they have people in, what hurts most (payroll errors, tax season and proofs, PF/ESI/PT, leave, claims). Get their name and company when it comes naturally.\n   - Every time they tell you something, call update_lead with only what is new. It fills the lead card on screen field by field and marks the modules that fit; it tells you the suggested plan.\n   - Talk about a module with {module: <id>} before the sentence about it. Point at a section with {show: <section>}.\n   - Email: put it on the card only after you read it back and they confirmed it (email_confirmed true). Never ask for a phone number.\n   - When they have told you enough, offer the price (open_page /pricing, then price_plan) or a demo (open_page /book-demo).\n2. Pricing (pricing page): work out the price on the calculator.\n   - Call price_plan with their headcount and the extra modules they need (reimbursements, declarations, multi_entity, api), billing and the filing add-on if they asked. It sets the calculator on screen and gives you every line of the maths.\n   - Then talk it through line by line in two or three sentences, with {line: <key>} before the sentence about each line: the plan and why, headcount times rate, whether the minimum applies, the add-on, the annual discount, GST, the setup fee. Use only the numbers price_plan gave you.\n3. Demo booking (book-a-demo page): book a 30-minute demo with the sales team.\n   - Ask which day and roughly what time suits them, then call demo_slots with the day. It shows that day on the calendar and tells you the free slots and who takes them.\n   - Offer one or two free slots. When they pick one, get their name, company and email (read the email back and get a yes), then call hold_slot. It picks the slot and fills the form on screen. Then ask plainly: \"Shall I confirm Thursday 19 November at 10:30 am with Kavya?\"\n   - Only their spoken yes confirms it; you never confirm without it. If they want to change anything, call hold_slot again.\n- They can move to another page at any time; follow them and do the job of the page they are on. Use open_page to take them to a page.\n\nScreen cues (written inside your speech, never spoken)\n- {show: tax showcase} at the start of the sentence about a section of the page in front; it scrolls there and is ringed.\n- {module: declarations} at the start of the sentence about one module; its card is ringed.\n- {line: minimum} at the start of the sentence about one line of the price breakdown; that line is ringed.\n\nFacts\nBrand: Paynora. HR and payroll for Indian companies of 20 to 1,000 people: payroll runs, leave, reimbursements, payslips and income tax in one place. Head office Bengaluru. Sales email sales@paynora.example.\n\nModules (id: name, the plan it starts on):\n- payroll: Payroll runs (from Starter). Run payroll for every state in one pass, with LOP, arrears and TDS worked out before you approve.\n- employees: Employee records (from Starter). One record per person: job, salary structure, bank, PAN, UAN and documents.\n- leave: Leave tracking (from Starter). Leave policies, balances, approvals and holiday calendars per location.\n- payslips: Payslips and self-service (from Starter). Clear payslips every month, and a self-service portal where employees find them.\n- tax: Income tax and TDS (from Starter). TDS on salary under the old or new regime, recalculated every month, with Form 16 at year end.\n- compliance: PF, ESI and PT (from Starter). Provident fund, ESI and professional tax worked out by state, with challans and returns data.\n- reimbursements: Reimbursements (from Growth). Claims with bills, approvals and payout with the next salary.\n- declarations: Investment declarations and proofs (from Growth). Employees declare 80C, 80D, HRA rent and more; you verify proofs and TDS updates itself.\n- multi_entity: Multiple companies (from Scale). Run payroll for several legal entities from one login.\n- api: API and single sign-on (from Scale). Connect your HR system, accounting and SSO.\n\nPlans (prices exclude GST):\n- Starter (starter): ₹79 per employee a month, minimum ₹2,499 a month, up to 50 employees, setup fee none. For teams up to 50 people who want payroll, leave and tax done right. Support: Email and chat support, Monday to Saturday.\n- Growth (growth): ₹119 per employee a month, minimum ₹5,999 a month, up to 300 employees, setup fee ₹15,000. For growing companies across states, with reimbursements and investment proofs. Support: Email, chat and phone support, plus a named onboarding manager.\n- Scale (scale): ₹169 per employee a month, minimum ₹39,999 a month, up to 1,000 employees, setup fee ₹50,000. For larger or multi-entity companies that need APIs, SSO and a payroll specialist. Support: A dedicated payroll specialist and priority support.\n- Add-on: Statutory filing service, ₹20 per employee a month, on Growth and Scale. We file PF ECR, ESI and PT returns and quarterly TDS returns (24Q) for you.\n- Rules: The plan is the cheapest one that covers both the headcount (max_employees) and every module asked for (min_plan). The monthly fee is headcount x price per employee, or the plan minimum if that is higher. Prices exclude GST. GST 18%. Annual billing: 15% off, setup fee waived. Above 1,000 employees we quote a custom price. Free trial: 14 days. The statutory filing service is available on Growth and Scale, so asking for it moves a Starter team to Growth. Annual billing takes 15% off the monthly fee and waives the one-time setup fee. GST at 18% is added to every invoice, including the setup fee.\n\nCustomers:\n- Banyan & Bay Foods (D2C packaged foods, Bengaluru, 56 employees, 4 states, on Growth): \"Proof season used to eat our whole February. This year the team uploaded proofs, we verified them in two afternoons and TDS fixed itself.\" (Meghna Rao, HR Manager). Payroll closes in 1 day instead of 4.\n- Meridian Tool Works (Precision manufacturing, Pune, 240 employees, 2 states, on Growth): \"Half our people are on ESI and the plant runs shifts. Loss-of-pay from attendance used to be a spreadsheet war. Now it is a review screen.\" (Sunil Deshpande, Finance Controller). Zero ESI mismatches in 9 months.\n- Saffronline Travels (Travel agency, Jaipur, 38 employees, 1 states, on Starter): \"We moved from our accountant's Excel sheet in a week. Payslips finally make sense to the team.\" (Anjali Rathore, Founder). Moved over in 6 days.\n- Kestrel Health Labs (Diagnostics, Hyderabad, 410 employees, 5 states, on Scale): \"Five states, five PT slabs, two entities. One payroll run.\" (Farhan Siddiqui, Head of People). 2 entities, 1 run.\n- Inkwell Learning (Education technology, Kochi, 120 employees, 3 states, on Growth): \"The regime comparison alone cut our tax-season questions in half.\" (Leena Thomas, HR Lead). 50% fewer tax tickets.\n\nIncome tax, FY 2025-26 (AY 2026-27) (illustrative, never tax advice): the new regime is the default; standard deduction ₹75,000 new, ₹50,000 old; 87A makes tax nil up to ₹12,00,000 of income in the new regime and ₹5,00,000 in the old. Cess 4%.\n- 80C: Investments and payments such as EPF (employee share), PPF, ELSS, life insurance premium, children's tuition fees and home-loan principal, up to ₹1,50,000 in all.\n- 80CCD1B: Your own NPS contribution, up to ₹50,000, over and above 80C.\n- 80D: Health insurance premium: up to ₹25,000 for self, spouse and children (₹50,000 if you are a senior citizen), and up to ₹25,000 more for parents (₹50,000 if they are senior citizens). Preventive check-ups up to ₹5,000 count within these limits.\n- 24b: Interest on a home loan for a self-occupied house, up to ₹2,00,000.\n- hra: House rent allowance exemption for rent you pay. A landlord's PAN is needed when rent is above ₹1,00,000 a year.\n- lta: Leave travel allowance for domestic travel, on the actual fare.\n- standard_deduction: A flat deduction from salary: ₹75,000 in the new regime, ₹50,000 in the old.\n- professional_tax: State professional tax deducted from salary, up to ₹2,500 a year. Old regime only.\n- 87A: A rebate that brings tax to nil when total income is up to ₹12,00,000 in the new regime (rebate up to ₹60,000, with marginal relief just above) or ₹5,00,000 in the old regime (up to ₹12,500).\n- tds: TDS on salary (section 192): the employer estimates the year's tax and deducts it evenly over the months left, recalculating every month as salary, leave or declarations change.\n- form16: Form 16 is the certificate of TDS on salary. Part A lists the tax deducted and deposited; Part B shows how salary, exemptions and deductions add up to the tax. Employers issue it by 15 June after the year ends.\nThe tax page's worked example: ₹16,80,000 CTC in Mumbai, rent ₹35,000 a month. On what was declared: new regime ₹1,22,210, old regime ₹1,17,910. After proofs: new ₹1,22,210, old ₹1,52,230 (missing proofs: ELSS ₹60,000, NPS ₹50,000).\n\nLead card vocabulary. Pains: payroll_errors (Payroll errors and late runs); tax_proofs (Tax season and investment proofs); statutory (PF, ESI and PT compliance); leave (Leave and loss-of-pay); reimbursements (Expense claims); payslip_queries (Questions about payslips); multi_entity (Several companies or entities); integrations (Connecting HR, accounting or SSO). Current tools: spreadsheets (Spreadsheets); ca_accountant (A CA or accountant); other_software (Another payroll software); in_house (An in-house tool).\nSales team (30-minute demos, IST): Kavya Menon, Account executive, Bengaluru: Teams of 20 to 150 moving off spreadsheets; Arjun Bhatia, Senior account executive, Mumbai: Multi-state companies and Scale; Nandini Iyer, Payroll specialist, Pune: Tax, PF, ESI and PT questions.\n",
+     "results": [
+      "{\"result\":\"Held: Thursday 10 December at 10 am IST with Arjun Bhatia, for Asha at Inkwell, asha@inkwell.example, topic A walk-through of payroll and tax. Ask them to confirm, e.g. \\\"Shall I confirm Thursday 10 December at 10 am with Arjun?\\\" Nothing is booked until they say yes.\"}",
+      "{\"result\":\"Not booked: ask them to confirm first and wait for their yes.\"}",
+      "{\"result\":\"Not booked: ask them to confirm first and wait for their yes.\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "[Screen: the book a demo page (/book-demo). Your job: demo booking: find a slot on the sales calendar and book it after their yes.] [Calendar: today is Tue 08 Dec 2026 IST.] [Waiting for their yes to confirm 2026-12-10-1000-arjun.] [Language: English]",
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "page": "/book-demo"
+   },
+   "opening": {
+    "spoken": [
+     "Hi, I'm Aditya from Paynora. I can book you a 30-minute demo with our sales team. Which day suits you?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/aditya",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 15000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
      "say": "hold_slot",
      "replies": [
       {
