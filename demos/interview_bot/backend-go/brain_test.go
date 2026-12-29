@@ -1,8 +1,11 @@
 package interviewbot
 
 import (
+	"context"
+	"fmt"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/voqalize/voqalize-go"
@@ -69,6 +72,43 @@ func TestARedialStartsTheInterviewOver(t *testing.T) {
 	c.Redial()
 	if got := c.Says("Done.").Shown; len(got) != 1 || got[0].Payload["key"] != "b" {
 		t.Errorf("the page was shown %+v", got)
+	}
+}
+
+// rushed is a brain whose turn moves on many times at once, as turns that overlap may.
+type rushed struct{ *brain }
+
+func (r rushed) OnUserMessage(ctx context.Context, s *voqalize.Session, _ voqalize.UserMessage, _ voqalize.Speaker) error {
+	var moves sync.WaitGroup
+	for range len(r.sections) + 5 {
+		moves.Go(func() { _, _ = r.advance(ctx, s, SectionNotes{}) })
+	}
+	moves.Wait()
+	return nil
+}
+
+// The page draws the last move it gets, so the moves have to reach it in order.
+func TestMovesAtOnceReachThePageInOrder(t *testing.T) {
+	sections := map[string]any{}
+	for i := range 40 {
+		sections[fmt.Sprint(i)] = map[string]any{}
+	}
+	d := demotest.Demo{Model: scripted.NewGemini, Init: map[string]any{"plan": map[string]any{"sections": sections}}}
+	d.Brain = host.Brain{Name: "rushed", New: func(ctx context.Context, deps *host.Deps, id voqalize.Identity) (voqalize.Brain, error) {
+		b, err := newBrain(ctx, deps, id)
+		if err != nil {
+			return nil, err
+		}
+		return rushed{b.(*brain)}, nil
+	}}
+	shown := d.Dial(t).Says("Go.").Shown
+	if len(shown) != len(sections)-1 {
+		t.Fatalf("%d moves, want %d", len(shown), len(sections)-1)
+	}
+	for i, move := range shown {
+		if move.Payload["index"] != float64(i+1) {
+			t.Fatalf("move %d goes to section %v", i+1, move.Payload["index"])
+		}
 	}
 }
 

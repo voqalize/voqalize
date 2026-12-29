@@ -1,8 +1,10 @@
 package leadqual
 
 import (
+	"context"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/voqalize/voqalize-go"
@@ -70,6 +72,48 @@ func TestALanguageSwitchOutlivesABargeIn(t *testing.T) {
 	}
 	if got := c.Says("போதும்."); !slices.Equal(got.Spoken, kit.Phrase("ta", kit.Thanks)) {
 		t.Errorf("the goodbye was %q", got.Spoken)
+	}
+}
+
+// rushed is a brain whose turn switches language many times at once, as turns that
+// overlap may.
+type rushed struct{ *brain }
+
+func (r rushed) OnUserMessage(ctx context.Context, s *voqalize.Session, _ voqalize.UserMessage, _ voqalize.Speaker) error {
+	var switches sync.WaitGroup
+	for range 5 {
+		for l := range speech {
+			switches.Go(func() { _, _ = r.switchLanguage(ctx, s, SwitchLanguage{l}) })
+		}
+	}
+	switches.Wait()
+	return nil
+}
+
+// The language the brain believes in is the one the voice was switched to last.
+func TestSwitchesAtOnceLeaveOneLanguage(t *testing.T) {
+	var b *brain
+	d := demotest.Demo{Model: scripted.NewGemini}
+	d.Brain = host.Brain{Name: "rushed", New: func(ctx context.Context, deps *host.Deps, id voqalize.Identity) (voqalize.Brain, error) {
+		made, err := newBrain(ctx, deps, id)
+		if err != nil {
+			return nil, err
+		}
+		b = made.(*brain)
+		return rushed{b}, nil
+	}}
+	c := d.Dial(t)
+	for range 100 { // the wrong order is rare
+		asked := c.Says("Go.").Configured
+		if len(asked) != 5*len(speech) {
+			t.Fatalf("%d switches, want %d", len(asked), 5*len(speech))
+		}
+		b.mu.Lock()
+		believed := b.language
+		b.mu.Unlock()
+		if last := *asked[len(asked)-1].STT.Language; last != speech[believed].tag {
+			t.Fatalf("the voice speaks %q, and the brain believes %s", last, believed)
+		}
 	}
 }
 
