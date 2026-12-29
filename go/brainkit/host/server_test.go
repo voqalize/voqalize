@@ -1,15 +1,22 @@
 package host
 
 import (
+	"bufio"
 	"context"
+	"crypto/rsa"
+	"crypto/x509"
+	"encoding/base64"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
+	"math/big"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -83,6 +90,48 @@ func TestKeysInOneEntry(t *testing.T) {
 	start(t, s.ws("/b"), "bundle", token(t, "bundle", "a"))
 }
 
+// While a key is rotated, tokens signed by either are good, wherever its key
+// stands in the list.
+func TestEveryPublicKeyIsUsed(t *testing.T) {
+	t.Parallel()
+	signers := []conformance.Keypair{keys()}
+	entries := []string{keys().PublicPEM}
+	for range 2 {
+		kp, err := conformance.GenerateKeypair()
+		if err != nil {
+			t.Fatal(err)
+		}
+		signers, entries = append(signers, kp), append(entries, kp.PublicPEM)
+	}
+	s := serve(t, Config{PublicKeys: entries}, Brain{Name: "b", New: hello})
+	for i, kp := range signers {
+		id := fmt.Sprintf("key%d", i)
+		tok, err := conformance.MintVoqalizeToken(kp.PrivatePEM, id, "a", 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		start(t, s.ws("/b"), id, tok)
+	}
+}
+
+func TestShortRSAKeysAreRefused(t *testing.T) {
+	t.Parallel()
+	for bits, good := range map[int]bool{512: false, 1023: false, 1024: true} {
+		n := new(big.Int).Lsh(big.NewInt(1), uint(bits-1)) // only its length matters here
+		pub := &rsa.PublicKey{N: n.Add(n, big.NewInt(1)), E: 65537}
+		spki, err := x509.MarshalPKIXPublicKey(pub)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, block := range []*pem.Block{{Type: "PUBLIC KEY", Bytes: spki}, {Type: "RSA PUBLIC KEY", Bytes: x509.MarshalPKCS1PublicKey(pub)}} {
+			_, err := New(Config{PublicKeys: []string{string(pem.EncodeToMemory(block))}}, Brain{Name: "b", New: hello})
+			if good && err != nil || !good && (err == nil || !strings.Contains(err.Error(), "1024 bits")) {
+				t.Errorf("%d bits, %s: %v", bits, block.Type, err)
+			}
+		}
+	}
+}
+
 func TestPathSlashIsThatPathAlone(t *testing.T) {
 	t.Parallel()
 	s := serve(t, Config{}, Brain{Name: "root", Path: "/", New: hello})
@@ -130,6 +179,99 @@ func TestTooBigIsLogged(t *testing.T) {
 	}
 	if len(logs.find(t, id, "host: message too big")) != 1 {
 		t.Error("no log line")
+	}
+}
+
+// What a caller put in a token, or a route panicked with, is not logged whole.
+func TestLoggedValuesAreClipped(t *testing.T) {
+	t.Parallel()
+	long := strings.Repeat("x", 5000)
+	mark := newID("clip")
+	s := serve(t, Config{PublicKeys: []string{keys().PublicPEM}}, Brain{Name: "b", New: hello, Routes: func(mux *http.ServeMux, _ *Deps) {
+		mux.HandleFunc("GET /boom", func(http.ResponseWriter, *http.Request) { panic(mark + long) })
+	}})
+
+	b64 := base64.RawURLEncoding.EncodeToString
+	tok := b64([]byte(`{"alg":"RS256","crit":["`+long+`"]}`)) + "." + b64([]byte("{}")) + "." + b64([]byte("x"))
+	dial(t, s.ws("/b?session_id="+mark), tok).wantClose(`4000 "unauthorized"`)
+	l := logs.find(t, mark, "host: call rejected")
+	if len(l) != 1 {
+		t.Fatalf("log lines %+v", l)
+	}
+	if reason := fmt.Sprint(l[0].Fields["err"]); len(reason) != 256 || !strings.Contains(reason, "extension: xxx") {
+		t.Errorf("the reason is logged as %d bytes: %.300s", len(reason), reason)
+	}
+
+	if _, err := http.Get(s.http + "/boom"); !errors.Is(err, io.EOF) {
+		t.Errorf("panicking route: %v", err)
+	}
+	n := 0
+	for _, line := range logs.find(t, "", "host: route panicked") {
+		if p := fmt.Sprint(line.Fields["panic"]); strings.HasPrefix(p, mark+"x") {
+			n++
+			if len(p) != 256 {
+				t.Errorf("the panic is logged as %d bytes", len(p))
+			}
+		}
+	}
+	if n != 1 {
+		t.Errorf("%d lines for the panic", n)
+	}
+}
+
+// watchedConn notes a Read begun before anything was written to it.
+type watchedConn struct {
+	net.Conn
+	wrote, early atomic.Bool
+}
+
+func (c *watchedConn) Read(p []byte) (int, error) {
+	if !c.wrote.Load() {
+		c.early.Store(true)
+	}
+	return c.Conn.Read(p)
+}
+
+func (c *watchedConn) Write(p []byte) (int, error) {
+	if !c.wrote.Load() {
+		time.Sleep(5 * time.Millisecond) // for a reader that was started to show itself
+		c.wrote.Store(true)
+	}
+	return c.Conn.Write(p)
+}
+
+type watchedUpgrade struct {
+	http.ResponseWriter
+	conn chan *watchedConn
+}
+
+func (w watchedUpgrade) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	conn, brw, err := w.ResponseWriter.(http.Hijacker).Hijack()
+	c := &watchedConn{Conn: conn}
+	brw.Writer.Reset(c) // the library writes through it
+	w.conn <- c
+	return c, brw, err
+}
+
+// A caller without a good token gets its 4000 before anything it sent is read.
+func TestNothingIsReadBeforeTheToken(t *testing.T) {
+	t.Parallel()
+	s, err := New(Config{PublicKeys: []string{keys().PublicPEM}}, Brain{Name: "b", Agents: []string{"mine"}, New: hello})
+	if err != nil {
+		t.Fatal(err)
+	}
+	conns := make(chan *watchedConn, 1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		s.Handler().ServeHTTP(watchedUpgrade{w, conns}, r)
+	}))
+	defer srv.Close()
+	for range 10 {
+		for _, tok := range []string{"", "forged", token(t, "s", "theirs")} {
+			dial(t, "ws"+strings.TrimPrefix(srv.URL, "http")+"/b?session_id=s", tok).wantClose(`4000 "unauthorized"`)
+			if await(t, conns, "the upgrade").early.Load() {
+				t.Fatal("read from a caller whose token was not checked")
+			}
+		}
 	}
 }
 
@@ -292,7 +434,7 @@ func TestPanicsStayInTheirCall(t *testing.T) {
 	if _, err := http.Get(s.http + "/route/boom"); !errors.Is(err, io.EOF) {
 		t.Errorf("panicking route: %v", err)
 	}
-	if l := logs.find(t, "", "host: route panicked"); len(l) == 0 || l[0].Fields["panic"] != "route boom" {
+	if l := logs.find(t, "", "host: route panicked"); !slices.ContainsFunc(l, func(l logLine) bool { return l.Fields["panic"] == "route boom" }) {
 		t.Errorf("log lines %+v", l)
 	}
 	resp, err := http.Get(s.http + "/route/fine")
@@ -477,6 +619,8 @@ func TestLogLinesCarryTheCall(t *testing.T) {
 		l := logs.find(t, good, msg)
 		if len(l) != 1 || l[0].AgentID != "agent-7" || l[0].Service != "brain" || l[0].Fields["brain"] != "b" {
 			t.Errorf("%s: %+v", msg, l)
+		} else if msg == "host: call ended" && l[0].Fields["restarted"] != false {
+			t.Errorf("a normal end is logged as restarted: %+v", l)
 		}
 	}
 	dial(t, s.ws("/b?session_id="+bad), "forged").wantClose(`4000 "unauthorized"`)

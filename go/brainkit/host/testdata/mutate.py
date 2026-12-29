@@ -22,7 +22,7 @@ M=[('Drain ignores live calls (what http.Server.Shutdown does)', 'server.go', 'i
 ('no close grace at all', 'server.go', 'time.NewTimer(s.cfg.CloseGrace)', 'time.NewTimer(0)', 'TestDrainDeadlineCloses1012'),
 ("New's ctx not tied to force", 'call.go', '\tcontext.AfterFunc(c.ended, cancel)', '\t_ = cancel', 'TestForceDuringNew'),
 ("New's ctx ends when New returns", 'call.go', '\tcontext.AfterFunc(c.ended, cancel)', '\tdefer cancel()', 'TestNewContextLastsTheCall'),
-('place held until the peer answers the close', 'server.go', '\tif c.counted {\n', '\tif _, live := s.calls[c]; live && c.conn != nil && !c.gone {\n\t\tc.gone = true\n\t\treturn b.active\n\t}\n\tif c.counted {\n', 'TestSlowPeerDoesNotHoldAPlace'),
+('place held until the peer answers the close', 'server.go', '\tif c.counted {\n', '\tif _, live := s.calls[c]; live && c.conn != nil && !c.answered {\n\t\tc.answered = true\n\t\treturn b.active\n\t}\n\tif c.counted {\n', 'TestSlowPeerDoesNotHoldAPlace'),
 ('no recover around New', 'call.go', '\t\tif p := recover(); p != nil {\n\t\t\tslog.ErrorContext(ctx, "host: New panicked"', '\t\tif p := any(nil); p != nil {\n\t\t\tslog.ErrorContext(ctx, "host: New panicked"', 'TestPanicsStayInTheirCall'),
 ('no recover around Routes', 'server.go', '\t\tif p := recover(); p != nil {\n\t\t\terr = fmt', '\t\tif p := any(nil); p != nil {\n\t\t\terr = fmt', 'TestNewRefuses'),
 ('route panic not logged by us', 'server.go', 'recoverRoutes(mux)', 'mux; _ = recoverRoutes', 'TestPanicsStayInTheirCall'),
@@ -52,7 +52,7 @@ M=[('Drain ignores live calls (what http.Server.Shutdown does)', 'server.go', 'i
 ('dead peer hears 1000', 'call.go', '\t\t\tcode = websocket.StatusInternalError', '\t\t\tcode = websocket.StatusNormalClosure', 'TestSilentPeerIsDropped'),
 ('no write limit', 'keepalive.go', 'context.WithTimeout(ctx, writeWithin)', 'context.WithCancel(ctx)', 'TestStuckPeerIsDropped'),
 ('a write that timed out is not a dead peer', 'keepalive.go', '\t\tc.dead(errNotTaken)\n\t}\n\treturn err', '\t}\n\treturn err', 'TestStuckPeerIsDropped'),
-('a pong not taken is not a dead peer', 'keepalive.go', '\t\t\tc.dead(errNotTaken) //', '\t\t\t_ = errNotTaken //', 'TestPeerThatPingsButDoesNotReadIsDropped'),
+('a pong not taken is not a dead peer', 'keepalive.go', '\t\t\tc.dead(errNotTaken) //', '\t\t\t_ = errNotTaken //', 'TestPeerThatDoesNotTakeAPongIsDead'),
 ('a ping stuck behind a write is a dead peer', 'keepalive.go', 'case late && !c.full.Load():', 'case late || !c.full.Load():', 'TestSlowReaderIsNotCut'),
 ('messages not yet taken count against the peer', 'keepalive.go', 'case late && !c.full.Load():', 'case late:', 'TestTalkativePeerDuringNewIsNotCut'),
 ('peer not answered while New runs', 'call.go', '\t\t\tch.begin() // the token', '\t\t\t// the token', 'TestLiveCallsAreNotCut'),
@@ -84,7 +84,30 @@ M=[('Drain ignores live calls (what http.Server.Shutdown does)', 'server.go', 'i
 ('healthz stays 200 when draining', 'server.go', '\tif draining {\n\t\tw.WriteHeader(http.StatusServiceUnavailable)\n\t}\n', '', 'TestMainDrainsOnSIGTERM'),
 ('Origin checked', 'call.go', 'InsecureSkipVerify: true', 'InsecureSkipVerify: false', 'TestCloseCodesMatchTheSDK'),
 ('text message passed through', 'keepalive.go', '\t\t\tdata = []byte{}\n', '\t\t\t_ = data\n', 'TestCloseCodesMatchTheSDK'),
-('no recover in serveCall', 'call.go', '\t\tif p := recover(); p != nil {\n\t\t\tslog.ErrorContext(ctx, "host: call panicked"', '\t\tif p := any(nil); p != nil {\n\t\t\tslog.ErrorContext(ctx, "host: call panicked"', 'TestPanicOutsideTheHooks')]
+('no recover in serveCall', 'call.go', '\t\tif p := recover(); p != nil {\n\t\t\tslog.ErrorContext(ctx, "host: call panicked"', '\t\tif p := any(nil); p != nil {\n\t\t\tslog.ErrorContext(ctx, "host: call panicked"', 'TestPanicOutsideTheHooks'),
+('a peer that hung up keeps its place while New runs', 'call.go', '\t\ts.settle(b, c) // the same\n', '', 'TestHangUpDuringNew'),
+('a peer that hung up keeps its place while a hook runs', 'call.go', '\t\ts.settle(b, c) // the same\n', '', 'TestHangUpDuringAStuckHook'),
+("New's ctx goes on after a hang-up", 'call.go', '\t\tc.hangUp()\n', '', 'TestHangUpDuringNew'),
+('the place is freed again when the brain ends', 'server.go', '\t\tc.counted = false\n', '', 'TestHangUpDuringAStuckHook'),
+('a drain forgets a call whose peer hung up', 'call.go', '\t\ts.settle(b, c) // the same\n', '\t\ts.remove(b, c)\n', 'TestDrainWaitsForAHungUpCall'),
+("a hang-up after New ends New's ctx", 'call.go', '\tdefer context.AfterFunc(c.gone, cancel)()\n', '\tcontext.AfterFunc(c.gone, cancel)\n', 'TestHangUpDuringAStuckHook'),
+('New giving up on a hang-up is a failed call', 'call.go', '\t\terr = nil // New gave up', '\t\t// New gave up', 'TestHangUpDuringNew'),
+('only the last entry of PublicKeys is used', 'config.go', 'keys = append(keys, split...)', 'keys = split', 'TestEveryPublicKeyIsUsed'),
+('only the first entry of PublicKeys is used', 'config.go', '\treturn keys, nil\n}\n\n// splitPEMBundle', '\treturn keys[:min(1, len(keys))], nil\n}\n\n// splitPEMBundle', 'TestEveryPublicKeyIsUsed'),
+('RSA keys of 512 bits taken', 'config.go', 'rk.N.BitLen() < 1024', 'rk.N.BitLen() < 512', 'TestShortRSAKeysAreRefused'),
+('RSA keys of 1024 bits refused', 'config.go', 'rk.N.BitLen() < 1024', 'rk.N.BitLen() <= 1024', 'TestShortRSAKeysAreRefused'),
+('write limit of 20 s', 'keepalive.go', 'writeWithin = 10 *', 'writeWithin = 20 *', 'TestStuckPeerIsDropped'),
+('write limit of 9 s', 'keepalive.go', 'writeWithin = 10 *', 'writeWithin = 9 *', 'TestStuckPeerIsDropped'),
+('body limit of 10 min', 'server.go', 'requestTimeout = 30 * time.Second', 'requestTimeout = 10 * time.Minute', 'TestPlainHTTPLimits'),
+('header limit of 20 s', 'server.go', 'headerTimeout  = 10 *', 'headerTimeout  = 20 *', 'TestPlainHTTPLimits'),
+('idle limit of 120 s', 'server.go', 'idleTimeout    = 60 *', 'idleTimeout    = 120 *', 'TestPlainHTTPLimits'),
+('a second closer does not wait', 'call.go', '\t\t<-c.closed\n', '', 'TestSecondCloserWaitsForTheFirst'),
+('route panic value logged whole', 'server.go', 'clip(fmt.Sprint(p))', 'fmt.Sprint(p)', 'TestLoggedValuesAreClipped'),
+('rejection reason logged whole', 'call.go', 'clip(err.Error())', 'err.Error()', 'TestLoggedValuesAreClipped'),
+('read before the token is checked', 'call.go', '\tstarted := time.Now()\n', '\tstarted := time.Now()\n\tch.begin()\n', 'TestNothingIsReadBeforeTheToken'),
+('restarted never logged', 'call.go', 'context.Cause(c.ended) == errRestart}', 'false}', 'TestDrainDeadlineCloses1012'),
+('restarted always logged', 'call.go', 'context.Cause(c.ended) == errRestart}', 'true}', 'TestLogLinesCarryTheCall'),
+('a dead peer logged as restarted', 'call.go', 'context.Cause(c.ended) == errRestart}', 'c.ended.Err() != nil}', 'TestStuckPeerIsDropped')]
 
 only=[int(x) for x in sys.argv[1:]]
 for m in M:
@@ -93,8 +116,8 @@ def run(i):
     what,f,a,b,test=M[i-1]; d=f"{D}{i}"
     shutil.rmtree(d,ignore_errors=True); shutil.copytree(SRC,d)
     p=f"{d}/host/{f}"; t=open(p).read(); open(p,"w").write(t.replace(a,b,1))
-    if "c.gone" in b:
-        q=f"{d}/host/call.go"; t=open(q).read().replace("	closing atomic.Bool\n","	closing atomic.Bool\n	gone bool\n",1); open(q,"w").write(t)
+    if "c.answered" in b:
+        q=f"{d}/host/call.go"; t=open(q).read().replace("	closing atomic.Bool\n","	closing atomic.Bool\n	answered bool\n",1); open(q,"w").write(t)
     r=subprocess.run(["go","test","-race","-count=1","-timeout=45s","-run",f"^{test}$","./host/"],cwd=d,env=dict(env,GOMAXPROCS="2"),capture_output=True,text=True)
     shutil.rmtree(d,ignore_errors=True); out=r.stdout+r.stderr
     st="BUILD" if "[build failed]" in out or "setup failed" in out else "CAUGHT" if r.returncode else "MISSED"

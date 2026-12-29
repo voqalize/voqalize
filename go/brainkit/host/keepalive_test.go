@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -352,6 +353,178 @@ func TestDeadPeerFreesItsPlaceAtOnce(t *testing.T) {
 	})
 }
 
+// hangUps are the ways a peer hangs up: with a close frame, or by going.
+var hangUps = map[string]func(*rawClient){
+	"close frame": func(c *rawClient) { _, _ = c.conn.Write([]byte{0x88, 0x82, 0, 0, 0, 0, 0x03, 0xe8}) },
+	"no word":     func(c *rawClient) { _ = c.conn.Close() },
+}
+
+// wantPlace checks that the place of a peer that hung up is free at once, and
+// is one place: the next call has it, and the brain's end does not free it again.
+func wantPlace(t *testing.T, s *Server, connect func() net.Conn, endBrain func()) {
+	t.Helper()
+	synctest.Wait() // no time passes
+	if n := s.Active()["b"]; n != 0 {
+		t.Fatal("its place is not free")
+	}
+	next := pipeDial(t, connect(), "next")
+	go next.discard()
+	synctest.Wait()
+	done := drain(context.Background(), s)
+	synctest.Wait()
+	endBrain()
+	synctest.Wait()
+	if n := s.Active()["b"]; n != 1 {
+		t.Fatalf("%d calls counted, one is live", n)
+	}
+	select {
+	case <-done:
+		t.Fatal("Drain returned with a call live")
+	default:
+	}
+	_ = next.conn.Close()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+}
+
+// New hears of it by its ctx, and giving up for that is not a failed call.
+func TestHangUpDuringNew(t *testing.T) {
+	for name, hangUp := range hangUps {
+		t.Run(name, func(t *testing.T) {
+			id := newID("hangnew")
+			var told, release chan struct{} // made in the bubble
+			var calls atomic.Int64
+			bubble(t, Brain{MaxCalls: 1, New: func(ctx context.Context, d *Deps, who voqalize.Identity) (voqalize.Brain, error) {
+				if calls.Add(1) > 1 {
+					return hello(ctx, d, who)
+				}
+				<-ctx.Done()
+				close(told)
+				<-release
+				return nil, ctx.Err()
+			}}, func(t *testing.T, s *Server, connect func() net.Conn) {
+				told, release = make(chan struct{}), make(chan struct{})
+				letGo := sync.OnceFunc(func() { close(release) })
+				defer letGo() // or a failure here would hang the bubble
+				c := pipeDial(t, connect(), id)
+				synctest.Wait()
+				if n := s.Active()["b"]; n != 1 {
+					t.Fatalf("%d calls counted", n)
+				}
+				go c.discard()
+				hangUp(c)
+				synctest.Wait()
+				select {
+				case <-told:
+				default:
+					t.Error("New's ctx goes on")
+				}
+				wantPlace(t, s, connect, letGo)
+				if len(logs.find(t, id, "host: call ended")) != 1 || len(logs.find(t, id, "host: call failed")) != 0 {
+					t.Error("a hang-up was not logged as a normal end")
+				}
+			})
+		})
+	}
+}
+
+// The hook ignores its ctx. The place is free, and yet a drain waits for the
+// hook and for OnSessionEnd, which still has the ctx New was given.
+func TestHangUpDuringAStuckHook(t *testing.T) {
+	for name, hangUp := range hangUps {
+		t.Run(name, func(t *testing.T) {
+			var release chan struct{}
+			var calls atomic.Int64
+			var ended atomic.Bool
+			bubble(t, Brain{MaxCalls: 1, New: func(ctx context.Context, d *Deps, who voqalize.Identity) (voqalize.Brain, error) {
+				if calls.Add(1) > 1 {
+					return hello(ctx, d, who)
+				}
+				return &fnBrain{
+					onMessage: func(context.Context, *voqalize.Session, voqalize.UserMessage, voqalize.Speaker) error {
+						<-release
+						return nil
+					},
+					onEnd: func(context.Context) error {
+						if ctx.Err() != nil {
+							t.Error("New's ctx ended before the call")
+						}
+						ended.Store(true)
+						return nil
+					},
+				}, nil
+			}}, func(t *testing.T, s *Server, connect func() net.Conn) {
+				release = make(chan struct{})
+				letGo := sync.OnceFunc(func() { close(release) })
+				defer letGo()
+				c := pipeDial(t, connect(), "s")
+				c.send(&wire.SessionStartFrame{SessionID: "s", TurnID: 1, WireVersion: wire.WireVersion})
+				c.send(&wire.UserMessageFrame{TurnID: 2, Text: "x"})
+				synctest.Wait()
+				go c.discard()
+				hangUp(c)
+				wantPlace(t, s, connect, func() {
+					if ended.Load() {
+						t.Error("the hook was meant to be stuck")
+					}
+					letGo()
+				})
+				if !ended.Load() {
+					t.Error("Drain did not wait for OnSessionEnd")
+				}
+			})
+		})
+	}
+}
+
+// Alone, a hung-up call whose hooks still run holds a drain.
+func TestDrainWaitsForAHungUpCall(t *testing.T) {
+	bubble(t, Brain{MaxCalls: 1, New: func(context.Context, *Deps, voqalize.Identity) (voqalize.Brain, error) {
+		time.Sleep(time.Minute)
+		return nil, errors.New("no")
+	}}, func(t *testing.T, s *Server, connect func() net.Conn) {
+		begun := time.Now()
+		_ = pipeDial(t, connect(), "s").conn.Close()
+		synctest.Wait()
+		if n := s.Active()["b"]; n != 0 {
+			t.Fatal("its place is not free")
+		}
+		if err := s.Drain(context.Background()); err != nil || time.Since(begun) != time.Minute {
+			t.Fatalf("Drain returned %v after %v", err, time.Since(begun))
+		}
+	})
+}
+
+// A forced drain and the session it ends both close the socket. The session's is
+// second, and must wait: the call is over, and the process may exit, only once
+// the peer has had its 1012 and answered.
+func TestSecondCloserWaitsForTheFirst(t *testing.T) {
+	bubble(t, Brain{New: hello}, func(t *testing.T, s *Server, connect func() net.Conn) {
+		c := pipeDial(t, connect(), "s")
+		synctest.Wait()
+		begun := time.Now()
+		done := drain(cancelled(), s)
+		if code := c.closeCode(); code != 1012 {
+			t.Fatalf("closed with %d", code)
+		}
+		time.Sleep(3 * time.Second)
+		synctest.Wait()
+		select {
+		case <-done:
+			t.Fatal("Drain returned while the socket was closing")
+		default:
+		}
+		hangUps["close frame"](c) // the answer
+		if err := <-done; !errors.Is(err, context.Canceled) {
+			t.Fatalf("Drain: %v", err)
+		}
+		if took := time.Since(begun); took != 3*time.Second {
+			t.Errorf("took %v", took)
+		}
+	})
+}
+
 // The reader and the pinger are released with the call: bubble fails on a
 // goroutine left behind. The peer is still sending, so the reader has a message
 // in hand that no session will take.
@@ -377,7 +550,7 @@ func TestStuckPeerIsDropped(t *testing.T) {
 		id := newID("stuck")
 		c := pipeDial(t, connect(), id)
 		c.send(&wire.SessionStartFrame{SessionID: "s", TurnID: 1, WireVersion: wire.WireVersion}) // it greets
-		time.Sleep(writeWithin - time.Millisecond)
+		time.Sleep(10*time.Second - time.Millisecond)                                             // the contract's, whatever writeWithin says
 		synctest.Wait()
 		if n := s.Active()["b"]; n != 1 {
 			t.Fatal("dropped too soon")
@@ -391,7 +564,7 @@ func TestStuckPeerIsDropped(t *testing.T) {
 			t.Fatal(err)
 		}
 		l := logs.find(t, id, "host: call failed")
-		if len(l) != 1 || l[0].Fields["err"] != errNotTaken.Error() {
+		if len(l) != 1 || l[0].Fields["err"] != errNotTaken.Error() || l[0].Fields["restarted"] != false {
 			t.Errorf("logged as %+v", l)
 		}
 	})
@@ -414,6 +587,26 @@ func TestPeerThatPingsButDoesNotReadIsDropped(t *testing.T) {
 		}
 		if err := s.Drain(context.Background()); err != nil {
 			t.Fatal(err)
+		}
+	})
+}
+
+// The same with nothing but the pong stuck: it is a dead peer, not a hang-up.
+func TestPeerThatDoesNotTakeAPongIsDead(t *testing.T) {
+	bubble(t, Brain{New: func(ctx context.Context, _ *Deps, _ voqalize.Identity) (voqalize.Brain, error) {
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}}, func(t *testing.T, s *Server, connect func() net.Conn) {
+		id := newID("pong")
+		c := pipeDial(t, connect(), id)
+		if _, err := c.conn.Write([]byte{0x89, 0x80, 0, 0, 0, 0}); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.Drain(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		if l := logs.find(t, id, "host: call failed"); len(l) != 1 || l[0].Fields["err"] != errNotTaken.Error() {
+			t.Errorf("logged as %+v", l)
 		}
 	})
 }
@@ -458,10 +651,10 @@ func TestPlainHTTPLimits(t *testing.T) {
 		name, sent, answer string
 		limit              time.Duration
 	}{
-		{"nothing sent", "", "", headerTimeout},
-		{"half a header", "GET /_healthz HTTP/1.1\r\nHost: x\r\nX-A: ", "", headerTimeout},
-		{"half a body", "POST /slow HTTP/1.1\r\nHost: x\r\nContent-Length: 9\r\n\r\nx", "no body", requestTimeout},
-		{"idle", "GET /_healthz HTTP/1.1\r\nHost: x\r\n\r\n", `"ok":true`, idleTimeout},
+		{"nothing sent", "", "", 10 * time.Second},
+		{"half a header", "GET /_healthz HTTP/1.1\r\nHost: x\r\nX-A: ", "", 10 * time.Second},
+		{"half a body", "POST /slow HTTP/1.1\r\nHost: x\r\nContent-Length: 9\r\n\r\nx", "no body", 30 * time.Second},
+		{"idle", "GET /_healthz HTTP/1.1\r\nHost: x\r\n\r\n", `"ok":true`, 60 * time.Second},
 		{"slow route", "POST /slow HTTP/1.1\r\nHost: x\r\nContent-Length: 1\r\n\r\nx", "done", 10*time.Minute + idleTimeout},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

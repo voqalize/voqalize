@@ -49,6 +49,11 @@ type call struct {
 	ended  context.Context
 	cancel context.CancelCauseFunc
 
+	// gone is done once the peer is seen to have hung up. That is no cut: the
+	// session still takes what the peer said before, and ends as it does.
+	gone   context.Context
+	hangUp context.CancelFunc
+
 	mu   sync.Mutex
 	conn *websocket.Conn // nil until the upgrade is done
 
@@ -59,6 +64,7 @@ type call struct {
 func newCall() *call {
 	c := &call{closed: make(chan struct{})}
 	c.ended, c.cancel = context.WithCancelCause(context.Background())
+	c.gone, c.hangUp = context.WithCancel(context.Background())
 	return c
 }
 
@@ -162,6 +168,9 @@ func (s *Server) serveCall(b *hosted, w http.ResponseWriter, r *http.Request) {
 	ch := newWSChannel(conn, c.ended, func(cause error) {
 		s.settle(b, c) // now, not once the brain has noticed
 		c.cut(cause)
+	}, func() {
+		s.settle(b, c) // the same
+		c.hangUp()
 	})
 	defer ch.stop()
 	started := time.Now()
@@ -189,6 +198,8 @@ func (s *Server) serveCall(b *hosted, w http.ResponseWriter, r *http.Request) {
 		"restarted", context.Cause(c.ended) == errRestart}
 	if cause := context.Cause(c.ended); cause == errNoPong || cause == errNotTaken {
 		err = cause // to the session it is a hang-up
+	} else if cause == nil && c.gone.Err() != nil && errors.Is(err, context.Canceled) {
+		err = nil // New gave up because the peer had: a hang-up, not a failure
 	}
 	if errors.Is(ch.readErr, websocket.ErrMessageTooBig) {
 		slog.WarnContext(ctx, "host: message too big", "brain", b.Name, "limit", readLimit)
@@ -203,7 +214,8 @@ func (s *Server) serveCall(b *hosted, w http.ResponseWriter, r *http.Request) {
 }
 
 // build calls Brain.New. A panic is that call's error. The ctx New gets also
-// ends when the call is cut: no hook runs yet, so nothing else would tell it.
+// ends when the call is cut, or the peer hangs up while New runs: no hook runs
+// yet, so nothing else would tell it.
 func (s *Server) build(ctx context.Context, b *hosted, c *call, id voqalize.Identity) (brain voqalize.Brain, err error) {
 	defer func() {
 		if p := recover(); p != nil {
@@ -216,5 +228,8 @@ func (s *Server) build(ctx context.Context, b *hosted, c *call, id voqalize.Iden
 	// It ends with the request's, which is when serveCall returns.
 	nctx, cancel := context.WithCancel(ctx)
 	context.AfterFunc(c.ended, cancel)
+	// Once New is done a hang-up is the session's to handle: OnSessionEnd is
+	// still to come, and may need this ctx.
+	defer context.AfterFunc(c.gone, cancel)()
 	return b.New(nctx, s.deps, id)
 }

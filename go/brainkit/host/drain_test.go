@@ -96,7 +96,8 @@ func TestDrainDeadlineCloses1012(t *testing.T) {
 		},
 	}
 	s := serve(t, Config{CloseGrace: failsafe}, Brain{Name: "b", New: always(b)})
-	c := start(t, s.ws("/b"), "force", "")
+	id := newID("force")
+	c := start(t, s.ws("/b"), id, "")
 	c.send(&wire.UserMessageFrame{TurnID: 2, Text: "x"})
 	await(t, inHook, "the hook")
 
@@ -117,6 +118,9 @@ func TestDrainDeadlineCloses1012(t *testing.T) {
 	}
 	if !ended.Load() {
 		t.Fatal("OnSessionEnd did not finish")
+	}
+	if l := logs.find(t, id, "host: call ended"); len(l) != 1 || l[0].Fields["restarted"] != true {
+		t.Errorf("logged as %+v", l)
 	}
 }
 

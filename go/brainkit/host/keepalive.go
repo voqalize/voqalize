@@ -37,6 +37,7 @@ type wsChannel struct {
 	conn    *websocket.Conn
 	ended   context.Context
 	dead    func(cause error) // the peer is gone; may be called more than once
+	hungUp  func()            // no more can be read
 	msgs    chan wsMessage
 	done    chan struct{}
 	start   sync.Once
@@ -50,8 +51,8 @@ type wsMessage struct {
 	err  error
 }
 
-func newWSChannel(conn *websocket.Conn, ended context.Context, dead func(error)) *wsChannel {
-	return &wsChannel{conn: conn, ended: ended, dead: dead, msgs: make(chan wsMessage, readAhead), done: make(chan struct{})}
+func newWSChannel(conn *websocket.Conn, ended context.Context, dead func(error), hungUp func()) *wsChannel {
+	return &wsChannel{conn: conn, ended: ended, dead: dead, hungUp: hungUp, msgs: make(chan wsMessage, readAhead), done: make(chan struct{})}
 }
 
 // begin starts reading and pinging.
@@ -107,6 +108,9 @@ func (c *wsChannel) readLoop() {
 		}
 		if errors.Is(err, context.DeadlineExceeded) {
 			c.dead(errNotTaken) // the only deadline here: a pong it does not take
+		}
+		if err != nil {
+			c.hungUp() // before the send below, which waits for the session
 		}
 		c.full.Store(true)
 		select {
