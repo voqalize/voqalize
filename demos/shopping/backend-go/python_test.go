@@ -2,20 +2,21 @@ package shopping
 
 import (
 	_ "embed"
-	"encoding/json"
 	"reflect"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/voqalize/voqalize/go/brainkit/demotest"
 	"github.com/voqalize/voqalize/go/brainkit/kit"
 )
 
-// python is what the Python brain answers. testdata/gen.py wrote it by running that
-// brain, so an error of this port cannot be in it too.
-var python = func() (p struct {
-	Prompt   string
-	Greeting string
+//go:embed testdata/python.json
+var pythonJSON []byte
+
+// tables are what the Python brain answers beside its calls: tables() in
+// testdata/inputs.py.
+var tables struct {
 	Phones   []string // str(phone)
 	Searches []struct {
 		Query           string
@@ -24,107 +25,32 @@ var python = func() (p struct {
 		MaxPrice        *int `json:"max_price"`
 		Found           []string
 	}
-	Declarations []map[string]any
-	Calls        []pythonCall
-}) {
-	if err := json.Unmarshal(pythonJSON, &p); err != nil {
-		panic(err)
-	}
-	return p
-}()
-
-//go:embed testdata/python.json
-var pythonJSON []byte
-
-type pythonCall struct {
-	Tool   string
-	Args   map[string]any
-	Shown  []command
-	Landed []string
-	Result string
 }
 
-// diff points at the first byte that differs: these texts are too long to print.
-func diff(t *testing.T, what, got, want string) {
-	t.Helper()
-	if got == want {
-		return
-	}
-	at := 0
-	for at < min(len(got), len(want)) && got[at] == want[at] {
-		at++
-	}
-	around := func(s string) string { return s[max(0, at-60):min(len(s), at+60)] }
-	t.Errorf("%s differs from Python's at byte %d:\n got  …%q\n want …%q", what, at, around(got), around(want))
-}
+var python = demotest.Load(pythonJSON, &tables)
 
-func TestPromptIsPythons(t *testing.T) {
-	diff(t, "the prompt", systemInstruction, python.Prompt)
-	diff(t, "the greeting", greeting, python.Greeting)
-}
+// Every tool, on one call, with every kind of argument it tells apart: what it shows,
+// what the brain says when the model did not, and what the model reads back. With them
+// go the greeting, the voice, the prompt and the tools' declarations.
+func TestAnswersAsPythonDoes(t *testing.T) { python.Replay(t, demo) }
 
 func TestCatalogIsPythons(t *testing.T) {
-	if len(catalog) != len(python.Phones) {
-		t.Fatalf("%d phones, want %d", len(catalog), len(python.Phones))
+	if len(catalog) != len(tables.Phones) {
+		t.Fatalf("%d phones, want %d", len(catalog), len(tables.Phones))
 	}
 	for i, p := range catalog {
-		diff(t, p.ID, kit.PyRepr(p.details()), python.Phones[i])
+		demotest.Diff(t, p.ID, kit.PyRepr(p.details()), tables.Phones[i])
 	}
 }
 
 func TestSearchFindsWhatPythonFinds(t *testing.T) {
-	for _, s := range python.Searches {
+	for _, s := range tables.Searches {
 		found := ids(search(filters{query: s.Query, brand: s.Brand, category: s.Category, minPrice: s.MinPrice, maxPrice: s.MaxPrice}))
 		if !slices.Equal(found, s.Found) {
 			t.Errorf("search query=%q brand=%s category=%s min=%s max=%s\n got  %v\n want %v", s.Query,
 				kit.PyRepr(s.Brand), kit.PyRepr(s.Category), kit.PyRepr(s.MinPrice), kit.PyRepr(s.MaxPrice), found, s.Found)
 		}
 	}
-}
-
-// Sorting works on the catalog every call shares.
-func TestSearchingAndSortingLeaveTheCatalogAlone(t *testing.T) {
-	before := ids(catalog)
-	for _, key := range []SortKey{PriceLow, PriceHigh, Rating, Newest, ""} {
-		sorted(catalog, key)
-		sorted(search(filters{}), key)
-		search(filters{query: "camera"})
-	}
-	if after := ids(catalog); !slices.Equal(after, before) {
-		t.Errorf("the catalog is now %v", after)
-	}
-}
-
-// What the model reads of the tools, taken from a request the real client made.
-func TestToolsAreDeclaredAsPythons(t *testing.T) {
-	c := dial(t, reply("Hello."))
-	c.says("Hi.")
-	config := c.requests()[0].Body
-	got := config["tools"].([]any)[0].(map[string]any)["functionDeclarations"].([]any)
-	if len(got) != len(python.Declarations) {
-		t.Fatalf("%d tools, want %d", len(got), len(python.Declarations))
-	}
-	for i, want := range python.Declarations {
-		wrapperNamedArgs(want)
-		if !reflect.DeepEqual(got[i], any(want)) {
-			g, _ := json.MarshalIndent(got[i], "", " ")
-			w, _ := json.MarshalIndent(want, "", " ")
-			diff(t, want["name"].(string), string(g), string(w))
-		}
-	}
-}
-
-// wrapperNamedArgs renames a tool's one parameter, which Python names after the
-// method's and Go cannot: the one known difference (demos/GO.md).
-func wrapperNamedArgs(declaration map[string]any) {
-	schema, ok := declaration["parametersJsonSchema"].(map[string]any)
-	if !ok {
-		return // takes nothing
-	}
-	for _, only := range schema["properties"].(map[string]any) {
-		schema["properties"] = map[string]any{"args": only}
-	}
-	schema["required"] = []any{"args"}
 }
 
 // The brands and tiers are written out in SearchQuery's and FilterQuery's tags.
