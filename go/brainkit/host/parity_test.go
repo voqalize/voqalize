@@ -142,11 +142,14 @@ func parityCases() []parityCase {
 		{name: "greeting fails", token: good, newBrain: fixed(&fnBrain{greetErr: errors.New("no")}, nil), want: `1000 ""`,
 			drive: func(c *client) { c.send(startFrame()); c.untilFatal("greet failed: no"); c.send(&wire.EndFrame{}) }},
 		{name: "text message is skipped", token: good, newBrain: greeter, want: `1000 ""`, drive: func(c *client) {
-			if err := c.conn.Write(context.Background(), websocket.MessageText, []byte("hello?")); err != nil {
-				c.t.Fatal(err)
-			}
 			c.send(startFrame())
 			c.until("hi there")
+			// An End, were it not sent as text.
+			if err := c.conn.Write(context.Background(), websocket.MessageText, encode(c.t, &wire.EndFrame{})); err != nil {
+				c.t.Fatal(err)
+			}
+			c.send(&wire.UserMessageFrame{TurnID: 2, Text: "ping"})
+			c.until("echo: ping")
 			c.send(&wire.EndFrame{})
 		}},
 		{name: "largest message", token: good, newBrain: greeter, want: `1000 ""`, drive: func(c *client) {

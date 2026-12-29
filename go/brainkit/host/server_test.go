@@ -12,6 +12,7 @@ import (
 	"reflect"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -106,7 +107,7 @@ func TestSessionIDLimit(t *testing.T) {
 	for line := range strings.SplitSeq(logs.text(), "\n") {
 		if strings.Contains(line, name) {
 			n++
-			if len(line) > 2000 || strings.Count(line, `\\u00e9`) > 128 {
+			if len(line) > 2000 || strings.Count(line, `\u00e9`) > 128 {
 				t.Errorf("a log line holds too much of the session id: %s", line)
 			}
 		}
@@ -280,18 +281,27 @@ func TestPanicsStayInTheirCall(t *testing.T) {
 }
 
 // A panic on the goroutine that serves the call, outside New and the hooks: here
-// from a request's ctx, once the call has been let in.
+// from a ctx that turns bad once New is done.
 func TestPanicOutsideTheHooks(t *testing.T) {
 	t.Parallel()
 	s := serve(t, Config{}, Brain{Name: "b", New: hello})
 	done := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer close(done)
-		s.serveCall(&hosted{Brain: Brain{Name: "broken"}, path: "/x"}, w, r.WithContext(panicky{r.Context()}))
+		var bad atomic.Bool
+		build := func(ctx context.Context, d *Deps, id voqalize.Identity) (voqalize.Brain, error) {
+			bad.Store(true)
+			return hello(ctx, d, id)
+		}
+		s.serveCall(&hosted{Brain: Brain{Name: "broken", New: build}, path: "/x"}, w, r.WithContext(panicky{r.Context(), &bad}))
 	}))
 	defer srv.Close()
-	dial(t, "ws"+strings.TrimPrefix(srv.URL, "http")+"/x?session_id=outside", "").wantClose(`1011 ""`)
+	id := newID("outside")
+	dial(t, "ws"+strings.TrimPrefix(srv.URL, "http")+"/x?session_id="+id, "").wantClose(`1011 ""`)
 	await(t, done, "serveCall to return")
+	if len(logs.find(t, id, "host: call panicked")) != 1 {
+		t.Error("the panic was not logged as the call's")
+	}
 	start(t, s.ws("/b"), "after-outside", "")
 }
 
@@ -447,6 +457,14 @@ func TestLogLinesCarryTheCall(t *testing.T) {
 	}
 }
 
-type panicky struct{ context.Context }
+type panicky struct {
+	context.Context
+	bad *atomic.Bool
+}
 
-func (panicky) Done() <-chan struct{} { panic("ctx boom") }
+func (p panicky) Done() <-chan struct{} {
+	if p.bad.Load() {
+		panic("ctx boom")
+	}
+	return p.Context.Done()
+}
