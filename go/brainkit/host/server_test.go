@@ -463,7 +463,7 @@ type panicky struct {
 }
 
 func (p panicky) Done() <-chan struct{} {
-	if p.bad.Load() {
+	if p.bad.CompareAndSwap(true, false) { // once: cancelling asks again
 		panic("ctx boom")
 	}
 	return p.Context.Done()
