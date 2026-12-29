@@ -21,6 +21,7 @@ package payrollsite
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"regexp"
@@ -265,34 +266,42 @@ func (c *call) respond(ctx context.Context, s *voqalize.Session, out voqalize.Sp
 // about what the visitor did by hand, or stays quiet.
 func (c *call) OnUserIdle(ctx context.Context, s *voqalize.Session, _ voqalize.UserIdle, out voqalize.Speaker) error {
 	out = spoken.Speaker(out, c.language)
-	var line, ask string
+	var line, ask, waiting string
 	err := c.step(s, func() error {
 		if err := c.settleExpired(ctx, s); err != nil {
 			return err
 		}
-		// In the same step as owed is taken: a line owed from now on sets its own quiet
-		// after this one.
-		if err := c.waitFor(ctx, s, idleQuiet); err != nil {
-			return err
-		}
 		if c.owed != nil {
-			line, c.owed = c.owed(), nil
-			return nil
+			line, c.owed, waiting = c.owed(), nil, c.talk
+			return nil // the quiet is set after the line, below
 		}
 		if ask, c.talk = c.talk, ""; ask != "" {
 			c.AppendNote("[" + ask + "]")
 		}
-		return nil
+		// In the same step as talk is taken: what the page asks for from now on sets its own
+		// quiet, after this one.
+		return c.waitFor(ctx, s, idleQuiet)
 	})
 	switch {
 	case err != nil:
 		return err
 	case line != "":
-		return c.SayLine(out, line, voice.SayLineOptions{Remember: true})
+		return errors.Join(c.SayLine(out, line, voice.SayLineOptions{Remember: true}), c.quietAgain(ctx, s, waiting))
 	case ask != "":
 		return c.respond(ctx, s, out)
 	}
 	return nil
+}
+
+// quietAgain goes back to the usual quiet once an owed line is said, unless the page has
+// brought something to say since: a line, or another talk than the one that was waiting.
+func (c *call) quietAgain(ctx context.Context, s *voqalize.Session, waiting string) error {
+	return c.step(s, func() error {
+		if c.owed != nil || c.talk != waiting {
+			return nil
+		}
+		return c.waitFor(ctx, s, idleQuiet)
+	})
 }
 
 // waitFor sets the quiet before the next OnUserIdle. Call it in a step.

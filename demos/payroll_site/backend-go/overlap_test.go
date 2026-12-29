@@ -113,3 +113,46 @@ func TestThePageBesideATurn(t *testing.T) {
 	}
 	c.Settle()
 }
+
+// said is a Speaker that tells when a unit is over.
+type said struct {
+	voqalize.Speaker
+	then func()
+}
+
+func (sp said) End() error {
+	defer sp.then()
+	return sp.Speaker.End()
+}
+
+// The page answers a booking while the brain says another line it owed. The new line sets a
+// short quiet, and the usual one that follows the first must not take its place.
+func TestALineOwedDuringALineKeepsItsQuiet(t *testing.T) {
+	for _, asks := range []bool{false, true} {
+		c := dial(t, inside(demo, func(b *brain) voqalize.Brain {
+			b.owed = func() string { return "One." }
+			return idler{b, asks}
+		}))
+		got := c.Idle(1)
+		want := idleQuiet
+		if asks {
+			want = sayQuiet
+		}
+		if n := len(got.Configured); n != 1 || *got.Configured[0].Idle.Timeout != want {
+			t.Errorf("asked during the line: %v; the quiet is %+v, want %v", asks, got.Configured, want)
+		}
+	}
+}
+
+type idler struct {
+	*brain
+	asks bool
+}
+
+func (b idler) OnUserIdle(ctx context.Context, s *voqalize.Session, idle voqalize.UserIdle, out voqalize.Speaker) error {
+	return b.brain.OnUserIdle(ctx, s, idle, said{out, func() {
+		if b.asks {
+			_ = b.step(s, func() error { return b.owe(ctx, s, func() string { return "Two." }) })
+		}
+	}})
+}
