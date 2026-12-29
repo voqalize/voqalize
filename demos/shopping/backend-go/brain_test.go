@@ -38,7 +38,9 @@ func TestOpening(t *testing.T) {
 func TestToolsDoWhatPythonsDo(t *testing.T) {
 	var script []scripted.Reply
 	for _, want := range python.Calls {
-		script = append(script, calls(want.Tool, want.Args))
+		call := calls(want.Tool, want.Args)
+		call.Match = want.Tool // what the shopper says in that turn
+		script = append(script, call)
 		if want.Tool == "search_products" {
 			script = append(script, scripted.Reply{})
 		}
