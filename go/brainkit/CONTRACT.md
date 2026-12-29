@@ -17,7 +17,9 @@ WebSocket per call, and each call gets a fresh brain.
   the reserved path `/_healthz`.
 - The WebSocket route is `Brain.Path` (default `/` + Name), dialled as `?session_id=…`.
 - Tokens: `Config.PublicKeys` is passed to `voqalize.HandlerOptions`; nil means the SDK's embedded keys.
-  Close codes are the SDK's: no session id 1008, rejected token 4000, clean end 1000.
+  Close codes are the SDK's: no session id 1008, rejected token 4000, clean end 1000. One difference from the
+  SDK's Go Handler: when `Brain.New` or the session returns any other error, the server closes 1011, as the
+  Python demo host does today, so a failed call never looks like a normal end.
 - `Brain.Agents` becomes `ExpectAgent`. Empty means any agent (the demos, as in Python today). With
   `Config.RequireAgents`, a brain without agents is refused at start (client brains).
 - Model clients come from `Deps`, built once, on first use. A missing key fails that call, not the start.
@@ -28,7 +30,11 @@ WebSocket per call, and each call gets a fresh brain.
 - `Brain.MaxCalls` (0 = no limit): a call over it is refused with HTTP 503 before the upgrade.
 - Drain: `Server.Drain(ctx)` makes new calls get 503 and `/_healthz` answer 503 with `ok:false,
   draining:true`; live calls go on. It returns nil when none are left. When ctx ends first it closes the
-  remaining sockets with 1012, waits up to `Config.CloseGrace`, and returns ctx's error.
+  remaining sockets with 1012, waits up to `Config.CloseGrace` (0 = 10 s), and returns ctx's error.
+- `host.MainWith(edit, brains...)` is `Main` with a chance to change the Config; client brains use it to set
+  `RequireAgents`. `NewDeps(cfg)` builds Deps for a test of one brain.
+- `host.New` also refuses blank or damaged public keys, empty agent ids, a negative `MaxCalls` and an unclean path.
+- The Gemini client is pinned to API version `v1beta`, as the Python client uses.
 - `host.Main` runs a server from the environment and drains on SIGTERM/SIGINT.
 - A panic in one brain, in a hook or in work started with `kit.Go`, never ends the process or
   another call.
