@@ -13,7 +13,7 @@ M=[('Drain ignores live calls (what http.Server.Shutdown does)', 'server.go', 'i
 ('admit does not look at draining', 'server.go', '\tif s.draining {\n\t\treturn nil, "draining"', '\tif false {\n\t\treturn nil, "draining"', 'TestDrainWaitsForLiveCalls'),
 ('call counted only after its upgrade', 'server.go', '\ts.calls[c] = struct{}{}\n\treturn c, ""', '\treturn c, ""', 'TestDrainSeesACallStillUpgrading'),
 ('draining checked and call added in two locked steps', 'server.go', '\tc = newCall()\n', '\ts.mu.Unlock()\n\ttime.Sleep(time.Millisecond)\n\ts.mu.Lock()\n\tc = newCall()\n', 'TestAdmitRacingDrain'),
-('MaxCalls checked and counted in two locked steps', 'server.go', '\tc = newCall()\n', '\ts.mu.Unlock()\n\ttime.Sleep(time.Millisecond)\n\ts.mu.Lock()\n\tc = newCall()\n', 'TestMaxCalls'),
+('MaxCalls checked and counted in two locked steps', 'server.go', '\tc = newCall()\n', '\ts.mu.Unlock()\n\ttime.Sleep(time.Millisecond)\n\ts.mu.Lock()\n\tc = newCall()\n', 'TestAdmitRacingAdmit'),
 ('MaxCalls off by one', 'server.go', 'b.active >= b.MaxCalls', 'b.active > b.MaxCalls', 'TestMaxCalls'),
 ("session's 1000 may win over 1012", 'call.go', '\t\tcase errRestart:\n\t\t\tcode = websocket.StatusServiceRestart', '\t\tcase errRestart:', 'TestForcedCallNeverCloses1000'),
 ('attach forgets a call forced while upgrading', 'call.go', '\tc.conn = conn\n\tif c.ended.Err() != nil {', '\tc.conn = conn\n\tif false {', 'TestDrainSeesACallStillUpgrading'),

@@ -216,6 +216,34 @@ func TestMaxCalls(t *testing.T) {
 	start(t, s.ws("/free"), "m-free", "") // the limit is one brain's
 }
 
+// The same with nothing between the callers and the count.
+func TestAdmitRacingAdmit(t *testing.T) {
+	t.Parallel()
+	const limit, callers = 3, 50
+	for range 50 {
+		s, err := New(Config{AllowUnverified: true}, Brain{Name: "b", MaxCalls: limit, New: hello})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var in atomic.Int64
+		var wg sync.WaitGroup
+		begin := make(chan struct{})
+		for range callers {
+			wg.Go(func() {
+				<-begin
+				if c, _ := s.admit(s.brains[0]); c != nil {
+					in.Add(1)
+				}
+			})
+		}
+		close(begin)
+		wg.Wait()
+		if in.Load() != limit {
+			t.Fatalf("%d let in, the limit is %d", in.Load(), limit)
+		}
+	}
+}
+
 // A place is free as soon as the session ends, even if the peer never answers
 // the close.
 func TestSlowPeerDoesNotHoldAPlace(t *testing.T) {
