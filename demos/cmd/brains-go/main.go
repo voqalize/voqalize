@@ -7,6 +7,7 @@ import (
 
 	interviewbot "github.com/voqalize/voqalize/demos/interview_bot/backend-go"
 	leadqual "github.com/voqalize/voqalize/demos/lead_qual/backend-go"
+	payrollsite "github.com/voqalize/voqalize/demos/payroll_site/backend-go"
 	shopping "github.com/voqalize/voqalize/demos/shopping/backend-go"
 )
 
@@ -15,6 +16,7 @@ import (
 var brains = []host.Brain{
 	interviewbot.Brain,
 	leadqual.Brain,
+	payrollsite.Brain,
 	shopping.Brain,
 }
 
