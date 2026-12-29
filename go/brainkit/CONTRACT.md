@@ -27,6 +27,12 @@ WebSocket per call, and each call gets a fresh brain.
   adds `option.WithUnsafeAllowHTTP()`; `http://` to any other host is refused.
 - `GET /_healthz` answers 200 with keys `ok`, `git_sha`, `demos` (sorted names; the key keeps the name the
   deploy gate reads), `active` (object: name -> live calls, every brain listed) and `draining`.
+- Dead peers: the server pings every 20 s and drops a peer that has not answered within 20 s, as uvicorn does for
+  the Python host today. A write that cannot finish within 10 s ends the call. Either frees the call's place
+  at once and closes 1011 where a close can still be sent.
+- Plain HTTP: header, body and idle timeouts are set and never apply to an upgraded call.
+- A `session_id` over 256 bytes is refused with 1008. No log line carries a token, a key, or more than 256 bytes
+  of a value a caller chose.
 - `Brain.MaxCalls` (0 = no limit): a call over it is refused with HTTP 503 before the upgrade.
 - Drain: `Server.Drain(ctx)` makes new calls get 503 and `/_healthz` answer 503 with `ok:false,
   draining:true`; live calls go on. It returns nil when none are left. When ctx ends first it closes the
