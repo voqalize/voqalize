@@ -21,6 +21,8 @@ WebSocket per call, and each call gets a fresh brain.
 - `Brain.Agents` becomes `ExpectAgent`. Empty means any agent (the demos, as in Python today). With
   `Config.RequireAgents`, a brain without agents is refused at start (client brains).
 - Model clients come from `Deps`, built once, on first use. A missing key fails that call, not the start.
+- openai-go refuses to send a key over plain HTTP. When `OpenAIBaseURL` is `http://` on a loopback host, `host`
+  adds `option.WithUnsafeAllowHTTP()`; `http://` to any other host is refused.
 - `GET /_healthz` answers 200 with keys `ok`, `git_sha`, `demos` (sorted names; the key keeps the name the
   deploy gate reads), `active` (object: name -> live calls, every brain listed) and `draining`.
 - `Brain.MaxCalls` (0 = no limit): a call over it is refused with HTTP 503 before the upgrade.
@@ -64,7 +66,8 @@ Real HTTP servers speaking the Gemini `streamGenerateContent?alt=sse` and OpenAI
 streaming formats, so a brain runs with its real client and only the base URL changed. They take the
 script format of `demos/parity/FORMAT.md` section 2, and record each request.
 `scripted.NewGemini(script)` / `scripted.NewOpenAI(script)` return a server with `URL()`, `Requests()`,
-`Unused()` and `Close()`.
+`Unused()`, `Err()` and `Close()`. `Err()` reports every mismatch, undeclared tool and unused reply; a test
+must check it. A reply's `Hold` stops the stream after n chunks until the test releases it.
 
 ## Rules for every package
 
