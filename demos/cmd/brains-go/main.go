@@ -1,0 +1,17 @@
+// Command brains-go serves the demos' Go brains, each at /<name>. What it reads from
+// the environment is in go/brainkit/CONTRACT.md.
+package main
+
+import (
+	"github.com/voqalize/voqalize/go/brainkit/host"
+
+	shopping "github.com/voqalize/voqalize/demos/shopping/backend-go"
+)
+
+// brains is every demo ported to Go, by name. Add a port here;
+// TestEveryBackendGoIsServed fails until it is.
+var brains = []host.Brain{
+	shopping.Brain,
+}
+
+func main() { host.Main(brains...) }
