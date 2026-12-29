@@ -9,6 +9,7 @@ import (
 	leadqual "github.com/voqalize/voqalize/demos/lead_qual/backend-go"
 	legal "github.com/voqalize/voqalize/demos/legal/backend-go"
 	shopping "github.com/voqalize/voqalize/demos/shopping/backend-go"
+	support "github.com/voqalize/voqalize/demos/support/backend-go"
 )
 
 // brains is every demo ported to Go, by name. Add a port here;
@@ -18,6 +19,7 @@ var brains = []host.Brain{
 	leadqual.Brain,
 	legal.Brain,
 	shopping.Brain,
+	support.Brain,
 }
 
 func main() { host.Main(brains...) }
