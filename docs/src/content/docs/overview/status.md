@@ -21,7 +21,7 @@ patterns.
 Today it does not place or answer phone (PSTN) calls, it does not host your
 agent's model, and it runs in India only.
 
-## Brain SDK
+## Brain SDKs
 
 The published Python SDK is `voqalize-agent-sdk==0.18.0`, for Python 3.12 or
 later. Pin the version you build against: releases before 1.0 may change the
@@ -32,6 +32,11 @@ brain API.
 | `gemini` | `GeminiBrain` (recommended), and `GeminiInteractionsBrain` (experimental; see [the shipped adapters](/reference/brain/#the-shipped-adapters)) |
 | `openai` | `OpenAIBrain` |
 | `litellm` | `LiteLLMBrain` |
+
+The published Go SDK is `github.com/voqalize/voqalize-go` v0.3.0, for Go 1.26 or
+later. It matches the Python SDK 0.18.0 and ships `GeminiBrain` and `OpenAIBrain`.
+Choose it to host many live calls on less CPU:
+[Write the brain in Go](/build/go-sdk/).
 
 Another framework or language connects through the published protobuf
 [wire](/reference/wire/), checked by the conformance harness.

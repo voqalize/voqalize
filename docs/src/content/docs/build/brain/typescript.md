@@ -12,6 +12,9 @@ from them rather than writing it again by hand.
 uv run voqalize types backend/brain.py -o frontend/src/actions.gen.ts
 ```
 
+For a Go brain, give the Go SDK's `voqalize types` your package instead of a file:
+`voqalize types ./brain -o frontend/src/actions.gen.ts`.
+
 Out comes one file covering both directions: an interface per action and per
 event, an interface per nested model, a union over `command` and a union over
 `event`. Check it in, and regenerate it the way you regenerate a lockfile.

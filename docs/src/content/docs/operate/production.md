@@ -30,7 +30,7 @@ Work down the list before launch. Each line links the page or rule that owns it.
 - [ ] **Verify the brain-connection token**, which `run_session` does by
   default. Never set `allow_unverified=True` outside local development.
   [The brain-connection token](/build/hosting/#the-brain-connection-token)
-- [ ] **Pin exact versions** of `voqalize-agent-sdk` on your server and
+- [ ] **Pin exact versions** of `voqalize-agent-sdk` or `voqalize-go` on your server and
   `@voqalize/client-transport` in your page.
   [Versions](/build/client/#versions)
 - [ ] **Handle `on_error`**, and log `overload` so you know when a queue is

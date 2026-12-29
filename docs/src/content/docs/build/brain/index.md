@@ -24,7 +24,9 @@ class Concierge(Brain):
 ```
 
 That brain runs. The [Quickstart](/build/quickstart/) takes a call with it.
-Every callback and its signature is in the [Brain API](/reference/brain/).
+Every callback and its signature is in the [Brain API](/reference/brain/). These
+pages show Python; [the Go SDK](/build/go-sdk/) has the same callbacks and a table
+of what each name becomes.
 
 **The brain pages**
 
@@ -38,5 +40,6 @@ Every callback and its signature is in the [Brain API](/reference/brain/).
 **Around the brain**
 
 - [Test the brain](/build/testing/) — Test a brain without a microphone: the SDK drives it over the real wire in text, you assert on what it said, heard and sent the model, and the conformance suite runs in CI
+- [Write the brain in Go](/build/go-sdk/) — The Go SDK, voqalize-go, runs a brain on a little over a third of the CPU that Python needs per call and starts in milliseconds; choose it when you host many live calls at once
 - [Use another agent framework](/build/existing-agent/) — Give an existing agent a voice by calling its streamed runner from on_user_message; history must be what the user heard, and tools must return in 20 ms
 - [Designing for voice](/design/) — Voice points and the screen holds the detail; speech has no scrollback and can be interrupted, so design for that. The long argument behind the one-line rules at /rules/
