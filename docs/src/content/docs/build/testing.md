@@ -15,6 +15,9 @@ That makes a voice agent testable like any other service, and it is the eval
 primitive: a scenario is a conversation script plus assertions. Keep a scenario file
 per use case in your repo and run it in CI.
 
+The Go SDK ships the same harness for `go test`:
+[Write the brain in Go](/build/go-sdk/#test-it).
+
 ## Set it up
 
 ```python

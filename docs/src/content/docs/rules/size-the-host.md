@@ -13,6 +13,7 @@ When every live call of one agent ends at once with `brain_disconnected`, look a
 - Check the host's own record at that minute: restarts, the exit signal (9 is the kernel's out-of-memory kill) and memory utilization.
 - Measure memory per live session under real or recorded calls, and watch whether it falls after the sessions end. Growth that outlives a session is a leak. Growth that scales with sessions is a sizing problem.
 - Set the instance's memory and its concurrency from the measurement: concurrency times peak memory per session, plus the baseline, under the limit.
+- If CPU runs out before memory, a Python process has filled its one core: run more workers or instances, or [write the brain in Go](/build/go-sdk/#what-we-measured), which took a little over a third of the CPU per call in our test.
 - Turn on [redial](/rules/redial/) so a killed instance's calls are dialled again onto another one.
 - Log memory beside the live session count, so the next burst has a graph.
 

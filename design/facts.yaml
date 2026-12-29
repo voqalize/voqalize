@@ -246,6 +246,19 @@ facts:
       be compared against is sdk.python.version.published, not this one, and the
       two are deliberately apart between a bump and the tag that publishes it.
 
+  sdk.go.version.published:
+    value: 'v0.3.0'
+    source: https://proxy.golang.org/github.com/voqalize/voqalize-go/@latest
+    verified: 2026-12-29
+    reproduce: >-
+      curl -s https://proxy.golang.org/github.com/voqalize/voqalize-go/@latest
+    note: >-
+      The Go SDK is its own repo with its own version numbers; v0.3.0 matches
+      voqalize-agent-sdk 0.18.0 (parity/PIN there). docs build/go-sdk.md and
+      overview/status.md name both versions, so move them together. The
+      benchmark table in build/go-sdk.md is dated and names the versions it
+      ran: re-run it rather than editing a version in it.
+
   sdk.python.version.published:
     value: '0.18.0'
     source: https://pypi.org/pypi/voqalize-agent-sdk/json
@@ -1299,9 +1312,9 @@ facts:
       - '**/changelog.astro'
 
   docs.pages:
-    value: 85
+    value: 86
     source: docs/src/content/docs/
-    verified: 2026-12-21
+    verified: 2026-12-29
     derive:
       glob: docs/src/content/docs/**/*.md*
     note: >-
