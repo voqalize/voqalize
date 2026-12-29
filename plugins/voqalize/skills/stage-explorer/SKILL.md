@@ -5,7 +5,7 @@ description: Study a live website and write its Stage Spec (moves, spoken labels
 
 # Exploring a site for Stage
 
-The output is a Stage Spec for the site (`scene.json`) that `voqalize stage check` passes,
+The output is a Stage Spec for the site (`scene.json`) that the Stage check passes with no errors,
 and the evidence for every move: the page it works on and what the visitor sees there.
 Our servers never fetch from a customer's site; you read it in a browser, and any live read
 the agent needs at call time runs on the page.
@@ -51,9 +51,8 @@ Take kits before writing moves (`commerce` for a store). Write each remaining mo
 `stage-move` skill. Give every move that changes the page `claims` and `objects` in each
 language the site speaks.
 
-```sh
-uv run voqalize stage check <site>/scene.json --strict
-```
+Check it strictly, warnings included, as
+[Declare moves once, in a Stage Spec](https://docs.voqalize.com/build/stage.md#declare-moves-once-in-a-stage-spec) shows.
 
 ## 4. Prove each move on the live page
 

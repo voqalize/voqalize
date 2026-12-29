@@ -39,14 +39,10 @@ Talk and act at the same time:
   `cart_show` and `compare`, each backed by a proven tool.
 - Never a silent action followed by speech: the cue goes in the words that announce it.
 
-Generate and check:
-
-```sh
-uv run voqalize stage gen stage/scene.json --py brain/stage_gen.py --ts src/stage/scene.gen.ts
-uv run voqalize stage check stage/scene.json
-```
-
-For a page with no build step, add `--json public/scene.page.json` (the kits merged in).
+Generate the typed files from the spec (`brain/stage_gen.py` for the brain,
+`src/stage/scene.gen.ts` for the page, and a merged `public/scene.page.json` for a page with
+no build step) and check the spec, with the Voqalize SDK the project already uses, as
+[Declare moves once, in a Stage Spec](https://docs.voqalize.com/build/stage.md#declare-moves-once-in-a-stage-spec) shows. The check must report no errors.
 
 ## 2. Mark up what the agent points at
 
