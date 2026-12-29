@@ -77,8 +77,7 @@ func (b *brain) searchProducts(ctx context.Context, s *voqalize.Session, q Searc
 	if order != nil {
 		found = sorted(found, *order)
 	}
-	slog.InfoContext(ctx, "shopping: search", "query", q.Query, "brand", q.Brand, "max_price", q.MaxPrice,
-		"sort_by", q.SortBy, "found", len(found))
+	slog.InfoContext(ctx, "shopping: search", "query_chars", len([]rune(q.Query)), "found", len(found))
 	err := s.Dispatch(ShowSearch{
 		Query:     q.Query,
 		Brand:     q.Brand,
@@ -122,7 +121,7 @@ func (FilterQuery) JSONSchemaDescription() string {
 
 func (b *brain) applyFilters(ctx context.Context, s *voqalize.Session, q FilterQuery) (string, error) {
 	found := search(filters{brand: q.Brand, category: q.Category, minPrice: q.MinPrice, maxPrice: q.MaxPrice})
-	slog.InfoContext(ctx, "shopping: apply filters", "brand", q.Brand, "max_price", q.MaxPrice, "found", len(found))
+	slog.InfoContext(ctx, "shopping: apply filters", "found", len(found))
 	err := s.Dispatch(ApplyFilters{
 		Brand:     q.Brand,
 		MaxPrice:  q.MaxPrice,

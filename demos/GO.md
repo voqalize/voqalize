@@ -114,3 +114,10 @@ so the tool refuses a number Python takes when it is written out in digits. Do n
 
 **Open, to be settled before the ports that need it:** defaults and limits in tool schemas (all but shopping,
 lead_qual and interview_bot), and whether the bench may ignore the order of a `configure` and a tool's `turn_step`.
+
+## Never log what a person said or typed
+
+Log ids, counts, lengths and tool names. Not the words, search text, names, numbers or form values, not what the agent
+said, and not an error whose text may quote them. Python demos sometimes do; do not copy that. Logs are kept for
+months, and a read-back of someone's phone number is personal data. Add a test that runs a call with a made-up name and
+number and finds neither in the log.
