@@ -28,7 +28,9 @@ WebSocket per call, and each call gets a fresh brain.
 - `GET /_healthz` answers 200 with keys `ok`, `git_sha`, `demos` (sorted names; the key keeps the name the
   deploy gate reads), `active` (object: name -> live calls, every brain listed) and `draining`.
 - Dead peers: the server pings every 20 s and drops a peer that has not answered within 20 s, as uvicorn does for
-  the Python host today. A write that cannot finish within 10 s ends the call. Either frees the call's place
+  the Python host today. A write that cannot finish within 10 s ends the call; with a peer that
+  pings us, as gato does every 5 s, it can be from 5 s on, because the WebSocket library gives a pong 5 s. A peer that
+  hangs up frees its place as soon as the hang-up is seen, also while `New` or a hook still runs. Either frees the call's place
   at once and closes 1011 where a close can still be sent.
 - Plain HTTP: header, body and idle timeouts are set and never apply to an upgraded call.
 - A `session_id` over 256 bytes is refused with 1008. No log line carries a token, a key, or more than 256 bytes
