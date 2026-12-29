@@ -65,10 +65,8 @@ Never lower a class to make a move cueable. When unsure, choose the higher class
 
 ## 4. Regenerate, check, perform
 
-```sh
-uv run voqalize stage gen <app>/scene.json --py <brain>/stage_gen.py --ts <page>/scene.gen.ts
-uv run voqalize stage check <app>/scene.json          # errors fail; warnings are advice
-```
+Regenerate the brain's and the page's generated files from the spec and check it, as
+[Declare moves once, in a Stage Spec](https://docs.voqalize.com/build/stage.md#declare-moves-once-in-a-stage-spec) shows. Errors fail; warnings are advice.
 
 Then write the performer on the page. Register it through the scene so the class and
 argument types come from the spec, and a move left out does not compile:
@@ -93,8 +91,7 @@ the page offers rather than guessing; report as soon as the visible effect lands
 
 ## 5. Prove it
 
-- `uv run --directory sdk/python pytest -q tests/unit/stage` and the app's own tests.
+- The app's own tests pass.
 - A page test with `@voqalize/stage/conformance`: `checkRegistry(scene, moves)` and
   `conformance(scene, moves, [{ move, args, setup }])` must find no errors.
-- For a demo, `cd demos && uv run pytest tests/test_stage_specs.py` (generated files current,
-  no check errors), then a call on dev.
+- The generated files are current, the check has no errors, then a call on dev.

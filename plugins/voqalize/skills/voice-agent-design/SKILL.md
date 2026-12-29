@@ -147,8 +147,8 @@ Do not build your own pointing tool or timing.
   Voqalize already acknowledges the turn, so do not add your own opener
   ([Start with substance](https://docs.voqalize.com/rules/start-with-substance.md)).
 
-The Stage skills do the build work. What each one does, and how to install them, is in
-[Work with a coding agent](https://docs.voqalize.com/build/coding-agent.md).
+The Stage skills in this plugin do the build work: `stage-author`, `stage-explorer`,
+`stage-move`, `stage-debug` and `stage-review`.
 
 ## 7. Guardrails
 

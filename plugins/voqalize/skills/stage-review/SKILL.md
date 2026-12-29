@@ -23,8 +23,8 @@ and why it fails in a call. `design/stage.md` is the contract.
 - [ ] **Slices** allowlist their fields; anything personal is `private`; event **notes** are
       verb phrases that print no values beyond the change.
 - [ ] A kit move changed: a minor version only adds; a lowered class or a rename is a major.
-- [ ] `uv run voqalize stage check` has no errors, and the generated files were regenerated
-      (`stage_gen.py`, `scene.gen.ts`, any `--json`) in the same commit.
+- [ ] The Stage check has no errors, and the generated files were regenerated
+      (`stage_gen.py`, `scene.gen.ts`, any merged page JSON) in the same commit.
 
 ## The page
 
