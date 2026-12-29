@@ -75,12 +75,18 @@ type basket struct {
 	ids []string
 }
 
-// add puts a phone in, unless it is there, and returns how many there are now.
-func (b *basket) add(id string) int {
+// add puts a phone in, unless it is there, has show tell the page how many there are
+// now, and returns that number.
+//
+// The change and its show are one step under the lock. Were the lock let go between
+// them, another turn could add and show in the gap, and the page, which keeps the last
+// count it is sent, would be left on the older one. show must do no more than
+// dispatch, which never waits: it only puts the action in the session's queue.
+func (b *basket) add(id string, show func(count int) error) (int, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if !slices.Contains(b.ids, id) {
 		b.ids = append(b.ids, id)
 	}
-	return len(b.ids)
+	return len(b.ids), show(len(b.ids))
 }

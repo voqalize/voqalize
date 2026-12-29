@@ -236,11 +236,13 @@ func (b *brain) addToCart(ctx context.Context, s *voqalize.Session, r AddToCartR
 	if !ok {
 		return unknownProduct(r.ProductID), nil
 	}
-	count := b.cart.add(p.ID)
-	slog.InfoContext(ctx, "shopping: add to cart", "product", p.ID, "cart", count)
-	if err := s.Dispatch(AddToCart{ProductID: p.ID, CartCount: count}); err != nil {
+	count, err := b.cart.add(p.ID, func(count int) error {
+		return s.Dispatch(AddToCart{ProductID: p.ID, CartCount: count})
+	})
+	if err != nil {
 		return "", err
 	}
+	slog.InfoContext(ctx, "shopping: add to cart", "product", p.ID, "cart", count)
 	kit.Landed(ctx, "The "+p.Name+" is in your cart.", "Done, it's in your cart.")
 	return kit.PyRepr(kit.Dict{{"status", "added"}, {"name", p.Name}, {"cart_count", count}}), nil
 }
@@ -272,11 +274,13 @@ func (b *brain) addToWishlist(ctx context.Context, s *voqalize.Session, r AddToW
 	if !ok {
 		return unknownProduct(r.ProductID), nil
 	}
-	count := b.wishlist.add(p.ID)
-	slog.InfoContext(ctx, "shopping: add to wishlist", "product", p.ID, "wishlist", count)
-	if err := s.Dispatch(AddToWishlist{ProductID: p.ID, WishlistCount: count}); err != nil {
+	count, err := b.wishlist.add(p.ID, func(count int) error {
+		return s.Dispatch(AddToWishlist{ProductID: p.ID, WishlistCount: count})
+	})
+	if err != nil {
 		return "", err
 	}
+	slog.InfoContext(ctx, "shopping: add to wishlist", "product", p.ID, "wishlist", count)
 	kit.Landed(ctx, "The "+p.Name+" is saved to your wishlist.", "Saved to your wishlist.")
 	return kit.PyRepr(kit.Dict{{"status", "saved"}, {"name", p.Name}, {"wishlist_count", count}}), nil
 }
@@ -285,6 +289,9 @@ func (b *brain) addToWishlist(ctx context.Context, s *voqalize.Session, r AddToW
 // sent one, null included: one field, optional in the tool and not in the action,
 // which one struct cannot say. So the arguments are a second type. It is also named
 // OpenFaq, inside this function, because a type's name is the title in its schema.
+//
+// Do not copy this into another demo. It goes when the SDK reads `default:"null"` in a
+// tag, which lets the one OpenFaq in actions.go say both (demos/GO.md).
 func (b *brain) openFaqTool() voice.Tool {
 	type OpenFaq struct {
 		action

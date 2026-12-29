@@ -134,20 +134,20 @@ func (f filters) match(p phone) bool {
 }
 
 func sameWord(want *string, got string) bool {
-	return want == nil || *want == "" || strings.ToLower(*want) == strings.ToLower(got)
+	return want == nil || *want == "" || kit.Lower(*want) == kit.Lower(got)
 }
 
 // mentions reports whether a phone's words hold the query, or any one word of it.
 // It is loose on purpose: "best camera" should find phones, not nothing.
 func mentions(p phone, query string) bool {
-	query = strings.TrimSpace(strings.ToLower(query))
+	query = kit.Strip(kit.Lower(query))
 	if query == "" {
 		return true
 	}
-	text := strings.ToLower(strings.Join(
+	text := kit.Lower(strings.Join(
 		[]string{p.Name, p.Brand, p.Tagline, p.BestFor, strings.Join(p.Highlights, " ")}, " "))
 	return strings.Contains(text, query) ||
-		slices.ContainsFunc(strings.Fields(query), func(word string) bool { return strings.Contains(text, word) })
+		slices.ContainsFunc(kit.Fields(query), func(word string) bool { return strings.Contains(text, word) })
 }
 
 // sorted returns the phones in a new order, and phones that tie as they were. A key

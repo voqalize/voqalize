@@ -14,6 +14,8 @@
 //     what the demos' tools return to the model.
 //   - [ParseJSON], [Truthy], [Strip]: json.loads, bool and str.strip, for what the page
 //     sends and a brain writes into a prompt.
+//   - [Lower], [Casefold], [Fields]: str.lower, str.casefold and str.split, for code
+//     that searches or compares what the user or the model wrote.
 //   - [Rupees]: an amount in Indian grouping.
 //   - [Now]: a clock the parity bench can stop.
 //   - [Rejoin]: the brains of dropped sockets, for a redial to pick up.

@@ -61,12 +61,21 @@ SEARCHES = [
     )
 ]
 
+# Where Go's strings.ToLower, TrimSpace and Fields would answer otherwise.
+SEARCHES_ONLY_KIT_GETS_RIGHT: list[dict[str, Any]] = [
+    {"query": "\x1c \x1f"},
+    {"query": "zzz\x1dcamera"},
+    {"query": "\u0130phone"},
+    {"brand": "X\u0130aomi"},
+    {"category": "m\u0130d-range"},
+]
+
 
 def tables() -> dict[str, Any]:
     return {
         "phones": [str(p) for p in catalog.CATALOG],
         "searches": [
             {**s, "found": [p["id"] for p in catalog.search_catalog(**s)]}
-            for s in random.Random(41).sample(SEARCHES, 200)
+            for s in random.Random(41).sample(SEARCHES, 200) + SEARCHES_ONLY_KIT_GETS_RIGHT
         ],
     }

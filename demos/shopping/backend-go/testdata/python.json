@@ -3933,6 +3933,54 @@
      "pixel-8-pro",
      "pixel-8"
     ]
+   },
+   {
+    "query": "\u001c \u001f",
+    "found": [
+     "galaxy-s24-ultra",
+     "iphone-15-pro-max",
+     "iphone-15-pro",
+     "pixel-8-pro",
+     "asus-rog-8-pro",
+     "oneplus-12",
+     "galaxy-s24",
+     "xiaomi-14",
+     "pixel-8",
+     "nothing-phone-2",
+     "iphone-15",
+     "galaxy-a55",
+     "pixel-8a",
+     "motorola-edge-50-pro",
+     "nothing-phone-2a",
+     "redmi-note-13-pro"
+    ]
+   },
+   {
+    "query": "zzz\u001dcamera",
+    "found": [
+     "galaxy-s24-ultra",
+     "iphone-15-pro-max",
+     "pixel-8-pro",
+     "oneplus-12",
+     "xiaomi-14",
+     "pixel-8",
+     "iphone-15",
+     "pixel-8a",
+     "motorola-edge-50-pro",
+     "redmi-note-13-pro"
+    ]
+   },
+   {
+    "query": "İphone",
+    "found": []
+   },
+   {
+    "brand": "Xİaomi",
+    "found": []
+   },
+   {
+    "category": "mİd-range",
+    "found": []
    }
   ]
  }
