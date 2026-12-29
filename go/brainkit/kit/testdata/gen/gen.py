@@ -61,6 +61,7 @@ from voqalize_demos._loaded.cannonhome.brain import (  # noqa: E402
 )
 from voqalize_demos._loaded.clini.brain import language_of as clini_language_of  # noqa: E402
 from voqalize_demos._loaded.explora.brain import language_of as explora_language_of  # noqa: E402
+from voqalize_demos._loaded.payroll_site.rejoin import Rejoin  # noqa: E402
 from voqalize_demos._loaded.shopping.catalog import CATALOG, summary  # noqa: E402
 from voqalize_demos._loaded.support.catalog import ORDERS, order_detail  # noqa: E402
 
@@ -566,6 +567,88 @@ def configs() -> list[Any]:
     return rows
 
 
+# ─── JSON, truth and strip ────────────────────────────────────────────────────
+
+
+def jsons() -> list[Any]:
+    """``[text, repr of what json.loads makes of it, its truth]``; ``null`` for a text it
+    refuses."""
+    r = random.Random(20)
+
+    def plain(depth: int = 0) -> Any:
+        kind = r.randrange(9 if depth < 3 else 6)
+        if kind == 0:
+            return r.choice([None, True, False])
+        if kind <= 2:
+            n = number(r)
+            return n if isinstance(n, int) or math.isfinite(n) else 0.0
+        if kind <= 5:
+            return text(r, lone=False)
+        if kind == 6:
+            return [plain(depth + 1) for _ in range(r.randrange(4))]
+        return {text(r, 6, lone=False): plain(depth + 1) for _ in range(r.randrange(5))}
+
+    texts = [
+        json.dumps(plain(), ensure_ascii=r.random() < 0.5, indent=r.choice([None, 1]))
+        for _ in range(300)
+    ]
+    texts += ["-0", "-0.0", "1.0", "1e2", "1E400", "0.1e-7", "[]", "{}", '""', "0", " 1 "]
+    texts += [
+        '{"b": 1, "a": 2, "b": 3}',
+        '{"a": {"z": 1, "y": [1, 1.0]}}',
+        '"\\u00e9\\ud83d\\ude42"',
+    ]
+    texts += ["", "{", "[1,]", '{"a"}', "1 2", "{} {}", "nul", "'a'", "01", '{"a": 1,}', "[1 2]"]
+    rows: list[Any] = []
+    for t in texts:
+        try:
+            v = json.loads(t)
+        except ValueError:
+            rows.append([t, None, None])
+        else:
+            rows.append([t, repr(v), bool(v)])
+    return rows
+
+
+def strips() -> dict[str, Any]:
+    r = random.Random(21)
+    texts = [text(r, lone=False) for _ in range(200)]
+    ends = ["", " ", "\t\n", "\x1c", "\x1f ", "\x85", "\xa0", "\u200b", "\u3000", "\ufeff"]
+    texts += [a + "x y" + b for a in ends for b in ends]
+    return {
+        "texts": [[t, t.strip()] for t in texts],
+        "blocks": blocks(lambda ch: "" if "\ud800" <= ch <= "\udfff" else f"{ch}x{ch}".strip()),
+    }
+
+
+# ─── Rejoin ───────────────────────────────────────────────────────────────────
+
+
+def rejoins() -> list[Any]:
+    """Runs of ``[seconds since the last, what, session, brain, what take gave]``."""
+    r = random.Random(22)
+    runs: list[Any] = []
+    for _ in range(120):
+        now = [0.0]
+        calls: Rejoin[Any] = Rejoin(clock=lambda now=now: now[0])
+        # An object each, as the brains are: Python tells them apart with `is`.
+        brains = [[i] for i in range(4)]
+        steps: list[Any] = []
+        for _ in range(r.randrange(4, 25)):
+            wait = r.choice([0, 0, 1, 60, 119, 120, 121, 3600, 43199, 43200, 43201])
+            now[0] += wait
+            what, sid, i = r.choice(["hold", "take", "dropped"]), r.choice("ab"), r.randrange(4)
+            gave = None
+            if what == "take":
+                took = calls.take(sid)
+                gave = None if took is None else took[0]
+            else:
+                getattr(calls, what)(sid, brains[i])
+            steps.append([wait, what, sid, i, gave])
+        runs.append(steps)
+    return runs
+
+
 # ─── pytables.go ──────────────────────────────────────────────────────────────
 
 
@@ -624,6 +707,9 @@ def main() -> None:
         "hold": holds,
         "fallback": fallbacks,
         "config": configs,
+        "json": jsons,
+        "strip": strips,
+        "rejoin": rejoins,
     }
     for name, table in tables.items():
         rows = table()
