@@ -44,33 +44,42 @@ func (SectionNotes) JSONSchemaDescription() string {
 }
 
 func (b *brain) advance(ctx context.Context, s *voqalize.Session, _ SectionNotes) (string, error) {
-	// One lock over the move and its dispatch, so the page gets two moves in order.
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	last := len(b.sections) - 1
-	if b.current >= last {
+	at, title, err := b.move(s)
+	if at < 0 {
 		slog.InfoContext(ctx, "interview: advance past the final section")
 		return "There is no next section: you are still in the final one. When it is done, thank the candidate and call mark_interview_completed.", nil
 	}
-	b.current++
-	now := b.sections[b.current]
-	slog.InfoContext(ctx, "interview: advance", "section", b.current+1, "of", len(b.sections))
-	title, ok := now.title().(string)
-	if !ok {
-		// The page cannot draw it. The interview has moved on all the same, as in
-		// Python: the next call goes to the section after.
-		return "", errors.New("the section's title is not text")
-	}
-	err := s.Dispatch(SectionChanged{Index: b.current, Key: now.key, Title: title, IsLast: b.current == last})
+	slog.InfoContext(ctx, "interview: advance", "section", at+1, "of", len(b.sections))
 	if err != nil {
 		return "", err
 	}
 	kit.Landed(ctx, "Let's move on to "+title+".")
 	next := "When it is done, call advance_to_next_section."
-	if b.current == last {
+	if at == len(b.sections)-1 {
 		next = "It is the final section; after it, call mark_interview_completed."
 	}
-	return fmt.Sprintf("Now in section %s (%s), position %d of %d. %s", now.key, title, b.current+1, len(b.sections), next), nil
+	return fmt.Sprintf("Now in section %s (%s), position %d of %d. %s", b.sections[at].key, title, at+1, len(b.sections), next), nil
+}
+
+// move goes to the next section and shows it on the page, and returns its index and title.
+// The index is -1 when there is no next one. Both are one step under the lock, so that the
+// page gets two moves in order.
+func (b *brain) move(s *voqalize.Session) (at int, title string, err error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	last := len(b.sections) - 1
+	if b.current >= last {
+		return -1, "", nil
+	}
+	b.current++
+	now := b.sections[b.current]
+	title, ok := now.title().(string)
+	if !ok {
+		// The page cannot draw it. The interview has moved on all the same, as in
+		// Python: the next call goes to the section after.
+		return b.current, "", errors.New("the section's title is not text")
+	}
+	return b.current, title, s.Dispatch(SectionChanged{Index: b.current, Key: now.key, Title: title, IsLast: b.current == last})
 }
 
 func (b *brain) complete(ctx context.Context, s *voqalize.Session, done InterviewCompleted) (string, error) {

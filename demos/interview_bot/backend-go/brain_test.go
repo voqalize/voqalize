@@ -77,3 +77,20 @@ func TestMovesAtOnceReachThePageInOrder(t *testing.T) {
 		}
 	}
 }
+
+// A log line is written to a slow place sometimes. A turn held there must not hold the next
+// one's move up, and the two moves still reach the page in order.
+func TestAMoveDoesNotWaitForTheLog(t *testing.T) {
+	first := demotest.HoldLog(t, "interview: advance")
+	move := demotest.Calls("advance_to_next_section", nil)
+	c := demo.Dial(t, move, move)
+	c.Begin("Done.")
+	<-first.Reached
+	c.Begin("Done again.")
+	c.Hears("Let's move on to Gamma.") // the second move is over
+	close(first.Release)
+	shown := c.Settle().Shown
+	if len(shown) != 2 || shown[0].Payload["key"] != "b" || shown[1].Payload["key"] != "c" {
+		t.Errorf("the page was shown %+v", shown)
+	}
+}

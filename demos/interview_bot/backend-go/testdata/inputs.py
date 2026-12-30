@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from pytable import call, idle, message, say, tool
+from pytable import call, idle, message, redial, say, texts, tool
 from voqalize_demos._loaded.interview_bot import brain
 from voqalize_demos.testing import Reply
 
@@ -51,13 +51,33 @@ CALLS = [
                     "c": {"title": ["C"]},
                     "d": {"title": 0},
                     "e": {"title": True},
-                    "f": {"title": "It's \"F\""},
+                    "f": {"title": 'It\'s "F"'},
                 }
             }
         },
     ),
     call(tool(ADVANCE), tool(COMPLETE)),
     call(tool(ADVANCE), init={"plan": {"sections": {"only": {"title": "Only"}}}}),
+    # The end of the plan, reached twice, and a new brain that begins it again.
+    call(
+        tool(ADVANCE, section_notes=None),
+        tool(ADVANCE),
+        tool(ADVANCE),
+        tool(ADVANCE),
+        tool(COMPLETE, summary=""),
+        tool(COMPLETE, summary=None),
+        redial(),
+        tool(ADVANCE),
+        init={
+            "plan": {
+                "sections": {
+                    "Closing": {"title": "  "},
+                    "It's": {"title": "", "type": None},
+                    "two": {"title": "<b>Two</b>\n"},
+                }
+            }
+        },
+    ),
     call(init={"job": "Engineer", "candidate": ["Priya"], "plan": {"sections": ["a", "b"]}}),
 ]
 
@@ -121,9 +141,65 @@ def tables() -> dict[str, Any]:
     rng = random.Random(41)
     pages = [page(rng) for _ in range(60)]
     not_text = [["Six years"], {"years": 6}, 6, 6.5, True]
-    pages += [{"job": {}, "candidate": {"resume_text": r}, "plan": {"sections": {}}} for r in not_text]
+    pages += [
+        {"job": {}, "candidate": {"resume_text": r}, "plan": {"sections": {}}} for r in not_text
+    ]
     return {
         "texts": [{"value": v, "text": brain._as_text(v)} for v in VALUES],
         "cuts": [{"text": t, "cut": brain._truncate(t, brain._FIELD_CHARS)} for t in LONG],
         "prompts": [prompt(init) for init in pages],
     }
+
+
+def edges() -> dict[str, list[Any]]:
+    rng = random.Random(7)
+    markup = texts(rng, ["<b>", "a < b", "</p>", "x > y", "<<i>>", "<>", "<a b='>'>"], 900)
+
+    # Spaces of every kind, and letters of two characters, on both sides of the cut.
+    fills = [" ", "\n", "\xa0", "\x1f", "\u200b", "\u3000", "é", "e\u0301", "😀", "\u0922\u093c", "x"]  # fmt: skip
+    long = [
+        [pad, "y" * (limit - before), fill, "z" * after]
+        for limit in (brain._FIELD_CHARS, brain._RESUME_CHARS)
+        for pad in ("", " ")
+        for fill in fills
+        for before in (0, 1, 2)
+        for after in (0, 1)
+    ]
+    limits = {600: brain._FIELD_CHARS, 4000: brain._RESUME_CHARS}
+
+    def value(depth: int) -> Any:
+        """What a page may send, one inside the other."""
+        if depth == 0 or rng.random() < 0.4:
+            return rng.choice([*VALUES[:-1], *markup[:200]])
+        if rng.random() < 0.5:
+            return [value(depth - 1) for _ in range(rng.randrange(4))]
+        names = rng.sample(["name", "title", "text", "it's", "k"], rng.randrange(4))
+        return {name: value(depth - 1) for name in names}
+
+    values = [*markup, *(value(3) for _ in range(500))]
+
+    marks = texts(rng, ["introduction", "closing"], 300)
+    plans: list[dict[str, Any]] = []
+    for _ in range(120):
+        keys = dict.fromkeys(
+            rng.choice([*marks, *KEYS]) for _ in range(rng.choice((1, 2, 4, 8, 20)))
+        )
+        plans.append(
+            {k: rng.choice([{}, {}, {"type": rng.choice([*marks, *TYPES])}, "no"]) for k in keys}
+        )
+    return {
+        "text": [[v, brain._as_text(v)] for v in values],
+        "cut": [
+            [limit, *_cut("".join(parts), limits[limit])]
+            for limit in limits
+            for parts in long
+            if abs(sum(map(len, parts)) - limit) < 5
+        ],
+        "order": [[plan, [key for key, _ in brain._order_sections(plan)]] for plan in plans],
+    }
+
+
+def _cut(text: str, limit: int) -> list[str]:
+    """The text and what is left of it, without the thousands of y both have."""
+    cut = brain._truncate(text, limit)
+    return [part.replace("y" * (limit - 10), "Y") for part in (text, cut)]
