@@ -232,6 +232,8 @@ func TestValues(t *testing.T) {
 		{"an enum value", SurfaceItem{Kind: "enum_value", Value: ptr(`"internal"`)}, SurfaceItem{Kind: "enum_value", Value: ptr(`"Internal"`)}, StatusSame, true},
 		{"a constant for an enum value", SurfaceItem{Kind: "enum_value", Value: ptr("1")}, SurfaceItem{Kind: "constant", Value: ptr("2")}, StatusSame, true},
 		{"a number and its text", SurfaceItem{Kind: "constant", Value: ptr("1")}, SurfaceItem{Kind: "constant", Value: ptr(`"1"`)}, StatusSame, true},
+		{"a float written as a whole number", SurfaceItem{Kind: "constant", Value: ptr("45.0")}, SurfaceItem{Kind: "constant", Value: ptr("45")}, StatusSame, false},
+		{"another number", SurfaceItem{Kind: "constant", Value: ptr("45.0")}, SurfaceItem{Kind: "constant", Value: ptr("45.5")}, StatusSame, true},
 		{"no value recorded in Node", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant"}, StatusSame, true},
 		{"no value recorded in Python", SurfaceItem{Kind: "constant"}, SurfaceItem{Kind: "constant", Value: ptr("1")}, StatusSame, false},
 		{"not a constant in Node", SurfaceItem{Kind: "constant", Value: ptr("1")}, SurfaceItem{Kind: "attribute", Value: ptr("2")}, StatusSame, true},

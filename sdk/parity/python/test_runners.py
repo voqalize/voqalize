@@ -14,6 +14,7 @@ import asyncio
 import contextlib
 import copy
 import io
+import json
 import sys
 import unittest
 from collections.abc import Awaitable, Callable
@@ -128,6 +129,19 @@ class Contract(unittest.TestCase):
         new = {"source": "b", "runs": {"x.gemini": "2", "new.gemini": "1"}}
         assert contract_runner.stale(old, copy.deepcopy(old)) == []
         assert len(contract_runner.stale(old, new)) == 4
+
+    def test_check_fails_on_another_run(self) -> None:
+        run = {"name": "x", "engine": "gemini", "steps": [], "ended": "ok"}
+        recorded = mock.Mock()
+        recorded.read_text.return_value = json.dumps(contract_runner.digests([run]))
+        for got, want in ((run, 0), ({**run, "ended": "error"}, 1)):
+            with (
+                mock.patch.object(contract_runner, "DIGESTS", recorded),
+                mock.patch.object(contract_runner, "load_scripts", return_value=[{"name": "x"}]),
+                mock.patch.object(contract_runner, "engines_of", return_value=["gemini"]),
+                mock.patch.object(contract_runner, "run_one", return_value=got),
+            ):
+                assert out_of(contract_runner.main, "--check") == want
 
 
 class Settling(unittest.TestCase):

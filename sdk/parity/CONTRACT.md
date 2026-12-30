@@ -486,7 +486,8 @@ node_only:
   **interface** may be a target (Go's `voice.Provider`, whose methods are Python's provider hooks).
 - At most one entry may be `same` for a target; others that name it are `differs`.
 - **Values.** Python's `constant` or `enum_value` with a `value`, marked `same`: the target is a `constant` or an
-  `enum_value` too, has a `value`, and the two are equal as the listers recorded them (**value differs**). A target of
+  `enum_value` too, has a `value`, and the two are equal (**value differs**): by value
+  where both are JSON, so `45.0` is `45`, else to the letter. A target of
   another kind, or with no value recorded, is this error too, unless the entry has `value_ok` with the reason why the
   value cannot be compared (an object, which a lister cannot write as Python does). `value_ok` never excuses a recorded
   value that differs when Python's is JSON (a text, a number, a list), and it is an error where the values are equal.

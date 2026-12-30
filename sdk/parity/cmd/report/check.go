@@ -543,6 +543,17 @@ var exactTexts = []string{"voqalize.sdk.voice._RETRY_TEXT"}
 
 func isConstant(it SurfaceItem) bool { return it.Kind == "constant" || it.Kind == "enum_value" }
 
+// sameConstant compares two recorded values: as JSON where both are, so that
+// Python's 45.0 is 45, else as text.
+func sameConstant(a, b string) bool {
+	if a == b {
+		return true
+	}
+	x, errX := parseJSON([]byte(a))
+	y, errY := parseJSON([]byte(b))
+	return errX == nil && errY == nil && diffJSON(x, y) == ""
+}
+
 // compareValue holds the value of a same constant to Python's. Both listers
 // must have recorded it: a target without one, or of a kind that can change
 // (an attribute), is a difference unless the entry's value_ok says why its
@@ -560,7 +571,7 @@ func compareValue(id string, py, target SurfaceItem, e Entry) []string {
 		why = fmt.Sprintf("the target %s is of kind %s, not a constant, so its value is not held to Python's %s", target.ID, target.Kind, oneLine(*py.Value))
 	case target.Value == nil:
 		why = fmt.Sprintf("the target %s has no value recorded, Python's is %s", target.ID, oneLine(*py.Value))
-	case *target.Value != *py.Value:
+	case !sameConstant(*target.Value, *py.Value):
 		why = fmt.Sprintf("python is %s, %s is %s", oneLine(*py.Value), target.ID, oneLine(*target.Value))
 	}
 	switch {
