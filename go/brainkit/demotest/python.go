@@ -266,9 +266,8 @@ func configuration(c wire.Config) map[string]any {
 	return all
 }
 
-// sameTools compares what the model reads of the tools. One difference is Python's
-// alone: it names a Gemini tool's one parameter after the method's, and Go calls it
-// "args".
+// sameTools compares what the model reads of the tools, the name of a tool's one parameter
+// on Gemini included, which Go calls "args" until the port names it ([kit.Takes]).
 func sameTools(t testing.TB, got, want []any) {
 	t.Helper()
 	if len(got) != len(want) {
@@ -276,18 +275,7 @@ func sameTools(t testing.TB, got, want []any) {
 		return
 	}
 	for i := range want {
-		tool := clone(want[i]).(map[string]any)
-		theirs := object(tool["parametersJsonSchema"])
-		ours := object(object(object(got[i])["parametersJsonSchema"])["properties"])
-		if parameters := object(theirs["properties"]); len(parameters) == 1 && len(ours) == 1 && ours["args"] != nil {
-			for _, only := range parameters {
-				theirs["properties"] = map[string]any{"args": only}
-			}
-			if theirs["required"] != nil {
-				theirs["required"] = []any{"args"}
-			}
-		}
-		same(t, fmt.Sprintf("the declaration of %v", tool["name"]), got[i], any(tool))
+		same(t, fmt.Sprintf("the declaration of %v", object(want[i])["name"]), got[i], want[i])
 	}
 }
 

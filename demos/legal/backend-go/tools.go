@@ -26,22 +26,22 @@ func (b *brain) tools() []voice.Tool {
 		voice.NeedsResultNow(voice.NewTool("get_reading_position", `Which clause the lawyer is looking at right now. Call this whenever they
 say "this clause", "that one", "here" — anything that means the thing on
 their screen rather than a clause they named.`, b.getReadingPosition)),
-		takes("target", voice.NewTool("point_to_clause", `Bring a clause on screen — smooth-scrolls the document to it and briefly
+		kit.Takes("target", voice.NewTool("point_to_clause", `Bring a clause on screen — smooth-scrolls the document to it and briefly
 highlights it. Call this BEFORE or WHILE discussing any clause that isn't
 already the one the lawyer is looking at, in the same response as your line
 about it.`, b.pointToClause)),
-		takes("comment", voice.NewTool("add_comment", `Leave a short note anchored to a clause, as a sticky comment bubble. Use
+		kit.Takes("comment", voice.NewTool("add_comment", `Leave a short note anchored to a clause, as a sticky comment bubble. Use
 for flags and observations that aren't a proposed text change — "flag this",
 "note that this needs a co-marketing carve-out".`, b.addComment)),
-		takes("redline", voice.NewTool("propose_redline", `Propose a specific text change to a clause — shown as inline strikethrough
+		kit.Takes("redline", voice.NewTool("propose_redline", `Propose a specific text change to a clause — shown as inline strikethrough
 of the original and an inserted replacement, with your rationale underneath.
 Use when the lawyer asks you to fix, redline or change something, or when you
 proactively catch a playbook failure and want to offer the fix.`, b.proposeRedline)),
-		takes("insertion", voice.NewTool("insert_clause", `Add a wholly new clause after an existing one, for a protection MISSING
+		kit.Takes("insertion", voice.NewTool("insert_clause", `Add a wholly new clause after an existing one, for a protection MISSING
 from the contract entirely — there is nothing to strike, only new text to
 add. Use this instead of a redline whenever there is no existing excerpt to
 point at.`, b.insertClause)),
-		takes("diligence", voice.NewTool("run_diligence", `Kick off one or more background diligence angles in parallel from a single
+		kit.Takes("diligence", voice.NewTool("run_diligence", `Kick off one or more background diligence angles in parallel from a single
 spoken turn — the signature move. Use whenever the lawyer's turn contains
 more than one distinct request, or you decide to investigate several angles
 yourself. You generate each job's typed outcome yourself right now; the UI
@@ -49,25 +49,19 @@ animates queued → running → done and reveals the card when each finishes,
 staggered so they visibly run concurrently. Say one short line that you've
 set them going as you call it — never claim they are finished and never
 read the results aloud; the cards fill in on their own.`, b.runDiligence)),
-		takes("approval", voice.NewTool("route_for_approval", `Package a flagged issue into an approval card routed to a named role, for
+		kit.Takes("approval", voice.NewTool("route_for_approval", `Package a flagged issue into an approval card routed to a named role, for
 when the lawyer wants to escalate something that crosses a real threshold —
 dollar exposure, risk severity — rather than redline it themselves. Not for
 routine redlines.`, b.routeForApproval)),
-		takes("register", voice.NewTool("extract_obligations", `Walk the WHOLE document and pull every date-bound obligation — renewal and
+		kit.Takes("register", voice.NewTool("extract_obligations", `Walk the WHOLE document and pull every date-bound obligation — renewal and
 notice windows, termination notice periods, payment terms, breach-notification
 windows, insurance certs — into a standing register the lawyer keeps. Call
 once, covering every clause with a real date-bound term, not just the one in
 focus.`, b.extractObligations)),
-		takes("summary", voice.NewTool("summarize_session", `Close out the review with a short summary card. Call at the natural end of
+		kit.Takes("summary", voice.NewTool("summarize_session", `Close out the review with a short summary card. Call at the natural end of
 a session — "that's everything", "wrap this up", "give me a summary" — not
 proactively mid-review.`, b.summarizeSession)),
 	}
-}
-
-// takes names the one parameter of a tool, which the model reads.
-func takes(parameter string, t voice.Tool) voice.Tool {
-	t.Param = parameter
-	return t
 }
 
 func (b *brain) getReadingPosition(context.Context, *voqalize.Session, struct{}) (string, error) {

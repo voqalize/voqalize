@@ -77,3 +77,6 @@ func TestTagsNameTheCatalog(t *testing.T) {
 		}
 	}
 }
+
+// Logs are kept for months. Nothing in them may say what the person or the assistant said.
+func TestTheLogHoldsNoWords(t *testing.T) { python.LogsNoWords(t, demo, demotest.SDKRefusedCall) }

@@ -10,8 +10,10 @@ change. In Go, ``demotest.Load`` reads the file and plays the same calls to the 
 The brain, its tools and the SDK's session are the real ones. Only the model is
 scripted (:mod:`voqalize_demos.testing`) and only the socket is in memory. Of every
 step the file keeps what was spoken, shown and configured, what each tool returned to
-the model, and what the model read that it had not read before. Of every call it
-keeps the prompt and the tool declarations.
+the model, and what the model read that it had not read before, a picture as its size and
+digest. Of every call it keeps the prompt and the tool declarations. What a tool returned
+right before a redial is kept only if the new brain goes on with the conversation:
+otherwise no request says.
 
 ``inputs.py`` holds what to ask, and nothing else::
 
@@ -36,9 +38,11 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
 import builtins
 import copy
 import datetime as dt
+import hashlib
 import importlib.util
 import inspect
 import json
@@ -126,6 +130,7 @@ def redial() -> Step:
 
 @dataclass
 class _Request:
+    dial: int  # which socket it came from: 0 before the first redial
     prompt: str
     items: list[Any]
     declarations: list[Any]
@@ -139,6 +144,7 @@ class _Played:
         self.next: list[Reply] = []
         self.played: list[Reply] = []
         self.asked: list[_Request] = []
+        self.dial = 0
 
     def _next(self, key: str) -> Reply:
         reply = self.next.pop(0) if self.next else Reply()
@@ -157,7 +163,7 @@ class _Gemini(_Played, ScriptedGemini):
             if callable(t)
         ]
         items = copy.deepcopy(self.calls[-1].contents)
-        self.asked.append(_Request(self.calls[-1].system_instruction, items, declared))
+        self.asked.append(_Request(self.dial, self.calls[-1].system_instruction, items, declared))
         return stream
 
     @staticmethod
@@ -186,7 +192,11 @@ class _Gemini(_Played, ScriptedGemini):
         """What a message that is not the model's says; ``None`` for the model's."""
         if item.role == "model":
             return None
-        return "".join(p.text for p in item.parts or [] if p.text)
+        return "".join(
+            (p.text or "")
+            + (_picture(p.inline_data.mime_type, p.inline_data.data) if p.inline_data else "")
+            for p in item.parts or []
+        )
 
 
 class _OpenAI(_Played, ScriptedOpenAI):
@@ -194,7 +204,8 @@ class _OpenAI(_Played, ScriptedOpenAI):
         stream = super().answer(request)
         kept = json.loads(json.dumps(self.requests[-1], default=_plain))
         declared = [t for t in kept.get("tools") or [] if t.get("type") == "function"]
-        self.asked.append(_Request(kept.get("instructions") or "", kept["input"], declared))
+        prompt = kept.get("instructions") or ""
+        self.asked.append(_Request(self.dial, prompt, kept["input"], declared))
         return stream
 
     @staticmethod
@@ -214,7 +225,25 @@ class _OpenAI(_Played, ScriptedOpenAI):
         content = item.get("content")
         if isinstance(content, str):
             return content
-        return "".join(part.get("text", "") for part in content or [])
+        return "".join(
+            part.get("text", "") + (_from_url(part["image_url"]) if part.get("image_url") else "")
+            for part in content or []
+        )
+
+
+def _picture(mime_type: str | None, data: bytes | None) -> str:
+    """A picture in what the model reads. ``demotest`` writes the same: two pictures read
+    alike only when their bytes are the same."""
+    data = data or b""
+    digest = hashlib.sha256(data).hexdigest()[:16]
+    return f"[{mime_type or ''}, {len(data)} bytes, sha256 {digest}]"
+
+
+def _from_url(url: str) -> str:
+    header, found, encoded = url.partition(";base64,")
+    if not found:
+        return f"[{url}]"
+    return _picture(header.removeprefix("data:"), base64.b64decode(encoded))
 
 
 def _plain(value: Any) -> Any:
@@ -451,7 +480,8 @@ async def _play(build: Any, model: Any, asked: Call, session_id: str) -> dict[st
         opening = await end.open()
         out: dict[str, Any] = {"init": asked.init, "opening": _file_turn(opening)}
         steps: list[dict[str, Any]] = []
-        counts: list[tuple[int, int]] = []  # requests made by the end of a step, its calls
+        # Requests made by the end of a step, its calls, and the redials so far.
+        counts: list[tuple[int, int, int]] = []
         prompt = None
         ended = opening.ended
         # The last step has the model read what the tools before it returned.
@@ -468,6 +498,7 @@ async def _play(build: Any, model: Any, asked: Call, session_id: str) -> dict[st
             model.next = [_reply(model, built[-1], r) for r in step.replies]
             if "redial" in step.ask:
                 await drop()
+                model.dial += 1
                 end, session = dial()
                 turn = await end.open()
             else:
@@ -485,11 +516,13 @@ async def _play(build: Any, model: Any, asked: Call, session_id: str) -> dict[st
                 if "declarations" not in out:
                     out["declarations"] = first.declarations
             steps.append(entry)
-            counts.append((len(model.asked), sum(len(r.calls) for r in played)))
-        for entry, (asked_by_then, calls) in zip(steps, counts, strict=True):
+            counts.append((len(model.asked), sum(len(r.calls) for r in played), model.dial))
+        for entry, (asked_by_then, calls, dialled) in zip(steps, counts, strict=True):
             if calls and asked_by_then < len(model.asked):
-                items = model.asked[asked_by_then].items
-                results = [r for item in items for r in model.results(item)][-calls:]
+                reads = model.asked[asked_by_then]
+                results = [r for item in reads.items for r in model.results(item)][-calls:]
+                if not results and reads.dial > dialled:
+                    continue  # a redial began the conversation again: no request says
                 if len(results) != calls:
                     raise SystemExit(f"{entry}: {calls} calls and results {results}")
                 entry["results"] = results
