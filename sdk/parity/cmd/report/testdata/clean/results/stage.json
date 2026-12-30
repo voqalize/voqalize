@@ -1,0 +1,38 @@
+{
+  "source": "github.com/voqalize/voqalize-go@dev",
+  "cases": [
+    {
+      "name": "all_topics",
+      "steps": [
+        {
+          "events": [
+            "return \"c1\""
+          ],
+          "log": [
+            "INFO stage: c1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "key_order",
+      "steps": [
+        {
+          "events": [
+            "return {\"a\": 2, \"b\": 1}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "later",
+      "steps": [
+        {
+          "events": [
+            "return []"
+          ]
+        }
+      ]
+    }
+  ]
+}

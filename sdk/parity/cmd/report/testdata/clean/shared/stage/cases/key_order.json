@@ -1,0 +1,27 @@
+{
+  "name": "key_order",
+  "about": "The keys keep their order.",
+  "topics": [
+    "move_classes"
+  ],
+  "moves": [
+    {
+      "id": "core.show",
+      "verb": "show",
+      "class": "look",
+      "args": [
+        "target"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "state": true,
+      "expect": {
+        "events": [
+          "return {\"b\": 1, \"a\": 2}"
+        ]
+      }
+    }
+  ]
+}

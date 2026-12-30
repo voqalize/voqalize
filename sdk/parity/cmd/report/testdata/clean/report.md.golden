@@ -1,0 +1,200 @@
+# Parity report
+
+- Python: voqalize-agent-sdk 0.18.0
+- Go: github.com/voqalize/voqalize-go@dev
+- The interface map is for: voqalize-agent-sdk 0.18.0
+- Result: PASS (0 errors)
+
+## Overlay
+
+No layer is pending.
+
+## Layer 1: interface
+
+Same: 33.3% (2 of 6 Python items not marked left_out)
+
+| Python status | Items |
+| --- | ---: |
+| same | 2 |
+| differs | 1 |
+| pending | 3 |
+| left_out | 1 |
+| left_out (inherited) | 2 |
+| total | 9 |
+
+| Pending phase | Items |
+| --- | ---: |
+| 1 | 2 |
+| 2 | 1 |
+| 3 | 0 |
+| 4 | 0 |
+
+| Go items | Items |
+| --- | ---: |
+| go target of an entry | 3 |
+| go_only | 1 |
+| go_only (inherited) | 1 |
+| unlisted | 0 |
+| total | 5 |
+
+## Layer 2: wire bytes
+
+| Golden result | round trip | decode only | total |
+| --- | ---: | ---: | ---: |
+| same | 3 | 2 | 5 |
+| differs | 0 | 0 | 0 |
+| exempt | 1 | 0 | 1 |
+| missing | 0 | 0 | 0 |
+| pending | 0 | 0 | 0 |
+| total | 4 | 2 | 6 |
+
+| Frame (round trip) | Cases | same | differs | exempt | missing | pending |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ConfigFrame | 1 | 0 | 0 | 1 | 0 | 0 |
+| ErrorFrame | 1 | 1 | 0 | 0 | 0 | 0 |
+| SessionStartFrame | 1 | 1 | 0 | 0 | 0 | 0 |
+| SpeechChunkFrame | 1 | 1 | 0 | 0 | 0 | 0 |
+
+| Frame (decode only) | Cases | same | differs | exempt | missing | pending |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Envelope | 1 | 1 | 0 | 0 | 0 | 0 |
+| SessionStartFrame | 1 | 1 | 0 | 0 | 0 | 0 |
+
+Accepted or left out by the overlay (1):
+
+- tts_language_hi: encode left_out: Go has no Language enum; Go sends tts.language_tag
+
+## Layer 3: frame behavior
+
+Python (the reference): 11 of 11 cases match their expect.
+
+| Go result | Cases |
+| --- | ---: |
+| same | 10 |
+| differs | 0 |
+| exempt | 1 |
+| total | 11 |
+
+| Case | Invariant | Python | Go |
+| --- | ---: | ---: | ---: |
+| configure_later | - | pass | same |
+| inv_brackets_balance | brackets_balance | pass | same |
+| inv_floor_free_outside_turn | floor_free_outside_turn | pass | same |
+| inv_heard_text_is_delivered_prefix | heard_text_is_delivered_prefix | pass | same |
+| inv_one_finalize_per_bracket | one_finalize_per_bracket | pass | same |
+| inv_one_response_per_request | one_response_per_request | pass | same |
+| inv_one_speech_id_per_unit | one_speech_id_per_unit | pass | same |
+| inv_session_start_first | session_start_first | pass | same |
+| inv_speech_names_its_turn | speech_names_its_turn | pass | same |
+| inv_watermark_one_way | watermark_one_way | pass | same |
+| overlap | - | pass | exempt |
+
+Accepted by the overlay (1):
+
+- `overlap`: Go runs the hook one call at a time (a fixture reason). step 1 (send): frames: item 1 of 0/1: want (nothing), got {"end":{}}; step 2 (close): session returned: want true, got false
+
+## Layer 4: Stage cases
+
+Python (the reference): 3 of 3 Stage cases match their expect.
+
+| Go result | Cases |
+| --- | ---: |
+| same | 2 |
+| differs | 0 |
+| exempt | 1 |
+| total | 3 |
+
+| Case | Topics | Python | Go |
+| --- | ---: | ---: | ---: |
+| all_topics | cue_streaming, unknown_verb, drops, resolve, backstop, move_classes, policy, refusals, result_timeouts, late, progress, abandon, holding, watch, landing, unkept, labels, mirror, notes, react, hello, dispatch_error | pass | same |
+| key_order | move_classes | pass | exempt |
+| later | mirror | pass | same |
+
+Accepted by the overlay (1):
+
+- `key_order`: Go writes the args sorted. step 1 (state): events: item 1 of 1/1: want return {"b": 1, "a": 2}, got return {"a": 2, "b": 1}
+
+## Layer 5: adapter contract
+
+Python (the reference): 46 of 46 script runs pass every assertion of their script.
+
+| Go result | Runs |
+| --- | ---: |
+| same | 44 |
+| differs | 0 |
+| n/a | 2 |
+| total | 46 |
+
+| Script | Engine | Clause | Python | Go | Go clauses |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| a | gemini | 1 | pass | same | pass |
+| a | openai | 1 | pass | same | pass |
+| p | gemini | 6 | pass | n/a | - |
+| p | openai | 6 | pass | n/a | - |
+| ttest_a_finalize_with_nothing_awaiting_is_the_greeting | gemini | steps | pass | same | pass |
+| ttest_a_finalize_with_nothing_awaiting_is_the_greeting | openai | steps | pass | same | pass |
+| ttest_a_model_that_only_calls_tools_still_ends | gemini | 9 | pass | same | pass |
+| ttest_a_model_that_only_calls_tools_still_ends | openai | 9 | pass | same | pass |
+| ttest_a_plain_turn_is_one_unit | gemini | 1 | pass | same | pass |
+| ttest_a_plain_turn_is_one_unit | openai | 1 | pass | same | pass |
+| ttest_a_silent_hop_opens_no_unit | gemini | 2 | pass | same | pass |
+| ttest_a_silent_hop_opens_no_unit | openai | 2 | pass | same | pass |
+| ttest_a_silent_tool_hop_is_never_reconciled | gemini | 8 | pass | same | pass |
+| ttest_a_silent_tool_hop_is_never_reconciled | openai | 8 | pass | same | pass |
+| ttest_a_sync_tool_is_refused | gemini | 3 | pass | same | pass |
+| ttest_a_sync_tool_is_refused | openai | 3 | pass | same | pass |
+| ttest_a_tool_gets_the_arguments_the_model_sent | gemini | 5 | pass | same | pass |
+| ttest_a_tool_gets_the_arguments_the_model_sent | openai | 5 | pass | same | pass |
+| ttest_a_tool_reaches_the_session | gemini | 2 | pass | same | pass |
+| ttest_a_tool_reaches_the_session | openai | 2 | pass | same | pass |
+| ttest_a_tool_that_raises_is_answered_not_dropped | gemini | 7 | pass | same | pass |
+| ttest_a_tool_that_raises_is_answered_not_dropped | openai | 7 | pass | same | pass |
+| ttest_a_turn_never_leaves_a_unit_open | gemini | 4 | pass | same | pass |
+| ttest_a_turn_never_leaves_a_unit_open | openai | 4 | pass | same | pass |
+| ttest_a_unit_cut_off_keeps_only_what_was_delivered | gemini | 6 | pass | same | pass |
+| ttest_a_unit_cut_off_keeps_only_what_was_delivered | openai | 6 | pass | same | pass |
+| ttest_a_unit_heard_in_full_stays_as_it_was | gemini | 5 | pass | same | pass |
+| ttest_a_unit_heard_in_full_stays_as_it_was | openai | 5 | pass | same | pass |
+| ttest_a_unit_nobody_heard_leaves_the_context | gemini | 7 | pass | same | pass |
+| ttest_a_unit_nobody_heard_leaves_the_context | openai | 7 | pass | same | pass |
+| ttest_calls_run_in_the_order_the_model_produced_them | gemini | 8 | pass | same | pass |
+| ttest_calls_run_in_the_order_the_model_produced_them | openai | 8 | pass | same | pass |
+| ttest_every_call_is_answered | gemini | 6 | pass | same | pass |
+| ttest_every_call_is_answered | openai | 6 | pass | same | pass |
+| ttest_every_request_extends_the_last | gemini | 1 | pass | same | pass |
+| ttest_every_request_extends_the_last | openai | 1 | pass | same | pass |
+| ttest_finalizes_are_matched_to_units_in_order | gemini | 9 | pass | same | pass |
+| ttest_finalizes_are_matched_to_units_in_order | openai | 9 | pass | same | pass |
+| ttest_speech_either_side_of_a_tool_is_two_units | gemini | 3 | pass | same | pass |
+| ttest_speech_either_side_of_a_tool_is_two_units | openai | 3 | pass | same | pass |
+| ttest_the_declarations_go_with_every_request | gemini | 1 | pass | same | pass |
+| ttest_the_declarations_go_with_every_request | openai | 1 | pass | same | pass |
+| ttest_the_method_is_the_declaration | gemini | steps | pass | same | pass |
+| ttest_the_method_is_the_declaration | openai | steps | pass | same | pass |
+| ttest_the_tools_are_read_once_per_turn | gemini | 4 | pass | same | pass |
+| ttest_the_tools_are_read_once_per_turn | openai | 4 | pass | same | pass |
+
+Accepted or left out by the overlay (2):
+
+- `p.gemini` is n/a in Go: Go cannot write it at all
+- `p.openai` is n/a in Go: Go cannot write it at all
+
+## Layer 6: tool schemas
+
+Not judged for any language: the shared bench has no cases, format or rule for this layer yet.
+
+## Layer 7: full calls (conformance)
+
+0 of 10 cells differ; matrix run 1 time.
+
+| Run (kit + brain) | passed | failed | skipped | exit |
+| --- | ---: | ---: | ---: | ---: |
+| plain: python kit + python brain | 1 | 0 | 1 | 0 |
+| plain: go kit + go brain | 1 | 0 | 1 | 0 |
+
+| Scenario (plain brains) | verdict | brain frames, Python kit | brain frames, Go kit | driver frames, Python brain | driver frames, Go brain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| (probe) | n/a | same | same | same | same |
+| greeting | same | same | same | same | same |
+| barge_in | same | n/a | n/a | n/a | n/a |
+

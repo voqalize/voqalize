@@ -1,0 +1,10 @@
+language: go
+source: github.com/voqalize/voqalize-go
+wire:
+  tts_language_hi: {part: encode, status: left_out, reason: "Go has no Language enum; Go sends tts.language_tag"}
+frames:
+  overlap: {reason: "Go runs the hook one call at a time (a fixture reason)"}
+stage:
+  key_order: {reason: "Go writes the args sorted"}
+contract:
+  p: {left_out: {reason: "Go cannot write it at all"}}

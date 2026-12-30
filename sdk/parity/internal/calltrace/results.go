@@ -15,9 +15,11 @@ const (
 	NA      = "n/a" // nothing to compare: a skipped scenario has no call, the probe has no verdict
 )
 
-// Results is calls.json, written by cmd/calls and read
-// by cmd/report (CONTRACT.md, "Layer 7").
+// Results is calls.json, written by a language's layer 7 runner and read by
+// cmd/report (CONTRACT.md, "Layer 7").
 type Results struct {
+	// Source is the SDK the calls ran on, with its version.
+	Source string `json:"source"`
 	// Repeats is how many times the whole matrix ran.
 	Repeats int `json:"repeats"`
 	// Aspects are the cell columns, in order.
@@ -35,8 +37,8 @@ type Results struct {
 // RunSummary is one kit run's counts.
 type RunSummary struct {
 	Group   string `json:"group"` // "reference" or "plain"
-	Kit     string `json:"kit"`   // "python" or "go"
-	Brain   string `json:"brain"` // "python" or "go"
+	Kit     string `json:"kit"`   // a language
+	Brain   string `json:"brain"` // a language
 	Exit    int    `json:"exit"`
 	Passed  int    `json:"passed"`
 	Failed  int    `json:"failed"`

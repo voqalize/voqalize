@@ -1,0 +1,27 @@
+{
+  "name": "later",
+  "about": "Nothing runs yet.",
+  "topics": [
+    "mirror"
+  ],
+  "moves": [
+    {
+      "id": "core.show",
+      "verb": "show",
+      "class": "look",
+      "args": [
+        "target"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "running": true,
+      "expect": {
+        "events": [
+          "return []"
+        ]
+      }
+    }
+  ]
+}
