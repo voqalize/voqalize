@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"net"
+	"net/http"
 	"net/url"
 	"sync"
+	"time"
 
 	openaisdk "github.com/openai/openai-go/v4"
 	"github.com/openai/openai-go/v4/option"
@@ -20,10 +22,31 @@ const openaiBaseURL = "https://api.openai.com/v1/"
 // which lacks some models, context caching and other beta-only features.
 const geminiAPIVersion = "v1beta"
 
+// The connections to a provider are few and shared: with HTTP/2 every call of the process may
+// be on one. When one dies without a word, as when a router forgets it, Go by default finds
+// out only once TCP gives up, a quarter of an hour later, and until then sends it every new
+// request too: a barge-in ends a request, not its connection. So a connection that has been
+// silent for pingAfter is pinged, and closed when no pong comes. That ends what was waiting
+// on it with an error, and the next request dials.
+//
+// It is no limit on the provider: one that thinks for a minute answers pings meanwhile.
+const (
+	pingAfter    = 5 * time.Second
+	providerPong = 5 * time.Second
+)
+
+// providerTransport is Go's default transport, with those pings.
+func providerTransport(pingAfter, pong time.Duration) *http.Transport {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.HTTP2 = &http.HTTP2Config{SendPingTimeout: pingAfter, PingTimeout: pong}
+	return t
+}
+
 // NewDeps returns the clients cfg describes, built on first use and shared from
 // then on. [New] makes one for its brains; a test of a single brain makes its
 // own, with the base URLs of fake model servers.
 func NewDeps(cfg Config) *Deps {
+	provider := &http.Client{Transport: providerTransport(pingAfter, providerPong)}
 	return &Deps{
 		gemini: sync.OnceValues(func() (*genai.Client, error) {
 			if cfg.GeminiAPIKey == "" {
@@ -32,6 +55,7 @@ func NewDeps(cfg Config) *Deps {
 			return genai.NewClient(context.Background(), &genai.ClientConfig{
 				APIKey:      cfg.GeminiAPIKey,
 				Backend:     genai.BackendGeminiAPI,
+				HTTPClient:  provider,
 				HTTPOptions: genai.HTTPOptions{BaseURL: cfg.GeminiBaseURL, APIVersion: geminiAPIVersion},
 			})
 		}),
@@ -43,7 +67,7 @@ func NewDeps(cfg Config) *Deps {
 			if err != nil {
 				return nil, err
 			}
-			opts = append(opts, option.WithAPIKey(cfg.OpenAIAPIKey))
+			opts = append(opts, option.WithAPIKey(cfg.OpenAIAPIKey), option.WithHTTPClient(provider))
 			c := openaisdk.NewClient(opts...)
 			return &c, nil
 		}),
