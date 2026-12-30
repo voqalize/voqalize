@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/coder/websocket v1.8.16
 	github.com/openai/openai-go/v4 v4.7.0
-	github.com/voqalize/voqalize-go v0.4.0
+	github.com/voqalize/voqalize-go v0.4.1
 	google.golang.org/genai v1.82.0
 )
 
