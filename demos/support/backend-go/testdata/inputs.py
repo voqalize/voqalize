@@ -7,7 +7,7 @@ import random
 from typing import Any
 
 from google.genai import types
-from pytable import Step, call, idle, message, redial, say, tool
+from pytable import Step, call, idle, message, redial, say, texts, tool
 from voqalize_demos._loaded.support import app_events, brain, catalog
 from voqalize_demos.testing import fail, reply
 
@@ -23,6 +23,21 @@ def verdict() -> Step:
     """The silence after a photo or a submit, in which the brain answers it."""
     return idle(1, reply("One moment."))
 
+
+# What repr() and a format turn on.
+WORDS = [
+    "it's",
+    'say "hi"',
+    """it's "x\"""",
+    "a\\b",
+    "two\nlines\r\t",
+    "100% %s {0} {x}",
+    "\xa0\u200b\x1f\x7f",
+    "\u095d \u0922\u093c 😀",
+    "\u2028<b>&",
+]
+NUMBERS = [0, -1, 2.0, -0.0, 1e3, 10**12, "007", " 3 ", "+4", "2.0", "1_0", "\u0663", "", "x", True]
+ANSWERS = [0, 1, 1.0, 2, "true", "FALSE", "yes", "off", "1", "t", "", " true", "maybe"]
 
 CALLS = [
     # Every tool, with what each may leave out and each refusal.
@@ -142,6 +157,50 @@ CALLS = [
         verdict(),
         init={"orders": [], "language": "hi"},
     ),
+    # What repr() turns on, in everything that a tool gives back or a note says.
+    call(
+        *(tool("open_order", order_id=o) for o in [*WORDS, "vq-10588", " VQ-10588"]),
+        *(tool("highlight_item", order_id=ORDER, item_id=w) for w in WORDS),
+        tool("start_diagnostics", order_id=ORDER, item_id=ITEM, steps=WORDS),
+        *(tool("start_return", order_id=ORDER, item_id=ITEM, reason=w) for w in WORDS),
+        *(step for w in WORDS for step in (event("return_submitted", rma=w), verdict())),
+        # Whatever else counts as a number or a yes for pydantic, and what does not.
+        *(tool("record_diagnostic", step=n, summary="x") for n in NUMBERS),
+        *(tool("complete_diagnostics", resolved=v) for v in ANSWERS),
+        tool("complete_diagnostics", resolved=True, reason=None),
+        tool("start_return", order_id=ORDER, item_id=ITEM, reason=7),
+        tool("start_diagnostics", order_id=ORDER, item_id=ITEM, steps="Charged"),
+        tool("start_diagnostics", order_id=ORDER, item_id=ITEM, steps=["Charged", None]),
+    ),
+    # What a photo is of. To point at an item, or to be refused, begins no return.
+    call(
+        tool("highlight_item", order_id=ORDER, item_id="charger-65w"),
+        event("photo_uploaded", image=PNG),
+        verdict(),
+        tool("start_diagnostics", order_id=ORDER, item_id="charger-65w", steps=[" "]),
+        tool("start_diagnostics", order_id="VQ-1", item_id="charger-65w", steps=["Charged"]),
+        event("photo_uploaded", image=PNG),
+        verdict(),
+        tool("start_return", order_id=ORDER, item_id="buds-sonic", reason="Cuts out."),
+        tool("start_return", order_id=ORDER, item_id="nokia-3310", reason="Refused."),
+        tool("complete_diagnostics", resolved=True),
+        *(
+            step
+            for i in ("", " ", "GALAXY-A55", "galaxy-a55 ", "Samsung Galaxy A55")
+            for step in (event("photo_uploaded", image=PNG, item_id=i), verdict())
+        ),
+        # A photo of no bytes is shown all the same. One that cannot be read is not, and
+        # leaves what was owed before it.
+        event("photo_uploaded", image="data:image/png;base64,===="),
+        event("photo_uploaded", image="data:image/png;base64,A"),
+        idle(4, reply("One moment.")),
+        event("return_submitted", rma="RMA-1"),
+        event("photo_uploaded"),
+        verdict(),
+        event("return_submitted", rma="RMA-1"),
+        say("", reply("Yes?")),
+        idle(1),
+    ),
 ]
 
 
@@ -200,3 +259,11 @@ def tables() -> dict[str, Any]:
         + [_photo(t) for t in ("", "x", PNG)]
         + [_photo(f"data:image/png;base64,{t}") for t in _texts()],
     }
+
+
+def edges() -> dict[str, list[Any]]:
+    rng = random.Random(7)
+    urls = texts(rng, [f"{h},iVBORw0KGgo=" for h in HEADERS], 900)
+    digits = [*"AQgz9+/=\n -_"]
+    urls += ["data:x;," + "".join(rng.choices(digits, k=rng.randint(14, 60))) for _ in range(300)]
+    return {"photos": [[*_photo(url).values()] for url in dict.fromkeys(urls)]}

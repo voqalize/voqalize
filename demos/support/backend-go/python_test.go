@@ -16,13 +16,25 @@ var pythonJSON []byte
 // testdata/inputs.py.
 var tables struct {
 	More   string // the first order, of three mics and two pairs of buds
-	Photos []struct {
-		Image, Mime string
-		Bytes       *[]byte // nil when Python drops the photo
-	}
+	Photos []seen
+}
+
+// seen is a photo as the page sends it, and what Python shows the model of it.
+type seen struct {
+	Image, Mime string
+	Bytes       *[]byte // nil when Python drops the photo
 }
 
 var python = demotest.Load(pythonJSON, &tables)
+
+//go:embed testdata/edges.json
+var edgesJSON []byte
+
+// edges are what the Python brain answers where its answer changes: edges() in
+// testdata/inputs.py.
+var edges struct{ Photos []demotest.Case }
+
+func init() { demotest.LoadEdges(edgesJSON, &edges) }
 
 // Every tool with every kind of argument it tells apart, photos and submits with the
 // silence that answers them, and the page's messages that say nothing. With them go the
@@ -36,8 +48,14 @@ func TestATotalCountsEveryPiece(t *testing.T) {
 }
 
 func TestPhotosAreReadAsPythonReadsThem(t *testing.T) {
+	photos := tables.Photos
+	for _, c := range edges.Photos {
+		var p seen
+		c.Scan(t, &p.Image, &p.Mime, &p.Bytes)
+		photos = append(photos, p)
+	}
 	var read, dropped int
-	for _, p := range tables.Photos {
+	for _, p := range photos {
 		image, mimeType, err := readPhoto(p.Image)
 		switch {
 		case p.Bytes == nil:
@@ -54,7 +72,7 @@ func TestPhotosAreReadAsPythonReadsThem(t *testing.T) {
 			}
 		}
 	}
-	if read < 100 || dropped < 100 {
+	if read < 500 || dropped < 500 {
 		t.Errorf("Python reads %d and drops %d: too few to tell", read, dropped)
 	}
 }
