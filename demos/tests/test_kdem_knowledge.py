@@ -52,7 +52,9 @@ from voqalize_demos._loaded.kdem.knowledge import (  # noqa: E402
 )
 
 SITE = "https://karnatakadigital.in"
-NOW = datetime(2026, 10, 6, 12, 0, tzinfo=UTC)
+# Today, not a fixed date: the service judges how old news is by the real clock, so
+# a site dated from a fixed day ages past its news window and these tests fail.
+NOW = datetime.now(UTC).replace(microsecond=0)
 FILLER = "neutral filler text that no visitor can see"
 
 
