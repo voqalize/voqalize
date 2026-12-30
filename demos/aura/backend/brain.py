@@ -352,10 +352,14 @@ def _trim(row: Any) -> Any:
 # moved into another language on the page — one long turn in it, or two short
 # ones in a row (``_LanguageBelief``) — the turn's reply is spoken in it: both legs, the voice
 # and the prompt move before the reply is generated (``_follow``), and the page's
-# language chip moves with them (``LanguageChanged``). There is no
-# ``switch_language`` tool: speaking the language *is* the request. The change
-# lands between turns, never inside an answer — TTS takes it from the next speech
-# unit, and the reply has not started yet.
+# language chip moves with them (``LanguageChanged``). The change lands before the
+# reply's first word: TTS takes it from the next speech unit.
+#
+# **Or the customer asks for one.** "Can you talk in Tamil?" is said in Hindi, so
+# the language heard is no help; the model calls ``switch_language``, which moves
+# the call the same way (``_follow``). A language asked for holds until the
+# customer has spoken it or asks for another (``_LanguageBelief``): people ask for
+# Tamil and go on in Hindi, and following that turn would undo the request.
 #
 # The catalogue is exactly the languages Aurivox has reference clips for —
 # no more, because naming a language TTS cannot speak is refused at the call site
@@ -535,10 +539,17 @@ class _LanguageBelief:
     A turn of fewer, but at least ``_SWITCH_MIN_WORDS``, moves it only when the
     turn before it that said anything was heard in the same language; a turn in
     the call's own language clears that. A turn that says nothing (``_heard_in``)
-    changes nothing."""
+    changes nothing. After the customer asked for the call's language
+    (:meth:`asked`), nothing moves it until they have been heard speaking it."""
 
     def __init__(self) -> None:
         self._pending: LanguageName | None = None
+        self._asked = False
+
+    def asked(self) -> None:
+        """The call is in a language the customer asked for."""
+        self._pending = None
+        self._asked = True
 
     def follow(self, current: LanguageName, msg: UserMessage) -> LanguageName | None:
         """The language the call should move into on ``msg``, or ``None`` to stay."""
@@ -547,6 +558,9 @@ class _LanguageBelief:
             return None
         if heard == current:
             self._pending = None
+            self._asked = False
+            return None
+        if self._asked:
             return None
         if len(msg.text.split()) >= _FOLLOW_MIN_WORDS or heard == self._pending:
             self._pending = None
@@ -670,6 +684,10 @@ def _config(language_name: LanguageName, voice: str | None = None, *, multi: boo
         stt=(
             SttConfig(model=_STT_MODEL, languages=_listening_for(language_name), patience=PATIENCE)
             if multi
+            # Named for a language only ``audira`` hears: a request that leaves the
+            # model out keeps the one in force, which mid-call is ``likhita``.
+            else SttConfig(model="audira", language=language, patience=PATIENCE)
+            if language_name in _ONE_LANGUAGE_ONLY
             else SttConfig(language=language, patience=PATIENCE)
         ),
         tts=TtsConfig(voice=voice, language=language),
@@ -999,18 +1017,24 @@ def _language_rules(language: LanguageName) -> str:
     lists, the buttons. Aria describes what the customer is looking at rather
     than replacing it, which is what a bilingual person at a branch counter does
     with an English form.
+
+    Both name every language the call can move to. Without the list the model
+    told a customer who asked for Tamil that it spoke only Hindi and English.
     """
+    languages = f"""- THE LANGUAGES YOU SPEAK: {", ".join(_LANG_BY_NAME)}. You are fluent in every one of them, so never say you speak only some of these. When the customer ASKS for one ("can you talk in Tamil?", in whatever language they ask), call switch_language, on its own and with no words before it: it comes straight back to you in the same turn, and then you answer in the new language. Never refuse, and never ask them to confirm. When they simply start speaking another of these, the call moves for you: do not call it. If they ask which languages you know, name a few and say you know more Indian languages too, rather than reading out the list. If they ask for one that is not here, say so in one short line and offer one that is."""
     if language == "English":
         return (
             "- You SPEAK in clear, natural English (warm Indian English is perfect). "
-            "If the customer speaks another language, the call moves to it for you and "
-            "this instruction is rewritten in that language — so until it is, answer in "
+            "When the call moves to another language this instruction is rewritten in "
+            "that language — so until it is, answer in "
             "English, and keep every DISPLAYED argument in English whatever you speak."
+            f"\n{languages}"
         )
     script = _SCRIPT[language]
     return f"""- You SPEAK in {language}, always written in {script} — never in Latin transliteration, which the voice reads aloud as English and the customer hears as nonsense.
 - Every word you SAY is written in {script}, English words included. Write English banking words in {script} (account, balance, statement, credit card, UPI, IFSC), and so too the names of what is on screen when you say them: menu names, button labels, the app's name, article titles. The voice reads any Latin letters as English, in a foreign accent, in the middle of your {language} sentence. "Aura app में Services, फिर Debit Cards खोलिए" is wrong; "ऑरा ऐप में सर्विसेज़, फिर डेबिट कार्ड्स खोलिए" is right.
-- {language} is the language the customer is speaking now. If they move to another language, the call moves with them and this instruction is rewritten in that language — so until it is, answer in {language}, even when they use an English word or two: mixing English words into a {language} sentence is normal speech, not a switch.
+- {language} is the language of the call now, because the customer spoke it or asked for it. When the call moves to another language this instruction is rewritten in that language — so until it is, answer in {language}, even when what they say is in another language or has an English word or two: mixing English words into a {language} sentence is normal speech, not a switch.
+{languages}
 - THE SCREEN IS IN ENGLISH and stays in English. Aura's help articles, videos, step lists and buttons are English, and every argument you pass to a tool that gets DISPLAYED — checklist items, comparison names and features, branch names and addresses, ticket topic and summary, application field values — MUST be plain English.
 - So: speak {language}, render English. The English stays in the tool arguments; what you say about the screen is {script}. Point at what is on screen in {language} ("इस स्क्रीन पर स्टेप्स दिख रहे हैं") rather than translating the page aloud."""
 
@@ -1038,7 +1062,7 @@ def _system_instruction(
 EVERY RESPONSE STARTS WITH WORDS. Write your short spoken line first, then issue EVERY screen call that answer needs, all in that same response — the line and the calls go out together, so audio starts at once and the screen moves under it. A response that is only tool calls is silence: the screen changes and the customer hears nothing, because a screen call's result reaches you only with the customer's next message, so you get no second word after it. The line you say with the calls is your whole answer: never a promise of more ("let me check…"), never a second line for the same question, and never a narration of what you are about to do ("now let me highlight the steps") — the customer is watching it happen. For example, in the language of the call:
   Customer: "How do I add a payee?" You: "Sure — here's how." — and open_article and play_help_video, in the same response.
   Customer: "Hold on, pause it." You: "Paused." — and pause_video, in the same response.
-The one exception is the reads that hand you something to answer from — get_screen_context, run_calculator, get_account_balance, get_statement and raise_ticket. They come straight back to you in the same turn, so call them first and answer from what they give you in one short line.
+The one exception is the reads that hand you something to answer from — get_screen_context, run_calculator, get_account_balance, get_statement and raise_ticket — and switch_language, which hands you the new language to answer in. They come straight back to you in the same turn, so call them first and answer from what they give you in one short line.
 
 LANGUAGE & VOICE OUTPUT:
 {_language_rules(language)}{_gender_rule(language, gender)}
@@ -1229,6 +1253,10 @@ class ComparisonRequest(BaseModel):
     recommend_reason: str = Field(
         default="", description="One short clause saying why, in clean English."
     )
+
+
+class LanguageRequest(BaseModel):
+    language: LanguageName = Field(description="The language the customer asked for.")
 
 
 class SendRequest(BaseModel):
@@ -1583,10 +1611,10 @@ class AuraBrain(GeminiBrain):
         self.language: LanguageName = _DEFAULT_LANGUAGE
         self.persona = _DEFAULT_PERSONA
         self.agent_name, self.voices, self.gender = _PERSONAS[self.persona]
-        # False when this Voqalize refused ``likhita``: the call then stays
-        # in the language the page picked, as it did before the recognizer could
-        # say which language it heard.
-        self.multi = True
+        # False when this Voqalize refused ``likhita``: the call then leaves its
+        # language only when the customer asks for another, because the recognizer
+        # cannot say which one it heard.
+        self.routes = True
         # Which language the customer is speaking, across turns (``_LanguageBelief``).
         self._belief = _LanguageBelief()
 
@@ -1637,6 +1665,7 @@ class AuraBrain(GeminiBrain):
             self.resume_video,
             self.show_contact,
             self.get_screen_context,
+            self.switch_language,
             self.run_calculator,
             self.start_application,
             self.prefill_field,
@@ -1676,14 +1705,13 @@ class AuraBrain(GeminiBrain):
         # greeting, so the opener below is spoken by the clip the customer asked
         # for. A Voqalize older than `likhita` refuses the recognizer whole,
         # and the call then keeps to the picked language.
-        # A call started in a language `likhita` cannot route is that
-        # language's alone (`_ONE_LANGUAGE_ONLY`).
-        self.multi = self.language not in _ONE_LANGUAGE_ONLY
+        # A call in a language `likhita` cannot route hears that language alone
+        # (`_ONE_LANGUAGE_ONLY`) until the customer asks for another.
         try:
             await session.configure(_config(self.language, self.voices[self.language]))
         except RequestRejected as e:
             logger.warning("aura: likhita refused ({}); one language for this call", e)
-            self.multi = False
+            self.routes = False
             await session.configure(_config(self.language, self.voices[self.language], multi=False))
 
         # And the prompt follows the voice. A model told to speak Tamil while the
@@ -1721,31 +1749,31 @@ class AuraBrain(GeminiBrain):
         (``_follow``) before the model runs, so the prompt the reply is generated
         under and the voice that reads it already agree."""
         self._owed_a_reply = False
-        heard = self._belief.follow(self.language, msg) if self.multi else None
+        multi = self.routes and self.language not in _ONE_LANGUAGE_ONLY
+        heard = self._belief.follow(self.language, msg) if multi else None
         if heard is not None:
-            await self._follow(session, heard)
+            await self._follow(session, heard, "heard in the customer's turn")
         async for event in super().on_user_message(session, msg):
             yield event
 
-    async def _follow(self, session: Session, language: LanguageName) -> None:
+    async def _follow(self, session: Session, language: LanguageName, why: str) -> bool:
         """Move the call into ``language``: both legs and the voice, then the
-        prompt, then the page's chip.
+        prompt, then the page's chip. False when Voqalize refused.
 
         In that order, and the prompt only once Voqalize has taken the change: a
         refused change leaves the call wholly as it was, and a model told to
         speak Tamil to an English clip is the failure that looks right in every
         log. The recognizer keeps every language, with this one first."""
         try:
-            await session.configure(_config(language, self.voices[language]))
+            await session.configure(_config(language, self.voices[language], multi=self.routes))
         except RequestRejected as e:
             logger.warning("aura: could not follow the customer into {} ({})", language, e)
-            return
-        logger.info(
-            "aura: language {} -> {} (heard in the customer's turn)", self.language, language
-        )
+            return False
+        logger.info("aura: language {} -> {} ({})", self.language, language, why)
         self.language = language
         self.system_instruction = _system_instruction(language, self.agent_name, self.gender)
         session.dispatch(LanguageChanged(language=language))
+        return True
 
     def on_user_idle(self, session: Session, idle: UserIdle) -> AsyncGenerator[Speech, None]:
         """The customer has gone quiet — and if the last thing they did was answer a
@@ -2174,6 +2202,38 @@ class AuraBrain(GeminiBrain):
             "aura: get_screen_context -> {} (v{})", self.view["screen"], self.screen.version
         )
         return screen_prose(_trim(self.view))
+
+    # ─── Tools: the language of the call ────────────────────────────────
+
+    @needs_result_now
+    async def switch_language(self, request: LanguageRequest) -> str:
+        """Move the call into the language the customer asked for. Call it on its
+        own, before you say anything: it comes straight back to you, and the
+        answer you give then is spoken in the new language.
+
+        Only when they ask for a language. When they just start speaking another
+        one, the call follows them without this.
+
+        Args:
+            request: The language they asked for.
+        """
+        language = request.language
+        # Awaited, unlike the other demos' switch: the answer is spoken in this
+        # same turn, and a refusal has to reach the model before it speaks.
+        if language != self.language and not await self._follow(
+            self.session, language, "the customer asked"
+        ):
+            return f"{language} is not available right now. Say so in {self.language}, briefly."
+        self._belief.asked()
+        landed(*phrase(_LANG_BY_NAME[language], "done"))
+        # The turn's next request still carries the prompt it started with, in the
+        # old language, so the result says what the new one will.
+        return (
+            f"The call is in {language} now. From this reply on, speak {language}, written in "
+            f"{_SCRIPT[language]}.{_gender_rule(language, self.gender)} Answer whatever else they asked "
+            "in the same breath; if they asked for nothing else, say in a few words that you can "
+            "carry on in it, and ask what they need."
+        )
 
     # ─── Tools: calculators, applications, comparisons ──────────────────
 

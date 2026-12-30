@@ -4,8 +4,8 @@
  * Aura is an Indian retail bank, so the call starts in the language the user
  * picks here, before anything connects: the name rides the connect request in
  * `init`, and the brain greets in it. After that the call follows the customer:
- * the recognizer hears every language below, and when a turn is in another one
- * the brain moves the voice and the prompt to it and sends `language_changed`,
+ * the recognizer hears every language below, and when a turn is in another one,
+ * or the customer asks for another, the brain moves the voice and the prompt to it and sends `language_changed`,
  * which moves the chip here too. See `backend/brain.py` → the Language section:
  * that file is the authority, and this list is its page-side mirror.
  *

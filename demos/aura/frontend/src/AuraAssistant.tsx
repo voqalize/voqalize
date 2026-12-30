@@ -64,7 +64,7 @@
  *
  *   - **the language**, picked in the sheet before the call exists and sent in
  *     the connect request's `init`: the call starts in it. When the customer
- *     speaks another one, the brain moves the voice and the prompt and sends
+ *     speaks another one, or asks for it, the brain moves the voice and the prompt and sends
  *     `language_changed`, and the chip follows. The page names a language and
  *     configures nothing (see `language.tsx`, and `backend/brain.py` → the
  *     Language section, which is the authority);
