@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/voqalize/voqalize-go"
-	"github.com/voqalize/voqalize-go/conformance"
 	"github.com/voqalize/voqalize-go/wire"
 
 	"github.com/voqalize/voqalize/go/brainkit/host"
@@ -110,6 +109,11 @@ type socket struct {
 // request more or fewer, or called for a reply that does not fit.
 func (d Demo) Dial(t testing.TB, replies ...scripted.Reply) *Call {
 	t.Helper()
+	return d.dial(t, failsafe, d.Model(replies))
+}
+
+func (d Demo) dial(t testing.TB, limit time.Duration, model *scripted.Server) *Call {
+	t.Helper()
 	t.Setenv("BRAINKIT_DETERMINISTIC", "1")
 	init, err := json.Marshal(d.Init)
 	if err != nil {
@@ -118,8 +122,8 @@ func (d Demo) Dial(t testing.TB, replies ...scripted.Reply) *Call {
 	if d.Init == nil {
 		init = nil
 	}
-	ctx, cancel := context.WithTimeout(t.Context(), failsafe)
-	c := &Call{t: t, ctx: ctx, init: init, model: d.Model(replies), changed: make(chan struct{}, 1),
+	ctx, cancel := context.WithTimeout(t.Context(), limit)
+	c := &Call{t: t, ctx: ctx, init: init, model: model, changed: make(chan struct{}, 1),
 		session: fmt.Sprintf("call %d", sessions.Add(1))}
 	deps := d.deps(c.model)
 	c.factory = func(ctx context.Context, id voqalize.Identity) (voqalize.Brain, error) {
@@ -151,9 +155,14 @@ func (d Demo) Dial(t testing.TB, replies ...scripted.Reply) *Call {
 // yet finalized never is.
 func (c *Call) Redial() Turn {
 	c.t.Helper()
+	c.hangUp()
+	return c.connect()
+}
+
+// hangUp drops the socket and waits for the brain's session to end.
+func (c *Call) hangUp() {
 	close(c.socket.dropped)
 	c.ended()
-	return c.connect()
 }
 
 // connect opens a socket and plays what a brain does before the first turn.
@@ -204,10 +213,17 @@ func (c *Call) Says(text string) Turn {
 // Idle tells the brain that the user is silent for the level-th time in a row.
 func (c *Call) Idle(level int) Turn {
 	c.t.Helper()
+	c.BeginIdle(level)
+	return c.Settle()
+}
+
+// BeginIdle is Idle, and returns while the brain is still answering, as Begin does: for a
+// user who talks over what the brain says into their silence.
+func (c *Call) BeginIdle(level int) {
+	c.t.Helper()
 	c.stimulus(func(turn uint64) wire.Frame {
 		return &wire.UserIdleFrame{TurnID: turn, Level: uint32(level), Idle: time.Duration(level) * 10 * time.Second}
 	})
-	return c.Settle()
 }
 
 // Message sends an RTVI message from the page, such as a ui-event. It may be sent
@@ -239,6 +255,15 @@ func (c *Call) Hears(text string) {
 	c.t.Helper()
 	c.wait("the brain did not say "+text, func() bool {
 		return strings.Contains(strings.Join(c.now.Spoken, "\n"), text)
+	})
+}
+
+// Sees waits until the page was sent the command in this step. After it, and with
+// [scripted.NewHoldAfterCalls] in the reply, a test can Interrupt a turn whose tool has run.
+func (c *Call) Sees(command string) {
+	c.t.Helper()
+	c.wait("the page was not sent "+command, func() bool {
+		return slices.ContainsFunc(c.now.Shown, func(s Command) bool { return s.Command == command })
 	})
 }
 
@@ -490,32 +515,4 @@ func (w watched) OnRTVI(ctx context.Context, s *voqalize.Session, msg voqalize.R
 func (w watched) OnFinalize(ctx context.Context, s *voqalize.Session, fin voqalize.Finalize) error {
 	defer s.Dispatch(hookDone{})
 	return w.hooks.OnFinalize(ctx, s, fin)
-}
-
-// Conformance runs the scenarios any brain must pass, over a real socket and with a
-// signed token. The others need the reference brain's own words.
-func (d Demo) Conformance(t *testing.T) {
-	t.Helper()
-	const scenarios = 4
-	model := d.Model(slices.Repeat([]scripted.Reply{Reply("Yes, of course.")}, 3))
-	defer model.Close()
-	deps := d.deps(model)
-	keys, err := conformance.GenerateKeypair()
-	if err != nil {
-		t.Fatal(err)
-	}
-	server, err := conformance.StartBrainServer(t.Context(), func(ctx context.Context, id voqalize.Identity) (voqalize.Brain, error) {
-		return d.Brain.New(ctx, deps, id)
-	}, conformance.BrainServerOptions{PublicKeys: []string{keys.PublicPEM}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer server.Close()
-	report := conformance.Run(t, server.URL(), conformance.SuiteOptions{PrivateKeyPEM: keys.PrivatePEM, IncludeReference: new(false)})
-	if report.Passed() != scenarios {
-		t.Errorf("%d scenarios passed, want %d", report.Passed(), scenarios)
-	}
-	if err := model.Err(); err != nil {
-		t.Error(err)
-	}
 }

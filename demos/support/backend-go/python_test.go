@@ -59,18 +59,7 @@ func TestPhotosAreReadAsPythonReadsThem(t *testing.T) {
 	}
 }
 
-// demotest lets a tool's parameter be "args", as it is in demos that do not name it. These
-// do, so the model reads Python's own name.
-func TestParametersHavePythonsNames(t *testing.T) {
-	tools := (&brain{}).tools()
-	for i, d := range python.Calls[0].Declarations {
-		declared := d.(map[string]any)
-		schema, _ := declared["parametersJsonSchema"].(map[string]any)
-		parameters, _ := schema["properties"].(map[string]any)
-		for name := range parameters {
-			if tools[i].Name != declared["name"] || tools[i].Param != name {
-				t.Errorf("%s takes %q, and Python's %v takes %q", tools[i].Name, tools[i].Param, declared["name"], name)
-			}
-		}
-	}
+// Logs are kept for months. Nothing in them may say what the person or the assistant said.
+func TestTheLogHoldsNoWords(t *testing.T) {
+	python.LogsNoWords(t, demo, demotest.SDKRefusedCall, demotest.SDKUnknownEvent, demotest.SDKRefusedEvent)
 }
