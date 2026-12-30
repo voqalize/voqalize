@@ -64,6 +64,10 @@ type Demo struct {
 	Model func(scripted.Script) *scripted.Server
 	// Init is the data the page starts the call with; nil for none.
 	Init any
+	// Refuse answers a configuration with why Voqalize refuses it, or "" to accept it; nil
+	// accepts all. One of the opening that the brain waits for ends the call, which Dial
+	// takes for a failure of the test.
+	Refuse func(wire.Config) string
 }
 
 // sessions counts the calls of this process, which must not share an id: a brain
@@ -117,6 +121,7 @@ type Call struct {
 	init    wire.JSON
 	factory voqalize.BrainFactory
 	model   *scripted.Server
+	refuse  func(wire.Config) string
 	changed chan struct{} // holds one: something below is new
 	socket  *socket
 
@@ -158,7 +163,7 @@ func (d Demo) dial(t testing.TB, limit time.Duration, model *scripted.Server) *C
 		init = nil
 	}
 	ctx, cancel := running(t, limit)
-	c := &Call{t: t, ctx: ctx, init: init, model: model, changed: make(chan struct{}, 1),
+	c := &Call{t: t, ctx: ctx, init: init, model: model, refuse: d.Refuse, changed: make(chan struct{}, 1),
 		session: fmt.Sprintf("call %d", sessions.Add(1))}
 	deps := d.deps(c.model)
 	c.factory = func(ctx context.Context, id voqalize.Identity) (voqalize.Brain, error) {
@@ -450,7 +455,11 @@ func (c *Call) took(f wire.Frame) (answer wire.Frame, err error) {
 		return &wire.FinalizeFrame{SpeechID: f.SpeechID, HeardText: c.units[f.SpeechID]}, nil
 	case *wire.ConfigureFrame:
 		c.now.Configured = append(c.now.Configured, f.Config)
-		return &wire.ResponseFrame{RequestID: f.RequestID, Accepted: true}, nil
+		detail := ""
+		if c.refuse != nil {
+			detail = c.refuse(f.Config)
+		}
+		return &wire.ResponseFrame{RequestID: f.RequestID, Accepted: detail == "", Detail: detail}, nil
 	case *wire.RTVIFrame:
 		if f.Type != wire.RTVITypeUICommand {
 			break

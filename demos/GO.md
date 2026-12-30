@@ -123,7 +123,8 @@ moment, and the step `clock(…)` lets midnight pass during it. In a Go test, `d
 - [ ] **Dates:** in the demo's own zone, never UTC's or the machine's. At every one of `MOMENTS`.
 - [ ] **Limits:** `>` or `>=`: the limit, one less, one more, and a hair (1e-9) to each side.
 - [ ] **Money:** half a cent, sums of many small amounts, a guard such as `+ 1e-9`; Python's `round` takes a half to the
-      even number, and `:.2f` rounds the binary value. A float stays a float, a Decimal a decimal.
+      even number, and `:.2f` rounds the binary value. Python's `sum` of floats corrects their error since 3.12, a
+      loop does not. A float stays a float, a Decimal a decimal.
 - [ ] **Numbers:** zero, negative, very large (12 digits and more), `2.0` beside `2`, and no overflow.
 - [ ] **Text:** NFC and NFD of the same letter (`ढ़` is one character or two), case (`İ`, `ß`, `ς`), spaces beyond ASCII,
       digits of other scripts, empty, one character, thousands. Python counts and cuts characters, Go bytes.
@@ -134,7 +135,9 @@ moment, and the step `clock(…)` lets midnight pass during it. In a Go test, `d
 - [ ] **Nothing there:** missing, `null`, `""`, `[]`, `0` and `False` are six things. See which ones Python's `or`, `is None`
       and `.get` tell apart.
 - [ ] **Order of events:** the state changes before the page is told; no goroutine of a hook goes on after it unless
-      Python's does; no lock is held over a `Configure`; and what follows a refused `Configure` is what Python does.
+      Python's does; no lock is held over a `Configure`; and what follows a refused `Configure` is what Python does
+      (`Demo.Refuse`). A step done in two halves hides from a test that compares only the end: use `demotest.Contend`
+      and look in between, as in the example at `demotest.AtOnce`.
 
 Then break those places on purpose, one at a time, at least five that nothing proved before, and see a test fail for each.
 A mistake that stays unseen is a missing case. A difference is Python's to decide, its bugs included: copy one and name it
