@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"sync"
@@ -239,6 +240,8 @@ func together(b *brain, work ...func()) {
 			}
 		})
 	}
+	// On one processor the last one started runs first, every time.
+	rand.Shuffle(len(work), func(i, j int) { work[i], work[j] = work[j], work[i] })
 	var all sync.WaitGroup
 	start := make(chan struct{})
 	for _, do := range work {
