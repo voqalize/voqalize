@@ -128,6 +128,18 @@ async def test_the_language_the_page_picked_moves_the_greeting_and_both_legs(
         check_voice_pair(rig, voice=voice, language=tag)
 
 
+async def test_the_prompt_goes_ahead_of_the_first_question() -> None:
+    """What the first request opens with has to be the same bytes, or nothing is
+    cached and the first answer is the slowest of the call."""
+    llm = _llm()
+    async with demo("aura", llm) as rig:
+        await rig.driver.start_session(init={"avatar": "rohan"})
+        await rig.driver.user_says("What's my balance?")
+    [ahead], first = llm.warmups, llm.requests[0]
+    for part in ("model", "instructions", "tools", "reasoning", "prompt_cache_key"):
+        assert ahead[part] == first[part], part
+
+
 async def test_the_call_listens_for_every_page_language_with_the_picked_one_first() -> None:
     async with demo("aura", _llm()) as rig:
         await rig.driver.start_session(init={"language": "Tamil"})
