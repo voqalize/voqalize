@@ -82,7 +82,8 @@ func (openai) events(r Reply, calls []sentCall, model string) []event {
 	var out []event
 	add := func(kind string, fields map[string]any) {
 		fields["type"], fields["sequence_number"] = kind, len(out)
-		out = append(out, event{name: kind, data: fields, speech: kind == "response.output_text.delta"})
+		out = append(out, event{name: kind, data: fields,
+			speech: kind == "response.output_text.delta", call: kind == "response.output_item.done"})
 	}
 	output := []any{}
 	response := func(status string) map[string]any {
