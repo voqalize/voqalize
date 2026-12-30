@@ -345,3 +345,33 @@ func TestEveryLanguageHasItsLines(t *testing.T) {
 		}
 	}
 }
+
+// answering is a brain that says when it is done with a turn.
+type answering struct {
+	*brain
+	done chan struct{}
+}
+
+func (a answering) OnUserMessage(ctx context.Context, s *voqalize.Session, msg voqalize.UserMessage, out voqalize.Speaker) error {
+	defer func() { a.done <- struct{}{} }()
+	return a.brain.OnUserMessage(ctx, s, msg, out)
+}
+
+// A turn cut while its tool reads the screen never gives it to the model. So the next turn's
+// move is refused, as one on a screen that the model has not read.
+func TestAReadThatWasCutIsNoRead(t *testing.T) {
+	h := demotest.HoldLog(t, "sugar: read screen")
+	done := make(chan struct{}, 2)
+	c := demotest.Inside(day(oneDose), func(b *brain) voqalize.Brain { return answering{b, done} }).Dial(t, demotest.Calls("read_screen", nil), take())
+	taps(c, "sensor_order_confirmed")
+	c.Settle()
+	c.Begin("What is on my screen?")
+	<-h.Reached
+	c.Interrupt("")
+	c.Begin("I took my Metformin.")
+	<-done
+	close(h.Release)
+	if shown := c.Settle().Shown; len(shown) != 0 {
+		t.Errorf("the dose is ticked, on a screen that the model never got: %+v", shown)
+	}
+}

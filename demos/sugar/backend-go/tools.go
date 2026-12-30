@@ -96,11 +96,24 @@ func private(t voice.Tool) voice.Tool {
 // readScreen gives the model the screen as it is now, and from then on lets it act on it.
 func (b *brain) readScreen(ctx context.Context, _ *voqalize.Session, _ struct{}) (string, error) {
 	b.mu.Lock()
-	b.screen.Read()
 	version, prose := b.screen.Version(), b.phone.prose()
 	b.mu.Unlock()
 	slog.InfoContext(ctx, "sugar: read screen", "version", version)
-	return prose, nil
+	return prose, b.gets(ctx, version)
+}
+
+// gets counts a version of the screen as read, unless it has moved since. It is the last thing
+// before the model gets it, and a turn that was cut does not count: the SDK drops its result.
+func (b *brain) gets(ctx context.Context, version int) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if b.screen.Version() == version {
+		b.screen.Read()
+	}
+	return nil
 }
 
 // move is one thing the coach does to the phone.
