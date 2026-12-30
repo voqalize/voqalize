@@ -92,11 +92,11 @@ func TestTheRulesArePythons(t *testing.T) {
 	}
 	for _, row := range tables.Reports {
 		var c struct {
-			track                                         string
-			answers                                       json.RawMessage
+			track                                          string
+			answers                                        json.RawMessage
 			passed, steps, missing, next, reasons, routing []string
-			ready                                         bool
-			level                                         string
+			ready                                          bool
+			level                                          string
 		}
 		cells := []any{&c.track, &c.answers, &c.passed, &c.steps, &c.missing, &c.next, &c.ready, &c.level, &c.reasons, &c.routing}
 		if err := json.Unmarshal([]byte(row), &cells); err != nil {

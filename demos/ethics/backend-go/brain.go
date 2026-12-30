@@ -29,6 +29,7 @@ package ethics
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"regexp"
@@ -359,13 +360,21 @@ func (c *call) OnUserIdle(ctx context.Context, s *voqalize.Session, _ voqalize.U
 		} else if spot := c.nudgeAbout(); spot != "" {
 			line, c.nudged[spot] = nudges[spot][c.lang], true
 		}
-		// Before the line: what comes to be owed while it is said sets its own quiet.
-		return c.waitFor(ctx, s, idleQuiet)
+		return nil
 	})
-	if err != nil || line == "" {
+	if err != nil {
 		return err
 	}
-	return c.SayLine(spoken.Speaker(out, c.language), line, voice.SayLineOptions{Remember: true})
+	if line != "" {
+		err = c.SayLine(spoken.Speaker(out, c.language), line, voice.SayLineOptions{Remember: true})
+	}
+	// Back to the usual quiet, unless another line has come to be owed since.
+	return errors.Join(err, c.step(s, func() error {
+		if c.owed != nil {
+			return nil
+		}
+		return c.waitFor(ctx, s, idleQuiet)
+	}))
 }
 
 // nudge is a place where a caller may need a word.
