@@ -191,11 +191,10 @@ func TestATripIsAValue(t *testing.T) {
 		"everything":  func(b *Trip) { b.GoTo(DestinationOf("goa")); *b = b.Package() },
 	} {
 		b := a
-		b.Activities = a.Activities[:len(a.Activities):cap(a.Activities)]
 		change(&b)
 		if what == "an activity" { // another copy, with room for one more in the same slice
 			c := a
-			c.Activities = b.Activities[:len(b.Activities):cap(b.Activities)]
+			c.Activities = slices.Grow(slices.Clone(a.Activities), 4)
 			d := c
 			c.Add(Plan{3, a.Destination.Cities[0].Activities[1]})
 			after := write(c)
