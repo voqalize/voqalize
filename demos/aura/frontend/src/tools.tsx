@@ -8,7 +8,6 @@
  *   - ChecklistPage   : "what documents do I need" checklist
  *   - SendToPhoneToast: "I've sent the steps to your phone" (mock)
  *   - TicketCard      : raised complaint / callback with a reference number
- *   - Spotlight       : general-purpose ring around any [data-aura-spotlight] element
  *
  * Each is driven by the shared store (so the human or the agent can drive), which
  * the voice widget drives via `ui-command`, and whose own gestures leave as
@@ -114,7 +113,7 @@ export function CalculatorPage() {
           ))}
         </div>
 
-        <div data-aura-spotlight="calc_result" style={{ background: `linear-gradient(135deg, ${PRIMARY} 0%, ${ACCENT} 100%)`, color: '#fff', borderRadius: 16, padding: 22, boxShadow: '0 10px 30px rgba(79,70,229,.22)' }}>
+        <div style={{ background: `linear-gradient(135deg, ${PRIMARY} 0%, ${ACCENT} 100%)`, color: '#fff', borderRadius: 16, padding: 22, boxShadow: '0 10px 30px rgba(79,70,229,.22)' }}>
           <div style={{ fontSize: 13, opacity: 0.9, fontWeight: 600 }}>{primaryLabel}</div>
           <div style={{ fontSize: 38, fontWeight: 800, margin: '4px 0 14px', lineHeight: 1.1 }}>{inr(calc.result[primaryKey] ?? 0)}</div>
           {cfg.results.slice(1).map(([key, label]) => (
@@ -160,7 +159,7 @@ export function ApplyPage() {
     <PageShell title={meta.title} subtitle={meta.subtitle}>
       <div style={{ background: PAPER, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 20, maxWidth: 560 }}>
         {apply.fields.map((f) => (
-          <label key={f.id} data-aura-spotlight={f.id} style={{ display: 'block', marginBottom: 14, borderRadius: 10 }}>
+          <label key={f.id} style={{ display: 'block', marginBottom: 14, borderRadius: 10 }}>
             <span style={{ display: 'block', fontSize: 13, color: MUTED, fontWeight: 600, marginBottom: 6 }}>{f.label}</span>
             <input
               type={f.type}
@@ -195,7 +194,6 @@ export function ComparePage() {
             return (
               <div
                 key={it.id}
-                data-aura-spotlight={rec ? 'recommend' : undefined}
                 style={{
                   flex: '1 0 240px',
                   background: PAPER,
@@ -328,74 +326,6 @@ export function TicketCard() {
   );
 }
 
-// ── General-purpose spotlight ─────────────────────────────────────────────────────
-export function Spotlight() {
-  const { spotlightState } = useAura();
-  const [rect, setRect] = useState<DOMRect | null>(null);
-
-  useEffect(() => {
-    if (!spotlightState) {
-      setRect(null);
-      return;
-    }
-    let raf = 0;
-    let stopped = false;
-    let el: HTMLElement | null = null;
-    try {
-      el = document.querySelector(`[data-aura-spotlight="${CSS.escape(spotlightState.target)}"]`);
-    } catch {
-      el = null;
-    }
-    if (!el) {
-      setRect(null);
-      return;
-    }
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    const measure = () => {
-      if (stopped || !el) return;
-      setRect(el.getBoundingClientRect());
-      raf = requestAnimationFrame(measure);
-    };
-    measure();
-    const t = setTimeout(() => {
-      stopped = true;
-      cancelAnimationFrame(raf);
-      setRect(null);
-    }, 6500);
-    return () => {
-      stopped = true;
-      cancelAnimationFrame(raf);
-      clearTimeout(t);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spotlightState?.nonce]);
-
-  if (!rect) return null;
-  const pad = 8;
-  return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 1140, pointerEvents: 'none' }}>
-      <div
-        className="aura-step-active"
-        style={{
-          position: 'fixed',
-          left: rect.left - pad,
-          top: rect.top - pad,
-          width: rect.width + pad * 2,
-          height: rect.height + pad * 2,
-          border: `3px solid ${ACCENT}`,
-          borderRadius: 12,
-          boxShadow: '0 0 0 9999px rgba(26,22,32,.32)',
-        }}
-      />
-      {spotlightState?.label && (
-        <div style={{ position: 'fixed', left: rect.left, top: Math.max(8, rect.top - 34), background: ACCENT, color: '#fff', fontSize: 12.5, fontWeight: 700, borderRadius: 8, padding: '5px 10px', boxShadow: '0 4px 12px rgba(0,0,0,.25)' }}>
-          {spotlightState.label}
-        </div>
-      )}
-    </div>
-  );
-}
-
 // ── Authenticated account access ──────────────────────────────────────────────
 const inrDate = (iso: string): string => {
   if (!iso) return '';
@@ -510,7 +440,7 @@ export function BalancePage() {
   const a = balance.account;
   return (
     <PageShell title="Account Balance" subtitle={a.nickname || `${a.type} account`}>
-      <div data-aura-spotlight="balance" style={{ maxWidth: 460, background: `linear-gradient(135deg, ${PRIMARY} 0%, ${ACCENT} 100%)`, color: '#fff', borderRadius: 18, padding: 26, boxShadow: '0 14px 40px rgba(79,70,229,.24)' }}>
+      <div style={{ maxWidth: 460, background: `linear-gradient(135deg, ${PRIMARY} 0%, ${ACCENT} 100%)`, color: '#fff', borderRadius: 18, padding: 26, boxShadow: '0 14px 40px rgba(79,70,229,.24)' }}>
         <div style={{ fontSize: 13, opacity: 0.9, fontWeight: 600 }}>Available balance</div>
         <div style={{ fontSize: 44, fontWeight: 800, margin: '6px 0 16px', lineHeight: 1.05 }}>{inr(balance.balance)}</div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, borderTop: '1px solid rgba(255,255,255,.22)', paddingTop: 12 }}>
@@ -609,9 +539,9 @@ export function CardPicker() {
 }
 
 // A toggle switch (usage on/off) — the customer flips these themselves.
-function Toggle({ on, onChange, label, sub, spot }: { on: boolean; onChange: (v: boolean) => void; label: string; sub?: string; spot?: string }) {
+function Toggle({ on, onChange, label, sub }: { on: boolean; onChange: (v: boolean) => void; label: string; sub?: string }) {
   return (
-    <div data-aura-spotlight={spot} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', background: PAPER, border: `1px solid ${on ? ACCENT : BORDER}`, borderRadius: 12, transition: 'border-color .15s' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', background: PAPER, border: `1px solid ${on ? ACCENT : BORDER}`, borderRadius: 12, transition: 'border-color .15s' }}>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: 14.5, fontWeight: 700, color: INK }}>{label}</div>
         {sub && <div style={{ fontSize: 12.5, color: MUTED, marginTop: 2 }}>{sub}</div>}
@@ -662,7 +592,7 @@ export function CardControlsPage() {
 
   return (
     <PageShell title="Card Controls & Limits" subtitle={`${info.product} · ${info.masked_number}`}>
-      <div data-aura-spotlight="card" style={{ maxWidth: 340, background: `linear-gradient(135deg, ${PRIMARY} 0%, ${ACCENT} 100%)`, color: '#fff', borderRadius: 16, padding: 20, boxShadow: '0 12px 32px rgba(79,70,229,.24)', marginBottom: 20 }}>
+      <div style={{ maxWidth: 340, background: `linear-gradient(135deg, ${PRIMARY} 0%, ${ACCENT} 100%)`, color: '#fff', borderRadius: 16, padding: 20, boxShadow: '0 12px 32px rgba(79,70,229,.24)', marginBottom: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ fontSize: 12.5, fontWeight: 700, opacity: 0.9 }}>{info.network}{info.variant ? ` ${info.variant}` : ''}</span>
           <span style={{ fontSize: 12.5, fontWeight: 700, opacity: 0.9 }}>AURA</span>
@@ -673,7 +603,7 @@ export function CardControlsPage() {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(260px,1fr))', gap: 12, maxWidth: 760 }}>
-        <Toggle spot="international" on={c.international_enabled} onChange={(v) => set({ international_enabled: v })} label="International usage" sub="Use this card abroad and on overseas sites" />
+        <Toggle on={c.international_enabled} onChange={(v) => set({ international_enabled: v })} label="International usage" sub="Use this card abroad and on overseas sites" />
         <Toggle on={c.domestic_enabled} onChange={(v) => set({ domestic_enabled: v })} label="Domestic usage" sub="Use this card within India" />
         <Toggle on={c.contactless_enabled} onChange={(v) => set({ contactless_enabled: v })} label="Tap to pay (contactless)" sub="Wave to pay at the terminal" />
         <Toggle on={c.online_enabled} onChange={(v) => set({ online_enabled: v })} label="Online transactions" sub="E-commerce and in-app payments" />
@@ -735,7 +665,7 @@ export function ForexCardPage() {
           </ul>
         </div>
 
-        <div data-aura-spotlight="forex_request" className="aura-sticky-rail" style={{ background: PAPER, border: `1.5px solid ${BORDER}`, borderRadius: 16, padding: 22, position: 'sticky', top: 96 }}>
+        <div className="aura-sticky-rail" style={{ background: PAPER, border: `1.5px solid ${BORDER}`, borderRadius: 16, padding: 22, position: 'sticky', top: 96 }}>
           {forex.submitted ? (
             <div>
               <div style={{ fontSize: 18, fontWeight: 800, color: '#1B7A38' }}>✓ Request received</div>

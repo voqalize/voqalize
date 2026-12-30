@@ -55,8 +55,8 @@ reads pharmaceutical brand names badly and the screen spells them correctly:
 *"NEVER read out a list of options, prices, pack sizes or SKU codes. Ever. That
 is what the screen is for"*. `aura` plays
 its own how-to video muted and seeked to the right chapter while the agent
-narrates over it, and carries the chapter map in the prompt marked as material
-for choosing a timestamp rather than a script to read out.
+speaks over it, and the brain holds the chapter times: the model names the topic
+and never sees a timestamp.
 
 ### An action is a shape, and the shape is the contract
 
@@ -660,10 +660,13 @@ nothing in a transcript shows it.
 
 **Know where the user is.** The agent needs a way to answer "what is on screen
 right now," and the answer has to be current rather than remembered. Both `aura` and
-`servicing` do the same thing: the page sends an event for each change, the brain
-keeps its own mirror of the screen up to date from those events and from its own
-actions, and a tool marked `@needs_result_now` reads the mirror on demand —
-`aura`'s `get_screen_context`, `servicing`'s `get_advisor_context`. The reciprocal instruction matters as much.
+`servicing` start the same way: the page sends an event for each change, and the
+brain keeps its own mirror of the screen up to date from those events and from its
+own actions. When the screen is small, put it on the end of every request and
+never keep it in the conversation, as `aura` does: the model always has the
+current one, and the user never waits for a read. When it is large, let a tool
+marked `@needs_result_now` read the mirror on demand, as `servicing`'s
+`get_advisor_context` does. The reciprocal instruction matters as much.
 The screen is authoritative over the agent's own memory of it, because the user
 has hands: `orderdesk`'s prompt ends that thought with "**NEVER redo what he
 already did himself.**"
@@ -688,9 +691,8 @@ rather than as a fallback paragraph at the end — see
   get no further word until they speak again. So the line you say with the call
   is the whole of your reply: make it the substance, not a promise to report
   back."
-- `aura`: "a screen call's result reaches you only with the customer's next
-  message, so you get no second word after it. The line you say with the calls
-  is your whole answer: never a promise of more ("let me check…")"
+- `aura` does not leave it to the prompt: when the model calls a tool without a
+  word, the brain says a short written line ahead of the call.
 
 These are the prompt doing latency work.
 
@@ -881,18 +883,19 @@ belongs in this category.
 ### No tool waits for the user
 
 A tool that needs the user — to sign in, to approve, to pick — puts the request on
-screen, says so, and returns. `aura`'s `show_auth_popup` returns as soon as the
+screen, says so, and returns. `aura`'s `show_account` returns as soon as the sign-in
 sheet is up:
 
-> The sign-in is on screen and the customer is NOT signed in yet. You will be told
-> when they authorise it, and handed an authenticated_context then.
+> they have to approve the secure sign-in first, on screen; you will be told when
+> they have
 
 The user's answer arrives as an event from the page, which your brain appends to
-the context; it is never the tool's return value. A tool that depends on it takes
-a parameter only that answer can supply — `aura`'s account tools take the
-`authenticated_context` the brain mints when the sign-in completes — so the model
-cannot invent it, and a call without it is refused with a reply that names the
-missing step.
+the context; it is never the tool's return value. What depends on that answer
+stays in your brain, out of the model's reach. `aura`'s `show_account` takes no
+handle and no account id: the brain records the sign-in and the account when the
+page reports the customer's own tap, checked against a one-time value it sent with
+the sheet, and puts up whichever screen comes next. The model has no argument that
+could skip a step.
 
 ### The checklist
 

@@ -45,7 +45,7 @@ The page's server sends what the brain needs about this user in [`init`](/build/
 
 The brain keeps what must be right (sign-in, eligibility, policy, prices) in code, and the user confirms on screen.
 
-- **Aura Bank Support**: signs the customer in on screen, then reads balances and statements with a handle the model can only pass back. [Live](https://voqalize.com/demos/aura/) · [Source](https://github.com/voqalize/voqalize/tree/main/demos/aura)
+- **Aura Bank Support**: signs the customer in on screen, then shows balances and statements the model could not have opened itself. [Live](https://voqalize.com/demos/aura/) · [Source](https://github.com/voqalize/voqalize/tree/main/demos/aura)
 - **Global Bank** (`OpenAIBrain`): answers from the customer's own data, opens the right screen and confirms every change, in English or Hindi. [Live](https://voqalize.com/demos/bank/) · [Source](https://github.com/voqalize/voqalize/tree/main/demos/bank)
 - **Vantage Bank Card Kiosk**: asks a few questions and ranks cards; eligibility runs in Python, and figures are spoken from words the tool wrote. Bilingual, with the avatar. [Live](https://voqalize.com/demos/kiosk/) · [Source](https://github.com/voqalize/voqalize/tree/main/demos/kiosk)
 - **Paynora, in the HR app** (`OpenAIBrain`): inside an HR app, explains why a payslip changed and makes changes only after a confirm step. [Live](https://voqalize.com/demos/payroll_app/) · [Source](https://github.com/voqalize/voqalize/tree/main/demos/payroll_app)

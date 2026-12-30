@@ -11,8 +11,8 @@
  *     and the video;
  *   - the customer's own gestures leave as `ui-event` messages
  *     (`client.sendUIEvent`), one at a time, which is what the store's `byHand`
- *     wraps. The screen itself is never echoed back — Aria reads it with
- *     `get_screen_context` when she needs it.
+ *     wraps. The screen itself is never echoed back: the brain keeps its
+ *     own copy of it.
  *
  * This is exactly the surface an external developer embeds: one `fetch` for
  * `sessions.connect`, handed to `PipecatAppBase`, driven by a publishable
@@ -105,7 +105,7 @@ import { useAura } from './store';
 import { connectRequest, withRealHeaders } from './config';
 import { AuraDock } from './AuraDock';
 import { agentName, PAGE_FACE, type AuraFace } from './persona';
-import { DEFAULT_LANGUAGE, isLanguageName, LanguagePicker, nativeName, type LanguageName } from './language';
+import { DEFAULT_LANGUAGE, isLanguageName, LanguagePicker, nativeName, REGION_LANGUAGE, type LanguageName } from './language';
 
 const PRIMARY = '#4F46E5';
 const ACCENT = '#8B5CF6';
@@ -209,14 +209,17 @@ function PresenceStyles() {
 interface AuraInit extends Record<string, unknown> {
   surface: string;
   language: LanguageName;
+  /** The language of the visitor's part of India, for the brain to listen for
+   *  first beside Hindi and English. Absent when the page cannot tell. */
+  region_language?: LanguageName;
   /** Which character answers; the brain gives each its own name and voice. */
   avatar: AuraFace;
 }
 
 /**
  * Mints the session and owns the client. No `config`: the page names a language
- * and the brain resolves it, because that one choice also has to move the prompt
- * — one layer owns it, and it is the brain (backend/brain.py).
+ * and the brain resolves it, and goes on moving the voice
+ * through the call with the language of each reply (backend/brain.py).
  */
 export function AuraAssistant({ children }: { children: (presence: ReactNode) => ReactNode }) {
   // One object for the life of the page, and the sheet's picker **mutates it in
@@ -227,7 +230,7 @@ export function AuraAssistant({ children }: { children: (presence: ReactNode) =>
   // join itself. Nothing reads this object until `connect` serializes it, which
   // is after the picker has written to it, so the mutation is invisible to
   // everything except the request that carries it.
-  const init = useRef<AuraInit>({ surface: 'aura-web', language: DEFAULT_LANGUAGE, avatar: readFlags().face }).current;
+  const init = useRef<AuraInit>({ surface: 'aura-web', language: DEFAULT_LANGUAGE, region_language: REGION_LANGUAGE, avatar: readFlags().face }).current;
   const params = useMemo(() => connectRequest(init), [init]);
 
   // **Everything the customer has decided lives here, above `PipecatAppBase`,
@@ -382,7 +385,7 @@ function AuraSession({
     RTVIEvent.UICommand,
     useCallback(
       ({ command, payload }: UICommandData) => {
-        // The call moved into the language the customer just spoke: the chip
+        // The call moved into the language Aria is now speaking: the chip
         // follows, and so does the next call's starting language. It is the
         // page's, not the screen's, so it never reaches the store.
         if (command === 'language_changed') {
