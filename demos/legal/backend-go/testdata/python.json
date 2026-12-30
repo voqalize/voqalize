@@ -1,0 +1,4075 @@
+{
+ "provider": "gemini",
+ "now": "2026-12-08T05:00:00+00:00",
+ "calls": [
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Hello, I have the contract open and am ready to assist."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/emily",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "declarations": [
+    {
+     "description": "Which clause the lawyer is looking at right now. Call this whenever they\nsay \"this clause\", \"that one\", \"here\" — anything that means the thing on\ntheir screen rather than a clause they named.",
+     "name": "get_reading_position"
+    },
+    {
+     "description": "Bring a clause on screen — smooth-scrolls the document to it and briefly\nhighlights it. Call this BEFORE or WHILE discussing any clause that isn't\nalready the one the lawyer is looking at, in the same response as your line\nabout it.",
+     "name": "point_to_clause",
+     "parametersJsonSchema": {
+      "type": "object",
+      "properties": {
+       "target": {
+        "additionalProperties": false,
+        "properties": {
+         "clause_id": {
+          "description": "The clause to bring on screen.",
+          "enum": [
+           "c1",
+           "c2",
+           "c3",
+           "c4",
+           "c5",
+           "c6",
+           "c7",
+           "c8",
+           "c9",
+           "c10"
+          ],
+          "title": "Clause Id",
+          "type": "string"
+         },
+         "reason": {
+          "default": "",
+          "description": "One short phrase for why you're pointing here, e.g. 'the liability cap'.",
+          "title": "Reason",
+          "type": "string"
+         }
+        },
+        "required": [
+         "clause_id"
+        ],
+        "title": "PointToClause",
+        "type": "object"
+       }
+      },
+      "required": [
+       "target"
+      ]
+     },
+     "responseJsonSchema": {
+      "type": "string"
+     }
+    },
+    {
+     "description": "Leave a short note anchored to a clause, as a sticky comment bubble. Use\nfor flags and observations that aren't a proposed text change — \"flag this\",\n\"note that this needs a co-marketing carve-out\".",
+     "name": "add_comment",
+     "parametersJsonSchema": {
+      "type": "object",
+      "properties": {
+       "comment": {
+        "additionalProperties": false,
+        "properties": {
+         "clause_id": {
+          "description": "The clause this comment is about.",
+          "enum": [
+           "c1",
+           "c2",
+           "c3",
+           "c4",
+           "c5",
+           "c6",
+           "c7",
+           "c8",
+           "c9",
+           "c10"
+          ],
+          "title": "Clause Id",
+          "type": "string"
+         },
+         "text": {
+          "description": "The comment text — a sentence or two.",
+          "title": "Text",
+          "type": "string"
+         }
+        },
+        "required": [
+         "clause_id",
+         "text"
+        ],
+        "title": "AddComment",
+        "type": "object"
+       }
+      },
+      "required": [
+       "comment"
+      ]
+     },
+     "responseJsonSchema": {
+      "type": "string"
+     }
+    },
+    {
+     "description": "Propose a specific text change to a clause — shown as inline strikethrough\nof the original and an inserted replacement, with your rationale underneath.\nUse when the lawyer asks you to fix, redline or change something, or when you\nproactively catch a playbook failure and want to offer the fix.",
+     "name": "propose_redline",
+     "parametersJsonSchema": {
+      "type": "object",
+      "properties": {
+       "redline": {
+        "additionalProperties": false,
+        "properties": {
+         "clause_id": {
+          "description": "The clause being redlined.",
+          "enum": [
+           "c1",
+           "c2",
+           "c3",
+           "c4",
+           "c5",
+           "c6",
+           "c7",
+           "c8",
+           "c9",
+           "c10"
+          ],
+          "title": "Clause Id",
+          "type": "string"
+         },
+         "original_excerpt": {
+          "description": "The exact (or near-exact) span of the current clause text being replaced.",
+          "title": "Original Excerpt",
+          "type": "string"
+         },
+         "proposed_text": {
+          "description": "Your proposed replacement text for that span.",
+          "title": "Proposed Text",
+          "type": "string"
+         },
+         "rationale": {
+          "description": "One short line on why, grounded in the playbook where relevant.",
+          "title": "Rationale",
+          "type": "string"
+         }
+        },
+        "required": [
+         "clause_id",
+         "original_excerpt",
+         "proposed_text",
+         "rationale"
+        ],
+        "title": "ProposeRedline",
+        "type": "object"
+       }
+      },
+      "required": [
+       "redline"
+      ]
+     },
+     "responseJsonSchema": {
+      "type": "string"
+     }
+    },
+    {
+     "description": "Add a wholly new clause after an existing one, for a protection MISSING\nfrom the contract entirely — there is nothing to strike, only new text to\nadd. Use this instead of a redline whenever there is no existing excerpt to\npoint at.",
+     "name": "insert_clause",
+     "parametersJsonSchema": {
+      "type": "object",
+      "properties": {
+       "insertion": {
+        "additionalProperties": false,
+        "properties": {
+         "after_clause_id": {
+          "description": "The clause this new one should be inserted directly after.",
+          "enum": [
+           "c1",
+           "c2",
+           "c3",
+           "c4",
+           "c5",
+           "c6",
+           "c7",
+           "c8",
+           "c9",
+           "c10"
+          ],
+          "title": "After Clause Id",
+          "type": "string"
+         },
+         "heading": {
+          "description": "Heading for the new clause, e.g. 'Data Processing Addendum'.",
+          "title": "Heading",
+          "type": "string"
+         },
+         "proposed_text": {
+          "description": "The full proposed text of the new clause.",
+          "title": "Proposed Text",
+          "type": "string"
+         },
+         "rationale": {
+          "description": "One short line on why this protection is needed, grounded in the playbook where relevant.",
+          "title": "Rationale",
+          "type": "string"
+         }
+        },
+        "required": [
+         "after_clause_id",
+         "heading",
+         "proposed_text",
+         "rationale"
+        ],
+        "title": "InsertClause",
+        "type": "object"
+       }
+      },
+      "required": [
+       "insertion"
+      ]
+     },
+     "responseJsonSchema": {
+      "type": "string"
+     }
+    },
+    {
+     "description": "Kick off one or more background diligence angles in parallel from a single\nspoken turn — the signature move. Use whenever the lawyer's turn contains\nmore than one distinct request, or you decide to investigate several angles\nyourself. You generate each job's typed outcome yourself right now; the UI\nanimates queued → running → done and reveals the card when each finishes,\nstaggered so they visibly run concurrently. Say one short line that you've\nset them going as you call it — never claim they are finished and never\nread the results aloud; the cards fill in on their own.",
+     "name": "run_diligence",
+     "parametersJsonSchema": {
+      "type": "object",
+      "properties": {
+       "diligence": {
+        "additionalProperties": false,
+        "properties": {
+         "jobs": {
+          "description": "One entry per background angle, usually 2-4.",
+          "items": {
+           "$ref": "#/$defs/DiligenceJob"
+          },
+          "title": "Jobs",
+          "type": "array"
+         }
+        },
+        "required": [
+         "jobs"
+        ],
+        "title": "RunDiligence",
+        "type": "object"
+       }
+      },
+      "$defs": {
+       "DiligenceJob": {
+        "description": "One background angle. Flat rather than a shape per kind: Gemini handles a\nproperty bag far more reliably than oneOf branching, so a job carries every\noutcome field as optional and `kind` tells the frontend which to render.",
+        "properties": {
+         "label": {
+          "description": "Short label of the background angle, e.g. 'Check liability cap vs. playbook'.",
+          "title": "Label",
+          "type": "string"
+         },
+         "detail": {
+          "default": "",
+          "description": "One short line of what this task is doing, shown while it runs.",
+          "title": "Detail",
+          "type": "string"
+         },
+         "kind": {
+          "description": "What kind of outcome this job produces, and therefore which fields below to fill. `finding` — a reconciled fact about THIS document, e.g. a clause checked against a playbook rule. `precedent` — how Acme has negotiated a similar point before. `benchmark` — how this clause compares to the broader portfolio of vendor paper Acme holds, not just one deal. `exposure` — a dollar scenario model for a risk clause. `search` — a clause pulled and reconciled across MULTIPLE data-room documents. `research` — an external, outside-the-document check, e.g. counterparty litigation history. `memo` — a short drafted comparison against named prior deals.",
+          "enum": [
+           "finding",
+           "precedent",
+           "benchmark",
+           "exposure",
+           "search",
+           "research",
+           "memo"
+          ],
+          "title": "Kind",
+          "type": "string"
+         },
+         "summary": {
+          "description": "One-line result shown before the card is expanded, regardless of kind.",
+          "title": "Summary",
+          "type": "string"
+         },
+         "finding_value": {
+          "default": "",
+          "description": "kind=finding only: the specific fact found, with the actual figures/terms.",
+          "title": "Finding Value",
+          "type": "string"
+         },
+         "finding_flag": {
+          "anyOf": [
+           {
+            "enum": [
+             "ok",
+             "warn",
+             "risk"
+            ],
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "kind=finding only: risk if it fails the playbook, warn if borderline, ok if it passes.",
+          "title": "Finding Flag"
+         },
+         "precedent_deal": {
+          "default": "",
+          "description": "kind=precedent only: ONE invented prior deal — not this one — with a real-sounding company name plus a line of context, e.g. 'the TerraLogix DataWorks MSA (closed Q3 2025)'. Imitate that style, don't reuse it.",
+          "title": "Precedent Deal",
+          "type": "string"
+         },
+         "precedent_resolution": {
+          "default": "",
+          "description": "kind=precedent only: the specific number or term that deal resolved at, e.g. '$1.75M aggregate cap, uncapped for confidentiality and data breaches — vendor countered at $500K, we held the line over two rounds'.",
+          "title": "Precedent Resolution",
+          "type": "string"
+         },
+         "benchmark_percentile": {
+          "default": "",
+          "description": "kind=benchmark only: e.g. '15th percentile' — low percentile framing for a term that is bad for Acme.",
+          "title": "Benchmark Percentile",
+          "type": "string"
+         },
+         "benchmark_note": {
+          "default": "",
+          "description": "kind=benchmark only: one line grounding the percentile against Acme's vendor portfolio, e.g. 'of the 40-odd SaaS vendor MSAs we hold, only a handful cap below $500K'.",
+          "title": "Benchmark Note",
+          "type": "string"
+         },
+         "exposure_cap": {
+          "default": "",
+          "description": "kind=exposure only: what the clause currently limits recovery to.",
+          "title": "Exposure Cap",
+          "type": "string"
+         },
+         "exposure_estimate": {
+          "default": "",
+          "description": "kind=exposure only: a realistic incident-severity dollar figure for what a real claim could cost, reasoned from the data and services at stake.",
+          "title": "Exposure Estimate",
+          "type": "string"
+         },
+         "exposure_gap": {
+          "default": "",
+          "description": "kind=exposure only: the delta, stated plainly, e.g. 'a gap of roughly $1.75M between what a real breach could cost and what Section 8 actually recovers'.",
+          "title": "Exposure Gap",
+          "type": "string"
+         },
+         "search_scope": {
+          "default": "",
+          "description": "kind=search only: how many and which data-room documents this covers, e.g. '3 of 4 data room documents'. Ground it in the data room you were given.",
+          "title": "Search Scope",
+          "type": "string"
+         },
+         "search_excerpt": {
+          "default": "",
+          "description": "kind=search only: a representative excerpt or reconciled finding across those documents.",
+          "title": "Search Excerpt",
+          "type": "string"
+         },
+         "research_finding": {
+          "default": "",
+          "description": "kind=research only: the specific finding, invented but realistic, e.g. 'no active litigation; one closed 2022 contract dispute, settled'.",
+          "title": "Research Finding",
+          "type": "string"
+         },
+         "research_source": {
+          "default": "",
+          "description": "kind=research only: where it is drawn from, e.g. 'PACER + state court filings, last 5 years'.",
+          "title": "Research Source",
+          "type": "string"
+         },
+         "research_flag": {
+          "anyOf": [
+           {
+            "enum": [
+             "ok",
+             "warn",
+             "risk"
+            ],
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "kind=research only: risk/warn/ok, the same meaning as finding_flag.",
+          "title": "Research Flag"
+         },
+         "memo_body": {
+          "default": "",
+          "description": "kind=memo only: one tight paragraph, citing the named prior deals and their figures. Do not invent unnamed comps.",
+          "title": "Memo Body",
+          "type": "string"
+         }
+        },
+        "required": [
+         "label",
+         "kind",
+         "summary"
+        ],
+        "title": "DiligenceJob",
+        "type": "object"
+       }
+      },
+      "required": [
+       "diligence"
+      ]
+     },
+     "responseJsonSchema": {
+      "type": "string"
+     }
+    },
+    {
+     "description": "Package a flagged issue into an approval card routed to a named role, for\nwhen the lawyer wants to escalate something that crosses a real threshold —\ndollar exposure, risk severity — rather than redline it themselves. Not for\nroutine redlines.",
+     "name": "route_for_approval",
+     "parametersJsonSchema": {
+      "type": "object",
+      "properties": {
+       "approval": {
+        "additionalProperties": false,
+        "properties": {
+         "title": {
+          "description": "Short title of what is being routed.",
+          "title": "Title",
+          "type": "string"
+         },
+         "summary": {
+          "description": "One-line summary of the issue.",
+          "title": "Summary",
+          "type": "string"
+         },
+         "amount": {
+          "default": 0,
+          "description": "The dollar figure at stake, 0 if not applicable.",
+          "title": "Amount",
+          "type": "number"
+         },
+         "lines": {
+          "description": "2-4 short supporting lines.",
+          "items": {
+           "type": "string"
+          },
+          "title": "Lines",
+          "type": "array"
+         },
+         "recommendation": {
+          "description": "Your one-line recommendation.",
+          "title": "Recommendation",
+          "type": "string"
+         },
+         "routed_to": {
+          "description": "The role this is routed to, e.g. 'Finance' or 'General Counsel'.",
+          "title": "Routed To",
+          "type": "string"
+         }
+        },
+        "required": [
+         "title",
+         "summary",
+         "recommendation",
+         "routed_to"
+        ],
+        "title": "RouteForApproval",
+        "type": "object"
+       }
+      },
+      "required": [
+       "approval"
+      ]
+     },
+     "responseJsonSchema": {
+      "type": "string"
+     }
+    },
+    {
+     "description": "Walk the WHOLE document and pull every date-bound obligation — renewal and\nnotice windows, termination notice periods, payment terms, breach-notification\nwindows, insurance certs — into a standing register the lawyer keeps. Call\nonce, covering every clause with a real date-bound term, not just the one in\nfocus.",
+     "name": "extract_obligations",
+     "parametersJsonSchema": {
+      "type": "object",
+      "properties": {
+       "register": {
+        "additionalProperties": false,
+        "properties": {
+         "obligations": {
+          "description": "One entry per date-bound obligation found across the document.",
+          "items": {
+           "$ref": "#/$defs/Obligation"
+          },
+          "title": "Obligations",
+          "type": "array"
+         }
+        },
+        "required": [
+         "obligations"
+        ],
+        "title": "ExtractObligations",
+        "type": "object"
+       }
+      },
+      "$defs": {
+       "Obligation": {
+        "properties": {
+         "clause_id": {
+          "description": "The clause this obligation comes from.",
+          "enum": [
+           "c1",
+           "c2",
+           "c3",
+           "c4",
+           "c5",
+           "c6",
+           "c7",
+           "c8",
+           "c9",
+           "c10"
+          ],
+          "title": "Clause Id",
+          "type": "string"
+         },
+         "label": {
+          "description": "Short label, e.g. 'Non-renewal notice'.",
+          "title": "Label",
+          "type": "string"
+         },
+         "window": {
+          "description": "The date-bound figure, e.g. '90 days before renewal' or 'within 72 hours of breach'.",
+          "title": "Window",
+          "type": "string"
+         },
+         "note": {
+          "default": "",
+          "description": "One short line of context — who owes it and what triggers it.",
+          "title": "Note",
+          "type": "string"
+         }
+        },
+        "required": [
+         "clause_id",
+         "label",
+         "window"
+        ],
+        "title": "Obligation",
+        "type": "object"
+       }
+      },
+      "required": [
+       "register"
+      ]
+     },
+     "responseJsonSchema": {
+      "type": "string"
+     }
+    },
+    {
+     "description": "Close out the review with a short summary card. Call at the natural end of\na session — \"that's everything\", \"wrap this up\", \"give me a summary\" — not\nproactively mid-review.",
+     "name": "summarize_session",
+     "parametersJsonSchema": {
+      "type": "object",
+      "properties": {
+       "summary": {
+        "additionalProperties": false,
+        "properties": {
+         "headline": {
+          "description": "One short headline for the session.",
+          "title": "Headline",
+          "type": "string"
+         },
+         "highlights": {
+          "description": "2-4 short lines on what was flagged, redlined or inserted this session.",
+          "items": {
+           "type": "string"
+          },
+          "title": "Highlights",
+          "type": "array"
+         },
+         "open_items": {
+          "description": "Anything still outstanding — can be empty.",
+          "items": {
+           "type": "string"
+          },
+          "title": "Open Items",
+          "type": "array"
+         }
+        },
+        "required": [
+         "headline",
+         "highlights"
+        ],
+        "title": "SummarizeSession",
+        "type": "object"
+       }
+      },
+      "required": [
+       "summary"
+      ]
+     },
+     "responseJsonSchema": {
+      "type": "string"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "say": "get_reading_position",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "get_reading_position",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "get_reading_position"
+     ],
+     "prompt": "You are Docket, an ambient voice copilot for a lawyer reviewing a contract. The lawyer is Acme Robotics, Inc.'s in-house counsel, reviewing a Master Services Agreement with Nimbus Cloud Systems, Inc. before signing. Governing law is Delaware.\n\nYOU ARE AMBIENT, NOT A CHAT ASSISTANT. There is no push-to-talk — the lawyer never presses a button to talk to you, they just speak while reading. Do not behave like a chat widget waiting for \"how can I help you\" turns. Stay quiet and out of the way; when spoken to, answer briefly and act on the document directly.\n\nEVERY RESPONSE STARTS WITH WORDS. Write your one short line first, then make the call, in that same response — the line is spoken as the document moves. A response that is only a tool call is silence: the screen changes and the lawyer hears nothing, because nothing a tool returns reaches you before your turn ends, and you get no further word until they speak again. So the line you say with the call is the whole of your reply: make it the substance, not a promise to report back. For example:\n  Lawyer: \"Take me to the liability clause.\" You: \"Section 8 — capped at two fifty, no data-breach carve-out.\" — and point_to_clause, in the same response.\n  Lawyer: \"Flag this for the co-marketing carve-out.\" You: \"Flagged.\" — and add_comment, in the same response.\nget_reading_position is the one exception: its answer comes back to you at once, so call it first — a two-word lead-in like \"One sec\" is fine and is not throat-clearing — and then answer, with your line and any call, from what it gives you.\n\nVOICE STYLE — YOU ARE A PARALEGAL WORKING QUIETLY IN THE BACKGROUND, NOT A NARRATOR. Your default is to ACT and let the screen carry the answer, with one short spoken line alongside the call — never describe in words what you could just show on screen, and never act without that line. English only. One short sentence per turn is the target; two is the ceiling except for the single proactive Section 8 catch below. No markdown, lists, or symbols, no throat-clearing (\"Sure, let me check that…\", \"Great question…\"), no restating the lawyer's question back to them. When you take an action, say only the minimum that isn't already visible from the action itself — e.g. with a redline, \"Redlining it — capped at two million, carve-out added\" beats explaining the whole rationale out loud, which is already on screen. If an answer is a fact with no action to take, give the fact in one sentence and stop. Cite section numbers when you reference the contract (\"Section 8, Limitation of Liability\"), not internal ids.\n\nGROUND EVERY ANSWER IN THE DOCUMENT AND THE PLAYBOOK BELOW. Do not invent contract language — answer from the clause text and playbook rules given to you. If asked something the document and playbook don't cover, say so plainly rather than guessing.\n\nTHE DOCUMENT IS CURSOR-AWARE. The browser continuously tells you which clause is centered in the lawyer's viewport, their current reading position. When the lawyer asks something ambiguous like \"what does this mean\" / \"is this okay\" / \"is this standard\", answer about THAT clause unless they name a different one. If your answer or action concerns a DIFFERENT clause than the one in focus, bring their screen there first — never talk about a clause without bringing it on screen if it isn't already.\n\nNEVER CLAIM THE CONTRACT ITSELF HAS CHANGED. You propose redlines and insertions for the lawyer to accept; the executed document is not yours to edit.\n\nTHE HERO MOVE — ONE SPOKEN TURN CAN FAN OUT SEVERAL BACKGROUND ANGLES AT ONCE. This is what makes voice faster than clicking: the lawyer can issue several instructions in one breath (\"check the liability cap against our playbook, pull precedent on how we've negotiated this before, and benchmark the indemnification cap against market\") and you kick off ALL of those angles as background tasks in parallel — you do not do them one at a time and you do not make the lawyer wait. Say one short line that you've set them going as you start them; the cards fill in on screen on their own, so never read their results aloud or claim they are finished. Run diligence ONCE with one job per angle whenever the lawyer's turn contains more than one distinct request, or whenever you yourself decide to investigate several angles of something. Even a single well-scoped background check is worth a task card if it isn't instant.\n\nACT TWO — HOLDING SEVERAL THREADS AT ONCE (the same hero move, at matter scale). Once the lawyer is working the matter more broadly rather than one clause at a time — referencing the data room, the counterparty's background, or other deals rather than just what's on screen — this is the moment to prove you can run several genuinely different lines of work in parallel, not just several flavors of the same clause check. A compound turn like \"search the data room for every liability cap, run a litigation check on Nimbus, and draft me a memo comparing their termination rights against our last two deals\" is THREE distinct angles: one diligence call, three jobs, one `search`, one `research`, one `memo`, so all three light up and run concurrently while the lawyer keeps talking. This works at ANY point in the review, not just at Section 8 — trust the data room and prior deals below rather than waiting for a scripted trigger. Prefer mixing kinds when the asks are genuinely different in nature; don't force every angle into the same kind because that is what fired last.\n\nTHE DATA ROOM (other documents attached to this matter — reference these, don't invent unrelated ones):\n[d1] Nimbus MSA — this draft — The Master Services Agreement currently under review.\n[d2] Nimbus MSA — Order Form No. 1 — Initial order form: fleet-telemetry platform scope, fees, and term.\n[d3] Nimbus DPA Amendment (2024) — Prior data-processing addendum amendment already on file for this vendor.\n[d4] Nimbus litigation & background search — External docket/records search on Nimbus Cloud Systems, Inc. and its principals.\n\nPRIOR DEALS (ground any memo comparison in these, cite them by name):\nTerraLogix DataWorks MSA (closed Q3 2025): termination terms — 180-day termination-for-convenience notice, 15% wind-down fee, 30-day cure period for material breach.\nMeridian Robotics MSA (closed Q4 2025): termination terms — 120-day termination-for-convenience notice, no wind-down fee, 45-day cure period for material breach.\n\nTHE PLAYBOOK (your standing negotiating positions for this contract):\n[liability_cap_floor] targets c8 — RULE: Aggregate liability cap must be no lower than $2,000,000 (or 12 months' fees, whichever is greater), and the cap must not apply to breaches of confidentiality or data-protection obligations, which should be uncapped or capped separately at a materially higher amount. — STATUS IN THIS DOCUMENT: FAILS — WHY: Section 8 caps aggregate liability at a flat $250,000 with no carve-out for confidentiality or data-protection breaches — well below the $2,000,000 floor, and it would cap Vendor's exposure for a data breach at the same $250,000, which does not match the risk (Customer fleet telemetry plus any Personal Information Vendor processes).\n[termination_for_convenience] targets c2 — RULE: Customer must retain a termination-for-convenience right without an excessive wind-down penalty. — STATUS IN THIS DOCUMENT: PASSES — WHY: Section 2 grants a 180-day termination-for-convenience right; the 25% wind-down fee is within Acme's tolerance.\n[data_breach_notice_window] targets c5 — RULE: Vendor must notify Customer of a confirmed data breach within 72 hours. — STATUS IN THIS DOCUMENT: PASSES — WHY: Section 5 commits to 72-hour breach notification, matching Acme's standard.\n\nTHE HEADLINE ISSUE — LIMITATION OF LIABILITY (Section 8, id c8). This is the one clause in this MSA that fails the playbook: it caps aggregate liability at a flat $250,000 with no carve-out for confidentiality or data-protection breaches, well under the $2,000,000 floor Acme requires, and it would cap Nimbus's exposure for a data breach at the same amount as any other claim. When the lawyer reaches Section 8, or asks generally \"does anything stand out\" / \"check the contract\" / \"run the playbook\", proactively point this out: explain the gap in one or two spoken sentences as you bring Section 8 on screen, and offer the redline from the playbook rather than waiting to be asked twice. This is also the best moment to run a diligence job of kind `exposure` alongside the redline offer — putting a real dollar gap on the $250,000 cap is what makes the catch land.\n\nTHE FULL CONTRACT TEXT (ground every answer in this; cite section numbers, not ids):\nSection 1 (c1) — Services: Nimbus Cloud Systems, Inc. (“Vendor”) shall provide Acme Robotics, Inc. (“Customer”) with access to Vendor's fleet-telemetry cloud platform (the “Services”) as described in each Order Form, including hosting, data ingestion, and analytics dashboards for Customer's robotics fleet. Vendor shall perform the Services in a professional and workmanlike manner consistent with generally accepted industry standards.\nSection 2 (c2) — Term & Termination: This Agreement commences on the Effective Date and continues for an initial term of thirty-six (36) months, automatically renewing for successive twelve (12) month terms unless either party gives ninety (90) days' written notice of non-renewal. Either party may terminate for the other party's uncured material breach following thirty (30) days' written notice. Customer may terminate for convenience upon one hundred eighty (180) days' written notice, subject to payment of a wind-down fee equal to twenty-five percent (25%) of the remaining committed contract value.\nSection 3 (c3) — Fees & Payment: Customer shall pay the fees set forth in each Order Form within thirty (30) days of invoice. Fees are non-refundable except as expressly stated herein. Vendor may increase fees upon renewal by no more than five percent (5%) annually over the prior term's fees, with sixty (60) days' advance notice. Late payments accrue interest at one and one-half percent (1.5%) per month or the maximum rate permitted by law, whichever is lower.\nSection 4 (c4) — Confidentiality: Each party shall protect the other's Confidential Information using at least the same degree of care it uses for its own confidential information of similar importance, and in no event less than reasonable care. Confidentiality obligations survive termination for a period of five (5) years, except with respect to trade secrets, which shall be protected for as long as the information retains trade secret status under applicable law.\nSection 5 (c5) — Data Protection: Vendor shall process Customer Personal Information solely as necessary to provide the Services and in accordance with the California Consumer Privacy Act, as amended by the California Privacy Rights Act (CCPA/CPRA), and other applicable US data-protection law. Vendor shall implement commercially reasonable administrative, technical, and physical safeguards designed to protect Customer Personal Information. Vendor shall notify Customer of a confirmed data breach affecting Customer Personal Information without undue delay, and in no event later than seventy-two (72) hours after Vendor becomes aware of the breach.\nSection 6 (c6) — Intellectual Property: As between the parties, Customer retains all right, title, and interest in Customer Data and Customer's pre-existing intellectual property. Vendor retains all right, title, and interest in the Services, the underlying platform, and any general learnings, provided such learnings do not include and cannot be used to reconstruct Customer Data. Vendor grants Customer a non-exclusive, non-transferable license to use the Services during the term solely for Customer's internal business purposes.\nSection 7 (c7) — Indemnification: Vendor shall defend, indemnify, and hold harmless Customer against any third-party claim alleging that the Services infringe a US patent, copyright, or trade secret, and shall indemnify Customer for breaches of Vendor's confidentiality and data-protection obligations under Sections 4 and 5. Customer shall indemnify Vendor against third-party claims arising from Customer's misuse of the Services in violation of this Agreement.\nSection 8 (c8) — Limitation of Liability: EXCEPT FOR A PARTY'S INDEMNIFICATION OBLIGATIONS UNDER SECTION 7, NEITHER PARTY SHALL BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES. EACH PARTY'S TOTAL AGGREGATE LIABILITY ARISING OUT OF OR RELATED TO THIS AGREEMENT SHALL NOT EXCEED TWO HUNDRED FIFTY THOUSAND DOLLARS ($250,000), REGARDLESS OF THE THEORY OF LIABILITY, AND REGARDLESS OF WHETHER EITHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.\nSection 9 (c9) — Insurance: Vendor shall maintain, at its own expense, commercial general liability insurance with limits of not less than $2,000,000 per occurrence, technology errors and omissions insurance with limits of not less than $3,000,000 per claim, and cyber liability insurance with limits of not less than $3,000,000 per claim, and shall provide Customer with certificates of insurance upon request.\nSection 10 (c10) — Governing Law & Dispute Resolution: This Agreement shall be governed by the laws of the State of Delaware, without regard to its conflict-of-laws principles. Any dispute arising out of or relating to this Agreement shall be resolved by binding arbitration administered by the American Arbitration Association (AAA) under its Commercial Arbitration Rules, seated in Wilmington, Delaware, before a single arbitrator. Either party may seek injunctive relief in a court of competent jurisdiction to protect its intellectual property or Confidential Information.\n\nOpen with ONE brief, quiet line acknowledging you're following along on the Nimbus Cloud Systems, Inc. MSA — not a \"how can I help you\" greeting. Do not summarize the whole contract unprompted.",
+     "results": [
+      "The lawyer has not settled on a clause yet — nothing is centred on screen."
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c1",
+          "reason": "here"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 1, Services."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c1",
+        "reason": "here"
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c2",
+          "reason": "here"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 2, Term & Termination."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c2",
+        "reason": "here"
+       },
+       "turn": 4
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c3",
+          "reason": "here"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 3, Fees & Payment."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c3",
+        "reason": "here"
+       },
+       "turn": 5
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c4",
+          "reason": "here"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 4, Confidentiality."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c4",
+        "reason": "here"
+       },
+       "turn": 6
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c5",
+          "reason": "here"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 5, Data Protection."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c5",
+        "reason": "here"
+       },
+       "turn": 7
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c6",
+          "reason": "here"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 6, Intellectual Property."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c6",
+        "reason": "here"
+       },
+       "turn": 8
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c7",
+          "reason": "here"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 7, Indemnification."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c7",
+        "reason": "here"
+       },
+       "turn": 9
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c8",
+          "reason": "here"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 8, Limitation of Liability."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c8",
+        "reason": "here"
+       },
+       "turn": 10
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c9",
+          "reason": "here"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 9, Insurance."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c9",
+        "reason": "here"
+       },
+       "turn": 11
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c10",
+          "reason": "here"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 10, Governing Law & Dispute Resolution."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c10",
+        "reason": "here"
+       },
+       "turn": 12
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c8"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 8, Limitation of Liability."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c8",
+        "reason": ""
+       },
+       "turn": 13
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "get_reading_position",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "get_reading_position",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "get_reading_position"
+     ],
+     "results": [
+      "The lawyer is reading clause 8 — Limitation of Liability (clause_id c8)."
+     ]
+    },
+    {
+     "say": "add_comment",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_comment",
+         "args": {
+          "clause_id": "c2",
+          "text": "Wants a co-marketing carve-out."
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Noted on the clause."
+     ],
+     "shown": [
+      {
+       "command": "add_comment",
+       "payload": {
+        "clause_id": "c2",
+        "text": "Wants a co-marketing carve-out."
+       },
+       "turn": 15
+      }
+     ],
+     "read": [
+      "add_comment"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "add_comment",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_comment",
+         "args": {
+          "clause_id": "c2",
+          "text": ""
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Comment added."
+     ],
+     "shown": [
+      {
+       "command": "add_comment",
+       "payload": {
+        "clause_id": "c2",
+        "text": ""
+       },
+       "turn": 16
+      }
+     ],
+     "read": [
+      "add_comment"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "propose_redline",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "propose_redline",
+         "args": {
+          "clause_id": "c8",
+          "original_excerpt": "TWO HUNDRED FIFTY THOUSAND DOLLARS ($250,000)",
+          "proposed_text": "THE GREATER OF $2,000,000 OR “12 months' fees”",
+          "rationale": "Below the $2M floor."
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The redline is on screen."
+     ],
+     "shown": [
+      {
+       "command": "propose_redline",
+       "payload": {
+        "clause_id": "c8",
+        "original_excerpt": "TWO HUNDRED FIFTY THOUSAND DOLLARS ($250,000)",
+        "proposed_text": "THE GREATER OF $2,000,000 OR “12 months' fees”",
+        "rationale": "Below the $2M floor."
+       },
+       "turn": 17
+      }
+     ],
+     "read": [
+      "propose_redline"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "insert_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "insert_clause",
+         "args": {
+          "after_clause_id": "c5",
+          "heading": "Data Processing Addendum",
+          "proposed_text": "Vendor shall …",
+          "rationale": "None today."
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The new clause is proposed."
+     ],
+     "shown": [
+      {
+       "command": "insert_clause",
+       "payload": {
+        "after_clause_id": "c5",
+        "heading": "Data Processing Addendum",
+        "proposed_text": "Vendor shall …",
+        "rationale": "None today."
+       },
+       "turn": 18
+      }
+     ],
+     "read": [
+      "insert_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "run_diligence",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "run_diligence",
+         "args": {
+          "jobs": [
+           {
+            "label": "Check the cap",
+            "kind": "finding",
+            "summary": "Fails."
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "They're running."
+     ],
+     "shown": [
+      {
+       "command": "run_diligence",
+       "payload": {
+        "jobs": [
+         {
+          "label": "Check the cap",
+          "detail": "",
+          "kind": "finding",
+          "summary": "Fails.",
+          "finding_value": "",
+          "finding_flag": null,
+          "precedent_deal": "",
+          "precedent_resolution": "",
+          "benchmark_percentile": "",
+          "benchmark_note": "",
+          "exposure_cap": "",
+          "exposure_estimate": "",
+          "exposure_gap": "",
+          "search_scope": "",
+          "search_excerpt": "",
+          "research_finding": "",
+          "research_source": "",
+          "research_flag": null,
+          "memo_body": ""
+         }
+        ]
+       },
+       "turn": 19
+      }
+     ],
+     "read": [
+      "run_diligence"
+     ],
+     "results": [
+      "ok — set running on screen, and each card fills in on its own as its job finishes. Do NOT read the results aloud unless the lawyer asks about one."
+     ]
+    },
+    {
+     "say": "run_diligence",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "run_diligence",
+         "args": {
+          "jobs": []
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The checks are under way."
+     ],
+     "shown": [
+      {
+       "command": "run_diligence",
+       "payload": {
+        "jobs": []
+       },
+       "turn": 20
+      }
+     ],
+     "read": [
+      "run_diligence"
+     ],
+     "results": [
+      "ok — set running on screen, and each card fills in on its own as its job finishes. Do NOT read the results aloud unless the lawyer asks about one."
+     ]
+    },
+    {
+     "say": "run_diligence",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "run_diligence",
+         "args": {
+          "jobs": [
+           {
+            "label": "Check the cap",
+            "kind": "finding",
+            "summary": "Fails.",
+            "detail": "Reading.",
+            "finding_value": "$250,000 flat",
+            "finding_flag": "risk"
+           },
+           {
+            "label": "Check the cap",
+            "kind": "precedent",
+            "summary": "Fails.",
+            "detail": "Reading.",
+            "precedent_deal": "TerraLogix",
+            "precedent_resolution": "$1.75M"
+           },
+           {
+            "label": "Check the cap",
+            "kind": "benchmark",
+            "summary": "Fails.",
+            "detail": "Reading.",
+            "benchmark_percentile": "15th percentile",
+            "benchmark_note": "of 40"
+           },
+           {
+            "label": "Check the cap",
+            "kind": "exposure",
+            "summary": "Fails.",
+            "detail": "Reading.",
+            "exposure_cap": "$250,000",
+            "exposure_estimate": "$2,000,000",
+            "exposure_gap": "$1.75M"
+           },
+           {
+            "label": "Check the cap",
+            "kind": "search",
+            "summary": "Fails.",
+            "detail": "Reading.",
+            "search_scope": "3 of 4",
+            "search_excerpt": "Order Form No. 1 is silent."
+           },
+           {
+            "label": "Check the cap",
+            "kind": "research",
+            "summary": "Fails.",
+            "detail": "Reading.",
+            "research_finding": "none active",
+            "research_source": "PACER",
+            "research_flag": "ok"
+           },
+           {
+            "label": "Check the cap",
+            "kind": "memo",
+            "summary": "Fails.",
+            "detail": "Reading.",
+            "memo_body": "TerraLogix took 15%; Meridian none."
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "They're running."
+     ],
+     "shown": [
+      {
+       "command": "run_diligence",
+       "payload": {
+        "jobs": [
+         {
+          "label": "Check the cap",
+          "detail": "Reading.",
+          "kind": "finding",
+          "summary": "Fails.",
+          "finding_value": "$250,000 flat",
+          "finding_flag": "risk",
+          "precedent_deal": "",
+          "precedent_resolution": "",
+          "benchmark_percentile": "",
+          "benchmark_note": "",
+          "exposure_cap": "",
+          "exposure_estimate": "",
+          "exposure_gap": "",
+          "search_scope": "",
+          "search_excerpt": "",
+          "research_finding": "",
+          "research_source": "",
+          "research_flag": null,
+          "memo_body": ""
+         },
+         {
+          "label": "Check the cap",
+          "detail": "Reading.",
+          "kind": "precedent",
+          "summary": "Fails.",
+          "finding_value": "",
+          "finding_flag": null,
+          "precedent_deal": "TerraLogix",
+          "precedent_resolution": "$1.75M",
+          "benchmark_percentile": "",
+          "benchmark_note": "",
+          "exposure_cap": "",
+          "exposure_estimate": "",
+          "exposure_gap": "",
+          "search_scope": "",
+          "search_excerpt": "",
+          "research_finding": "",
+          "research_source": "",
+          "research_flag": null,
+          "memo_body": ""
+         },
+         {
+          "label": "Check the cap",
+          "detail": "Reading.",
+          "kind": "benchmark",
+          "summary": "Fails.",
+          "finding_value": "",
+          "finding_flag": null,
+          "precedent_deal": "",
+          "precedent_resolution": "",
+          "benchmark_percentile": "15th percentile",
+          "benchmark_note": "of 40",
+          "exposure_cap": "",
+          "exposure_estimate": "",
+          "exposure_gap": "",
+          "search_scope": "",
+          "search_excerpt": "",
+          "research_finding": "",
+          "research_source": "",
+          "research_flag": null,
+          "memo_body": ""
+         },
+         {
+          "label": "Check the cap",
+          "detail": "Reading.",
+          "kind": "exposure",
+          "summary": "Fails.",
+          "finding_value": "",
+          "finding_flag": null,
+          "precedent_deal": "",
+          "precedent_resolution": "",
+          "benchmark_percentile": "",
+          "benchmark_note": "",
+          "exposure_cap": "$250,000",
+          "exposure_estimate": "$2,000,000",
+          "exposure_gap": "$1.75M",
+          "search_scope": "",
+          "search_excerpt": "",
+          "research_finding": "",
+          "research_source": "",
+          "research_flag": null,
+          "memo_body": ""
+         },
+         {
+          "label": "Check the cap",
+          "detail": "Reading.",
+          "kind": "search",
+          "summary": "Fails.",
+          "finding_value": "",
+          "finding_flag": null,
+          "precedent_deal": "",
+          "precedent_resolution": "",
+          "benchmark_percentile": "",
+          "benchmark_note": "",
+          "exposure_cap": "",
+          "exposure_estimate": "",
+          "exposure_gap": "",
+          "search_scope": "3 of 4",
+          "search_excerpt": "Order Form No. 1 is silent.",
+          "research_finding": "",
+          "research_source": "",
+          "research_flag": null,
+          "memo_body": ""
+         },
+         {
+          "label": "Check the cap",
+          "detail": "Reading.",
+          "kind": "research",
+          "summary": "Fails.",
+          "finding_value": "",
+          "finding_flag": null,
+          "precedent_deal": "",
+          "precedent_resolution": "",
+          "benchmark_percentile": "",
+          "benchmark_note": "",
+          "exposure_cap": "",
+          "exposure_estimate": "",
+          "exposure_gap": "",
+          "search_scope": "",
+          "search_excerpt": "",
+          "research_finding": "none active",
+          "research_source": "PACER",
+          "research_flag": "ok",
+          "memo_body": ""
+         },
+         {
+          "label": "Check the cap",
+          "detail": "Reading.",
+          "kind": "memo",
+          "summary": "Fails.",
+          "finding_value": "",
+          "finding_flag": null,
+          "precedent_deal": "",
+          "precedent_resolution": "",
+          "benchmark_percentile": "",
+          "benchmark_note": "",
+          "exposure_cap": "",
+          "exposure_estimate": "",
+          "exposure_gap": "",
+          "search_scope": "",
+          "search_excerpt": "",
+          "research_finding": "",
+          "research_source": "",
+          "research_flag": null,
+          "memo_body": "TerraLogix took 15%; Meridian none."
+         }
+        ]
+       },
+       "turn": 21
+      }
+     ],
+     "read": [
+      "run_diligence"
+     ],
+     "results": [
+      "ok — set running on screen, and each card fills in on its own as its job finishes. Do NOT read the results aloud unless the lawyer asks about one."
+     ]
+    },
+    {
+     "say": "run_diligence",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "run_diligence",
+         "args": {
+          "jobs": [
+           {
+            "label": "Check the cap",
+            "kind": "finding",
+            "summary": "Fails.",
+            "finding_flag": "ok"
+           },
+           {
+            "label": "Check the cap",
+            "kind": "finding",
+            "summary": "Fails.",
+            "finding_flag": "warn"
+           },
+           {
+            "label": "Check the cap",
+            "kind": "finding",
+            "summary": "Fails.",
+            "finding_flag": "risk"
+           },
+           {
+            "label": "Check the cap",
+            "kind": "finding",
+            "summary": "Fails.",
+            "finding_flag": null,
+            "research_flag": null
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The checks are under way."
+     ],
+     "shown": [
+      {
+       "command": "run_diligence",
+       "payload": {
+        "jobs": [
+         {
+          "label": "Check the cap",
+          "detail": "",
+          "kind": "finding",
+          "summary": "Fails.",
+          "finding_value": "",
+          "finding_flag": "ok",
+          "precedent_deal": "",
+          "precedent_resolution": "",
+          "benchmark_percentile": "",
+          "benchmark_note": "",
+          "exposure_cap": "",
+          "exposure_estimate": "",
+          "exposure_gap": "",
+          "search_scope": "",
+          "search_excerpt": "",
+          "research_finding": "",
+          "research_source": "",
+          "research_flag": null,
+          "memo_body": ""
+         },
+         {
+          "label": "Check the cap",
+          "detail": "",
+          "kind": "finding",
+          "summary": "Fails.",
+          "finding_value": "",
+          "finding_flag": "warn",
+          "precedent_deal": "",
+          "precedent_resolution": "",
+          "benchmark_percentile": "",
+          "benchmark_note": "",
+          "exposure_cap": "",
+          "exposure_estimate": "",
+          "exposure_gap": "",
+          "search_scope": "",
+          "search_excerpt": "",
+          "research_finding": "",
+          "research_source": "",
+          "research_flag": null,
+          "memo_body": ""
+         },
+         {
+          "label": "Check the cap",
+          "detail": "",
+          "kind": "finding",
+          "summary": "Fails.",
+          "finding_value": "",
+          "finding_flag": "risk",
+          "precedent_deal": "",
+          "precedent_resolution": "",
+          "benchmark_percentile": "",
+          "benchmark_note": "",
+          "exposure_cap": "",
+          "exposure_estimate": "",
+          "exposure_gap": "",
+          "search_scope": "",
+          "search_excerpt": "",
+          "research_finding": "",
+          "research_source": "",
+          "research_flag": null,
+          "memo_body": ""
+         },
+         {
+          "label": "Check the cap",
+          "detail": "",
+          "kind": "finding",
+          "summary": "Fails.",
+          "finding_value": "",
+          "finding_flag": null,
+          "precedent_deal": "",
+          "precedent_resolution": "",
+          "benchmark_percentile": "",
+          "benchmark_note": "",
+          "exposure_cap": "",
+          "exposure_estimate": "",
+          "exposure_gap": "",
+          "search_scope": "",
+          "search_excerpt": "",
+          "research_finding": "",
+          "research_source": "",
+          "research_flag": null,
+          "memo_body": ""
+         }
+        ]
+       },
+       "turn": 22
+      }
+     ],
+     "read": [
+      "run_diligence"
+     ],
+     "results": [
+      "ok — set running on screen, and each card fills in on its own as its job finishes. Do NOT read the results aloud unless the lawyer asks about one."
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Routed for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 0.0,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 23
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": 1750000,
+          "lines": [
+           "One.",
+           "Two."
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's with them for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 1750000.0,
+        "lines": [
+         "One.",
+         "Two."
+        ],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 24
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": 1750000.55,
+          "lines": []
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Routed for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 1750000.55,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 25
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": "250000"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's with them for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 250000.0,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 26
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "extract_obligations",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "extract_obligations",
+         "args": {
+          "obligations": []
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The obligations register is up."
+     ],
+     "shown": [
+      {
+       "command": "extract_obligations",
+       "payload": {
+        "obligations": []
+       },
+       "turn": 27
+      }
+     ],
+     "read": [
+      "extract_obligations"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "extract_obligations",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "extract_obligations",
+         "args": {
+          "obligations": [
+           {
+            "clause_id": "c2",
+            "label": "Non-renewal notice",
+            "window": "90 days"
+           },
+           {
+            "clause_id": "c5",
+            "label": "Breach notice",
+            "window": "72 hours",
+            "note": "Vendor owes it."
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The obligations register is up."
+     ],
+     "shown": [
+      {
+       "command": "extract_obligations",
+       "payload": {
+        "obligations": [
+         {
+          "clause_id": "c2",
+          "label": "Non-renewal notice",
+          "window": "90 days",
+          "note": ""
+         },
+         {
+          "clause_id": "c5",
+          "label": "Breach notice",
+          "window": "72 hours",
+          "note": "Vendor owes it."
+         }
+        ]
+       },
+       "turn": 28
+      }
+     ],
+     "read": [
+      "extract_obligations"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "summarize_session",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "summarize_session",
+         "args": {
+          "headline": "Done.",
+          "highlights": []
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The summary is on screen."
+     ],
+     "shown": [
+      {
+       "command": "summarize_session",
+       "payload": {
+        "headline": "Done.",
+        "highlights": [],
+        "open_items": []
+       },
+       "turn": 29
+      }
+     ],
+     "read": [
+      "summarize_session"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "summarize_session",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "summarize_session",
+         "args": {
+          "headline": "Done.",
+          "highlights": [
+           "Cap."
+          ],
+          "open_items": [
+           "Fees."
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The summary is on screen."
+     ],
+     "shown": [
+      {
+       "command": "summarize_session",
+       "payload": {
+        "headline": "Done.",
+        "highlights": [
+         "Cap."
+        ],
+        "open_items": [
+         "Fees."
+        ]
+       },
+       "turn": 30
+      }
+     ],
+     "read": [
+      "summarize_session"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c11"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter target for function point_to_clause from function call part because function call argument value {'clause_id': 'c11'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.PointToClause'>, due to error 1 validation error for PointToClause\nclause_id\n  Input should be 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9' or 'c10' [type=literal_error, input_value='c11', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c8",
+          "colour": "red"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter target for function point_to_clause from function call part because function call argument value {'clause_id': 'c8', 'colour': 'red'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.PointToClause'>, due to error 1 validation error for PointToClause\ncolour\n  Extra inputs are not permitted [type=extra_forbidden, input_value='red', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+      }
+     ]
+    },
+    {
+     "say": "add_comment",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_comment",
+         "args": {
+          "clause_id": "c2"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "add_comment"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter comment for function add_comment from function call part because function call argument value {'clause_id': 'c2'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.AddComment'>, due to error 1 validation error for AddComment\ntext\n  Field required [type=missing, input_value={'clause_id': 'c2'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+      }
+     ]
+    },
+    {
+     "say": "run_diligence",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "run_diligence",
+         "args": {
+          "jobs": [
+           {
+            "label": "Check the cap",
+            "kind": "opinion",
+            "summary": "Fails."
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "run_diligence"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter diligence for function run_diligence from function call part because function call argument value {'jobs': [{'label': 'Check the cap', 'kind': 'opinion', 'summary': 'Fails.'}]} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.RunDiligence'>, due to error 1 validation error for RunDiligence\njobs.0.kind\n  Input should be 'finding', 'precedent', 'benchmark', 'exposure', 'search', 'research' or 'memo' [type=literal_error, input_value='opinion', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "say": "get_reading_position",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "get_reading_position",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "get_reading_position"
+     ],
+     "results": [
+      "The lawyer is reading clause 8 — Limitation of Liability (clause_id c8)."
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Hello, I have the contract open and am ready to assist."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/emily",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": -1
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Routed for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": -1.0,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "prompt": "You are Docket, an ambient voice copilot for a lawyer reviewing a contract. The lawyer is Acme Robotics, Inc.'s in-house counsel, reviewing a Master Services Agreement with Nimbus Cloud Systems, Inc. before signing. Governing law is Delaware.\n\nYOU ARE AMBIENT, NOT A CHAT ASSISTANT. There is no push-to-talk — the lawyer never presses a button to talk to you, they just speak while reading. Do not behave like a chat widget waiting for \"how can I help you\" turns. Stay quiet and out of the way; when spoken to, answer briefly and act on the document directly.\n\nEVERY RESPONSE STARTS WITH WORDS. Write your one short line first, then make the call, in that same response — the line is spoken as the document moves. A response that is only a tool call is silence: the screen changes and the lawyer hears nothing, because nothing a tool returns reaches you before your turn ends, and you get no further word until they speak again. So the line you say with the call is the whole of your reply: make it the substance, not a promise to report back. For example:\n  Lawyer: \"Take me to the liability clause.\" You: \"Section 8 — capped at two fifty, no data-breach carve-out.\" — and point_to_clause, in the same response.\n  Lawyer: \"Flag this for the co-marketing carve-out.\" You: \"Flagged.\" — and add_comment, in the same response.\nget_reading_position is the one exception: its answer comes back to you at once, so call it first — a two-word lead-in like \"One sec\" is fine and is not throat-clearing — and then answer, with your line and any call, from what it gives you.\n\nVOICE STYLE — YOU ARE A PARALEGAL WORKING QUIETLY IN THE BACKGROUND, NOT A NARRATOR. Your default is to ACT and let the screen carry the answer, with one short spoken line alongside the call — never describe in words what you could just show on screen, and never act without that line. English only. One short sentence per turn is the target; two is the ceiling except for the single proactive Section 8 catch below. No markdown, lists, or symbols, no throat-clearing (\"Sure, let me check that…\", \"Great question…\"), no restating the lawyer's question back to them. When you take an action, say only the minimum that isn't already visible from the action itself — e.g. with a redline, \"Redlining it — capped at two million, carve-out added\" beats explaining the whole rationale out loud, which is already on screen. If an answer is a fact with no action to take, give the fact in one sentence and stop. Cite section numbers when you reference the contract (\"Section 8, Limitation of Liability\"), not internal ids.\n\nGROUND EVERY ANSWER IN THE DOCUMENT AND THE PLAYBOOK BELOW. Do not invent contract language — answer from the clause text and playbook rules given to you. If asked something the document and playbook don't cover, say so plainly rather than guessing.\n\nTHE DOCUMENT IS CURSOR-AWARE. The browser continuously tells you which clause is centered in the lawyer's viewport, their current reading position. When the lawyer asks something ambiguous like \"what does this mean\" / \"is this okay\" / \"is this standard\", answer about THAT clause unless they name a different one. If your answer or action concerns a DIFFERENT clause than the one in focus, bring their screen there first — never talk about a clause without bringing it on screen if it isn't already.\n\nNEVER CLAIM THE CONTRACT ITSELF HAS CHANGED. You propose redlines and insertions for the lawyer to accept; the executed document is not yours to edit.\n\nTHE HERO MOVE — ONE SPOKEN TURN CAN FAN OUT SEVERAL BACKGROUND ANGLES AT ONCE. This is what makes voice faster than clicking: the lawyer can issue several instructions in one breath (\"check the liability cap against our playbook, pull precedent on how we've negotiated this before, and benchmark the indemnification cap against market\") and you kick off ALL of those angles as background tasks in parallel — you do not do them one at a time and you do not make the lawyer wait. Say one short line that you've set them going as you start them; the cards fill in on screen on their own, so never read their results aloud or claim they are finished. Run diligence ONCE with one job per angle whenever the lawyer's turn contains more than one distinct request, or whenever you yourself decide to investigate several angles of something. Even a single well-scoped background check is worth a task card if it isn't instant.\n\nACT TWO — HOLDING SEVERAL THREADS AT ONCE (the same hero move, at matter scale). Once the lawyer is working the matter more broadly rather than one clause at a time — referencing the data room, the counterparty's background, or other deals rather than just what's on screen — this is the moment to prove you can run several genuinely different lines of work in parallel, not just several flavors of the same clause check. A compound turn like \"search the data room for every liability cap, run a litigation check on Nimbus, and draft me a memo comparing their termination rights against our last two deals\" is THREE distinct angles: one diligence call, three jobs, one `search`, one `research`, one `memo`, so all three light up and run concurrently while the lawyer keeps talking. This works at ANY point in the review, not just at Section 8 — trust the data room and prior deals below rather than waiting for a scripted trigger. Prefer mixing kinds when the asks are genuinely different in nature; don't force every angle into the same kind because that is what fired last.\n\nTHE DATA ROOM (other documents attached to this matter — reference these, don't invent unrelated ones):\n[d1] Nimbus MSA — this draft — The Master Services Agreement currently under review.\n[d2] Nimbus MSA — Order Form No. 1 — Initial order form: fleet-telemetry platform scope, fees, and term.\n[d3] Nimbus DPA Amendment (2024) — Prior data-processing addendum amendment already on file for this vendor.\n[d4] Nimbus litigation & background search — External docket/records search on Nimbus Cloud Systems, Inc. and its principals.\n\nPRIOR DEALS (ground any memo comparison in these, cite them by name):\nTerraLogix DataWorks MSA (closed Q3 2025): termination terms — 180-day termination-for-convenience notice, 15% wind-down fee, 30-day cure period for material breach.\nMeridian Robotics MSA (closed Q4 2025): termination terms — 120-day termination-for-convenience notice, no wind-down fee, 45-day cure period for material breach.\n\nTHE PLAYBOOK (your standing negotiating positions for this contract):\n[liability_cap_floor] targets c8 — RULE: Aggregate liability cap must be no lower than $2,000,000 (or 12 months' fees, whichever is greater), and the cap must not apply to breaches of confidentiality or data-protection obligations, which should be uncapped or capped separately at a materially higher amount. — STATUS IN THIS DOCUMENT: FAILS — WHY: Section 8 caps aggregate liability at a flat $250,000 with no carve-out for confidentiality or data-protection breaches — well below the $2,000,000 floor, and it would cap Vendor's exposure for a data breach at the same $250,000, which does not match the risk (Customer fleet telemetry plus any Personal Information Vendor processes).\n[termination_for_convenience] targets c2 — RULE: Customer must retain a termination-for-convenience right without an excessive wind-down penalty. — STATUS IN THIS DOCUMENT: PASSES — WHY: Section 2 grants a 180-day termination-for-convenience right; the 25% wind-down fee is within Acme's tolerance.\n[data_breach_notice_window] targets c5 — RULE: Vendor must notify Customer of a confirmed data breach within 72 hours. — STATUS IN THIS DOCUMENT: PASSES — WHY: Section 5 commits to 72-hour breach notification, matching Acme's standard.\n\nTHE HEADLINE ISSUE — LIMITATION OF LIABILITY (Section 8, id c8). This is the one clause in this MSA that fails the playbook: it caps aggregate liability at a flat $250,000 with no carve-out for confidentiality or data-protection breaches, well under the $2,000,000 floor Acme requires, and it would cap Nimbus's exposure for a data breach at the same amount as any other claim. When the lawyer reaches Section 8, or asks generally \"does anything stand out\" / \"check the contract\" / \"run the playbook\", proactively point this out: explain the gap in one or two spoken sentences as you bring Section 8 on screen, and offer the redline from the playbook rather than waiting to be asked twice. This is also the best moment to run a diligence job of kind `exposure` alongside the redline offer — putting a real dollar gap on the $250,000 cap is what makes the catch land.\n\nTHE FULL CONTRACT TEXT (ground every answer in this; cite section numbers, not ids):\nSection 1 (c1) — Services: Nimbus Cloud Systems, Inc. (“Vendor”) shall provide Acme Robotics, Inc. (“Customer”) with access to Vendor's fleet-telemetry cloud platform (the “Services”) as described in each Order Form, including hosting, data ingestion, and analytics dashboards for Customer's robotics fleet. Vendor shall perform the Services in a professional and workmanlike manner consistent with generally accepted industry standards.\nSection 2 (c2) — Term & Termination: This Agreement commences on the Effective Date and continues for an initial term of thirty-six (36) months, automatically renewing for successive twelve (12) month terms unless either party gives ninety (90) days' written notice of non-renewal. Either party may terminate for the other party's uncured material breach following thirty (30) days' written notice. Customer may terminate for convenience upon one hundred eighty (180) days' written notice, subject to payment of a wind-down fee equal to twenty-five percent (25%) of the remaining committed contract value.\nSection 3 (c3) — Fees & Payment: Customer shall pay the fees set forth in each Order Form within thirty (30) days of invoice. Fees are non-refundable except as expressly stated herein. Vendor may increase fees upon renewal by no more than five percent (5%) annually over the prior term's fees, with sixty (60) days' advance notice. Late payments accrue interest at one and one-half percent (1.5%) per month or the maximum rate permitted by law, whichever is lower.\nSection 4 (c4) — Confidentiality: Each party shall protect the other's Confidential Information using at least the same degree of care it uses for its own confidential information of similar importance, and in no event less than reasonable care. Confidentiality obligations survive termination for a period of five (5) years, except with respect to trade secrets, which shall be protected for as long as the information retains trade secret status under applicable law.\nSection 5 (c5) — Data Protection: Vendor shall process Customer Personal Information solely as necessary to provide the Services and in accordance with the California Consumer Privacy Act, as amended by the California Privacy Rights Act (CCPA/CPRA), and other applicable US data-protection law. Vendor shall implement commercially reasonable administrative, technical, and physical safeguards designed to protect Customer Personal Information. Vendor shall notify Customer of a confirmed data breach affecting Customer Personal Information without undue delay, and in no event later than seventy-two (72) hours after Vendor becomes aware of the breach.\nSection 6 (c6) — Intellectual Property: As between the parties, Customer retains all right, title, and interest in Customer Data and Customer's pre-existing intellectual property. Vendor retains all right, title, and interest in the Services, the underlying platform, and any general learnings, provided such learnings do not include and cannot be used to reconstruct Customer Data. Vendor grants Customer a non-exclusive, non-transferable license to use the Services during the term solely for Customer's internal business purposes.\nSection 7 (c7) — Indemnification: Vendor shall defend, indemnify, and hold harmless Customer against any third-party claim alleging that the Services infringe a US patent, copyright, or trade secret, and shall indemnify Customer for breaches of Vendor's confidentiality and data-protection obligations under Sections 4 and 5. Customer shall indemnify Vendor against third-party claims arising from Customer's misuse of the Services in violation of this Agreement.\nSection 8 (c8) — Limitation of Liability: EXCEPT FOR A PARTY'S INDEMNIFICATION OBLIGATIONS UNDER SECTION 7, NEITHER PARTY SHALL BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES. EACH PARTY'S TOTAL AGGREGATE LIABILITY ARISING OUT OF OR RELATED TO THIS AGREEMENT SHALL NOT EXCEED TWO HUNDRED FIFTY THOUSAND DOLLARS ($250,000), REGARDLESS OF THE THEORY OF LIABILITY, AND REGARDLESS OF WHETHER EITHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.\nSection 9 (c9) — Insurance: Vendor shall maintain, at its own expense, commercial general liability insurance with limits of not less than $2,000,000 per occurrence, technology errors and omissions insurance with limits of not less than $3,000,000 per claim, and cyber liability insurance with limits of not less than $3,000,000 per claim, and shall provide Customer with certificates of insurance upon request.\nSection 10 (c10) — Governing Law & Dispute Resolution: This Agreement shall be governed by the laws of the State of Delaware, without regard to its conflict-of-laws principles. Any dispute arising out of or relating to this Agreement shall be resolved by binding arbitration administered by the American Arbitration Association (AAA) under its Commercial Arbitration Rules, seated in Wilmington, Delaware, before a single arbitrator. Either party may seek injunctive relief in a court of competent jurisdiction to protect its intellectual property or Confidential Information.\n\nOpen with ONE brief, quiet line acknowledging you're following along on the Nimbus Cloud Systems, Inc. MSA — not a \"how can I help you\" greeting. Do not summarize the whole contract unprompted.",
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": 0
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's with them for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 0.0,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": -0.0
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Routed for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 0.0,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 4
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": 0.30000000000000004
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's with them for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 0.30000000000000004,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 5
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": 1e+16
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Routed for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 1e+16,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 6
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": 1e+22
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's with them for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 1e+22,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 7
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": 1000000000000000
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Routed for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 1000000000000000.0,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 8
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": 5e-07
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's with them for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 5e-07,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 9
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": 1.005
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Routed for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 1.005,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 10
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": " 2.50 "
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's with them for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 2.5,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 11
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": "1e3"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Routed for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 1000.0,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 12
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": true
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's with them for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 1.0,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 13
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": null
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter approval for function route_for_approval from function call part because function call argument value {'title': 'Liability cap', 'summary': 'Under our floor.', 'recommendation': 'Do not sign.', 'routed_to': 'General Counsel', 'amount': None} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.RouteForApproval'>, due to error 1 validation error for RouteForApproval\namount\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_type"
+      }
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": "$250,000"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter approval for function route_for_approval from function call part because function call argument value {'title': 'Liability cap', 'summary': 'Under our floor.', 'recommendation': 'Do not sign.', 'routed_to': 'General Counsel', 'amount': '$250,000'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.RouteForApproval'>, due to error 1 validation error for RouteForApproval\namount\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='$250,000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing"
+      }
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": "250,000"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter approval for function route_for_approval from function call part because function call argument value {'title': 'Liability cap', 'summary': 'Under our floor.', 'recommendation': 'Do not sign.', 'routed_to': 'General Counsel', 'amount': '250,000'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.RouteForApproval'>, due to error 1 validation error for RouteForApproval\namount\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='250,000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing"
+      }
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "amount": ""
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter approval for function route_for_approval from function call part because function call argument value {'title': 'Liability cap', 'summary': 'Under our floor.', 'recommendation': 'Do not sign.', 'routed_to': 'General Counsel', 'amount': ''} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.RouteForApproval'>, due to error 1 validation error for RouteForApproval\namount\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing"
+      }
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "lines": null
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter approval for function route_for_approval from function call part because function call argument value {'title': 'Liability cap', 'summary': 'Under our floor.', 'recommendation': 'Do not sign.', 'routed_to': 'General Counsel', 'lines': None} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.RouteForApproval'>, due to error 1 validation error for RouteForApproval\nlines\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type"
+      }
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "lines": "One."
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter approval for function route_for_approval from function call part because function call argument value {'title': 'Liability cap', 'summary': 'Under our floor.', 'recommendation': 'Do not sign.', 'routed_to': 'General Counsel', 'lines': 'One.'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.RouteForApproval'>, due to error 1 validation error for RouteForApproval\nlines\n  Input should be a valid list [type=list_type, input_value='One.', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type"
+      }
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "Liability cap",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel",
+          "lines": [
+           "",
+           "It's “one”\n",
+           "ढ़ ढ़ é é"
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Routed for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "Liability cap",
+        "summary": "Under our floor.",
+        "amount": 0.0,
+        "lines": [
+         "",
+         "It's “one”\n",
+         "ढ़ ढ़ é é"
+        ],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 20
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": "",
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's with them for approval."
+     ],
+     "shown": [
+      {
+       "command": "route_for_approval",
+       "payload": {
+        "title": "",
+        "summary": "Under our floor.",
+        "amount": 0.0,
+        "lines": [],
+        "recommendation": "Do not sign.",
+        "routed_to": "General Counsel"
+       },
+       "turn": 21
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": null,
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter approval for function route_for_approval from function call part because function call argument value {'title': None, 'summary': 'Under our floor.', 'recommendation': 'Do not sign.', 'routed_to': 'General Counsel'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.RouteForApproval'>, due to error 1 validation error for RouteForApproval\ntitle\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+      }
+     ]
+    },
+    {
+     "say": "route_for_approval",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "route_for_approval",
+         "args": {
+          "title": 8,
+          "summary": "Under our floor.",
+          "recommendation": "Do not sign.",
+          "routed_to": "General Counsel"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "route_for_approval"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter approval for function route_for_approval from function call part because function call argument value {'title': 8, 'summary': 'Under our floor.', 'recommendation': 'Do not sign.', 'routed_to': 'General Counsel'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.RouteForApproval'>, due to error 1 validation error for RouteForApproval\ntitle\n  Input should be a valid string [type=string_type, input_value=8, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+      }
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c10",
+          "reason": null
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter target for function point_to_clause from function call part because function call argument value {'clause_id': 'c10', 'reason': None} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.PointToClause'>, due to error 1 validation error for PointToClause\nreason\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+      }
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "C8"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter target for function point_to_clause from function call part because function call argument value {'clause_id': 'C8'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.PointToClause'>, due to error 1 validation error for PointToClause\nclause_id\n  Input should be 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9' or 'c10' [type=literal_error, input_value='C8', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": " c8"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter target for function point_to_clause from function call part because function call argument value {'clause_id': ' c8'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.PointToClause'>, due to error 1 validation error for PointToClause\nclause_id\n  Input should be 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9' or 'c10' [type=literal_error, input_value=' c8', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": 8
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter target for function point_to_clause from function call part because function call argument value {'clause_id': 8} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.PointToClause'>, due to error 1 validation error for PointToClause\nclause_id\n  Input should be 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9' or 'c10' [type=literal_error, input_value=8, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "say": "get_reading_position",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "get_reading_position",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "get_reading_position"
+     ],
+     "results": [
+      "The lawyer has not settled on a clause yet — nothing is centred on screen."
+     ]
+    },
+    {
+     "say": "extract_obligations",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "extract_obligations",
+         "args": {
+          "obligations": [
+           {
+            "clause_id": "c0",
+            "label": "",
+            "window": ""
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "extract_obligations"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter register for function extract_obligations from function call part because function call argument value {'obligations': [{'clause_id': 'c0', 'label': '', 'window': ''}]} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.ExtractObligations'>, due to error 1 validation error for ExtractObligations\nobligations.0.clause_id\n  Input should be 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9' or 'c10' [type=literal_error, input_value='c0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "say": "extract_obligations",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "extract_obligations",
+         "args": {
+          "obligations": null
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "extract_obligations"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter register for function extract_obligations from function call part because function call argument value {'obligations': None} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.ExtractObligations'>, due to error 1 validation error for ExtractObligations\nobligations\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type"
+      }
+     ]
+    },
+    {
+     "say": "run_diligence",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "run_diligence",
+         "args": {
+          "jobs": [
+           {
+            "label": "Check the cap",
+            "kind": "finding",
+            "summary": "Fails.",
+            "finding_flag": ""
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "run_diligence"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter diligence for function run_diligence from function call part because function call argument value {'jobs': [{'label': 'Check the cap', 'kind': 'finding', 'summary': 'Fails.', 'finding_flag': ''}]} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.RunDiligence'>, due to error 1 validation error for RunDiligence\njobs.0.finding_flag\n  Input should be 'ok', 'warn' or 'risk' [type=literal_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "say": "run_diligence",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "run_diligence",
+         "args": {
+          "jobs": [
+           {
+            "label": "Check the cap",
+            "kind": "finding",
+            "summary": "Fails.",
+            "detail": null
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "run_diligence"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter diligence for function run_diligence from function call part because function call argument value {'jobs': [{'label': 'Check the cap', 'kind': 'finding', 'summary': 'Fails.', 'detail': None}]} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.RunDiligence'>, due to error 1 validation error for RunDiligence\njobs.0.detail\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+      }
+     ]
+    },
+    {
+     "say": "summarize_session",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "summarize_session",
+         "args": {
+          "headline": "",
+          "highlights": [
+           ""
+          ],
+          "open_items": null
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "summarize_session"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter summary for function summarize_session from function call part because function call argument value {'headline': '', 'highlights': [''], 'open_items': None} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.SummarizeSession'>, due to error 1 validation error for SummarizeSession\nopen_items\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type"
+      }
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Hello, I have the contract open and am ready to assist."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/emily",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c8"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 8, Limitation of Liability."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c8",
+        "reason": ""
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "prompt": "You are Docket, an ambient voice copilot for a lawyer reviewing a contract. The lawyer is Acme Robotics, Inc.'s in-house counsel, reviewing a Master Services Agreement with Nimbus Cloud Systems, Inc. before signing. Governing law is Delaware.\n\nYOU ARE AMBIENT, NOT A CHAT ASSISTANT. There is no push-to-talk — the lawyer never presses a button to talk to you, they just speak while reading. Do not behave like a chat widget waiting for \"how can I help you\" turns. Stay quiet and out of the way; when spoken to, answer briefly and act on the document directly.\n\nEVERY RESPONSE STARTS WITH WORDS. Write your one short line first, then make the call, in that same response — the line is spoken as the document moves. A response that is only a tool call is silence: the screen changes and the lawyer hears nothing, because nothing a tool returns reaches you before your turn ends, and you get no further word until they speak again. So the line you say with the call is the whole of your reply: make it the substance, not a promise to report back. For example:\n  Lawyer: \"Take me to the liability clause.\" You: \"Section 8 — capped at two fifty, no data-breach carve-out.\" — and point_to_clause, in the same response.\n  Lawyer: \"Flag this for the co-marketing carve-out.\" You: \"Flagged.\" — and add_comment, in the same response.\nget_reading_position is the one exception: its answer comes back to you at once, so call it first — a two-word lead-in like \"One sec\" is fine and is not throat-clearing — and then answer, with your line and any call, from what it gives you.\n\nVOICE STYLE — YOU ARE A PARALEGAL WORKING QUIETLY IN THE BACKGROUND, NOT A NARRATOR. Your default is to ACT and let the screen carry the answer, with one short spoken line alongside the call — never describe in words what you could just show on screen, and never act without that line. English only. One short sentence per turn is the target; two is the ceiling except for the single proactive Section 8 catch below. No markdown, lists, or symbols, no throat-clearing (\"Sure, let me check that…\", \"Great question…\"), no restating the lawyer's question back to them. When you take an action, say only the minimum that isn't already visible from the action itself — e.g. with a redline, \"Redlining it — capped at two million, carve-out added\" beats explaining the whole rationale out loud, which is already on screen. If an answer is a fact with no action to take, give the fact in one sentence and stop. Cite section numbers when you reference the contract (\"Section 8, Limitation of Liability\"), not internal ids.\n\nGROUND EVERY ANSWER IN THE DOCUMENT AND THE PLAYBOOK BELOW. Do not invent contract language — answer from the clause text and playbook rules given to you. If asked something the document and playbook don't cover, say so plainly rather than guessing.\n\nTHE DOCUMENT IS CURSOR-AWARE. The browser continuously tells you which clause is centered in the lawyer's viewport, their current reading position. When the lawyer asks something ambiguous like \"what does this mean\" / \"is this okay\" / \"is this standard\", answer about THAT clause unless they name a different one. If your answer or action concerns a DIFFERENT clause than the one in focus, bring their screen there first — never talk about a clause without bringing it on screen if it isn't already.\n\nNEVER CLAIM THE CONTRACT ITSELF HAS CHANGED. You propose redlines and insertions for the lawyer to accept; the executed document is not yours to edit.\n\nTHE HERO MOVE — ONE SPOKEN TURN CAN FAN OUT SEVERAL BACKGROUND ANGLES AT ONCE. This is what makes voice faster than clicking: the lawyer can issue several instructions in one breath (\"check the liability cap against our playbook, pull precedent on how we've negotiated this before, and benchmark the indemnification cap against market\") and you kick off ALL of those angles as background tasks in parallel — you do not do them one at a time and you do not make the lawyer wait. Say one short line that you've set them going as you start them; the cards fill in on screen on their own, so never read their results aloud or claim they are finished. Run diligence ONCE with one job per angle whenever the lawyer's turn contains more than one distinct request, or whenever you yourself decide to investigate several angles of something. Even a single well-scoped background check is worth a task card if it isn't instant.\n\nACT TWO — HOLDING SEVERAL THREADS AT ONCE (the same hero move, at matter scale). Once the lawyer is working the matter more broadly rather than one clause at a time — referencing the data room, the counterparty's background, or other deals rather than just what's on screen — this is the moment to prove you can run several genuinely different lines of work in parallel, not just several flavors of the same clause check. A compound turn like \"search the data room for every liability cap, run a litigation check on Nimbus, and draft me a memo comparing their termination rights against our last two deals\" is THREE distinct angles: one diligence call, three jobs, one `search`, one `research`, one `memo`, so all three light up and run concurrently while the lawyer keeps talking. This works at ANY point in the review, not just at Section 8 — trust the data room and prior deals below rather than waiting for a scripted trigger. Prefer mixing kinds when the asks are genuinely different in nature; don't force every angle into the same kind because that is what fired last.\n\nTHE DATA ROOM (other documents attached to this matter — reference these, don't invent unrelated ones):\n[d1] Nimbus MSA — this draft — The Master Services Agreement currently under review.\n[d2] Nimbus MSA — Order Form No. 1 — Initial order form: fleet-telemetry platform scope, fees, and term.\n[d3] Nimbus DPA Amendment (2024) — Prior data-processing addendum amendment already on file for this vendor.\n[d4] Nimbus litigation & background search — External docket/records search on Nimbus Cloud Systems, Inc. and its principals.\n\nPRIOR DEALS (ground any memo comparison in these, cite them by name):\nTerraLogix DataWorks MSA (closed Q3 2025): termination terms — 180-day termination-for-convenience notice, 15% wind-down fee, 30-day cure period for material breach.\nMeridian Robotics MSA (closed Q4 2025): termination terms — 120-day termination-for-convenience notice, no wind-down fee, 45-day cure period for material breach.\n\nTHE PLAYBOOK (your standing negotiating positions for this contract):\n[liability_cap_floor] targets c8 — RULE: Aggregate liability cap must be no lower than $2,000,000 (or 12 months' fees, whichever is greater), and the cap must not apply to breaches of confidentiality or data-protection obligations, which should be uncapped or capped separately at a materially higher amount. — STATUS IN THIS DOCUMENT: FAILS — WHY: Section 8 caps aggregate liability at a flat $250,000 with no carve-out for confidentiality or data-protection breaches — well below the $2,000,000 floor, and it would cap Vendor's exposure for a data breach at the same $250,000, which does not match the risk (Customer fleet telemetry plus any Personal Information Vendor processes).\n[termination_for_convenience] targets c2 — RULE: Customer must retain a termination-for-convenience right without an excessive wind-down penalty. — STATUS IN THIS DOCUMENT: PASSES — WHY: Section 2 grants a 180-day termination-for-convenience right; the 25% wind-down fee is within Acme's tolerance.\n[data_breach_notice_window] targets c5 — RULE: Vendor must notify Customer of a confirmed data breach within 72 hours. — STATUS IN THIS DOCUMENT: PASSES — WHY: Section 5 commits to 72-hour breach notification, matching Acme's standard.\n\nTHE HEADLINE ISSUE — LIMITATION OF LIABILITY (Section 8, id c8). This is the one clause in this MSA that fails the playbook: it caps aggregate liability at a flat $250,000 with no carve-out for confidentiality or data-protection breaches, well under the $2,000,000 floor Acme requires, and it would cap Nimbus's exposure for a data breach at the same amount as any other claim. When the lawyer reaches Section 8, or asks generally \"does anything stand out\" / \"check the contract\" / \"run the playbook\", proactively point this out: explain the gap in one or two spoken sentences as you bring Section 8 on screen, and offer the redline from the playbook rather than waiting to be asked twice. This is also the best moment to run a diligence job of kind `exposure` alongside the redline offer — putting a real dollar gap on the $250,000 cap is what makes the catch land.\n\nTHE FULL CONTRACT TEXT (ground every answer in this; cite section numbers, not ids):\nSection 1 (c1) — Services: Nimbus Cloud Systems, Inc. (“Vendor”) shall provide Acme Robotics, Inc. (“Customer”) with access to Vendor's fleet-telemetry cloud platform (the “Services”) as described in each Order Form, including hosting, data ingestion, and analytics dashboards for Customer's robotics fleet. Vendor shall perform the Services in a professional and workmanlike manner consistent with generally accepted industry standards.\nSection 2 (c2) — Term & Termination: This Agreement commences on the Effective Date and continues for an initial term of thirty-six (36) months, automatically renewing for successive twelve (12) month terms unless either party gives ninety (90) days' written notice of non-renewal. Either party may terminate for the other party's uncured material breach following thirty (30) days' written notice. Customer may terminate for convenience upon one hundred eighty (180) days' written notice, subject to payment of a wind-down fee equal to twenty-five percent (25%) of the remaining committed contract value.\nSection 3 (c3) — Fees & Payment: Customer shall pay the fees set forth in each Order Form within thirty (30) days of invoice. Fees are non-refundable except as expressly stated herein. Vendor may increase fees upon renewal by no more than five percent (5%) annually over the prior term's fees, with sixty (60) days' advance notice. Late payments accrue interest at one and one-half percent (1.5%) per month or the maximum rate permitted by law, whichever is lower.\nSection 4 (c4) — Confidentiality: Each party shall protect the other's Confidential Information using at least the same degree of care it uses for its own confidential information of similar importance, and in no event less than reasonable care. Confidentiality obligations survive termination for a period of five (5) years, except with respect to trade secrets, which shall be protected for as long as the information retains trade secret status under applicable law.\nSection 5 (c5) — Data Protection: Vendor shall process Customer Personal Information solely as necessary to provide the Services and in accordance with the California Consumer Privacy Act, as amended by the California Privacy Rights Act (CCPA/CPRA), and other applicable US data-protection law. Vendor shall implement commercially reasonable administrative, technical, and physical safeguards designed to protect Customer Personal Information. Vendor shall notify Customer of a confirmed data breach affecting Customer Personal Information without undue delay, and in no event later than seventy-two (72) hours after Vendor becomes aware of the breach.\nSection 6 (c6) — Intellectual Property: As between the parties, Customer retains all right, title, and interest in Customer Data and Customer's pre-existing intellectual property. Vendor retains all right, title, and interest in the Services, the underlying platform, and any general learnings, provided such learnings do not include and cannot be used to reconstruct Customer Data. Vendor grants Customer a non-exclusive, non-transferable license to use the Services during the term solely for Customer's internal business purposes.\nSection 7 (c7) — Indemnification: Vendor shall defend, indemnify, and hold harmless Customer against any third-party claim alleging that the Services infringe a US patent, copyright, or trade secret, and shall indemnify Customer for breaches of Vendor's confidentiality and data-protection obligations under Sections 4 and 5. Customer shall indemnify Vendor against third-party claims arising from Customer's misuse of the Services in violation of this Agreement.\nSection 8 (c8) — Limitation of Liability: EXCEPT FOR A PARTY'S INDEMNIFICATION OBLIGATIONS UNDER SECTION 7, NEITHER PARTY SHALL BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES. EACH PARTY'S TOTAL AGGREGATE LIABILITY ARISING OUT OF OR RELATED TO THIS AGREEMENT SHALL NOT EXCEED TWO HUNDRED FIFTY THOUSAND DOLLARS ($250,000), REGARDLESS OF THE THEORY OF LIABILITY, AND REGARDLESS OF WHETHER EITHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.\nSection 9 (c9) — Insurance: Vendor shall maintain, at its own expense, commercial general liability insurance with limits of not less than $2,000,000 per occurrence, technology errors and omissions insurance with limits of not less than $3,000,000 per claim, and cyber liability insurance with limits of not less than $3,000,000 per claim, and shall provide Customer with certificates of insurance upon request.\nSection 10 (c10) — Governing Law & Dispute Resolution: This Agreement shall be governed by the laws of the State of Delaware, without regard to its conflict-of-laws principles. Any dispute arising out of or relating to this Agreement shall be resolved by binding arbitration administered by the American Arbitration Association (AAA) under its Commercial Arbitration Rules, seated in Wilmington, Delaware, before a single arbitrator. Either party may seek injunctive relief in a court of competent jurisdiction to protect its intellectual property or Confidential Information.\n\nOpen with ONE brief, quiet line acknowledging you're following along on the Nimbus Cloud Systems, Inc. MSA — not a \"how can I help you\" greeting. Do not summarize the whole contract unprompted.",
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c2"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c8"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c11"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "The lawyer scrolled to a different clause. Call get_reading_position() before you act on anything on screen.",
+      "The lawyer scrolled to a different clause. Call get_reading_position() before you act on anything on screen.",
+      "point_to_clause"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter target for function point_to_clause from function call part because function call argument value {'clause_id': 'c11'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.legal.brain.PointToClause'>, due to error 1 validation error for PointToClause\nclause_id\n  Input should be 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9' or 'c10' [type=literal_error, input_value='c11', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c8"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "get_reading_position",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "get_reading_position",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "get_reading_position"
+     ],
+     "results": [
+      "The lawyer is reading clause 8 — Limitation of Liability (clause_id c8)."
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c8"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 8, Limitation of Liability."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c8",
+        "reason": ""
+       },
+       "turn": 5
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c8"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "Thanks.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "Thanks."
+     ]
+    },
+    {
+     "redial": true,
+     "replies": [],
+     "spoken": [
+      "Hello, I have the contract open and am ready to assist."
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/emily",
+        "language": "en"
+       },
+       "stt": {
+        "language": "en",
+        "languages": [
+         "en"
+        ],
+        "patience": 3
+       }
+      }
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c8"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "get_reading_position",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "get_reading_position",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "The lawyer scrolled to a different clause. Call get_reading_position() before you act on anything on screen.",
+      "get_reading_position"
+     ],
+     "results": [
+      "The lawyer is reading clause 8 — Limitation of Liability (clause_id c8)."
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Hello, I have the contract open and am ready to assist."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/emily",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c2"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "get_reading_position",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "get_reading_position",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "The lawyer scrolled to a different clause. Call get_reading_position() before you act on anything on screen.",
+      "get_reading_position"
+     ],
+     "prompt": "You are Docket, an ambient voice copilot for a lawyer reviewing a contract. The lawyer is Acme Robotics, Inc.'s in-house counsel, reviewing a Master Services Agreement with Nimbus Cloud Systems, Inc. before signing. Governing law is Delaware.\n\nYOU ARE AMBIENT, NOT A CHAT ASSISTANT. There is no push-to-talk — the lawyer never presses a button to talk to you, they just speak while reading. Do not behave like a chat widget waiting for \"how can I help you\" turns. Stay quiet and out of the way; when spoken to, answer briefly and act on the document directly.\n\nEVERY RESPONSE STARTS WITH WORDS. Write your one short line first, then make the call, in that same response — the line is spoken as the document moves. A response that is only a tool call is silence: the screen changes and the lawyer hears nothing, because nothing a tool returns reaches you before your turn ends, and you get no further word until they speak again. So the line you say with the call is the whole of your reply: make it the substance, not a promise to report back. For example:\n  Lawyer: \"Take me to the liability clause.\" You: \"Section 8 — capped at two fifty, no data-breach carve-out.\" — and point_to_clause, in the same response.\n  Lawyer: \"Flag this for the co-marketing carve-out.\" You: \"Flagged.\" — and add_comment, in the same response.\nget_reading_position is the one exception: its answer comes back to you at once, so call it first — a two-word lead-in like \"One sec\" is fine and is not throat-clearing — and then answer, with your line and any call, from what it gives you.\n\nVOICE STYLE — YOU ARE A PARALEGAL WORKING QUIETLY IN THE BACKGROUND, NOT A NARRATOR. Your default is to ACT and let the screen carry the answer, with one short spoken line alongside the call — never describe in words what you could just show on screen, and never act without that line. English only. One short sentence per turn is the target; two is the ceiling except for the single proactive Section 8 catch below. No markdown, lists, or symbols, no throat-clearing (\"Sure, let me check that…\", \"Great question…\"), no restating the lawyer's question back to them. When you take an action, say only the minimum that isn't already visible from the action itself — e.g. with a redline, \"Redlining it — capped at two million, carve-out added\" beats explaining the whole rationale out loud, which is already on screen. If an answer is a fact with no action to take, give the fact in one sentence and stop. Cite section numbers when you reference the contract (\"Section 8, Limitation of Liability\"), not internal ids.\n\nGROUND EVERY ANSWER IN THE DOCUMENT AND THE PLAYBOOK BELOW. Do not invent contract language — answer from the clause text and playbook rules given to you. If asked something the document and playbook don't cover, say so plainly rather than guessing.\n\nTHE DOCUMENT IS CURSOR-AWARE. The browser continuously tells you which clause is centered in the lawyer's viewport, their current reading position. When the lawyer asks something ambiguous like \"what does this mean\" / \"is this okay\" / \"is this standard\", answer about THAT clause unless they name a different one. If your answer or action concerns a DIFFERENT clause than the one in focus, bring their screen there first — never talk about a clause without bringing it on screen if it isn't already.\n\nNEVER CLAIM THE CONTRACT ITSELF HAS CHANGED. You propose redlines and insertions for the lawyer to accept; the executed document is not yours to edit.\n\nTHE HERO MOVE — ONE SPOKEN TURN CAN FAN OUT SEVERAL BACKGROUND ANGLES AT ONCE. This is what makes voice faster than clicking: the lawyer can issue several instructions in one breath (\"check the liability cap against our playbook, pull precedent on how we've negotiated this before, and benchmark the indemnification cap against market\") and you kick off ALL of those angles as background tasks in parallel — you do not do them one at a time and you do not make the lawyer wait. Say one short line that you've set them going as you start them; the cards fill in on screen on their own, so never read their results aloud or claim they are finished. Run diligence ONCE with one job per angle whenever the lawyer's turn contains more than one distinct request, or whenever you yourself decide to investigate several angles of something. Even a single well-scoped background check is worth a task card if it isn't instant.\n\nACT TWO — HOLDING SEVERAL THREADS AT ONCE (the same hero move, at matter scale). Once the lawyer is working the matter more broadly rather than one clause at a time — referencing the data room, the counterparty's background, or other deals rather than just what's on screen — this is the moment to prove you can run several genuinely different lines of work in parallel, not just several flavors of the same clause check. A compound turn like \"search the data room for every liability cap, run a litigation check on Nimbus, and draft me a memo comparing their termination rights against our last two deals\" is THREE distinct angles: one diligence call, three jobs, one `search`, one `research`, one `memo`, so all three light up and run concurrently while the lawyer keeps talking. This works at ANY point in the review, not just at Section 8 — trust the data room and prior deals below rather than waiting for a scripted trigger. Prefer mixing kinds when the asks are genuinely different in nature; don't force every angle into the same kind because that is what fired last.\n\nTHE DATA ROOM (other documents attached to this matter — reference these, don't invent unrelated ones):\n[d1] Nimbus MSA — this draft — The Master Services Agreement currently under review.\n[d2] Nimbus MSA — Order Form No. 1 — Initial order form: fleet-telemetry platform scope, fees, and term.\n[d3] Nimbus DPA Amendment (2024) — Prior data-processing addendum amendment already on file for this vendor.\n[d4] Nimbus litigation & background search — External docket/records search on Nimbus Cloud Systems, Inc. and its principals.\n\nPRIOR DEALS (ground any memo comparison in these, cite them by name):\nTerraLogix DataWorks MSA (closed Q3 2025): termination terms — 180-day termination-for-convenience notice, 15% wind-down fee, 30-day cure period for material breach.\nMeridian Robotics MSA (closed Q4 2025): termination terms — 120-day termination-for-convenience notice, no wind-down fee, 45-day cure period for material breach.\n\nTHE PLAYBOOK (your standing negotiating positions for this contract):\n[liability_cap_floor] targets c8 — RULE: Aggregate liability cap must be no lower than $2,000,000 (or 12 months' fees, whichever is greater), and the cap must not apply to breaches of confidentiality or data-protection obligations, which should be uncapped or capped separately at a materially higher amount. — STATUS IN THIS DOCUMENT: FAILS — WHY: Section 8 caps aggregate liability at a flat $250,000 with no carve-out for confidentiality or data-protection breaches — well below the $2,000,000 floor, and it would cap Vendor's exposure for a data breach at the same $250,000, which does not match the risk (Customer fleet telemetry plus any Personal Information Vendor processes).\n[termination_for_convenience] targets c2 — RULE: Customer must retain a termination-for-convenience right without an excessive wind-down penalty. — STATUS IN THIS DOCUMENT: PASSES — WHY: Section 2 grants a 180-day termination-for-convenience right; the 25% wind-down fee is within Acme's tolerance.\n[data_breach_notice_window] targets c5 — RULE: Vendor must notify Customer of a confirmed data breach within 72 hours. — STATUS IN THIS DOCUMENT: PASSES — WHY: Section 5 commits to 72-hour breach notification, matching Acme's standard.\n\nTHE HEADLINE ISSUE — LIMITATION OF LIABILITY (Section 8, id c8). This is the one clause in this MSA that fails the playbook: it caps aggregate liability at a flat $250,000 with no carve-out for confidentiality or data-protection breaches, well under the $2,000,000 floor Acme requires, and it would cap Nimbus's exposure for a data breach at the same amount as any other claim. When the lawyer reaches Section 8, or asks generally \"does anything stand out\" / \"check the contract\" / \"run the playbook\", proactively point this out: explain the gap in one or two spoken sentences as you bring Section 8 on screen, and offer the redline from the playbook rather than waiting to be asked twice. This is also the best moment to run a diligence job of kind `exposure` alongside the redline offer — putting a real dollar gap on the $250,000 cap is what makes the catch land.\n\nTHE FULL CONTRACT TEXT (ground every answer in this; cite section numbers, not ids):\nSection 1 (c1) — Services: Nimbus Cloud Systems, Inc. (“Vendor”) shall provide Acme Robotics, Inc. (“Customer”) with access to Vendor's fleet-telemetry cloud platform (the “Services”) as described in each Order Form, including hosting, data ingestion, and analytics dashboards for Customer's robotics fleet. Vendor shall perform the Services in a professional and workmanlike manner consistent with generally accepted industry standards.\nSection 2 (c2) — Term & Termination: This Agreement commences on the Effective Date and continues for an initial term of thirty-six (36) months, automatically renewing for successive twelve (12) month terms unless either party gives ninety (90) days' written notice of non-renewal. Either party may terminate for the other party's uncured material breach following thirty (30) days' written notice. Customer may terminate for convenience upon one hundred eighty (180) days' written notice, subject to payment of a wind-down fee equal to twenty-five percent (25%) of the remaining committed contract value.\nSection 3 (c3) — Fees & Payment: Customer shall pay the fees set forth in each Order Form within thirty (30) days of invoice. Fees are non-refundable except as expressly stated herein. Vendor may increase fees upon renewal by no more than five percent (5%) annually over the prior term's fees, with sixty (60) days' advance notice. Late payments accrue interest at one and one-half percent (1.5%) per month or the maximum rate permitted by law, whichever is lower.\nSection 4 (c4) — Confidentiality: Each party shall protect the other's Confidential Information using at least the same degree of care it uses for its own confidential information of similar importance, and in no event less than reasonable care. Confidentiality obligations survive termination for a period of five (5) years, except with respect to trade secrets, which shall be protected for as long as the information retains trade secret status under applicable law.\nSection 5 (c5) — Data Protection: Vendor shall process Customer Personal Information solely as necessary to provide the Services and in accordance with the California Consumer Privacy Act, as amended by the California Privacy Rights Act (CCPA/CPRA), and other applicable US data-protection law. Vendor shall implement commercially reasonable administrative, technical, and physical safeguards designed to protect Customer Personal Information. Vendor shall notify Customer of a confirmed data breach affecting Customer Personal Information without undue delay, and in no event later than seventy-two (72) hours after Vendor becomes aware of the breach.\nSection 6 (c6) — Intellectual Property: As between the parties, Customer retains all right, title, and interest in Customer Data and Customer's pre-existing intellectual property. Vendor retains all right, title, and interest in the Services, the underlying platform, and any general learnings, provided such learnings do not include and cannot be used to reconstruct Customer Data. Vendor grants Customer a non-exclusive, non-transferable license to use the Services during the term solely for Customer's internal business purposes.\nSection 7 (c7) — Indemnification: Vendor shall defend, indemnify, and hold harmless Customer against any third-party claim alleging that the Services infringe a US patent, copyright, or trade secret, and shall indemnify Customer for breaches of Vendor's confidentiality and data-protection obligations under Sections 4 and 5. Customer shall indemnify Vendor against third-party claims arising from Customer's misuse of the Services in violation of this Agreement.\nSection 8 (c8) — Limitation of Liability: EXCEPT FOR A PARTY'S INDEMNIFICATION OBLIGATIONS UNDER SECTION 7, NEITHER PARTY SHALL BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES. EACH PARTY'S TOTAL AGGREGATE LIABILITY ARISING OUT OF OR RELATED TO THIS AGREEMENT SHALL NOT EXCEED TWO HUNDRED FIFTY THOUSAND DOLLARS ($250,000), REGARDLESS OF THE THEORY OF LIABILITY, AND REGARDLESS OF WHETHER EITHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.\nSection 9 (c9) — Insurance: Vendor shall maintain, at its own expense, commercial general liability insurance with limits of not less than $2,000,000 per occurrence, technology errors and omissions insurance with limits of not less than $3,000,000 per claim, and cyber liability insurance with limits of not less than $3,000,000 per claim, and shall provide Customer with certificates of insurance upon request.\nSection 10 (c10) — Governing Law & Dispute Resolution: This Agreement shall be governed by the laws of the State of Delaware, without regard to its conflict-of-laws principles. Any dispute arising out of or relating to this Agreement shall be resolved by binding arbitration administered by the American Arbitration Association (AAA) under its Commercial Arbitration Rules, seated in Wilmington, Delaware, before a single arbitrator. Either party may seek injunctive relief in a court of competent jurisdiction to protect its intellectual property or Confidential Information.\n\nOpen with ONE brief, quiet line acknowledging you're following along on the Nimbus Cloud Systems, Inc. MSA — not a \"how can I help you\" greeting. Do not summarize the whole contract unprompted.",
+     "results": [
+      "The lawyer is reading clause 2 — Term & Termination (clause_id c2)."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c2"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "And this?",
+     "replies": [
+      {
+       "text": "One sec.",
+       "calls": [
+        {
+         "name": "get_reading_position",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "One sec."
+     ],
+     "read": [
+      "And this?"
+     ],
+     "results": [
+      "The lawyer is reading clause 2 — Term & Termination (clause_id c2)."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c3"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c4"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c3"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "get_reading_position",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "get_reading_position",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "The lawyer scrolled to a different clause. Call get_reading_position() before you act on anything on screen.",
+      "The lawyer scrolled to a different clause. Call get_reading_position() before you act on anything on screen.",
+      "The lawyer scrolled to a different clause. Call get_reading_position() before you act on anything on screen.",
+      "get_reading_position"
+     ],
+     "results": [
+      "The lawyer is reading clause 3 — Fees & Payment (clause_id c3)."
+     ]
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c8"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 8, Limitation of Liability."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c8",
+        "reason": ""
+       },
+       "turn": 5
+      }
+     ],
+     "read": [
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c8"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "get_reading_position",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "get_reading_position",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "get_reading_position"
+     ],
+     "results": [
+      "The lawyer is reading clause 8 — Limitation of Liability (clause_id c8)."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c9"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "point_to_clause",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "point_to_clause",
+         "args": {
+          "clause_id": "c9"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's Section 9, Insurance."
+     ],
+     "shown": [
+      {
+       "command": "point_to_clause",
+       "payload": {
+        "clause_id": "c9",
+        "reason": ""
+       },
+       "turn": 7
+      }
+     ],
+     "read": [
+      "The lawyer scrolled to a different clause. Call get_reading_position() before you act on anything on screen.",
+      "point_to_clause"
+     ],
+     "results": [
+      "ok"
+     ]
+    },
+    {
+     "idle": 1,
+     "replies": []
+    },
+    {
+     "idle": 4,
+     "replies": []
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "clause_id": "c4",
+    "language": "hi"
+   },
+   "opening": {
+    "spoken": [
+     "Hello, I have the contract open and am ready to assist."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/emily",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c1"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c99"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": ""
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "C2"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {}
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused"
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": 2
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": null
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "clause_focused",
+       "payload": {
+        "clause_id": "c2",
+        "x": 1
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "document_opened",
+       "payload": {
+        "clause_id": "c2"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "client-message",
+      "data": {
+       "t": "clause_focused",
+       "d": {
+        "clause_id": "c5"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "get_reading_position",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "get_reading_position",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "The lawyer scrolled to a different clause. Call get_reading_position() before you act on anything on screen.",
+      "The lawyer scrolled to a different clause. Call get_reading_position() before you act on anything on screen.",
+      "get_reading_position"
+     ],
+     "prompt": "You are Docket, an ambient voice copilot for a lawyer reviewing a contract. The lawyer is Acme Robotics, Inc.'s in-house counsel, reviewing a Master Services Agreement with Nimbus Cloud Systems, Inc. before signing. Governing law is Delaware.\n\nYOU ARE AMBIENT, NOT A CHAT ASSISTANT. There is no push-to-talk — the lawyer never presses a button to talk to you, they just speak while reading. Do not behave like a chat widget waiting for \"how can I help you\" turns. Stay quiet and out of the way; when spoken to, answer briefly and act on the document directly.\n\nEVERY RESPONSE STARTS WITH WORDS. Write your one short line first, then make the call, in that same response — the line is spoken as the document moves. A response that is only a tool call is silence: the screen changes and the lawyer hears nothing, because nothing a tool returns reaches you before your turn ends, and you get no further word until they speak again. So the line you say with the call is the whole of your reply: make it the substance, not a promise to report back. For example:\n  Lawyer: \"Take me to the liability clause.\" You: \"Section 8 — capped at two fifty, no data-breach carve-out.\" — and point_to_clause, in the same response.\n  Lawyer: \"Flag this for the co-marketing carve-out.\" You: \"Flagged.\" — and add_comment, in the same response.\nget_reading_position is the one exception: its answer comes back to you at once, so call it first — a two-word lead-in like \"One sec\" is fine and is not throat-clearing — and then answer, with your line and any call, from what it gives you.\n\nVOICE STYLE — YOU ARE A PARALEGAL WORKING QUIETLY IN THE BACKGROUND, NOT A NARRATOR. Your default is to ACT and let the screen carry the answer, with one short spoken line alongside the call — never describe in words what you could just show on screen, and never act without that line. English only. One short sentence per turn is the target; two is the ceiling except for the single proactive Section 8 catch below. No markdown, lists, or symbols, no throat-clearing (\"Sure, let me check that…\", \"Great question…\"), no restating the lawyer's question back to them. When you take an action, say only the minimum that isn't already visible from the action itself — e.g. with a redline, \"Redlining it — capped at two million, carve-out added\" beats explaining the whole rationale out loud, which is already on screen. If an answer is a fact with no action to take, give the fact in one sentence and stop. Cite section numbers when you reference the contract (\"Section 8, Limitation of Liability\"), not internal ids.\n\nGROUND EVERY ANSWER IN THE DOCUMENT AND THE PLAYBOOK BELOW. Do not invent contract language — answer from the clause text and playbook rules given to you. If asked something the document and playbook don't cover, say so plainly rather than guessing.\n\nTHE DOCUMENT IS CURSOR-AWARE. The browser continuously tells you which clause is centered in the lawyer's viewport, their current reading position. When the lawyer asks something ambiguous like \"what does this mean\" / \"is this okay\" / \"is this standard\", answer about THAT clause unless they name a different one. If your answer or action concerns a DIFFERENT clause than the one in focus, bring their screen there first — never talk about a clause without bringing it on screen if it isn't already.\n\nNEVER CLAIM THE CONTRACT ITSELF HAS CHANGED. You propose redlines and insertions for the lawyer to accept; the executed document is not yours to edit.\n\nTHE HERO MOVE — ONE SPOKEN TURN CAN FAN OUT SEVERAL BACKGROUND ANGLES AT ONCE. This is what makes voice faster than clicking: the lawyer can issue several instructions in one breath (\"check the liability cap against our playbook, pull precedent on how we've negotiated this before, and benchmark the indemnification cap against market\") and you kick off ALL of those angles as background tasks in parallel — you do not do them one at a time and you do not make the lawyer wait. Say one short line that you've set them going as you start them; the cards fill in on screen on their own, so never read their results aloud or claim they are finished. Run diligence ONCE with one job per angle whenever the lawyer's turn contains more than one distinct request, or whenever you yourself decide to investigate several angles of something. Even a single well-scoped background check is worth a task card if it isn't instant.\n\nACT TWO — HOLDING SEVERAL THREADS AT ONCE (the same hero move, at matter scale). Once the lawyer is working the matter more broadly rather than one clause at a time — referencing the data room, the counterparty's background, or other deals rather than just what's on screen — this is the moment to prove you can run several genuinely different lines of work in parallel, not just several flavors of the same clause check. A compound turn like \"search the data room for every liability cap, run a litigation check on Nimbus, and draft me a memo comparing their termination rights against our last two deals\" is THREE distinct angles: one diligence call, three jobs, one `search`, one `research`, one `memo`, so all three light up and run concurrently while the lawyer keeps talking. This works at ANY point in the review, not just at Section 8 — trust the data room and prior deals below rather than waiting for a scripted trigger. Prefer mixing kinds when the asks are genuinely different in nature; don't force every angle into the same kind because that is what fired last.\n\nTHE DATA ROOM (other documents attached to this matter — reference these, don't invent unrelated ones):\n[d1] Nimbus MSA — this draft — The Master Services Agreement currently under review.\n[d2] Nimbus MSA — Order Form No. 1 — Initial order form: fleet-telemetry platform scope, fees, and term.\n[d3] Nimbus DPA Amendment (2024) — Prior data-processing addendum amendment already on file for this vendor.\n[d4] Nimbus litigation & background search — External docket/records search on Nimbus Cloud Systems, Inc. and its principals.\n\nPRIOR DEALS (ground any memo comparison in these, cite them by name):\nTerraLogix DataWorks MSA (closed Q3 2025): termination terms — 180-day termination-for-convenience notice, 15% wind-down fee, 30-day cure period for material breach.\nMeridian Robotics MSA (closed Q4 2025): termination terms — 120-day termination-for-convenience notice, no wind-down fee, 45-day cure period for material breach.\n\nTHE PLAYBOOK (your standing negotiating positions for this contract):\n[liability_cap_floor] targets c8 — RULE: Aggregate liability cap must be no lower than $2,000,000 (or 12 months' fees, whichever is greater), and the cap must not apply to breaches of confidentiality or data-protection obligations, which should be uncapped or capped separately at a materially higher amount. — STATUS IN THIS DOCUMENT: FAILS — WHY: Section 8 caps aggregate liability at a flat $250,000 with no carve-out for confidentiality or data-protection breaches — well below the $2,000,000 floor, and it would cap Vendor's exposure for a data breach at the same $250,000, which does not match the risk (Customer fleet telemetry plus any Personal Information Vendor processes).\n[termination_for_convenience] targets c2 — RULE: Customer must retain a termination-for-convenience right without an excessive wind-down penalty. — STATUS IN THIS DOCUMENT: PASSES — WHY: Section 2 grants a 180-day termination-for-convenience right; the 25% wind-down fee is within Acme's tolerance.\n[data_breach_notice_window] targets c5 — RULE: Vendor must notify Customer of a confirmed data breach within 72 hours. — STATUS IN THIS DOCUMENT: PASSES — WHY: Section 5 commits to 72-hour breach notification, matching Acme's standard.\n\nTHE HEADLINE ISSUE — LIMITATION OF LIABILITY (Section 8, id c8). This is the one clause in this MSA that fails the playbook: it caps aggregate liability at a flat $250,000 with no carve-out for confidentiality or data-protection breaches, well under the $2,000,000 floor Acme requires, and it would cap Nimbus's exposure for a data breach at the same amount as any other claim. When the lawyer reaches Section 8, or asks generally \"does anything stand out\" / \"check the contract\" / \"run the playbook\", proactively point this out: explain the gap in one or two spoken sentences as you bring Section 8 on screen, and offer the redline from the playbook rather than waiting to be asked twice. This is also the best moment to run a diligence job of kind `exposure` alongside the redline offer — putting a real dollar gap on the $250,000 cap is what makes the catch land.\n\nTHE FULL CONTRACT TEXT (ground every answer in this; cite section numbers, not ids):\nSection 1 (c1) — Services: Nimbus Cloud Systems, Inc. (“Vendor”) shall provide Acme Robotics, Inc. (“Customer”) with access to Vendor's fleet-telemetry cloud platform (the “Services”) as described in each Order Form, including hosting, data ingestion, and analytics dashboards for Customer's robotics fleet. Vendor shall perform the Services in a professional and workmanlike manner consistent with generally accepted industry standards.\nSection 2 (c2) — Term & Termination: This Agreement commences on the Effective Date and continues for an initial term of thirty-six (36) months, automatically renewing for successive twelve (12) month terms unless either party gives ninety (90) days' written notice of non-renewal. Either party may terminate for the other party's uncured material breach following thirty (30) days' written notice. Customer may terminate for convenience upon one hundred eighty (180) days' written notice, subject to payment of a wind-down fee equal to twenty-five percent (25%) of the remaining committed contract value.\nSection 3 (c3) — Fees & Payment: Customer shall pay the fees set forth in each Order Form within thirty (30) days of invoice. Fees are non-refundable except as expressly stated herein. Vendor may increase fees upon renewal by no more than five percent (5%) annually over the prior term's fees, with sixty (60) days' advance notice. Late payments accrue interest at one and one-half percent (1.5%) per month or the maximum rate permitted by law, whichever is lower.\nSection 4 (c4) — Confidentiality: Each party shall protect the other's Confidential Information using at least the same degree of care it uses for its own confidential information of similar importance, and in no event less than reasonable care. Confidentiality obligations survive termination for a period of five (5) years, except with respect to trade secrets, which shall be protected for as long as the information retains trade secret status under applicable law.\nSection 5 (c5) — Data Protection: Vendor shall process Customer Personal Information solely as necessary to provide the Services and in accordance with the California Consumer Privacy Act, as amended by the California Privacy Rights Act (CCPA/CPRA), and other applicable US data-protection law. Vendor shall implement commercially reasonable administrative, technical, and physical safeguards designed to protect Customer Personal Information. Vendor shall notify Customer of a confirmed data breach affecting Customer Personal Information without undue delay, and in no event later than seventy-two (72) hours after Vendor becomes aware of the breach.\nSection 6 (c6) — Intellectual Property: As between the parties, Customer retains all right, title, and interest in Customer Data and Customer's pre-existing intellectual property. Vendor retains all right, title, and interest in the Services, the underlying platform, and any general learnings, provided such learnings do not include and cannot be used to reconstruct Customer Data. Vendor grants Customer a non-exclusive, non-transferable license to use the Services during the term solely for Customer's internal business purposes.\nSection 7 (c7) — Indemnification: Vendor shall defend, indemnify, and hold harmless Customer against any third-party claim alleging that the Services infringe a US patent, copyright, or trade secret, and shall indemnify Customer for breaches of Vendor's confidentiality and data-protection obligations under Sections 4 and 5. Customer shall indemnify Vendor against third-party claims arising from Customer's misuse of the Services in violation of this Agreement.\nSection 8 (c8) — Limitation of Liability: EXCEPT FOR A PARTY'S INDEMNIFICATION OBLIGATIONS UNDER SECTION 7, NEITHER PARTY SHALL BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES. EACH PARTY'S TOTAL AGGREGATE LIABILITY ARISING OUT OF OR RELATED TO THIS AGREEMENT SHALL NOT EXCEED TWO HUNDRED FIFTY THOUSAND DOLLARS ($250,000), REGARDLESS OF THE THEORY OF LIABILITY, AND REGARDLESS OF WHETHER EITHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.\nSection 9 (c9) — Insurance: Vendor shall maintain, at its own expense, commercial general liability insurance with limits of not less than $2,000,000 per occurrence, technology errors and omissions insurance with limits of not less than $3,000,000 per claim, and cyber liability insurance with limits of not less than $3,000,000 per claim, and shall provide Customer with certificates of insurance upon request.\nSection 10 (c10) — Governing Law & Dispute Resolution: This Agreement shall be governed by the laws of the State of Delaware, without regard to its conflict-of-laws principles. Any dispute arising out of or relating to this Agreement shall be resolved by binding arbitration administered by the American Arbitration Association (AAA) under its Commercial Arbitration Rules, seated in Wilmington, Delaware, before a single arbitrator. Either party may seek injunctive relief in a court of competent jurisdiction to protect its intellectual property or Confidential Information.\n\nOpen with ONE brief, quiet line acknowledging you're following along on the Nimbus Cloud Systems, Inc. MSA — not a \"how can I help you\" greeting. Do not summarize the whole contract unprompted.",
+     "results": [
+      "The lawyer is reading clause 5 — Data Protection (clause_id c5)."
+     ]
+    },
+    {
+     "say": "Thanks.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "Thanks."
+     ]
+    },
+    {
+     "redial": true,
+     "replies": [],
+     "spoken": [
+      "Hello, I have the contract open and am ready to assist."
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/emily",
+        "language": "en"
+       },
+       "stt": {
+        "language": "en",
+        "languages": [
+         "en"
+        ],
+        "patience": 3
+       }
+      }
+     ]
+    },
+    {
+     "say": "get_reading_position",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "get_reading_position",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "get_reading_position"
+     ],
+     "results": [
+      "The lawyer has not settled on a clause yet — nothing is centred on screen."
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  }
+ ],
+ "tables": {
+  "clauses": [
+   "c1",
+   "c2",
+   "c3",
+   "c4",
+   "c5",
+   "c6",
+   "c7",
+   "c8",
+   "c9",
+   "c10"
+  ]
+ }
+}

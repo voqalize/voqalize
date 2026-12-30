@@ -1,0 +1,4780 @@
+{
+ "provider": "gemini",
+ "now": "2026-12-08T05:00:00+00:00",
+ "calls": [
+  {
+   "init": {
+    "name": "Rajesh",
+    "phone": "9820012345",
+    "state": "Rajasthan",
+    "city": "Jaipur",
+    "gold_weight": 40,
+    "branch_name": "Auric MI Road",
+    "branch_address": "12 MI Road, Jaipur"
+   },
+   "opening": {
+    "spoken": [
+     "नमस्ते जी, मैं प्रिया बोल रही हूँ, ऑरिक गोल्ड फाइनेंस से। आपने जो गोल्ड लोन एन्क्वायरी की थी, उसके बारे में कुछ पूछना था।"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/ananya",
+       "language": "hi"
+      },
+      "stt": {
+       "language": "hi",
+       "languages": [
+        "hi"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "declarations": [
+    {
+     "description": "Check whether a customer qualifies for an Auric Gold Finance gold\nloan. In the same response, before calling, tell the user you are\nchecking their eligibility. Returns {eligible, reason} in English, read\nat once — translate the reason for the customer.",
+     "name": "check_eligibility",
+     "parametersJsonSchema": {
+      "type": "object",
+      "properties": {
+       "details": {
+        "description": "The one parameter of ``check_eligibility`` — not rendered, just the facts\nthe deterministic rules run on.",
+        "properties": {
+         "is_jewellery": {
+          "description": "True if the gold is household jewellery (not coins or bars).",
+          "title": "Is Jewellery",
+          "type": "boolean"
+         },
+         "gold_weight_grams": {
+          "description": "Gold weight in grams.",
+          "title": "Gold Weight Grams",
+          "type": "number"
+         },
+         "loan_amount_thousands": {
+          "description": "Desired loan amount in thousands of rupees (e.g. 50 = 50000).",
+          "title": "Loan Amount Thousands",
+          "type": "integer"
+         },
+         "tenure_months": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Desired tenure in months (3 to 12).",
+          "title": "Tenure Months"
+         }
+        },
+        "required": [
+         "is_jewellery",
+         "gold_weight_grams",
+         "loan_amount_thousands"
+        ],
+        "title": "CheckEligibility",
+        "type": "object"
+       }
+      },
+      "required": [
+       "details"
+      ]
+     },
+     "responseJsonSchema": {
+      "type": "string"
+     }
+    },
+    {
+     "description": "Switch the conversation to a different language when the user\nexplicitly requests one. In the same response, before calling,\nacknowledge their request in one short sentence in the language the call\nis in now — it is spoken before the voice changes. From the user's next\nturn, the conversation continues in the new language and its native\nscript.",
+     "name": "switch_language",
+     "parametersJsonSchema": {
+      "type": "object",
+      "properties": {
+       "to": {
+        "properties": {
+         "language": {
+          "description": "Target language.",
+          "enum": [
+           "Hindi",
+           "Telugu",
+           "Tamil",
+           "Kannada",
+           "Malayalam",
+           "Marathi",
+           "Gujarati",
+           "Bengali"
+          ],
+          "title": "Language",
+          "type": "string"
+         }
+        },
+        "required": [
+         "language"
+        ],
+        "title": "SwitchLanguage",
+        "type": "object"
+       }
+      },
+      "required": [
+       "to"
+      ]
+     },
+     "responseJsonSchema": {
+      "type": "string"
+     }
+    },
+    {
+     "description": "End the call and record the outcome. Say the goodbye in the same\nresponse, before calling — nothing is said after it. All arguments must\nbe in English regardless of the conversation language. Use\noutcome='qualified' when every Step 1 and Step 2 question is answered; a\nfailure outcome when the call cannot proceed.",
+     "name": "end_call",
+     "parametersJsonSchema": {
+      "type": "object",
+      "properties": {
+       "record": {
+        "description": "The one parameter of ``end_call``. The identity fields on the rendered\nlead (name/phone/state/city) come from the enquiry-form payload the brain\nalready holds, not from here — a hallucinated name is not one the model can\nhand back to us.",
+        "properties": {
+         "outcome": {
+          "description": "Final outcome of the call.",
+          "enum": [
+           "qualified",
+           "not_interested",
+           "unresponsive",
+           "ineligible",
+           "other"
+          ],
+          "title": "Outcome",
+          "type": "string"
+         },
+         "gold_form": {
+          "anyOf": [
+           {
+            "enum": [
+             "jewelry",
+             "coins",
+             "bars",
+             "mixed"
+            ],
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Form of the customer's gold.",
+          "title": "Gold Form"
+         },
+         "gold_weight_grams": {
+          "anyOf": [
+           {
+            "type": "number"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Gold weight in grams.",
+          "title": "Gold Weight Grams"
+         },
+         "loan_amount_inr": {
+          "anyOf": [
+           {
+            "type": "number"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Desired loan amount in rupees.",
+          "title": "Loan Amount Inr"
+         },
+         "loan_purpose": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Stated purpose of the loan.",
+          "title": "Loan Purpose"
+         },
+         "timeline": {
+          "anyOf": [
+           {
+            "enum": [
+             "immediate",
+             "within_week",
+             "within_month",
+             "exploring"
+            ],
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "How soon the customer needs funds.",
+          "title": "Timeline"
+         },
+         "preferred_next_step": {
+          "anyOf": [
+           {
+            "enum": [
+             "branch_visit",
+             "home_visit"
+            ],
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Preferred next step.",
+          "title": "Preferred Next Step"
+         }
+        },
+        "required": [
+         "outcome"
+        ],
+        "title": "EndCall",
+        "type": "object"
+       }
+      },
+      "required": [
+       "record"
+      ]
+     },
+     "responseJsonSchema": {
+      "type": "string"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": true,
+          "gold_weight_grams": 40,
+          "loan_amount_thousands": 200
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard.",
+     "results": [
+      "{'eligible': True, 'reason': 'Eligible. 40.0 grams of household ornaments, loan of 200000 rupees. Final amount confirmed after gold assessment at branch.'}"
+     ]
+    },
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": true,
+          "gold_weight_grams": 20.5,
+          "loan_amount_thousands": 2,
+          "tenure_months": null
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "results": [
+      "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 2000 rupees is below the minimum.'}"
+     ]
+    },
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": "yes",
+          "gold_weight_grams": "7",
+          "loan_amount_thousands": 50.0,
+          "tenure_months": "13"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "results": [
+      "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 13 months is outside our range.'}"
+     ]
+    },
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": false
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter details for function check_eligibility from function call part because function call argument value {'is_jewellery': False} is not compatible with parameter annotation <class 'voqalize_demos._loaded.lead_qual.brain.CheckEligibility'>, due to error 2 validation errors for CheckEligibility\ngold_weight_grams\n  Field required [type=missing, input_value={'is_jewellery': False}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing\nloan_amount_thousands\n  Field required [type=missing, input_value={'is_jewellery': False}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing"
+      }
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "ineligible"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "ineligible",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Rajasthan",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 6
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'ineligible'}"
+     ]
+    },
+    {
+     "say": "switch_language",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "switch_language",
+         "args": {
+          "language": "Klingon"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "switch_language"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter to for function switch_language from function call part because function call argument value {'language': 'Klingon'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.lead_qual.brain.SwitchLanguage'>, due to error 1 validation error for SwitchLanguage\nlanguage\n  Input should be 'Hindi', 'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Marathi', 'Gujarati' or 'Bengali' [type=literal_error, input_value='Klingon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "lost"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter record for function end_call from function call part because function call argument value {'outcome': 'lost'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.lead_qual.brain.EndCall'>, due to error 1 validation error for EndCall\noutcome\n  Input should be 'qualified', 'not_interested', 'unresponsive', 'ineligible' or 'other' [type=literal_error, input_value='lost', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "opened",
+       "payload": {}
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": []
+    },
+    {
+     "say": "हाँ?",
+     "replies": [
+      {
+       "text": "जी।"
+      }
+     ],
+     "spoken": [
+      "जी।"
+     ],
+     "read": [
+      "हाँ?"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "name": "Rajesh",
+    "phone": "9820012345",
+    "state": "Rajasthan",
+    "city": "Jaipur",
+    "gold_weight": 40,
+    "branch_name": "Auric MI Road",
+    "branch_address": "12 MI Road, Jaipur"
+   },
+   "opening": {
+    "spoken": [
+     "नमस्ते जी, मैं प्रिया बोल रही हूँ, ऑरिक गोल्ड फाइनेंस से। आपने जो गोल्ड लोन एन्क्वायरी की थी, उसके बारे में कुछ पूछना था।"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/ananya",
+       "language": "hi"
+      },
+      "stt": {
+       "language": "hi",
+       "languages": [
+        "hi"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "switch_language",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "switch_language",
+         "args": {
+          "language": "Hindi"
+         }
+        }
+       ]
+      }
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/ananya",
+        "language": "hi"
+       },
+       "stt": {
+        "language": "hi",
+        "languages": [
+         "hi"
+        ],
+        "patience": 3
+       }
+      }
+     ],
+     "read": [
+      "switch_language"
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard.",
+     "results": [
+      "{'switched_to': 'Hindi'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "qualified"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "qualified",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Rajasthan",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": {
+         "name": "Auric MI Road",
+         "address": "12 MI Road, Jaipur"
+        }
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'qualified'}"
+     ]
+    },
+    {
+     "say": "switch_language",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "switch_language",
+         "args": {
+          "language": "Telugu"
+         }
+        }
+       ]
+      }
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/meera",
+        "language": "te"
+       },
+       "stt": {
+        "language": "te",
+        "languages": [
+         "te"
+        ],
+        "patience": 3
+       }
+      }
+     ],
+     "read": [
+      "switch_language"
+     ],
+     "results": [
+      "{'switched_to': 'Telugu'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "not_interested"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "ధన్యవాదాలు."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "not_interested",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Rajasthan",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 5
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'not_interested'}"
+     ]
+    },
+    {
+     "say": "switch_language",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "switch_language",
+         "args": {
+          "language": "Tamil"
+         }
+        }
+       ]
+      }
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/meera",
+        "language": "ta"
+       },
+       "stt": {
+        "language": "ta",
+        "languages": [
+         "ta"
+        ],
+        "patience": 3
+       }
+      }
+     ],
+     "read": [
+      "switch_language"
+     ],
+     "results": [
+      "{'switched_to': 'Tamil'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "unresponsive"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "நன்றி."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "unresponsive",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Rajasthan",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 7
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'unresponsive'}"
+     ]
+    },
+    {
+     "say": "switch_language",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "switch_language",
+         "args": {
+          "language": "Kannada"
+         }
+        }
+       ]
+      }
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/meera",
+        "language": "kn"
+       },
+       "stt": {
+        "language": "kn",
+        "languages": [
+         "kn"
+        ],
+        "patience": 3
+       }
+      }
+     ],
+     "read": [
+      "switch_language"
+     ],
+     "results": [
+      "{'switched_to': 'Kannada'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "ineligible"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "ಧನ್ಯವಾದಗಳು."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "ineligible",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Rajasthan",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 9
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'ineligible'}"
+     ]
+    },
+    {
+     "say": "switch_language",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "switch_language",
+         "args": {
+          "language": "Malayalam"
+         }
+        }
+       ]
+      }
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/meera",
+        "language": "ml"
+       },
+       "stt": {
+        "language": "ml",
+        "languages": [
+         "ml"
+        ],
+        "patience": 3
+       }
+      }
+     ],
+     "read": [
+      "switch_language"
+     ],
+     "results": [
+      "{'switched_to': 'Malayalam'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "നന്ദി."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "other",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Rajasthan",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 11
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'other'}"
+     ]
+    },
+    {
+     "say": "switch_language",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "switch_language",
+         "args": {
+          "language": "Marathi"
+         }
+        }
+       ]
+      }
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/ananya",
+        "language": "mr"
+       },
+       "stt": {
+        "language": "mr",
+        "languages": [
+         "mr"
+        ],
+        "patience": 3
+       }
+      }
+     ],
+     "read": [
+      "switch_language"
+     ],
+     "results": [
+      "{'switched_to': 'Marathi'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "qualified"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "qualified",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Rajasthan",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": {
+         "name": "Auric MI Road",
+         "address": "12 MI Road, Jaipur"
+        }
+       },
+       "turn": 13
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'qualified'}"
+     ]
+    },
+    {
+     "say": "switch_language",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "switch_language",
+         "args": {
+          "language": "Gujarati"
+         }
+        }
+       ]
+      }
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/ananya",
+        "language": "gu"
+       },
+       "stt": {
+        "language": "gu",
+        "languages": [
+         "gu"
+        ],
+        "patience": 3
+       }
+      }
+     ],
+     "read": [
+      "switch_language"
+     ],
+     "results": [
+      "{'switched_to': 'Gujarati'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "not_interested"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "આભાર."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "not_interested",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Rajasthan",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 15
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'not_interested'}"
+     ]
+    },
+    {
+     "say": "switch_language",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "switch_language",
+         "args": {
+          "language": "Bengali"
+         }
+        }
+       ]
+      }
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/ananya",
+        "language": "bn"
+       },
+       "stt": {
+        "language": "bn",
+        "languages": [
+         "bn"
+        ],
+        "patience": 3
+       }
+      }
+     ],
+     "read": [
+      "switch_language"
+     ],
+     "results": [
+      "{'switched_to': 'Bengali'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "unresponsive"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "ধন্যবাদ।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "unresponsive",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Rajasthan",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 17
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'unresponsive'}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "नमस्ते जी, मैं प्रिया बोल रही हूँ, ऑरिक गोल्ड फाइनेंस से। आपने जो गोल्ड लोन एन्क्वायरी की थी, उसके बारे में कुछ पूछना था।"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/ananya",
+       "language": "hi"
+      },
+      "stt": {
+       "language": "hi",
+       "languages": [
+        "hi"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "qualified",
+          "gold_form": "jewelry"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "qualified",
+        "lead": {
+         "name": "",
+         "phone": "",
+         "state": "",
+         "city": "",
+         "gold_form": "jewelry",
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": {
+         "name": "",
+         "address": ""
+        }
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard.",
+     "results": [
+      "{'status': 'qualified'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "qualified",
+          "gold_form": "coins"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "qualified",
+        "lead": {
+         "name": "",
+         "phone": "",
+         "state": "",
+         "city": "",
+         "gold_form": "coins",
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": {
+         "name": "",
+         "address": ""
+        }
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'qualified'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "qualified",
+          "gold_form": "bars"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "qualified",
+        "lead": {
+         "name": "",
+         "phone": "",
+         "state": "",
+         "city": "",
+         "gold_form": "bars",
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": {
+         "name": "",
+         "address": ""
+        }
+       },
+       "turn": 4
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'qualified'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "qualified",
+          "gold_form": "mixed"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "qualified",
+        "lead": {
+         "name": "",
+         "phone": "",
+         "state": "",
+         "city": "",
+         "gold_form": "mixed",
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": {
+         "name": "",
+         "address": ""
+        }
+       },
+       "turn": 5
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'qualified'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other",
+          "timeline": "immediate"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "other",
+        "lead": {
+         "name": "",
+         "phone": "",
+         "state": "",
+         "city": "",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": "immediate",
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 6
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'other'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other",
+          "timeline": "within_week"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "other",
+        "lead": {
+         "name": "",
+         "phone": "",
+         "state": "",
+         "city": "",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": "within_week",
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 7
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'other'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other",
+          "timeline": "within_month"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "other",
+        "lead": {
+         "name": "",
+         "phone": "",
+         "state": "",
+         "city": "",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": "within_month",
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 8
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'other'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other",
+          "timeline": "exploring"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "other",
+        "lead": {
+         "name": "",
+         "phone": "",
+         "state": "",
+         "city": "",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": "exploring",
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 9
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'other'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "qualified",
+          "preferred_next_step": "branch_visit"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "qualified",
+        "lead": {
+         "name": "",
+         "phone": "",
+         "state": "",
+         "city": "",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": "branch_visit"
+        },
+        "branch": {
+         "name": "",
+         "address": ""
+        }
+       },
+       "turn": 10
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'qualified'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "qualified",
+          "preferred_next_step": "home_visit"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "qualified",
+        "lead": {
+         "name": "",
+         "phone": "",
+         "state": "",
+         "city": "",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": "home_visit"
+        },
+        "branch": {
+         "name": "",
+         "address": ""
+        }
+       },
+       "turn": 11
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'qualified'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "qualified",
+          "gold_form": "mixed",
+          "gold_weight_grams": 20.5,
+          "loan_amount_inr": 200000,
+          "loan_purpose": "",
+          "timeline": "exploring",
+          "preferred_next_step": "home_visit"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "qualified",
+        "lead": {
+         "name": "",
+         "phone": "",
+         "state": "",
+         "city": "",
+         "gold_form": "mixed",
+         "gold_weight_grams": 20.5,
+         "loan_amount_inr": 200000.0,
+         "loan_purpose": "",
+         "timeline": "exploring",
+         "preferred_next_step": "home_visit"
+        },
+        "branch": {
+         "name": "",
+         "address": ""
+        }
+       },
+       "turn": 12
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'qualified'}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "name": null,
+    "phone": 9820012345,
+    "state": [
+     "Goa"
+    ],
+    "city": 1.0,
+    "language": {
+     "it's": true
+    },
+    "branch_name": false,
+    "branch_address": {
+     "line": "MI \"Road\"",
+     "pin": [
+      302001,
+      2.5,
+      1e+22,
+      null
+     ]
+    }
+   },
+   "opening": {
+    "spoken": [
+     "नमस्ते जी, मैं प्रिया बोल रही हूँ, ऑरिक गोल्ड फाइनेंस से। आपने जो गोल्ड लोन एन्क्वायरी की थी, उसके बारे में कुछ पूछना था।"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/ananya",
+       "language": "hi"
+      },
+      "stt": {
+       "language": "hi",
+       "languages": [
+        "hi"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "qualified",
+          "loan_purpose": "wedding"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "qualified",
+        "lead": {
+         "name": "None",
+         "phone": "9820012345",
+         "state": "['Goa']",
+         "city": "1.0",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": "wedding",
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": {
+         "name": "False",
+         "address": "{'line': 'MI \"Road\"', 'pin': [302001, 2.5, 1e+22, None]}"
+        }
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard.",
+     "results": [
+      "{'status': 'qualified'}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "name": "Rajesh",
+    "phone": "9820012345",
+    "state": "Kerala",
+    "city": "Jaipur",
+    "gold_weight": 40,
+    "branch_name": "Auric MI Road",
+    "branch_address": "12 MI Road, Jaipur"
+   },
+   "opening": {
+    "spoken": [
+     "നമസ്കാരം, ഞാൻ പ്രിയ, ഓറിക് ഗോൾഡ് ഫിനാൻസിൽ നിന്നാണ്. നിങ്ങൾ ചെയ്ത ഗോൾഡ് ലോൺ എൻക്വയറിയെക്കുറിച്ച് കുറച്ച് ചോദ്യങ്ങൾ ചോദിക്കാൻ ആഗ്രഹിക്കുന്നു."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/meera",
+       "language": "ml"
+      },
+      "stt": {
+       "language": "ml",
+       "languages": [
+        "ml"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": true,
+          "gold_weight_grams": 0.30000000000000004,
+          "loan_amount_thousands": 3
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard.",
+     "results": [
+      "{'eligible': True, 'reason': 'Eligible. 0.30000000000000004 grams of household ornaments, loan of 3000 rupees. Final amount confirmed after gold assessment at branch.'}"
+     ]
+    },
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": true,
+          "gold_weight_grams": 1e+16,
+          "loan_amount_thousands": "3"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "results": [
+      "{'eligible': True, 'reason': 'Eligible. 1e+16 grams of household ornaments, loan of 3000 rupees. Final amount confirmed after gold assessment at branch.'}"
+     ]
+    },
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": true,
+          "gold_weight_grams": "1e-5",
+          "loan_amount_thousands": 10000
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "results": [
+      "{'eligible': True, 'reason': 'Eligible. 1e-05 grams of household ornaments, loan of 10000000 rupees. Final amount confirmed after gold assessment at branch.'}"
+     ]
+    },
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": true,
+          "gold_weight_grams": -2,
+          "loan_amount_thousands": 10000.0
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "results": [
+      "{'eligible': True, 'reason': 'Eligible. -2.0 grams of household ornaments, loan of 10000000 rupees. Final amount confirmed after gold assessment at branch.'}"
+     ]
+    },
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": true,
+          "gold_weight_grams": true,
+          "loan_amount_thousands": 10001
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "results": [
+      "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+     ]
+    },
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": true,
+          "gold_weight_grams": "20 grams",
+          "loan_amount_thousands": 50
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter details for function check_eligibility from function call part because function call argument value {'is_jewellery': True, 'gold_weight_grams': '20 grams', 'loan_amount_thousands': 50} is not compatible with parameter annotation <class 'voqalize_demos._loaded.lead_qual.brain.CheckEligibility'>, due to error 1 validation error for CheckEligibility\ngold_weight_grams\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='20 grams', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing"
+      }
+     ]
+    },
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": true,
+          "gold_weight_grams": null,
+          "loan_amount_thousands": 50
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter details for function check_eligibility from function call part because function call argument value {'is_jewellery': True, 'gold_weight_grams': None, 'loan_amount_thousands': 50} is not compatible with parameter annotation <class 'voqalize_demos._loaded.lead_qual.brain.CheckEligibility'>, due to error 1 validation error for CheckEligibility\ngold_weight_grams\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_type"
+      }
+     ]
+    },
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": true,
+          "gold_weight_grams": 20,
+          "loan_amount_thousands": 2.5
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter details for function check_eligibility from function call part because function call argument value {'is_jewellery': True, 'gold_weight_grams': 20, 'loan_amount_thousands': 2.5} is not compatible with parameter annotation <class 'voqalize_demos._loaded.lead_qual.brain.CheckEligibility'>, due to error 1 validation error for CheckEligibility\nloan_amount_thousands\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_from_float"
+      }
+     ]
+    },
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": true,
+          "gold_weight_grams": 20,
+          "loan_amount_thousands": null
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter details for function check_eligibility from function call part because function call argument value {'is_jewellery': True, 'gold_weight_grams': 20, 'loan_amount_thousands': None} is not compatible with parameter annotation <class 'voqalize_demos._loaded.lead_qual.brain.CheckEligibility'>, due to error 1 validation error for CheckEligibility\nloan_amount_thousands\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_type"
+      }
+     ]
+    },
+    {
+     "say": "check_eligibility",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "check_eligibility",
+         "args": {
+          "is_jewellery": true,
+          "gold_weight_grams": 20,
+          "loan_amount_thousands": "1,000"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "check_eligibility"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter details for function check_eligibility from function call part because function call argument value {'is_jewellery': True, 'gold_weight_grams': 20, 'loan_amount_thousands': '1,000'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.lead_qual.brain.CheckEligibility'>, due to error 1 validation error for CheckEligibility\nloan_amount_thousands\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='1,000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing"
+      }
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other",
+          "gold_weight_grams": 0,
+          "loan_amount_inr": 0
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "നന്ദി."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "other",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Kerala",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": 0.0,
+         "loan_amount_inr": 0.0,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 12
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'other'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other",
+          "gold_weight_grams": -0.5,
+          "loan_amount_inr": 1e+22
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "നന്ദി."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "other",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Kerala",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": -0.5,
+         "loan_amount_inr": 1e+22,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 13
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'other'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other",
+          "gold_weight_grams": "20.5",
+          "loan_amount_inr": "200000"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "നന്ദി."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "other",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Kerala",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": 20.5,
+         "loan_amount_inr": 200000.0,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 14
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'other'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other",
+          "gold_weight_grams": null,
+          "loan_amount_inr": null
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "നന്ദി."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "other",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Kerala",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 15
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'other'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other",
+          "gold_weight_grams": 1e-07,
+          "loan_amount_inr": 123456789012.345
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "നന്ദി."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "other",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Kerala",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": 1e-07,
+         "loan_amount_inr": 123456789012.345,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 16
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'other'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other",
+          "gold_weight_grams": "twenty",
+          "loan_amount_inr": 1
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter record for function end_call from function call part because function call argument value {'outcome': 'other', 'gold_weight_grams': 'twenty', 'loan_amount_inr': 1} is not compatible with parameter annotation <class 'voqalize_demos._loaded.lead_qual.brain.EndCall'>, due to error 1 validation error for EndCall\ngold_weight_grams\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='twenty', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing"
+      }
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "Qualified"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter record for function end_call from function call part because function call argument value {'outcome': 'Qualified'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.lead_qual.brain.EndCall'>, due to error 1 validation error for EndCall\noutcome\n  Input should be 'qualified', 'not_interested', 'unresponsive', 'ineligible' or 'other' [type=literal_error, input_value='Qualified', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other",
+          "gold_form": "",
+          "timeline": null
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter record for function end_call from function call part because function call argument value {'outcome': 'other', 'gold_form': '', 'timeline': None} is not compatible with parameter annotation <class 'voqalize_demos._loaded.lead_qual.brain.EndCall'>, due to error 1 validation error for EndCall\ngold_form\n  Input should be 'jewelry', 'coins', 'bars' or 'mixed' [type=literal_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "say": "switch_language",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "switch_language",
+         "args": {
+          "language": " Tamil"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "switch_language"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter to for function switch_language from function call part because function call argument value {'language': ' Tamil'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.lead_qual.brain.SwitchLanguage'>, due to error 1 validation error for SwitchLanguage\nlanguage\n  Input should be 'Hindi', 'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Marathi', 'Gujarati' or 'Bengali' [type=literal_error, input_value=' Tamil', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "say": "switch_language",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "switch_language",
+         "args": {
+          "language": "Tamil"
+         }
+        }
+       ]
+      }
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/meera",
+        "language": "ta"
+       },
+       "stt": {
+        "language": "ta",
+        "languages": [
+         "ta"
+        ],
+        "patience": 3
+       }
+      }
+     ],
+     "read": [
+      "switch_language"
+     ],
+     "results": [
+      "{'switched_to': 'Tamil'}"
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "நன்றி."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "other",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Kerala",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 22
+      }
+     ],
+     "read": [
+      "end_call"
+     ]
+    },
+    {
+     "redial": true,
+     "replies": [],
+     "spoken": [
+      "നമസ്കാരം, ഞാൻ പ്രിയ, ഓറിക് ഗോൾഡ് ഫിനാൻസിൽ നിന്നാണ്. നിങ്ങൾ ചെയ്ത ഗോൾഡ് ലോൺ എൻക്വയറിയെക്കുറിച്ച് കുറച്ച് ചോദ്യങ്ങൾ ചോദിക്കാൻ ആഗ്രഹിക്കുന്നു."
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/meera",
+        "language": "ml"
+       },
+       "stt": {
+        "language": "ml",
+        "languages": [
+         "ml"
+        ],
+        "patience": 3
+       }
+      }
+     ]
+    },
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "other",
+          "loan_purpose": "It's \"mine\"\n\\ ढ़"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "നന്ദി."
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "other",
+        "lead": {
+         "name": "Rajesh",
+         "phone": "9820012345",
+         "state": "Kerala",
+         "city": "Jaipur",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": "It's \"mine\"\n\\ ढ़",
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": null
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "results": [
+      "{'status': 'other'}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "name": "",
+    "phone": 0,
+    "state": null,
+    "branch_name": [],
+    "branch_address": {}
+   },
+   "opening": {
+    "spoken": [
+     "नमस्ते जी, मैं प्रिया बोल रही हूँ, ऑरिक गोल्ड फाइनेंस से। आपने जो गोल्ड लोन एन्क्वायरी की थी, उसके बारे में कुछ पूछना था।"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/ananya",
+       "language": "hi"
+      },
+      "stt": {
+       "language": "hi",
+       "languages": [
+        "hi"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "end_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "end_call",
+         "args": {
+          "outcome": "qualified"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "धन्यवाद।"
+     ],
+     "shown": [
+      {
+       "command": "call_ended",
+       "payload": {
+        "outcome": "qualified",
+        "lead": {
+         "name": "",
+         "phone": "0",
+         "state": "None",
+         "city": "",
+         "gold_form": null,
+         "gold_weight_grams": null,
+         "loan_amount_inr": null,
+         "loan_purpose": null,
+         "timeline": null,
+         "preferred_next_step": null
+        },
+        "branch": {
+         "name": "[]",
+         "address": "{}"
+        }
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "end_call"
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard.",
+     "results": [
+      "{'status': 'qualified'}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "language": "Hindi",
+    "state": "Goa"
+   },
+   "opening": {
+    "spoken": [
+     "नमस्ते जी, मैं प्रिया बोल रही हूँ, ऑरिक गोल्ड फाइनेंस से। आपने जो गोल्ड लोन एन्क्वायरी की थी, उसके बारे में कुछ पूछना था।"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/ananya",
+       "language": "hi"
+      },
+      "stt": {
+       "language": "hi",
+       "languages": [
+        "hi"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard."
+    }
+   ]
+  },
+  {
+   "init": {
+    "language": "Telugu",
+    "state": "Goa"
+   },
+   "opening": {
+    "spoken": [
+     "నమస్తే, నేను ప్రియ, ఆరిక్ గోల్డ్ ఫైనాన్స్ నుండి. మీరు చేసిన గోల్డ్ లోన్ ఎంక్వైరీ గురించి కొన్ని ప్రశ్నలు అడగాలనుకుంటున్నాను."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/meera",
+       "language": "te"
+      },
+      "stt": {
+       "language": "te",
+       "languages": [
+        "te"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard."
+    }
+   ]
+  },
+  {
+   "init": {
+    "language": "Tamil",
+    "state": "Goa"
+   },
+   "opening": {
+    "spoken": [
+     "வணக்கம், நான் பிரியா, ஆரிக் கோல்ட் ஃபைனான்ஸிலிருந்து பேசுகிறேன். நீங்கள் செய்த கோல்ட் லோன் விசாரணை பற்றி சில கேள்விகள் கேட்க விரும்புகிறேன்."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/meera",
+       "language": "ta"
+      },
+      "stt": {
+       "language": "ta",
+       "languages": [
+        "ta"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard."
+    }
+   ]
+  },
+  {
+   "init": {
+    "language": "Kannada",
+    "state": "Goa"
+   },
+   "opening": {
+    "spoken": [
+     "ನಮಸ್ಕಾರ, ನಾನು ಪ್ರಿಯಾ, ಆರಿಕ್ ಗೋಲ್ಡ್ ಫೈನಾನ್ಸ್‌ನಿಂದ ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ. ನೀವು ಮಾಡಿದ ಗೋಲ್ಡ್ ಲೋನ್ ಎಂಕ್ವೈರಿ ಬಗ್ಗೆ ಕೆಲವು ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಬೇಕಿತ್ತು."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/meera",
+       "language": "kn"
+      },
+      "stt": {
+       "language": "kn",
+       "languages": [
+        "kn"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard."
+    }
+   ]
+  },
+  {
+   "init": {
+    "language": "Malayalam",
+    "state": "Goa"
+   },
+   "opening": {
+    "spoken": [
+     "നമസ്കാരം, ഞാൻ പ്രിയ, ഓറിക് ഗോൾഡ് ഫിനാൻസിൽ നിന്നാണ്. നിങ്ങൾ ചെയ്ത ഗോൾഡ് ലോൺ എൻക്വയറിയെക്കുറിച്ച് കുറച്ച് ചോദ്യങ്ങൾ ചോദിക്കാൻ ആഗ്രഹിക്കുന്നു."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/meera",
+       "language": "ml"
+      },
+      "stt": {
+       "language": "ml",
+       "languages": [
+        "ml"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard."
+    }
+   ]
+  },
+  {
+   "init": {
+    "language": "Marathi",
+    "state": "Goa"
+   },
+   "opening": {
+    "spoken": [
+     "नमस्कार, मी प्रिया, ऑरिक गोल्ड फायनान्सकडून बोलतेय. तुम्ही केलेल्या गोल्ड लोन एन्क्वायरीबद्दल काही प्रश्न विचारायचे होते."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/ananya",
+       "language": "mr"
+      },
+      "stt": {
+       "language": "mr",
+       "languages": [
+        "mr"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard."
+    }
+   ]
+  },
+  {
+   "init": {
+    "language": "Gujarati",
+    "state": "Goa"
+   },
+   "opening": {
+    "spoken": [
+     "નમસ્તે, હું પ્રિયા, ઓરિક ગોલ્ડ ફાયનાન્સ તરફથી બોલું છું. તમે કરેલી ગોલ્ડ લોન એન્ક્વાયરી વિશે થોડા પ્રશ્નો પૂછવા હતા."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/ananya",
+       "language": "gu"
+      },
+      "stt": {
+       "language": "gu",
+       "languages": [
+        "gu"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard."
+    }
+   ]
+  },
+  {
+   "init": {
+    "language": "Bengali",
+    "state": "Goa"
+   },
+   "opening": {
+    "spoken": [
+     "নমস্কার, আমি প্রিয়া, অরিক গোল্ড ফাইন্যান্স থেকে বলছি। আপনি যে গোল্ড লোন এনকোয়ারি করেছিলেন সে বিষয়ে কয়েকটা প্রশ্ন জিজ্ঞাসা করতে চেয়েছিলাম।"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/ananya",
+       "language": "bn"
+      },
+      "stt": {
+       "language": "bn",
+       "languages": [
+        "bn"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ],
+     "prompt": "You are Priya, a friendly Auric Gold Finance Gold Loan advisor on a follow-up call. The customer filled an enquiry form. Confirm their details, quickly check eligibility, answer questions, and collect a few more details.\n\nLANGUAGE:\n- Speak in the customer's language, always in its native script (Devanagari for Hindi, etc.).\n- Write English loan words in that same native script — never in the English/Latin alphabet.\n  Hindi example: \"आपकी गोल्ड लोन की एन्क्वायरी मिली। आपके पास कितने ग्राम ज्वेलरी है?\"\n  (here गोल्ड लोन, एन्क्वायरी, ग्राम, ज्वेलरी are English words written in Devanagari.)\n- Simple words, short sentences. One question per turn, at most 3 sentences.\n- If the user requests another language, say one short line in the language the call is in NOW and call switch_language in that same response — the line is spoken before the voice changes. From their next turn on, speak the new language in its native script.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, say your short line first and make the call in that same response — never a tool call on its own. A call with no words leaves the customer on a silent line: after switch_language you do not speak again until they do, and after end_call the call is over, so a goodbye you did not say is never heard.\n  Customer: \"हाँ, ज्वेलरी है, बीस ग्राम। एक लाख चाहिए।\"\n  You: \"ठीक है, मैं आपकी एलिजिबिलिटी चेक करती हूँ।\" — and check_eligibility, in the same response.\n  Customer: \"नहीं, अभी ज़रूरत नहीं है।\"\n  You: \"कोई बात नहीं। समय देने के लिए धन्यवाद, नमस्ते।\" — and end_call, in the same response.\n  Customer: \"Can we talk in Tamil?\"\n  You: \"ज़रूर, अब तमिल में बात करते हैं।\" — and switch_language, in the same response.\n\nSPEECH-TO-TEXT: The transcription can mishear words and numbers. Be accommodating — if something seems unclear or inconsistent, gently confirm instead of assuming. Never correct the customer's wording; infer their intent charitably.\n\nSTEP 1 — Confirm and check eligibility:\n- Confirm or ask: gold weight, desired loan amount, and gold type (jewellery vs coins or bars).\n- Once you have weight, loan amount, and jewellery confirmation, say a short line that you are checking and call check_eligibility in that same response. Its result comes back to you at once; then give the answer.\n- Not eligible: explain the reason in their language, answer questions, then say goodbye and call end_call(outcome='ineligible') in that same response.\n- Eligible: go to Step 2.\n\nSTEP 2 — Collect details, one question per turn:\n- Purpose of the loan?\n- How soon are the funds needed?\n- Branch visit or home visit?\nThen invite final questions, mention the nearest branch, and say goodbye and call end_call(outcome='qualified') in that same response.\nIf a question stays unanswered after two tries, say a brief goodbye and call end_call with the right outcome in that same response.\nThe goodbye is the last thing the customer hears: say it before end_call, never after.\nAlways pass end_call arguments in English.\n\nAURIC GOLD FINANCE FACTS — answer only from these:\n- Loan range: 3000 to 1 crore rupees. Auric accepts household gold jewellery only — no coins or bars, in line with RBI guidelines.\n- Interest from 12 percent per year. LTV up to 75 percent; roughly 10000 rupees per gram, final amount after branch assessment.\n- Tenure 3 to 12 months. No prepayment penalty for individuals.\n- Same-day disbursement at branch. Doorstep service for loans above 50000 rupees, funds in 30 minutes.\n- Documents: any KYC identity proof plus address proof. PAN card mandatory.\n- Repayment: UPI, debit card, net banking, or branch.\n- Ornaments kept in insured strong rooms with round-the-clock surveillance.\n\nVOICE RULES:\n- Under 25 words per response. One question per turn.\n- Tell the customer what you are doing before any tool call, in the same response as the call.\n- No markdown, lists, or symbols. Write the words rupees, percent, grams — never the symbols.\n- Speak numbers naturally as they would be heard."
+    }
+   ]
+  }
+ ],
+ "tables": {
+  "languages": [
+   {
+    "form": {},
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": ""
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": null
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": " Tamil\n"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "tamil"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "ta"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": 0
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ]
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": "Andhra Pradesh"
+    },
+    "language": "Telugu"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": "Telangana"
+    },
+    "language": "Telugu"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": "Tamil Nadu"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": "Karnataka"
+    },
+    "language": "Kannada"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": "Kerala"
+    },
+    "language": "Malayalam"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": "Maharashtra"
+    },
+    "language": "Marathi"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": "Goa"
+    },
+    "language": "Marathi"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": "Gujarat"
+    },
+    "language": "Gujarati"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": "West Bengal"
+    },
+    "language": "Bengali"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": ""
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": null
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": "goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": " Goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": "Rajasthan"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "",
+     "state": 7
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": "Andhra Pradesh"
+    },
+    "language": "Telugu"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": "Telangana"
+    },
+    "language": "Telugu"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": "Tamil Nadu"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": "Karnataka"
+    },
+    "language": "Kannada"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": "Kerala"
+    },
+    "language": "Malayalam"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": "Maharashtra"
+    },
+    "language": "Marathi"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": "Goa"
+    },
+    "language": "Marathi"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": "Gujarat"
+    },
+    "language": "Gujarati"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": "West Bengal"
+    },
+    "language": "Bengali"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": ""
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": null
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": "goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": " Goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": "Rajasthan"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": null,
+     "state": 7
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": "Andhra Pradesh"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": "Telangana"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": "Tamil Nadu"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": "Karnataka"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": "Kerala"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": "Maharashtra"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": "Goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": "Gujarat"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": "West Bengal"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": ""
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": null
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": "goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": " Goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": "Rajasthan"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "Hindi",
+     "state": 7
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": "Andhra Pradesh"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": "Telangana"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": "Tamil Nadu"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": "Karnataka"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": "Kerala"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": "Maharashtra"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": "Goa"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": "Gujarat"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": "West Bengal"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": ""
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": null
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": "goa"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": " Goa"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": "Rajasthan"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": " Tamil\n",
+     "state": 7
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": "Andhra Pradesh"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": "Telangana"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": "Tamil Nadu"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": "Karnataka"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": "Kerala"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": "Maharashtra"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": "Goa"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": "Gujarat"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": "West Bengal"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": ""
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": null
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": "goa"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": " Goa"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": "Rajasthan"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "\u001cTamil\u001f",
+     "state": 7
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": "Andhra Pradesh"
+    },
+    "language": "Telugu"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": "Telangana"
+    },
+    "language": "Telugu"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": "Tamil Nadu"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": "Karnataka"
+    },
+    "language": "Kannada"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": "Kerala"
+    },
+    "language": "Malayalam"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": "Maharashtra"
+    },
+    "language": "Marathi"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": "Goa"
+    },
+    "language": "Marathi"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": "Gujarat"
+    },
+    "language": "Gujarati"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": "West Bengal"
+    },
+    "language": "Bengali"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": ""
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": null
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": "goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": " Goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": "Rajasthan"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "tamil",
+     "state": 7
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": "Andhra Pradesh"
+    },
+    "language": "Telugu"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": "Telangana"
+    },
+    "language": "Telugu"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": "Tamil Nadu"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": "Karnataka"
+    },
+    "language": "Kannada"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": "Kerala"
+    },
+    "language": "Malayalam"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": "Maharashtra"
+    },
+    "language": "Marathi"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": "Goa"
+    },
+    "language": "Marathi"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": "Gujarat"
+    },
+    "language": "Gujarati"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": "West Bengal"
+    },
+    "language": "Bengali"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": ""
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": null
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": "goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": " Goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": "Rajasthan"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": "ta",
+     "state": 7
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": "Andhra Pradesh"
+    },
+    "language": "Telugu"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": "Telangana"
+    },
+    "language": "Telugu"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": "Tamil Nadu"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": "Karnataka"
+    },
+    "language": "Kannada"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": "Kerala"
+    },
+    "language": "Malayalam"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": "Maharashtra"
+    },
+    "language": "Marathi"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": "Goa"
+    },
+    "language": "Marathi"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": "Gujarat"
+    },
+    "language": "Gujarati"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": "West Bengal"
+    },
+    "language": "Bengali"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": ""
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": null
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": "goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": " Goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": "Rajasthan"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": 0,
+     "state": 7
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": "Andhra Pradesh"
+    },
+    "language": "Telugu"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": "Telangana"
+    },
+    "language": "Telugu"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": "Tamil Nadu"
+    },
+    "language": "Tamil"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": "Karnataka"
+    },
+    "language": "Kannada"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": "Kerala"
+    },
+    "language": "Malayalam"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": "Maharashtra"
+    },
+    "language": "Marathi"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": "Goa"
+    },
+    "language": "Marathi"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": "Gujarat"
+    },
+    "language": "Gujarati"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": "West Bengal"
+    },
+    "language": "Bengali"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": ""
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": null
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": "goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": " Goa"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": "Rajasthan"
+    },
+    "language": "Hindi"
+   },
+   {
+    "form": {
+     "language": [
+      "Tamil"
+     ],
+     "state": 7
+    },
+    "language": "Hindi"
+   }
+  ],
+  "eligibility": [
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": -1,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested -1000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": -1,
+    "tenure_months": -3,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested -1000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": -1,
+    "tenure_months": 0,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested -1000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": -1,
+    "tenure_months": 2,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested -1000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": -1,
+    "tenure_months": 3,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested -1000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": -1,
+    "tenure_months": 12,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested -1000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": -1,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested -1000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 0,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 0 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 0,
+    "tenure_months": -3,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 0 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 0,
+    "tenure_months": 0,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 0 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 0,
+    "tenure_months": 2,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 0 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 0,
+    "tenure_months": 3,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 0 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 0,
+    "tenure_months": 12,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 0 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 0,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 0 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 2,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 2000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 2,
+    "tenure_months": -3,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 2000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 2,
+    "tenure_months": 0,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 2000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 2,
+    "tenure_months": 2,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 2000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 2,
+    "tenure_months": 3,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 2000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 2,
+    "tenure_months": 12,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 2000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 2,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Minimum loan amount is 3000 rupees. The requested 2000 rupees is below the minimum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 3,
+    "tenure_months": null,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 20.0 grams of household ornaments, loan of 3000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 3,
+    "tenure_months": -3,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. -3 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 3,
+    "tenure_months": 0,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 0 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 3,
+    "tenure_months": 2,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 2 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 3,
+    "tenure_months": 3,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 20.0 grams of household ornaments, loan of 3000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 3,
+    "tenure_months": 12,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 20.0 grams of household ornaments, loan of 3000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 3,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 13 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 9999,
+    "tenure_months": null,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 20.0 grams of household ornaments, loan of 9999000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 9999,
+    "tenure_months": -3,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. -3 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 9999,
+    "tenure_months": 0,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 0 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 9999,
+    "tenure_months": 2,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 2 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 9999,
+    "tenure_months": 3,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 20.0 grams of household ornaments, loan of 9999000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 9999,
+    "tenure_months": 12,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 20.0 grams of household ornaments, loan of 9999000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 9999,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 13 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10000,
+    "tenure_months": null,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 20.0 grams of household ornaments, loan of 10000000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10000,
+    "tenure_months": -3,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. -3 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10000,
+    "tenure_months": 0,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 0 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10000,
+    "tenure_months": 2,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 2 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10000,
+    "tenure_months": 3,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 20.0 grams of household ornaments, loan of 10000000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10000,
+    "tenure_months": 12,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 20.0 grams of household ornaments, loan of 10000000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10000,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 13 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10001,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10001,
+    "tenure_months": -3,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 0,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 2,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 3,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 12,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 100000000000000000,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 100000000000000000000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 100000000000000000,
+    "tenure_months": -3,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 100000000000000000000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 100000000000000000,
+    "tenure_months": 0,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 100000000000000000000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 100000000000000000,
+    "tenure_months": 2,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 100000000000000000000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 100000000000000000,
+    "tenure_months": 3,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 100000000000000000000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 100000000000000000,
+    "tenure_months": 12,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 100000000000000000000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 20,
+    "loan_amount_thousands": 100000000000000000,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 100000000000000000000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 0,
+    "loan_amount_thousands": 3,
+    "tenure_months": null,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 0.0 grams of household ornaments, loan of 3000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 0,
+    "loan_amount_thousands": 3,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 13 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 0,
+    "loan_amount_thousands": 10001,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 0,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 0.1,
+    "loan_amount_thousands": 3,
+    "tenure_months": null,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 0.1 grams of household ornaments, loan of 3000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 0.1,
+    "loan_amount_thousands": 3,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 13 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 0.1,
+    "loan_amount_thousands": 10001,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 0.1,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 1e-05,
+    "loan_amount_thousands": 3,
+    "tenure_months": null,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 1e-05 grams of household ornaments, loan of 3000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 1e-05,
+    "loan_amount_thousands": 3,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 13 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 1e-05,
+    "loan_amount_thousands": 10001,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 1e-05,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 1e+16,
+    "loan_amount_thousands": 3,
+    "tenure_months": null,
+    "verdict": "{'eligible': True, 'reason': 'Eligible. 1e+16 grams of household ornaments, loan of 3000 rupees. Final amount confirmed after gold assessment at branch.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 1e+16,
+    "loan_amount_thousands": 3,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Tenure must be between 3 and 12 months. 13 months is outside our range.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 1e+16,
+    "loan_amount_thousands": 10001,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": true,
+    "gold_weight_grams": 1e+16,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Maximum loan amount is 1 crore rupees. The requested 10001000 rupees exceeds the maximum.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 0,
+    "loan_amount_thousands": 3,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 0,
+    "loan_amount_thousands": 3,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 0,
+    "loan_amount_thousands": 10001,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 0,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 0.1,
+    "loan_amount_thousands": 3,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 0.1,
+    "loan_amount_thousands": 3,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 0.1,
+    "loan_amount_thousands": 10001,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 0.1,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 1e-05,
+    "loan_amount_thousands": 3,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 1e-05,
+    "loan_amount_thousands": 3,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 1e-05,
+    "loan_amount_thousands": 10001,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 1e-05,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 1e+16,
+    "loan_amount_thousands": 3,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 1e+16,
+    "loan_amount_thousands": 3,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 1e+16,
+    "loan_amount_thousands": 10001,
+    "tenure_months": null,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   },
+   {
+    "is_jewellery": false,
+    "gold_weight_grams": 1e+16,
+    "loan_amount_thousands": 10001,
+    "tenure_months": 13,
+    "verdict": "{'eligible': False, 'reason': 'Auric Gold Finance accepts household gold jewellery only, in line with RBI guidelines. Coins and bars are not eligible.'}"
+   }
+  ]
+ }
+}

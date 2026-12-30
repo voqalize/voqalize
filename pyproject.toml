@@ -179,6 +179,9 @@ exclude = [
     # debt, deliberately fenced rather than hidden — fix the ten and delete the
     # line.
     "demos/orderdesk/backend/eval/disambig_eval.py",
+    # What demos/bin/pytable.py asks a demo's brain. The modules these import exist
+    # only while it runs.
+    "demos/*/backend-go/testdata/**",
 ]
 
 # None-safety — these are the rules we DO want loud.
