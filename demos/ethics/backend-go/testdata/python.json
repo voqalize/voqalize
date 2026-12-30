@@ -38352,6 +38352,61 @@
      "replies": []
     },
     {
+     "say": "begin",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "begin",
+         "args": {
+          "track": "ethics"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I've opened a report for you on the screen. Tell me in your own words what happened."
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c5",
+        "move": "intake.begin",
+        "args": {
+         "track": "ethics"
+        },
+        "when": "now"
+       },
+       "turn": 6
+      }
+     ],
+     "read": [
+      "[Your intake.begin move did not land (unknown). Never say it did.]",
+      "[Report: track ethics (Ethics concern). filled: nothing yet. next to ask, in order: description (Tell me in your own words what happened.); category ((Usually inferred; confirm in one line: \"This sounds like a bribery concern, is that right?\")); relationship (How are you connected to Sutrava? For example an employee, a contract worker, a vendor or a customer.). still required before review: description, category, relationship, anonymity, when, where, people, how_known, reported_before.] [Language: English]",
+      "begin"
+     ],
+     "results": [
+      "{\"result\":\"Opened the ethics track. Steps: description, category, relationship, anonymity, when, where, people, how_known, reported_before, evidence, retaliation_fear, outcome, review. Next: description — ask: 'Tell me in your own words what happened.'.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c5",
+        "move": "intake.begin",
+        "outcome": "failed",
+        "moved": true
+       }
+      }
+     },
+     "replies": []
+    },
+    {
      "say": "Hm.",
      "replies": [
       {
@@ -38365,7 +38420,7 @@
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c5",
+        "call_ref": "c6",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -38375,11 +38430,10 @@
         "before": 0,
         "unit": 0
        },
-       "turn": 6
+       "turn": 7
       }
      ],
      "read": [
-      "[Your intake.begin move did not land (unknown). Never say it did.]",
       "[Report: track ethics (Ethics concern). filled: nothing yet. next to ask, in order: description (Tell me in your own words what happened.); category ((Usually inferred; confirm in one line: \"This sounds like a bribery concern, is that right?\")); relationship (How are you connected to Sutrava? For example an employee, a contract worker, a vendor or a customer.). still required before review: description, category, relationship, anonymity, when, where, people, how_known, reported_before.] [Language: English]",
       "Hm."
      ]
@@ -38413,7 +38467,7 @@
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c6",
+        "call_ref": "c7",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -38423,7 +38477,7 @@
         "before": 0,
         "unit": 0
        },
-       "turn": 8
+       "turn": 9
       }
      ],
      "read": [
@@ -38445,7 +38499,7 @@
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c7",
+        "call_ref": "c8",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -38455,7 +38509,7 @@
         "before": 0,
         "unit": 0
        },
-       "turn": 9
+       "turn": 10
       }
      ],
      "read": [
@@ -38477,7 +38531,7 @@
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c8",
+        "call_ref": "c9",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -38487,7 +38541,7 @@
         "before": 0,
         "unit": 0
        },
-       "turn": 10
+       "turn": 11
       }
      ],
      "read": [
@@ -38509,7 +38563,7 @@
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c9",
+        "call_ref": "c10",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -38519,7 +38573,7 @@
         "before": 0,
         "unit": 0
        },
-       "turn": 11
+       "turn": 12
       }
      ],
      "read": [
@@ -38541,7 +38595,7 @@
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c10",
+        "call_ref": "c11",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -38551,7 +38605,7 @@
         "before": 0,
         "unit": 0
        },
-       "turn": 12
+       "turn": 13
       }
      ],
      "read": [
@@ -38573,7 +38627,7 @@
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c11",
+        "call_ref": "c12",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -38583,12 +38637,12 @@
         "before": 0,
         "unit": 0
        },
-       "turn": 13
+       "turn": 14
       },
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c12",
+        "call_ref": "c13",
         "move": "intake.show",
         "verb": "show",
         "args": [],
@@ -38596,7 +38650,7 @@
         "before": 6,
         "unit": 0
        },
-       "turn": 13
+       "turn": 14
       }
      ],
      "read": [
@@ -38618,7 +38672,7 @@
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c13",
+        "call_ref": "c14",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -38628,7 +38682,7 @@
         "before": 0,
         "unit": 0
        },
-       "turn": 14
+       "turn": 15
       }
      ],
      "read": [
@@ -42466,6 +42520,7 @@
    "our plant in Bengaluru\tFAC-PNY Peenya factory, Bengaluru",
    "our staffing in Bengaluru\tCORP-BLR Corporate office, Bengaluru; FAC-PNY Peenya factory, Bengaluru; ECOM sutrava.in and the Sutrava app, Bengaluru; ST-BLR-02 Jayanagar store, Bengaluru; ST-BLR-07 Indiranagar store, Bengaluru; ST-BLR-09 Koramangala store, Bengaluru; ST-BLR-12 Whitefield store, Bengaluru; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; JW-BLR-02 Hosakere Stitching Works, Bengaluru; JW-BLR-04 Vinayaka Trouser House, Bengaluru; LP-02 Dakshin Parcel Express, Bengaluru; SC-01 Surakshak Facility Services, Bengaluru; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Bengaluru\tVN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru",
+   "Corporate or a factory in Bengaluru\tCORP-BLR Corporate office, Bengaluru; FAC-PNY Peenya factory, Bengaluru",
    "FAC-PNY\tFAC-PNY Peenya factory, Bengaluru",
    "fac pny\tFAC-PNY Peenya factory, Bengaluru",
    "FACPNY\tFAC-PNY Peenya factory, Bengaluru",
@@ -42475,6 +42530,7 @@
    "the Peenya factory in Bengaluru\tFAC-PNY Peenya factory, Bengaluru",
    "Bengaluru factory\tFAC-PNY Peenya factory, Bengaluru",
    "Peenya\tFAC-PNY Peenya factory, Bengaluru",
+   "Peenya or a factory in Bengaluru\tFAC-PNY Peenya factory, Bengaluru",
    "FAC-TUP\tFAC-TUP Tiruppur factory, Tiruppur",
    "fac tup\tFAC-TUP Tiruppur factory, Tiruppur",
    "FACTUP\tFAC-TUP Tiruppur factory, Tiruppur",
@@ -42492,6 +42548,7 @@
    "our plant in Tiruppur\tFAC-TUP Tiruppur factory, Tiruppur",
    "our staffing in Tiruppur\tFAC-TUP Tiruppur factory, Tiruppur",
    "our vendor in Tiruppur\tFAC-TUP Tiruppur factory, Tiruppur",
+   "Tiruppur or a factory in Bengaluru\tFAC-TUP Tiruppur factory, Tiruppur",
    "WH-BHW\tWH-BHW Bhiwandi warehouse, Bhiwandi",
    "wh bhw\tWH-BHW Bhiwandi warehouse, Bhiwandi",
    "WHBHW\tWH-BHW Bhiwandi warehouse, Bhiwandi",
@@ -42509,6 +42566,7 @@
    "our plant in Bhiwandi\tWH-BHW Bhiwandi warehouse, Bhiwandi",
    "our staffing in Bhiwandi\tWH-BHW Bhiwandi warehouse, Bhiwandi",
    "our vendor in Bhiwandi\tWH-BHW Bhiwandi warehouse, Bhiwandi",
+   "Bhiwandi or a factory in Bengaluru\tWH-BHW Bhiwandi warehouse, Bhiwandi",
    "ECOM\tECOM sutrava.in and the Sutrava app, Bengaluru",
    "ecom\tECOM sutrava.in and the Sutrava app, Bengaluru",
    "sutrava.in and the Sutrava app\tECOM sutrava.in and the Sutrava app, Bengaluru",
@@ -42517,6 +42575,7 @@
    "the sutrava.in and the Sutrava app in Bengaluru\tECOM sutrava.in and the Sutrava app, Bengaluru",
    "Bengaluru ecom\tCORP-BLR Corporate office, Bengaluru; FAC-PNY Peenya factory, Bengaluru; ECOM sutrava.in and the Sutrava app, Bengaluru; ST-BLR-02 Jayanagar store, Bengaluru; ST-BLR-07 Indiranagar store, Bengaluru; ST-BLR-09 Koramangala store, Bengaluru; ST-BLR-12 Whitefield store, Bengaluru; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; JW-BLR-02 Hosakere Stitching Works, Bengaluru; JW-BLR-04 Vinayaka Trouser House, Bengaluru; LP-02 Dakshin Parcel Express, Bengaluru; SC-01 Surakshak Facility Services, Bengaluru",
    "sutrava.in\t",
+   "sutrava.in or a factory in Bengaluru\tFAC-PNY Peenya factory, Bengaluru",
    "ST-BLR-02\tST-BLR-02 Jayanagar store, Bengaluru",
    "st blr 02\tST-BLR-02 Jayanagar store, Bengaluru",
    "STBLR02\tST-BLR-02 Jayanagar store, Bengaluru",
@@ -42526,6 +42585,7 @@
    "the Jayanagar store in Bengaluru\tST-BLR-02 Jayanagar store, Bengaluru",
    "Bengaluru store\tST-BLR-02 Jayanagar store, Bengaluru; ST-BLR-07 Indiranagar store, Bengaluru; ST-BLR-09 Koramangala store, Bengaluru; ST-BLR-12 Whitefield store, Bengaluru",
    "Jayanagar\tST-BLR-02 Jayanagar store, Bengaluru",
+   "Jayanagar or a factory in Bengaluru\tST-BLR-02 Jayanagar store, Bengaluru",
    "ST-BLR-07\tST-BLR-07 Indiranagar store, Bengaluru",
    "st blr 07\tST-BLR-07 Indiranagar store, Bengaluru",
    "STBLR07\tST-BLR-07 Indiranagar store, Bengaluru",
@@ -42534,6 +42594,7 @@
    "INDIRANAGAR STORE\tST-BLR-07 Indiranagar store, Bengaluru",
    "the Indiranagar store in Bengaluru\tST-BLR-07 Indiranagar store, Bengaluru",
    "Indiranagar\tST-BLR-07 Indiranagar store, Bengaluru",
+   "Indiranagar or a factory in Bengaluru\tST-BLR-07 Indiranagar store, Bengaluru",
    "ST-BLR-09\tST-BLR-09 Koramangala store, Bengaluru",
    "st blr 09\tST-BLR-09 Koramangala store, Bengaluru",
    "STBLR09\tST-BLR-09 Koramangala store, Bengaluru",
@@ -42542,6 +42603,7 @@
    "KORAMANGALA STORE\tST-BLR-09 Koramangala store, Bengaluru",
    "the Koramangala store in Bengaluru\tST-BLR-09 Koramangala store, Bengaluru",
    "Koramangala\tST-BLR-09 Koramangala store, Bengaluru",
+   "Koramangala or a factory in Bengaluru\tST-BLR-09 Koramangala store, Bengaluru",
    "ST-BLR-12\tST-BLR-12 Whitefield store, Bengaluru",
    "st blr 12\tST-BLR-12 Whitefield store, Bengaluru",
    "STBLR12\tST-BLR-12 Whitefield store, Bengaluru",
@@ -42550,6 +42612,7 @@
    "WHITEFIELD STORE\tST-BLR-12 Whitefield store, Bengaluru",
    "the Whitefield store in Bengaluru\tST-BLR-12 Whitefield store, Bengaluru",
    "Whitefield\tST-BLR-12 Whitefield store, Bengaluru",
+   "Whitefield or a factory in Bengaluru\tST-BLR-12 Whitefield store, Bengaluru",
    "ST-MYS-01\tST-MYS-01 Mysuru store, Mysuru",
    "st mys 01\tST-MYS-01 Mysuru store, Mysuru",
    "STMYS01\tST-MYS-01 Mysuru store, Mysuru",
@@ -42567,6 +42630,7 @@
    "our plant in Mysuru\tST-MYS-01 Mysuru store, Mysuru",
    "our staffing in Mysuru\tST-MYS-01 Mysuru store, Mysuru",
    "our vendor in Mysuru\tST-MYS-01 Mysuru store, Mysuru",
+   "Mysuru or a factory in Bengaluru\tST-MYS-01 Mysuru store, Mysuru",
    "ST-CHE-02\tST-CHE-02 Anna Nagar store, Chennai",
    "st che 02\tST-CHE-02 Anna Nagar store, Chennai",
    "STCHE02\tST-CHE-02 Anna Nagar store, Chennai",
@@ -42586,6 +42650,7 @@
    "our plant in Chennai\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-CHE-02 Anna Nagar store, Chennai; ST-CHE-05 T. Nagar store, Chennai",
    "our staffing in Chennai\tST-CHE-02 Anna Nagar store, Chennai; ST-CHE-05 T. Nagar store, Chennai; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Chennai\tST-CHE-02 Anna Nagar store, Chennai; ST-CHE-05 T. Nagar store, Chennai; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Anna or a factory in Bengaluru\tST-CHE-02 Anna Nagar store, Chennai",
    "ST-CHE-05\tST-CHE-05 T. Nagar store, Chennai",
    "st che 05\tST-CHE-05 T. Nagar store, Chennai",
    "STCHE05\tST-CHE-05 T. Nagar store, Chennai",
@@ -42594,6 +42659,7 @@
    "T. NAGAR STORE\tST-CHE-05 T. Nagar store, Chennai",
    "the T. Nagar store in Chennai\tST-CHE-05 T. Nagar store, Chennai",
    "T.\tST-CHE-05 T. Nagar store, Chennai",
+   "T. or a factory in Bengaluru\tST-CHE-05 T. Nagar store, Chennai",
    "ST-CBE-02\tST-CBE-02 RS Puram store, Coimbatore",
    "st cbe 02\tST-CBE-02 RS Puram store, Coimbatore",
    "STCBE02\tST-CBE-02 RS Puram store, Coimbatore",
@@ -42613,6 +42679,7 @@
    "our plant in Coimbatore\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-CBE-02 RS Puram store, Coimbatore; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore",
    "our staffing in Coimbatore\tST-CBE-02 RS Puram store, Coimbatore; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Coimbatore\tVN-03 Kovai Loomcraft Pvt Ltd, Coimbatore",
+   "RS or a factory in Bengaluru\tST-CBE-02 RS Puram store, Coimbatore",
    "ST-KOC-01\tST-KOC-01 MG Road store, Kochi, Kochi",
    "st koc 01\tST-KOC-01 MG Road store, Kochi, Kochi",
    "STKOC01\tST-KOC-01 MG Road store, Kochi, Kochi",
@@ -42632,6 +42699,7 @@
    "our plant in Kochi\tST-KOC-01 MG Road store, Kochi, Kochi",
    "our staffing in Kochi\tST-KOC-01 MG Road store, Kochi, Kochi",
    "our vendor in Kochi\tST-KOC-01 MG Road store, Kochi, Kochi",
+   "MG or a factory in Bengaluru\tST-KOC-01 MG Road store, Kochi, Kochi",
    "ST-HYD-02\tST-HYD-02 Banjara Hills store, Hyderabad",
    "st hyd 02\tST-HYD-02 Banjara Hills store, Hyderabad",
    "STHYD02\tST-HYD-02 Banjara Hills store, Hyderabad",
@@ -42651,6 +42719,7 @@
    "our plant in Hyderabad\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-HYD-02 Banjara Hills store, Hyderabad; ST-HYD-05 Kukatpally store, Hyderabad",
    "our staffing in Hyderabad\tST-HYD-02 Banjara Hills store, Hyderabad; ST-HYD-05 Kukatpally store, Hyderabad; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Hyderabad\tST-HYD-02 Banjara Hills store, Hyderabad; ST-HYD-05 Kukatpally store, Hyderabad; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Banjara or a factory in Bengaluru\tST-HYD-02 Banjara Hills store, Hyderabad",
    "ST-HYD-05\tST-HYD-05 Kukatpally store, Hyderabad",
    "st hyd 05\tST-HYD-05 Kukatpally store, Hyderabad",
    "STHYD05\tST-HYD-05 Kukatpally store, Hyderabad",
@@ -42659,6 +42728,7 @@
    "KUKATPALLY STORE\tST-HYD-05 Kukatpally store, Hyderabad",
    "the Kukatpally store in Hyderabad\tST-HYD-05 Kukatpally store, Hyderabad",
    "Kukatpally\tST-HYD-05 Kukatpally store, Hyderabad",
+   "Kukatpally or a factory in Bengaluru\tST-HYD-05 Kukatpally store, Hyderabad",
    "ST-VSK-01\tST-VSK-01 Dwaraka Nagar store, Visakhapatnam",
    "st vsk 01\tST-VSK-01 Dwaraka Nagar store, Visakhapatnam",
    "STVSK01\tST-VSK-01 Dwaraka Nagar store, Visakhapatnam",
@@ -42678,6 +42748,7 @@
    "our plant in Visakhapatnam\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-VSK-01 Dwaraka Nagar store, Visakhapatnam",
    "our staffing in Visakhapatnam\tST-VSK-01 Dwaraka Nagar store, Visakhapatnam; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Visakhapatnam\tST-VSK-01 Dwaraka Nagar store, Visakhapatnam; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Dwaraka or a factory in Bengaluru\tST-VSK-01 Dwaraka Nagar store, Visakhapatnam",
    "ST-MUM-01\tST-MUM-01 Fort store, Mumbai",
    "st mum 01\tST-MUM-01 Fort store, Mumbai",
    "STMUM01\tST-MUM-01 Fort store, Mumbai",
@@ -42697,6 +42768,7 @@
    "our plant in Mumbai\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-MUM-01 Fort store, Mumbai; ST-MUM-03 Bandra store, Mumbai; ST-MUM-08 Andheri store, Mumbai",
    "our staffing in Mumbai\tST-MUM-01 Fort store, Mumbai; ST-MUM-03 Bandra store, Mumbai; ST-MUM-08 Andheri store, Mumbai; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Mumbai\tST-MUM-01 Fort store, Mumbai; ST-MUM-03 Bandra store, Mumbai; ST-MUM-08 Andheri store, Mumbai; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Fort or a factory in Bengaluru\tST-MUM-01 Fort store, Mumbai",
    "ST-MUM-03\tST-MUM-03 Bandra store, Mumbai",
    "st mum 03\tST-MUM-03 Bandra store, Mumbai",
    "STMUM03\tST-MUM-03 Bandra store, Mumbai",
@@ -42705,6 +42777,7 @@
    "BANDRA STORE\tST-MUM-03 Bandra store, Mumbai",
    "the Bandra store in Mumbai\tST-MUM-03 Bandra store, Mumbai",
    "Bandra\tST-MUM-03 Bandra store, Mumbai",
+   "Bandra or a factory in Bengaluru\tST-MUM-03 Bandra store, Mumbai",
    "ST-MUM-08\tST-MUM-08 Andheri store, Mumbai",
    "st mum 08\tST-MUM-08 Andheri store, Mumbai",
    "STMUM08\tST-MUM-08 Andheri store, Mumbai",
@@ -42713,6 +42786,7 @@
    "ANDHERI STORE\tST-MUM-08 Andheri store, Mumbai",
    "the Andheri store in Mumbai\tST-MUM-08 Andheri store, Mumbai",
    "Andheri\tST-MUM-08 Andheri store, Mumbai",
+   "Andheri or a factory in Bengaluru\tST-MUM-08 Andheri store, Mumbai",
    "ST-THN-01\tST-THN-01 Thane store, Thane",
    "st thn 01\tST-THN-01 Thane store, Thane",
    "STTHN01\tST-THN-01 Thane store, Thane",
@@ -42730,6 +42804,7 @@
    "our plant in Thane\tST-THN-01 Thane store, Thane",
    "our staffing in Thane\tST-THN-01 Thane store, Thane",
    "our vendor in Thane\tST-THN-01 Thane store, Thane",
+   "Thane or a factory in Bengaluru\tST-THN-01 Thane store, Thane",
    "ST-PUN-01\tST-PUN-01 Koregaon Park store, Pune",
    "st pun 01\tST-PUN-01 Koregaon Park store, Pune",
    "STPUN01\tST-PUN-01 Koregaon Park store, Pune",
@@ -42749,6 +42824,7 @@
    "our plant in Pune\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-PUN-01 Koregaon Park store, Pune; ST-PUN-04 FC Road store, Pune",
    "our staffing in Pune\tST-PUN-01 Koregaon Park store, Pune; ST-PUN-04 FC Road store, Pune; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Pune\tST-PUN-01 Koregaon Park store, Pune; ST-PUN-04 FC Road store, Pune; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Koregaon or a factory in Bengaluru\tST-PUN-01 Koregaon Park store, Pune",
    "ST-PUN-04\tST-PUN-04 FC Road store, Pune",
    "st pun 04\tST-PUN-04 FC Road store, Pune",
    "STPUN04\tST-PUN-04 FC Road store, Pune",
@@ -42757,6 +42833,7 @@
    "FC ROAD STORE\tST-PUN-04 FC Road store, Pune",
    "the FC Road store in Pune\tST-PUN-04 FC Road store, Pune",
    "FC\tST-PUN-04 FC Road store, Pune",
+   "FC or a factory in Bengaluru\tST-PUN-04 FC Road store, Pune",
    "ST-NAG-01\tST-NAG-01 Sitabuldi store, Nagpur",
    "st nag 01\tST-NAG-01 Sitabuldi store, Nagpur",
    "STNAG01\tST-NAG-01 Sitabuldi store, Nagpur",
@@ -42776,6 +42853,7 @@
    "our plant in Nagpur\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-NAG-01 Sitabuldi store, Nagpur",
    "our staffing in Nagpur\tST-NAG-01 Sitabuldi store, Nagpur; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Nagpur\tST-NAG-01 Sitabuldi store, Nagpur; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Sitabuldi or a factory in Bengaluru\tST-NAG-01 Sitabuldi store, Nagpur",
    "ST-AMD-01\tST-AMD-01 CG Road store, Ahmedabad",
    "st amd 01\tST-AMD-01 CG Road store, Ahmedabad",
    "STAMD01\tST-AMD-01 CG Road store, Ahmedabad",
@@ -42795,6 +42873,7 @@
    "our plant in Ahmedabad\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-AMD-01 CG Road store, Ahmedabad; VN-02 Tanvika Denim Mills, Ahmedabad",
    "our staffing in Ahmedabad\tST-AMD-01 CG Road store, Ahmedabad; VN-02 Tanvika Denim Mills, Ahmedabad; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Ahmedabad\tVN-02 Tanvika Denim Mills, Ahmedabad",
+   "CG or a factory in Bengaluru\tST-AMD-01 CG Road store, Ahmedabad",
    "ST-SRT-01\tST-SRT-01 Adajan store, Surat",
    "st srt 01\tST-SRT-01 Adajan store, Surat",
    "STSRT01\tST-SRT-01 Adajan store, Surat",
@@ -42814,6 +42893,7 @@
    "our plant in Surat\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-SRT-01 Adajan store, Surat",
    "our staffing in Surat\tST-SRT-01 Adajan store, Surat; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Surat\tST-SRT-01 Adajan store, Surat; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Adajan or a factory in Bengaluru\tST-SRT-01 Adajan store, Surat",
    "ST-DEL-04\tST-DEL-04 Connaught Place store, New Delhi",
    "st del 04\tST-DEL-04 Connaught Place store, New Delhi",
    "STDEL04\tST-DEL-04 Connaught Place store, New Delhi",
@@ -42833,6 +42913,7 @@
    "our plant in New Delhi\tST-DEL-04 Connaught Place store, New Delhi; ST-DEL-07 Lajpat Nagar store, New Delhi; ST-DEL-11 Rajouri Garden store, New Delhi; VN-06 Kalpa Buttons and Zips, New Delhi; LP-03 Trivahan Freight Lines, New Delhi",
    "our staffing in New Delhi\tST-DEL-04 Connaught Place store, New Delhi; ST-DEL-07 Lajpat Nagar store, New Delhi; ST-DEL-11 Rajouri Garden store, New Delhi; VN-06 Kalpa Buttons and Zips, New Delhi; LP-03 Trivahan Freight Lines, New Delhi",
    "our vendor in New Delhi\tVN-06 Kalpa Buttons and Zips, New Delhi",
+   "Connaught or a factory in Bengaluru\tST-DEL-04 Connaught Place store, New Delhi",
    "ST-DEL-07\tST-DEL-07 Lajpat Nagar store, New Delhi",
    "st del 07\tST-DEL-07 Lajpat Nagar store, New Delhi",
    "STDEL07\tST-DEL-07 Lajpat Nagar store, New Delhi",
@@ -42841,6 +42922,7 @@
    "LAJPAT NAGAR STORE\tST-DEL-07 Lajpat Nagar store, New Delhi",
    "the Lajpat Nagar store in New Delhi\tST-DEL-07 Lajpat Nagar store, New Delhi",
    "Lajpat\tST-DEL-07 Lajpat Nagar store, New Delhi",
+   "Lajpat or a factory in Bengaluru\tST-DEL-07 Lajpat Nagar store, New Delhi",
    "ST-DEL-11\tST-DEL-11 Rajouri Garden store, New Delhi",
    "st del 11\tST-DEL-11 Rajouri Garden store, New Delhi",
    "STDEL11\tST-DEL-11 Rajouri Garden store, New Delhi",
@@ -42849,6 +42931,7 @@
    "RAJOURI GARDEN STORE\tST-DEL-11 Rajouri Garden store, New Delhi",
    "the Rajouri Garden store in New Delhi\tST-DEL-11 Rajouri Garden store, New Delhi",
    "Rajouri\tST-DEL-11 Rajouri Garden store, New Delhi",
+   "Rajouri or a factory in Bengaluru\tST-DEL-11 Rajouri Garden store, New Delhi",
    "ST-GGN-02\tST-GGN-02 Gurugram store, Gurugram",
    "st ggn 02\tST-GGN-02 Gurugram store, Gurugram",
    "STGGN02\tST-GGN-02 Gurugram store, Gurugram",
@@ -42866,6 +42949,7 @@
    "our plant in Gurugram\tST-GGN-02 Gurugram store, Gurugram",
    "our staffing in Gurugram\tST-GGN-02 Gurugram store, Gurugram",
    "our vendor in Gurugram\tST-GGN-02 Gurugram store, Gurugram",
+   "Gurugram or a factory in Bengaluru\tST-GGN-02 Gurugram store, Gurugram",
    "ST-NOI-01\tST-NOI-01 Noida store, Noida",
    "st noi 01\tST-NOI-01 Noida store, Noida",
    "STNOI01\tST-NOI-01 Noida store, Noida",
@@ -42883,6 +42967,7 @@
    "our plant in Noida\tST-NOI-01 Noida store, Noida",
    "our staffing in Noida\tST-NOI-01 Noida store, Noida",
    "our vendor in Noida\tST-NOI-01 Noida store, Noida",
+   "Noida or a factory in Bengaluru\tST-NOI-01 Noida store, Noida",
    "ST-JAI-01\tST-JAI-01 MI Road store, Jaipur",
    "st jai 01\tST-JAI-01 MI Road store, Jaipur",
    "STJAI01\tST-JAI-01 MI Road store, Jaipur",
@@ -42902,6 +42987,7 @@
    "our plant in Jaipur\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-JAI-01 MI Road store, Jaipur",
    "our staffing in Jaipur\tST-JAI-01 MI Road store, Jaipur; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Jaipur\tST-JAI-01 MI Road store, Jaipur; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "MI or a factory in Bengaluru\tST-JAI-01 MI Road store, Jaipur",
    "ST-CHD-01\tST-CHD-01 Sector 17 store, Chandigarh",
    "st chd 01\tST-CHD-01 Sector 17 store, Chandigarh",
    "STCHD01\tST-CHD-01 Sector 17 store, Chandigarh",
@@ -42921,6 +43007,7 @@
    "our plant in Chandigarh\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-CHD-01 Sector 17 store, Chandigarh",
    "our staffing in Chandigarh\tST-CHD-01 Sector 17 store, Chandigarh; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Chandigarh\tST-CHD-01 Sector 17 store, Chandigarh; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Sector or a factory in Bengaluru\tST-CHD-01 Sector 17 store, Chandigarh",
    "ST-LKO-01\tST-LKO-01 Hazratganj store, Lucknow",
    "st lko 01\tST-LKO-01 Hazratganj store, Lucknow",
    "STLKO01\tST-LKO-01 Hazratganj store, Lucknow",
@@ -42940,6 +43027,7 @@
    "our plant in Lucknow\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-LKO-01 Hazratganj store, Lucknow; FR-LKO-01 Aminabad franchise store, Lucknow",
    "our staffing in Lucknow\tST-LKO-01 Hazratganj store, Lucknow; FR-LKO-01 Aminabad franchise store, Lucknow; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Lucknow\tST-LKO-01 Hazratganj store, Lucknow; FR-LKO-01 Aminabad franchise store, Lucknow; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Hazratganj or a factory in Bengaluru\tST-LKO-01 Hazratganj store, Lucknow",
    "ST-KOL-02\tST-KOL-02 Park Street store, Kolkata",
    "st kol 02\tST-KOL-02 Park Street store, Kolkata",
    "STKOL02\tST-KOL-02 Park Street store, Kolkata",
@@ -42959,6 +43047,7 @@
    "our plant in Kolkata\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-KOL-02 Park Street store, Kolkata; ST-KOL-06 Salt Lake store, Kolkata",
    "our staffing in Kolkata\tST-KOL-02 Park Street store, Kolkata; ST-KOL-06 Salt Lake store, Kolkata; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Kolkata\tST-KOL-02 Park Street store, Kolkata; ST-KOL-06 Salt Lake store, Kolkata; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Park or a factory in Bengaluru\tST-PUN-01 Koregaon Park store, Pune; ST-KOL-02 Park Street store, Kolkata",
    "ST-KOL-06\tST-KOL-06 Salt Lake store, Kolkata",
    "st kol 06\tST-KOL-06 Salt Lake store, Kolkata",
    "STKOL06\tST-KOL-06 Salt Lake store, Kolkata",
@@ -42967,6 +43056,7 @@
    "SALT LAKE STORE\tST-KOL-06 Salt Lake store, Kolkata",
    "the Salt Lake store in Kolkata\tST-KOL-06 Salt Lake store, Kolkata",
    "Salt\tST-KOL-06 Salt Lake store, Kolkata",
+   "Salt or a factory in Bengaluru\tST-KOL-06 Salt Lake store, Kolkata",
    "ST-BBS-01\tST-BBS-01 Saheed Nagar store, Bhubaneswar",
    "st bbs 01\tST-BBS-01 Saheed Nagar store, Bhubaneswar",
    "STBBS01\tST-BBS-01 Saheed Nagar store, Bhubaneswar",
@@ -42986,6 +43076,7 @@
    "our plant in Bhubaneswar\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; ST-BBS-01 Saheed Nagar store, Bhubaneswar",
    "our staffing in Bhubaneswar\tST-BBS-01 Saheed Nagar store, Bhubaneswar; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Bhubaneswar\tST-BBS-01 Saheed Nagar store, Bhubaneswar; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Saheed or a factory in Bengaluru\tST-BBS-01 Saheed Nagar store, Bhubaneswar",
    "FR-LKO-01\tFR-LKO-01 Aminabad franchise store, Lucknow",
    "fr lko 01\tFR-LKO-01 Aminabad franchise store, Lucknow",
    "FRLKO01\tFR-LKO-01 Aminabad franchise store, Lucknow",
@@ -42995,6 +43086,7 @@
    "the Aminabad franchise store in Lucknow\tFR-LKO-01 Aminabad franchise store, Lucknow",
    "Lucknow franchise\tFR-LKO-01 Aminabad franchise store, Lucknow",
    "Aminabad\tFR-LKO-01 Aminabad franchise store, Lucknow",
+   "Aminabad or a factory in Bengaluru\tFR-LKO-01 Aminabad franchise store, Lucknow",
    "FR-IDR-02\tFR-IDR-02 Vijay Nagar franchise store, Indore",
    "fr idr 02\tFR-IDR-02 Vijay Nagar franchise store, Indore",
    "FRIDR02\tFR-IDR-02 Vijay Nagar franchise store, Indore",
@@ -43014,6 +43106,7 @@
    "our plant in Indore\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; FR-IDR-02 Vijay Nagar franchise store, Indore",
    "our staffing in Indore\tFR-IDR-02 Vijay Nagar franchise store, Indore; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Indore\tFR-IDR-02 Vijay Nagar franchise store, Indore; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Vijay or a factory in Bengaluru\tFR-IDR-02 Vijay Nagar franchise store, Indore",
    "FR-PAT-01\tFR-PAT-01 Boring Road franchise store, Patna",
    "fr pat 01\tFR-PAT-01 Boring Road franchise store, Patna",
    "FRPAT01\tFR-PAT-01 Boring Road franchise store, Patna",
@@ -43033,6 +43126,7 @@
    "our plant in Patna\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; FR-PAT-01 Boring Road franchise store, Patna",
    "our staffing in Patna\tFR-PAT-01 Boring Road franchise store, Patna; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Patna\tFR-PAT-01 Boring Road franchise store, Patna; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Boring or a factory in Bengaluru\tFR-PAT-01 Boring Road franchise store, Patna",
    "FR-GUW-01\tFR-GUW-01 GS Road franchise store, Guwahati",
    "fr guw 01\tFR-GUW-01 GS Road franchise store, Guwahati",
    "FRGUW01\tFR-GUW-01 GS Road franchise store, Guwahati",
@@ -43052,6 +43146,7 @@
    "our plant in Guwahati\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; FR-GUW-01 GS Road franchise store, Guwahati",
    "our staffing in Guwahati\tFR-GUW-01 GS Road franchise store, Guwahati; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Guwahati\tFR-GUW-01 GS Road franchise store, Guwahati; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "GS or a factory in Bengaluru\tFR-GUW-01 GS Road franchise store, Guwahati",
    "FR-RPR-01\tFR-RPR-01 Pandri franchise store, Raipur",
    "fr rpr 01\tFR-RPR-01 Pandri franchise store, Raipur",
    "FRRPR01\tFR-RPR-01 Pandri franchise store, Raipur",
@@ -43071,6 +43166,7 @@
    "our plant in Raipur\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; FR-RPR-01 Pandri franchise store, Raipur",
    "our staffing in Raipur\tFR-RPR-01 Pandri franchise store, Raipur; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Raipur\tFR-RPR-01 Pandri franchise store, Raipur; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Pandri or a factory in Bengaluru\tFR-RPR-01 Pandri franchise store, Raipur",
    "FR-DDN-01\tFR-DDN-01 Rajpur Road franchise store, Dehradun",
    "fr ddn 01\tFR-DDN-01 Rajpur Road franchise store, Dehradun",
    "FRDDN01\tFR-DDN-01 Rajpur Road franchise store, Dehradun",
@@ -43090,6 +43186,7 @@
    "our plant in Dehradun\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; FR-DDN-01 Rajpur Road franchise store, Dehradun",
    "our staffing in Dehradun\tFR-DDN-01 Rajpur Road franchise store, Dehradun; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Dehradun\tFR-DDN-01 Rajpur Road franchise store, Dehradun; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur",
+   "Rajpur or a factory in Bengaluru\tFR-DDN-01 Rajpur Road franchise store, Dehradun",
    "VN-01\tVN-01 Meghvarna Textiles Pvt Ltd, Bhilwara",
    "vn 01\tVN-01 Meghvarna Textiles Pvt Ltd, Bhilwara",
    "VN01\tVN-01 Meghvarna Textiles Pvt Ltd, Bhilwara",
@@ -43109,6 +43206,7 @@
    "our plant in Bhilwara\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; VN-01 Meghvarna Textiles Pvt Ltd, Bhilwara",
    "our staffing in Bhilwara\tVN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Bhilwara\tVN-01 Meghvarna Textiles Pvt Ltd, Bhilwara",
+   "Meghvarna or a factory in Bengaluru\tVN-01 Meghvarna Textiles Pvt Ltd, Bhilwara",
    "VN-02\tVN-02 Tanvika Denim Mills, Ahmedabad",
    "vn 02\tVN-02 Tanvika Denim Mills, Ahmedabad",
    "VN02\tVN-02 Tanvika Denim Mills, Ahmedabad",
@@ -43118,6 +43216,7 @@
    "the Tanvika Denim Mills in Ahmedabad\tVN-02 Tanvika Denim Mills, Ahmedabad",
    "Ahmedabad vendor\tVN-02 Tanvika Denim Mills, Ahmedabad",
    "Tanvika\tVN-02 Tanvika Denim Mills, Ahmedabad",
+   "Tanvika or a factory in Bengaluru\tVN-02 Tanvika Denim Mills, Ahmedabad",
    "VN-03\tVN-03 Kovai Loomcraft Pvt Ltd, Coimbatore",
    "vn 03\tVN-03 Kovai Loomcraft Pvt Ltd, Coimbatore",
    "VN03\tVN-03 Kovai Loomcraft Pvt Ltd, Coimbatore",
@@ -43127,6 +43226,7 @@
    "the Kovai Loomcraft Pvt Ltd in Coimbatore\tVN-03 Kovai Loomcraft Pvt Ltd, Coimbatore",
    "Coimbatore vendor\tVN-03 Kovai Loomcraft Pvt Ltd, Coimbatore",
    "Kovai\tVN-03 Kovai Loomcraft Pvt Ltd, Coimbatore",
+   "Kovai or a factory in Bengaluru\tVN-03 Kovai Loomcraft Pvt Ltd, Coimbatore",
    "VN-04\tVN-04 Suryodaya Linen Mills, Ichalkaranji",
    "vn 04\tVN-04 Suryodaya Linen Mills, Ichalkaranji",
    "VN04\tVN-04 Suryodaya Linen Mills, Ichalkaranji",
@@ -43146,6 +43246,7 @@
    "our plant in Ichalkaranji\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; VN-04 Suryodaya Linen Mills, Ichalkaranji",
    "our staffing in Ichalkaranji\tVN-04 Suryodaya Linen Mills, Ichalkaranji; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Ichalkaranji\tVN-04 Suryodaya Linen Mills, Ichalkaranji",
+   "Suryodaya or a factory in Bengaluru\tVN-04 Suryodaya Linen Mills, Ichalkaranji",
    "VN-05\tVN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru",
    "vn 05\tVN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru",
    "VN05\tVN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru",
@@ -43155,6 +43256,7 @@
    "the Ninad Trims and Labels Pvt Ltd in Bengaluru\tVN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru",
    "Bengaluru vendor\tVN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru",
    "Ninad\tVN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru",
+   "Ninad or a factory in Bengaluru\tVN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru",
    "VN-06\tVN-06 Kalpa Buttons and Zips, New Delhi",
    "vn 06\tVN-06 Kalpa Buttons and Zips, New Delhi",
    "VN06\tVN-06 Kalpa Buttons and Zips, New Delhi",
@@ -43164,6 +43266,7 @@
    "the Kalpa Buttons and Zips in New Delhi\tVN-06 Kalpa Buttons and Zips, New Delhi",
    "New Delhi vendor\tVN-06 Kalpa Buttons and Zips, New Delhi",
    "Kalpa\tVN-06 Kalpa Buttons and Zips, New Delhi",
+   "Kalpa or a factory in Bengaluru\tVN-06 Kalpa Buttons and Zips, New Delhi",
    "VN-07\tVN-07 Prakriti Packaging Pvt Ltd, Bhiwandi",
    "vn 07\tVN-07 Prakriti Packaging Pvt Ltd, Bhiwandi",
    "VN07\tVN-07 Prakriti Packaging Pvt Ltd, Bhiwandi",
@@ -43173,6 +43276,7 @@
    "the Prakriti Packaging Pvt Ltd in Bhiwandi\tVN-07 Prakriti Packaging Pvt Ltd, Bhiwandi",
    "Bhiwandi vendor\tWH-BHW Bhiwandi warehouse, Bhiwandi",
    "Prakriti\tVN-07 Prakriti Packaging Pvt Ltd, Bhiwandi",
+   "Prakriti or a factory in Bengaluru\tVN-07 Prakriti Packaging Pvt Ltd, Bhiwandi",
    "VN-08\tVN-08 Vedanshi Cartons, Hosur",
    "vn 08\tVN-08 Vedanshi Cartons, Hosur",
    "VN08\tVN-08 Vedanshi Cartons, Hosur",
@@ -43192,6 +43296,7 @@
    "our plant in Hosur\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; VN-08 Vedanshi Cartons, Hosur",
    "our staffing in Hosur\tVN-08 Vedanshi Cartons, Hosur; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Hosur\tVN-08 Vedanshi Cartons, Hosur",
+   "Vedanshi or a factory in Bengaluru\tVN-08 Vedanshi Cartons, Hosur",
    "JW-TUP-01\tJW-TUP-01 Arulmigu Knit Garments, Tiruppur",
    "jw tup 01\tJW-TUP-01 Arulmigu Knit Garments, Tiruppur",
    "JWTUP01\tJW-TUP-01 Arulmigu Knit Garments, Tiruppur",
@@ -43201,6 +43306,7 @@
    "the Arulmigu Knit Garments in Tiruppur\tJW-TUP-01 Arulmigu Knit Garments, Tiruppur",
    "Tiruppur jobwork\tFAC-TUP Tiruppur factory, Tiruppur",
    "Arulmigu\tJW-TUP-01 Arulmigu Knit Garments, Tiruppur",
+   "Arulmigu or a factory in Bengaluru\tJW-TUP-01 Arulmigu Knit Garments, Tiruppur",
    "JW-TUP-03\tJW-TUP-03 Selvanayaki Knit Processors, Tiruppur",
    "jw tup 03\tJW-TUP-03 Selvanayaki Knit Processors, Tiruppur",
    "JWTUP03\tJW-TUP-03 Selvanayaki Knit Processors, Tiruppur",
@@ -43209,6 +43315,7 @@
    "SELVANAYAKI KNIT PROCESSORS\tJW-TUP-03 Selvanayaki Knit Processors, Tiruppur",
    "the Selvanayaki Knit Processors in Tiruppur\tJW-TUP-03 Selvanayaki Knit Processors, Tiruppur",
    "Selvanayaki\tJW-TUP-03 Selvanayaki Knit Processors, Tiruppur",
+   "Selvanayaki or a factory in Bengaluru\tJW-TUP-03 Selvanayaki Knit Processors, Tiruppur",
    "JW-BLR-02\tJW-BLR-02 Hosakere Stitching Works, Bengaluru",
    "jw blr 02\tJW-BLR-02 Hosakere Stitching Works, Bengaluru",
    "JWBLR02\tJW-BLR-02 Hosakere Stitching Works, Bengaluru",
@@ -43218,6 +43325,7 @@
    "the Hosakere Stitching Works in Bengaluru\tJW-BLR-02 Hosakere Stitching Works, Bengaluru",
    "Bengaluru jobwork\tJW-BLR-02 Hosakere Stitching Works, Bengaluru; JW-BLR-04 Vinayaka Trouser House, Bengaluru",
    "Hosakere\tJW-BLR-02 Hosakere Stitching Works, Bengaluru",
+   "Hosakere or a factory in Bengaluru\tJW-BLR-02 Hosakere Stitching Works, Bengaluru",
    "JW-BLR-04\tJW-BLR-04 Vinayaka Trouser House, Bengaluru",
    "jw blr 04\tJW-BLR-04 Vinayaka Trouser House, Bengaluru",
    "JWBLR04\tJW-BLR-04 Vinayaka Trouser House, Bengaluru",
@@ -43226,6 +43334,7 @@
    "VINAYAKA TROUSER HOUSE\tJW-BLR-04 Vinayaka Trouser House, Bengaluru",
    "the Vinayaka Trouser House in Bengaluru\tJW-BLR-04 Vinayaka Trouser House, Bengaluru",
    "Vinayaka\tJW-BLR-04 Vinayaka Trouser House, Bengaluru",
+   "Vinayaka or a factory in Bengaluru\tJW-BLR-04 Vinayaka Trouser House, Bengaluru",
    "JW-ERD-01\tJW-ERD-01 Bhavani Embroidery Works, Erode",
    "jw erd 01\tJW-ERD-01 Bhavani Embroidery Works, Erode",
    "JWERD01\tJW-ERD-01 Bhavani Embroidery Works, Erode",
@@ -43245,6 +43354,7 @@
    "our plant in Erode\tFAC-PNY Peenya factory, Bengaluru; FAC-TUP Tiruppur factory, Tiruppur; JW-ERD-01 Bhavani Embroidery Works, Erode",
    "our staffing in Erode\tJW-ERD-01 Bhavani Embroidery Works, Erode; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "our vendor in Erode\tVN-01 Meghvarna Textiles Pvt Ltd, Bhilwara; VN-02 Tanvika Denim Mills, Ahmedabad; VN-03 Kovai Loomcraft Pvt Ltd, Coimbatore; VN-04 Suryodaya Linen Mills, Ichalkaranji; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; VN-06 Kalpa Buttons and Zips, New Delhi; VN-07 Prakriti Packaging Pvt Ltd, Bhiwandi; VN-08 Vedanshi Cartons, Hosur; JW-ERD-01 Bhavani Embroidery Works, Erode",
+   "Bhavani or a factory in Bengaluru\tJW-ERD-01 Bhavani Embroidery Works, Erode",
    "LP-01\tLP-01 Swiftlane Logistics Pvt Ltd, Bhiwandi",
    "lp 01\tLP-01 Swiftlane Logistics Pvt Ltd, Bhiwandi",
    "LP01\tLP-01 Swiftlane Logistics Pvt Ltd, Bhiwandi",
@@ -43254,6 +43364,7 @@
    "the Swiftlane Logistics Pvt Ltd in Bhiwandi\tLP-01 Swiftlane Logistics Pvt Ltd, Bhiwandi",
    "Bhiwandi logistics\tWH-BHW Bhiwandi warehouse, Bhiwandi",
    "Swiftlane\tLP-01 Swiftlane Logistics Pvt Ltd, Bhiwandi",
+   "Swiftlane or a factory in Bengaluru\tLP-01 Swiftlane Logistics Pvt Ltd, Bhiwandi",
    "LP-02\tLP-02 Dakshin Parcel Express, Bengaluru",
    "lp 02\tLP-02 Dakshin Parcel Express, Bengaluru",
    "LP02\tLP-02 Dakshin Parcel Express, Bengaluru",
@@ -43263,6 +43374,7 @@
    "the Dakshin Parcel Express in Bengaluru\tLP-02 Dakshin Parcel Express, Bengaluru",
    "Bengaluru logistics\tLP-02 Dakshin Parcel Express, Bengaluru",
    "Dakshin\tLP-02 Dakshin Parcel Express, Bengaluru",
+   "Dakshin or a factory in Bengaluru\tLP-02 Dakshin Parcel Express, Bengaluru",
    "LP-03\tLP-03 Trivahan Freight Lines, New Delhi",
    "lp 03\tLP-03 Trivahan Freight Lines, New Delhi",
    "LP03\tLP-03 Trivahan Freight Lines, New Delhi",
@@ -43272,6 +43384,7 @@
    "the Trivahan Freight Lines in New Delhi\tLP-03 Trivahan Freight Lines, New Delhi",
    "New Delhi logistics\tLP-03 Trivahan Freight Lines, New Delhi",
    "Trivahan\tLP-03 Trivahan Freight Lines, New Delhi",
+   "Trivahan or a factory in Bengaluru\tLP-03 Trivahan Freight Lines, New Delhi",
    "SC-01\tSC-01 Surakshak Facility Services, Bengaluru",
    "sc 01\tSC-01 Surakshak Facility Services, Bengaluru",
    "SC01\tSC-01 Surakshak Facility Services, Bengaluru",
@@ -43281,6 +43394,7 @@
    "the Surakshak Facility Services in Bengaluru\tSC-01 Surakshak Facility Services, Bengaluru",
    "Bengaluru contractor\tSC-01 Surakshak Facility Services, Bengaluru",
    "Surakshak\tSC-01 Surakshak Facility Services, Bengaluru",
+   "Surakshak or a factory in Bengaluru\tSC-01 Surakshak Facility Services, Bengaluru",
    "SC-02\tSC-02 Nirmalya Housekeeping Services, Bhiwandi",
    "sc 02\tSC-02 Nirmalya Housekeeping Services, Bhiwandi",
    "SC02\tSC-02 Nirmalya Housekeeping Services, Bhiwandi",
@@ -43290,6 +43404,7 @@
    "the Nirmalya Housekeeping Services in Bhiwandi\tSC-02 Nirmalya Housekeeping Services, Bhiwandi",
    "Bhiwandi contractor\tWH-BHW Bhiwandi warehouse, Bhiwandi",
    "Nirmalya\tSC-02 Nirmalya Housekeeping Services, Bhiwandi",
+   "Nirmalya or a factory in Bengaluru\tSC-02 Nirmalya Housekeeping Services, Bhiwandi",
    "MA-01\tMA-01 Shramdeep Manpower Services, Tiruppur",
    "ma 01\tMA-01 Shramdeep Manpower Services, Tiruppur",
    "MA01\tMA-01 Shramdeep Manpower Services, Tiruppur",
@@ -43299,6 +43414,7 @@
    "the Shramdeep Manpower Services in Tiruppur\tMA-01 Shramdeep Manpower Services, Tiruppur",
    "Tiruppur agency\tFAC-TUP Tiruppur factory, Tiruppur",
    "Shramdeep\tMA-01 Shramdeep Manpower Services, Tiruppur",
+   "Shramdeep or a factory in Bengaluru\tMA-01 Shramdeep Manpower Services, Tiruppur",
    "MA-02\tMA-02 Udyamita Staffing Solutions, Bhiwandi",
    "ma 02\tMA-02 Udyamita Staffing Solutions, Bhiwandi",
    "MA02\tMA-02 Udyamita Staffing Solutions, Bhiwandi",
@@ -43308,6 +43424,7 @@
    "the Udyamita Staffing Solutions in Bhiwandi\tMA-02 Udyamita Staffing Solutions, Bhiwandi",
    "Bhiwandi agency\tWH-BHW Bhiwandi warehouse, Bhiwandi",
    "Udyamita\tMA-02 Udyamita Staffing Solutions, Bhiwandi",
+   "Udyamita or a factory in Bengaluru\tMA-02 Udyamita Staffing Solutions, Bhiwandi",
    "agency \tMA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "agency Pune\tST-PUN-01 Koregaon Park store, Pune; ST-PUN-04 FC Road store, Pune; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",
    "agency bangalore\tCORP-BLR Corporate office, Bengaluru; FAC-PNY Peenya factory, Bengaluru; ECOM sutrava.in and the Sutrava app, Bengaluru; ST-BLR-02 Jayanagar store, Bengaluru; ST-BLR-07 Indiranagar store, Bengaluru; ST-BLR-09 Koramangala store, Bengaluru; ST-BLR-12 Whitefield store, Bengaluru; VN-05 Ninad Trims and Labels Pvt Ltd, Bengaluru; JW-BLR-02 Hosakere Stitching Works, Bengaluru; JW-BLR-04 Vinayaka Trouser House, Bengaluru; LP-02 Dakshin Parcel Express, Bengaluru; SC-01 Surakshak Facility Services, Bengaluru; MA-01 Shramdeep Manpower Services, Tiruppur; MA-02 Udyamita Staffing Solutions, Bhiwandi",

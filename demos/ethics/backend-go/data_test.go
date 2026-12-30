@@ -4,6 +4,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/voqalize/voqalize/go/brainkit/kit"
+
 	"github.com/voqalize/voqalize/demos/ethics/backend-go/scene"
 )
 
@@ -94,5 +96,15 @@ func TestSetsAreTheFiles(t *testing.T) {
 		if !slices.Contains(priorities, r.Priority) {
 			t.Errorf("%q gives the priority %q", r.Reason, r.Priority)
 		}
+	}
+}
+
+// No rule of today's graph asks for a place or a date, but one that is added must read
+// them as Python does.
+func TestARuleMayAskForAPlaceOrADate(t *testing.T) {
+	place := &kit.Dict{{"unit_code", "FAC-PNY"}, {"city", "Bengaluru"}}
+	date := &kit.Dict{{"kind", "ongoing"}}
+	if !includes(place, []string{"x", "FAC-PNY"}) || !includes(date, []string{"ongoing"}) || includes(place, []string{"Bengaluru"}) {
+		t.Error("a place is read by its code, and a date by its kind")
 	}
 }

@@ -506,6 +506,8 @@ CALLS: list[Call] = [
         tool("begin", track="ethics"),
         answered(4, "intake.begin", "unknown", detail=""),
         answered(5, "intake.begin", "splendid"),
+        tool("begin", track="ethics"),
+        answered(5, "intake.begin", "failed", moved=True),
         *(
             say("Hm.", Reply("{show: " + target + "} Here it is."))
             for target in ("when", "posh_role", "review", "pin", "submit", "reference", "danger")
@@ -688,6 +690,7 @@ def places() -> list[str]:
         ]
         said += [name.upper(), f"the {name} in {city}", f"{city} {u['kind']}", name.split()[0]]
         said += [f"our {k} in {city}" for k in kinds[::5]]
+        said += [f"{name.split()[0]} or a factory in Bengaluru"]
     said += [f"{k} {city}" for k in kinds for city in ("", "Pune", *intake._CITY_ALIASES)]
     return [
         text + "\t" + "; ".join(map(intake.unit_line, intake.find_units(text)))
