@@ -23,6 +23,7 @@ import asyncio
 import re
 from typing import Any
 
+import pytest
 from voqalize_demos import PHRASES
 from voqalize_demos.discovery import discover
 from voqalize_demos.testing import ScriptedGemini, call, reply, reply_and_call
@@ -33,7 +34,14 @@ from ._harness import check_greeting, check_turn, check_voice_pair, demo
 
 discover()
 
-from voqalize_demos._loaded.aura.brain import _GREETING, _GREETING_ROHAN, _IDLE_MS  # noqa: E402
+from voqalize_demos._loaded.aura.brain import (  # noqa: E402
+    _GREETING,
+    _GREETING_ROHAN,
+    _IDLE_MS,
+    _LANG_BY_NAME,
+    LanguageName,
+    _system_instruction,
+)
 
 #: Aria's voice wherever it has the language; Kannada, Malayalam, Tamil and
 #: Telugu are read by meera, the woman's voice that has them.
@@ -254,6 +262,73 @@ async def test_a_short_turn_moves_the_call_only_after_another_like_it() -> None:
         assert "language_changed" not in rig.actions()
         await rig.driver.user_says("in English please", language="en")
         assert rig.command("language_changed") == {"language": "English"}
+
+
+async def test_asking_for_a_language_moves_the_call_and_the_same_turn_answers_in_it() -> None:
+    """ "Can you talk in Tamil?" is said in Hindi, so the language heard cannot
+    move the call; the tool does — voice, recognizer, prompt and the page's chip —
+    and the answer to that very question is in Tamil."""
+    llm = ScriptedGemini(
+        {
+            "क्या आप तमिल में बात कर सकती हैं": [
+                call("switch_language", request={"language": "Tamil"}),
+                reply("சரி, தமிழில் பேசலாம்."),
+            ],
+            "मेरा बैलेंस कितना है": [reply("திரையில் பாருங்கள்.")],
+            "என் கணக்கில் எவ்வளவு இருக்கிறது": [reply("திரையில் பாருங்கள்.")],
+        }
+    )
+    async with demo("aura", llm) as rig:
+        await rig.driver.start_session(init={"language": "Hindi"})
+        turn = await rig.driver.user_says("क्या आप तमिल में बात कर सकती हैं", language="hi")
+        check_turn(rig, turn)
+        assert [u.text for u in turn.units] == ["சரி, தமிழில் பேசலாம்."]
+        assert rig.command("language_changed") == {"language": "Tamil"}
+        model, languages = _stt(rig)[-1]
+        assert model == "likhita" and languages[0] == "ta" and "hi" in languages
+        check_voice_pair(rig, voice=SOUTH_VOICE, language="ta")
+        assert "speak Tamil, written in Tamil script" in _tool_results(llm)
+
+        # Still asking in Hindi: the language they asked for holds.
+        await rig.driver.user_says("मेरा बैलेंस कितना है", language="hi")
+        assert _stt(rig)[-1][1][0] == "ta"
+        assert "You SPEAK in Tamil" in llm.captured_system_instructions[-1]
+
+        # Once they have spoken it, the call follows them again.
+        await rig.driver.user_says("என் கணக்கில் எவ்வளவு இருக்கிறது", language="ta")
+        await rig.driver.user_says("मेरा बैलेंस कितना है", language="hi")
+        assert _stt(rig)[-1][1][0] == "hi"
+
+
+async def test_asking_for_odia_and_back_changes_the_recognizer() -> None:
+    """Odia is heard by the one-language recognizer, so asking for it names that
+    model — leaving it out would keep ``likhita``, which refuses Odia — and asking
+    for Hindi brings ``likhita`` back."""
+    llm = ScriptedGemini(
+        {
+            "Can we talk in Odia?": [
+                call("switch_language", request={"language": "Odia"}),
+                reply("ହଁ, କୁହନ୍ତୁ।"),
+            ],
+            "ହିନ୍ଦୀରେ କୁହନ୍ତୁ": [
+                call("switch_language", request={"language": "Hindi"}),
+                reply("जी, बताइए।"),
+            ],
+        }
+    )
+    async with demo("aura", llm) as rig:
+        await rig.driver.start_session()
+        await rig.driver.user_says("Can we talk in Odia?", language="en")
+        assert _stt(rig)[-1] == ("audira", ("or",))
+        await rig.driver.user_says("ହିନ୍ଦୀରେ କୁହନ୍ତୁ", language="or")
+        model, languages = _stt(rig)[-1]
+        assert model == "likhita" and languages[0] == "hi"
+
+
+@pytest.mark.parametrize("language", _LANG_BY_NAME)
+def test_the_prompt_names_every_language_in_every_language(language: LanguageName) -> None:
+    prompt = _system_instruction(language)
+    assert f"THE LANGUAGES YOU SPEAK: {', '.join(_LANG_BY_NAME)}." in prompt
 
 
 async def test_a_turn_in_the_calls_own_language_configures_nothing() -> None:
