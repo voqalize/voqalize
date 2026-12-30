@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/voqalize/voqalize-go"
@@ -224,6 +225,74 @@ func TestMovesAtOnceLeaveOnePhone(t *testing.T) {
 		if last := *got.Configured[19].TTS.Language; last != language {
 			t.Fatalf("the call is in %s, and the brain believes %s", last, language)
 		}
+	}
+}
+
+// together runs all of work at once, with others that want b's lock: it is likelier then to
+// change hands half-way.
+func together(b *brain, work ...func()) {
+	for range 4 {
+		work = append(work, func() {
+			for range 20 {
+				b.mu.Lock()
+				b.mu.Unlock() //nolint:staticcheck // held for nothing, on purpose
+			}
+		})
+	}
+	var all sync.WaitGroup
+	start := make(chan struct{})
+	for _, do := range work {
+		all.Go(func() { <-start; do() })
+	}
+	close(start)
+	all.Wait()
+}
+
+// When the screen counts as read, the model has what is on it now, and what it aims there is
+// refused once the patient has moved it. The patient taps while the model reads and moves.
+func TestATapBesideAReadAndAMove(t *testing.T) {
+	const rounds = 2000 // the wrong order is rare
+	fresh := 0
+	c, _ := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) []func() {
+		tap := func() {
+			_ = b.OnRTVI(ctx, s, voqalize.RTVIMessage{Type: wire.RTVITypeUIEvent, Data: wire.JSON(`{"event": "sensor_order_confirmed", "payload": {}}`)})
+		}
+		again := func() {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			b.phone = newPhone(nil)
+			b.screen.Read()
+		}
+		aim := func() {
+			_, _ = b.show(ctx, s, move{action: Highlight{Plan}, says: kit.Shown, aimed: true, change: func(p *phone) error {
+				if p.sensor == ordered {
+					t.Error("a move was made on a screen that the model had not read")
+				}
+				return nil
+			}})
+		}
+		var prose string
+		read := func() { prose, _ = b.readScreen(ctx, s, struct{}{}) }
+		return []func(){func() {
+			for range rounds {
+				again()
+				together(b, aim, tap, aim)
+				again()
+				together(b, tap, read)
+				if b.screen.Stale() != "" {
+					continue
+				}
+				fresh++
+				if !strings.Contains(prose, "the sensor order: ordered") {
+					t.Errorf("the screen counts as read, with the sensor ordered, and the model read\n%s", prose)
+					return
+				}
+			}
+		}}
+	})
+	c.Says("Go.")
+	if fresh == 0 || fresh == rounds {
+		t.Errorf("the read came last %d times of %d: too few or too many to tell", fresh, rounds)
 	}
 }
 

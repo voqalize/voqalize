@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/voqalize/voqalize-go"
@@ -205,6 +206,72 @@ func TestMovesAtOnceLeaveOneConsole(t *testing.T) {
 		if last := shown[len(shown)-1].Payload["stage"]; last != believed {
 			t.Fatalf("the console shows %v, and the brain believes %v", last, believed)
 		}
+	}
+}
+
+// together runs all of work at once, with others that want b's lock: it is likelier then to
+// change hands half-way.
+func together(b *brain, work ...func()) {
+	for range 4 {
+		work = append(work, func() {
+			for range 20 {
+				b.mu.Lock()
+				b.mu.Unlock() //nolint:staticcheck // held for nothing, on purpose
+			}
+		})
+	}
+	var all sync.WaitGroup
+	start := make(chan struct{})
+	for _, do := range work {
+		all.Go(func() { <-start; do() })
+	}
+	close(start)
+	all.Wait()
+}
+
+// When the console counts as read, the model has what is on it now, and what it aims there is
+// refused once the advisor has moved it. The advisor submits a packet, which leaves the case
+// with the department, while the model reads and moves the card.
+func TestAGestureBesideAReadAndAMove(t *testing.T) {
+	const rounds = 2000 // the wrong order is rare
+	fresh := 0
+	c, _ := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) []func() {
+		submits := func() {
+			_ = b.OnRTVI(ctx, s, voqalize.RTVIMessage{Type: wire.RTVITypeUIEvent, Data: wire.JSON(`{"event": "packet_submitted", "payload": {"ref": "MS-1042"}}`)})
+		}
+		again := func() {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			b.console = newConsole([]any{&kit.Dict{{"ref", cho}, {"stage", "new"}}})
+			b.screen.Read()
+		}
+		moves := func() { _, _ = b.moveCase(ctx, s, MoveCase{cho, Done}) }
+		var prose string
+		read := func() { prose, _ = b.getAdvisorContext(ctx, s, struct{}{}) }
+		return []func(){func() {
+			for range rounds {
+				again()
+				together(b, moves, submits, moves)
+				if stage, _ := b.console.find(cho).Get("stage"); stage != string(WithDept) {
+					t.Errorf("the card went to %v on a console that the model had not read", stage)
+					return
+				}
+				again()
+				together(b, submits, read)
+				if b.screen.Stale() != "" {
+					continue
+				}
+				fresh++
+				if !strings.Contains(prose, "stage: with_dept") {
+					t.Errorf("the console counts as read, with the packet submitted, and the model read\n%s", prose)
+					return
+				}
+			}
+		}}
+	})
+	c.Says("Go.")
+	if fresh == 0 || fresh == rounds {
+		t.Errorf("the read came last %d times of %d: too few or too many to tell", fresh, rounds)
 	}
 }
 
