@@ -52,10 +52,6 @@ whether it is right, not opinion. The orchestrator owns this file.
 
 `demos/shopping/backend-go` is the pattern. Commands run in `demos/`.
 
-**Other agents work beside you.** Make a folder of your own in the scratchpad for every script, binary, log and Python
-environment, and write nothing beside it: names like `env.sh` have been overwritten there. Stop a process by the id you
-started it with, never by name (`pkill`, `killall`): that has stopped another agent's run.
-
 1. **Read** the Python brain and its scenarios (`parity/scenarios/<name>`, `parity/covers`).
 2. **Ask Python first.** Write `backend-go/testdata/inputs.py`: every tool with each kind of argument it tells
    apart, each app message, idle level and language, the inits that change the call, and `tables()` for data and

@@ -61,7 +61,7 @@ import random
 import sys
 import typing
 import unicodedata
-from collections.abc import Awaitable, Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Generator, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
@@ -173,7 +173,7 @@ _now = dt.datetime.fromisoformat(NOW)
 
 
 @contextlib.contextmanager
-def at(moment: str) -> Iterator[None]:
+def at(moment: str) -> Generator[None]:
     """The backend's clock stands at ``moment`` inside."""
     global _now
     before, _now = _now, dt.datetime.fromisoformat(moment)

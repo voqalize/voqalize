@@ -143,3 +143,34 @@ jobs:
         if: steps.select.outputs.args != ''
         working-directory: demos
         run: uv run pytest ${{ steps.select.outputs.args }} -q -n 4
+
+  # The demos' Go brains and the server they share (demos/GO.md). Beside the Python job and
+  # not in it, so that neither waits for the other.
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GOWORK: 'off'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: demos/go.mod
+          cache-dependency-path: |
+            demos/go.sum
+            go/brainkit/go.sum
+
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l demos/*/backend-go demos/cmd go)
+          if [ -n "$unformatted" ]; then echo "$unformatted"; exit 1; fi
+
+      - name: Test brainkit
+        working-directory: go/brainkit
+        run: go vet ./... && go test ./...
+
+      - name: Test the demos' Go brains
+        working-directory: demos
+        run: go vet ./... && go test ./...
