@@ -112,12 +112,12 @@ CALLS: list[Call] = [
         HM,
     ),
     # Each track, with what may come along, in both languages. A call costs the file a whole
-    # prompt, so there are few of them, and long.
+    # prompt, so there are few of them, and long; but LogsNoWords gives one only so long.
     *(
         call(
             *(
                 step
-                for track in BEGIN
+                for track in tracks
                 for step in (
                     tool("begin", track=track),
                     HM,
@@ -141,32 +141,36 @@ CALLS: list[Call] = [
             init=init,
         )
         for init in ({}, HINDI)
+        for tracks in (BEGIN[:2], BEGIN[2:])
     ),
     # Every field, as each kind of answer, under the category that has it.
-    call(
-        *(
-            step
-            for c in intake.GRAPH["categories"]
-            for step in (
-                tool("begin", track="ethics"),
-                tool("choose", field=c["questions"][0], options=["x"]),
-                tool("set_category", category=c["id"], issue_types=c["issue_types"]),
-                *(
-                    step
-                    for f in c["questions"]
-                    for step in (
-                        tool("choose", field=f, options=[o["id"] for o in intake.options(f)]),
-                        tool("choose", field=f, options=["nothing"]),
-                        tool("write", field=f, text=" Some words "),
-                        tool("set_number", field=f, value=1250000),
-                    )
-                ),
-                READ,
-                tool("set_category", category=c["id"]),
-                tool("set_category", category="coi", issue_types=["theft", "nepotism"]),
-                READ,
-            )
-        ),
+    *(
+        call(
+            *(
+                step
+                for c in intake.GRAPH["categories"][first : first + 3]
+                for step in (
+                    tool("begin", track="ethics"),
+                    tool("choose", field=c["questions"][0], options=["x"]),
+                    tool("set_category", category=c["id"], issue_types=c["issue_types"]),
+                    *(
+                        step
+                        for f in c["questions"]
+                        for step in (
+                            tool("choose", field=f, options=[o["id"] for o in intake.options(f)]),
+                            tool("choose", field=f, options=["nothing"]),
+                            tool("write", field=f, text=" Some words "),
+                            tool("set_number", field=f, value=1250000),
+                        )
+                    ),
+                    READ,
+                    tool("set_category", category=c["id"]),
+                    tool("set_category", category="coi", issue_types=["theft", "nepotism"]),
+                    READ,
+                )
+            ),
+        )
+        for first in range(0, 11, 3)
     ),
     # A concern's common steps.
     call(
