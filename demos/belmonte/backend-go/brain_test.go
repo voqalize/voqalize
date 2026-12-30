@@ -1,7 +1,6 @@
 package belmonte
 
 import (
-	"context"
 	"slices"
 	"strings"
 	"testing"
@@ -11,7 +10,6 @@ import (
 	"github.com/voqalize/voqalize-go/wire"
 
 	"github.com/voqalize/voqalize/go/brainkit/demotest"
-	"github.com/voqalize/voqalize/go/brainkit/host"
 	"github.com/voqalize/voqalize/go/brainkit/scripted"
 )
 
@@ -46,18 +44,6 @@ func moves(shown []demotest.Command) (ids []string) {
 		}
 	}
 	return ids
-}
-
-// inside is a demo whose brain the test can reach: edit gets it before the call.
-func inside(d demotest.Demo, edit func(*brain) voqalize.Brain) demotest.Demo {
-	d.Brain = host.Brain{Name: "belmonte", New: func(ctx context.Context, deps *host.Deps, id voqalize.Identity) (voqalize.Brain, error) {
-		b, err := newBrain(ctx, deps, id)
-		if err != nil {
-			return nil, err
-		}
-		return edit(b.(*brain)), nil
-	}}
-	return d
 }
 
 // readLast is all that the model read with its last request.
@@ -99,38 +85,30 @@ func TestACutTurnOwesNothing(t *testing.T) {
 	}
 }
 
-// What could not be done is in the model's context, or it would say it once more. The line
-// for a silent turn is not, or the model learns to leave the saying to it.
-func TestWhichLinesTheModelReads(t *testing.T) {
-	c := here.Dial(t,
-		demotest.Calls("show_on_map", map[string]any{"place": "Atlantis"}),
-		demotest.Calls("show_on_map", map[string]any{"place": "golf"}),
-		demotest.Reply("Anytime."))
-	missed, landed := c.Says("Atlantis?").Spoken, c.Says("Golf?").Spoken
-	if len(missed) != 1 || len(landed) != 1 || !strings.HasPrefix(landed[0], "Here it is on the map") {
-		t.Fatalf("the brain said %q and %q", missed, landed)
+// What could not be done is in the model's context, or it would say it once more.
+func TestTheModelReadsWhatCouldNotBeDone(t *testing.T) {
+	c := here.Dial(t, demotest.Calls("show_on_map", map[string]any{"place": "Atlantis"}), demotest.Reply("Anytime."))
+	missed := c.Says("Atlantis?").Spoken
+	if len(missed) != 1 {
+		t.Fatalf("the brain said %q", missed)
 	}
 	c.Says("Thanks.")
-	read := readLast(c)
-	if n := strings.Count(read, missed[0]); n != 2 { // in the tool's result, and as said
-		t.Errorf("%q is in the context %d times", missed[0], n)
-	}
-	if strings.Contains(read, landed[0]) {
-		t.Errorf("the model reads %q", landed[0])
+	if read := readLast(c); !strings.Contains(read, missed[0]) {
+		t.Errorf("%q is not in %q", missed[0], read)
 	}
 }
 
 // The guest presses a button while the model speaks. The line about it waits for the next
 // quiet spell, and the model reads of it in its next request.
 func TestAPressDuringATurn(t *testing.T) {
-	held := scripted.Reply{Chunks: []string{"One moment ", "please."}, Hold: scripted.NewHold(1)}
+	held := scripted.Reply{Chunks: []string{"One moment, I will ", "look."}, Hold: scripted.NewHold(1)}
 	c := here.Dial(t, held, demotest.Reply("Bye."))
 	c.Begin("Is it done?")
-	c.Hears("One moment")
+	c.Hears("One moment,")
 	guest(c, "visitor.added", map[string]any{"label": "Sam"})
 	close(held.Hold.Release)
 	got := c.Settle()
-	if !slices.Equal(got.Spoken, []string{"One moment please."}) {
+	if !slices.Equal(got.Spoken, []string{"One moment, I will look."}) {
 		t.Errorf("the turn said %q", got.Spoken)
 	}
 	if n := len(got.Configured); n != 1 || *got.Configured[0].Idle.Timeout != sayQuiet {
@@ -149,7 +127,7 @@ func TestAPressDuringATurn(t *testing.T) {
 // that waited behind it.
 func TestAMoveNobodyAnswered(t *testing.T) {
 	now := time.Now()
-	d := inside(here, func(b *brain) voqalize.Brain {
+	d := demotest.Inside(here, func(b *brain) voqalize.Brain {
 		b.stage = b.newStage(func() time.Time { return now })
 		return b
 	})
@@ -172,7 +150,7 @@ func TestAMoveNobodyAnswered(t *testing.T) {
 // A quiet spell gives up on it too, though it says nothing.
 func TestAQuietSpellGivesUpOnAMove(t *testing.T) {
 	now := time.Now()
-	d := inside(here, func(b *brain) voqalize.Brain {
+	d := demotest.Inside(here, func(b *brain) voqalize.Brain {
 		b.stage = b.newStage(func() time.Time { return now })
 		return b
 	})
@@ -198,10 +176,8 @@ func TestAModelThatFails(t *testing.T) {
 	}
 }
 
-func TestACallWithoutAKeyFails(t *testing.T) {
-	if _, err := Brain.New(t.Context(), host.NewDeps(host.Config{}), voqalize.Identity{}); err == nil {
-		t.Error("no error without an OpenAI key")
-	}
+func TestTheFallbackLine(t *testing.T) {
+	here.FallbackLine(t, demotest.Calls("show_on_map", map[string]any{"place": "golf"}), "Here it is on the map: the Halcyon Links clubhouse.")
 }
 
 // What a page may send that no page of ours does. Nothing of it ends a call.

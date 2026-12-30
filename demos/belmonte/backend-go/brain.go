@@ -11,6 +11,7 @@
 //   - brain.go: one call, its state and its lock, and the turns.
 //   - stay.go: the stay as the concierge knows it, and the note in front of what a guest says.
 //   - page.go: what the app reports, and what became of the moves.
+//   - fields.go: what the app sends, read with care.
 //   - tools.go: what the model may do, and what the tools share. The tools are in
 //     checkin.go, checkout.go, menus.go, spa.go, activities.go, meetings.go and desk.go.
 //   - words.go: the guest's words, matched with what the hotel has.
@@ -25,7 +26,6 @@ import (
 	"errors"
 	"log/slog"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/voqalize/voqalize-go"
@@ -65,15 +65,13 @@ var calls kit.Rejoin[*brain]
 
 // call is everything a redial keeps: the conversation, the Stage, and the state below.
 //
-// The state and the Stage are used in a [call.step] and nowhere else. The fields after mu
-// belong to it.
+// The Stage and the fields under it are used in a [call.step] and nowhere else.
 type call struct {
 	*openai.OpenAIBrain
 	fallback kit.FallbackLine
-	stage    *stage.Stage
-	onTurn   kit.StageTurn
+	onTurn   kit.StageTurn // its lock is the call's, see step
 
-	mu       sync.Mutex
+	stage    *stage.Stage
 	stay     *stay
 	lastNote string // the last note on the stay that the model was given
 	owed     string // a line to say at the next quiet spell
@@ -100,27 +98,23 @@ func newBrain(_ context.Context, deps *host.Deps, _ voqalize.Identity) (voqalize
 // its time, by the clock, is given up.
 func (c *call) newStage(clock func() time.Time) *stage.Stage {
 	return stage.NewStage(c.onTurn.Dispatch, scene.Moves, stage.StageOptions{
-		Mirror: stage.NewMirror(scene.Spec),
-		Clock:  clock,
+		Clock: clock,
 		// The Stage logs its moves' arguments and the sentences around its cues, and so what
 		// the guest asked for and whom they expect. page.go logs what became of each move.
 		Logger: slog.New(slog.DiscardHandler),
 	})
 }
 
-// step runs do with the state locked and the Stage sending on s, the session the hook or
+// step runs do with the call locked and the Stage sending on s, the session the hook or
 // the tool was handed. What do changes and the moves that show it are one step: turns
-// overlap, and the app's messages come beside them.
+// overlap, and the app's messages come beside them. One lock is enough here, since nothing
+// needs the state while the Stage is at work.
 //
-// The order is the Stage's lock and then the state's. do must not wait for anything: it
+// Never call it inside itself. do must not wait for anything: it
 // may change state, use the Stage, dispatch, add a note and call kit.ConfigureSoon, which
 // only queue. No speaking, no Configure and no log line.
 func (c *call) step(s *voqalize.Session, do func() error) error {
-	return c.onTurn.With(s, func() error {
-		c.mu.Lock()
-		defer c.mu.Unlock()
-		return do()
-	})
+	return c.onTurn.With(s, do)
 }
 
 // OnSessionStart takes the stay that the app shows. On a redial it goes on with the call
@@ -170,20 +164,21 @@ func (b *brain) OnSessionEnd(_ context.Context, s *voqalize.Session) error {
 
 // Greet opens the call without asking the model. On a redial the guest was greeted long
 // ago.
-func (b *brain) Greet(context.Context, *voqalize.Session) (string, error) {
+func (b *brain) Greet(_ context.Context, s *voqalize.Session) (line string, err error) {
 	if b.rejoined {
 		return "", nil
 	}
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	return spoken.Text(persona.greeting(hotel.Data.Guest.FirstName, b.stay.checkedIn)), nil
+	err = b.step(s, func() error {
+		line = spoken.Text(persona.greeting(hotel.Data.Guest.FirstName, b.stay.checkedIn))
+		return nil
+	})
+	return line, err
 }
 
 // OnUserMessage is the guest's turn. Where the stay stands goes in front of their words
 // when it is not what the model read last.
 func (c *call) OnUserMessage(ctx context.Context, s *voqalize.Session, msg voqalize.UserMessage, out voqalize.Speaker) error {
 	err := c.step(s, func() error {
-		c.stage.VisitorSpoke()
 		c.owed = ""
 		c.settleExpired()
 		if note := c.stay.String(); note != c.lastNote {

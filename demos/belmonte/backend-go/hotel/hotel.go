@@ -185,7 +185,7 @@ func load(file []byte) *data {
 		s.ID = id
 	}
 	d.Dining.Outlet, d.Bar.Outlet = Dining, Bar
-	d.Bar.Menu.Sections = d.Bar.Sections
+	d.Bar.Menu.Sections = d.Bar.Sections // the file calls the same thing by two names
 	for _, m := range []*Menu{&d.Dining, &d.Bar.Menu} {
 		m.link(d.OptionGroups)
 	}

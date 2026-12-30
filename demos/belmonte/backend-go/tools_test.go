@@ -51,6 +51,10 @@ func TestToolsAnswerAsPythonsDo(t *testing.T) {
 			t.Fatal(err)
 		}
 		c := made.(*brain).call
+		tools := map[string]voice.Tool{}
+		for _, tool := range c.tools() {
+			tools[tool.Name] = tool
+		}
 		init, err := kit.ParseJSON(row[0])
 		if err != nil {
 			t.Fatal(err)
@@ -79,7 +83,7 @@ func TestToolsAnswerAsPythonsDo(t *testing.T) {
 				return nil
 			}, scene.Moves, stage.StageOptions{Clock: func() time.Time { return time.Time{} }})
 			own := &turn{}
-			result, err := toolOf(t, c, name)(context.WithValue(t.Context(), turnKey{}, own), nil, step[1])
+			result, err := tools[name].Fn(context.WithValue(t.Context(), turnKey{}, own), nil, step[1])
 			if err != nil {
 				t.Fatalf("%s(%s): %v", name, step[1], err)
 			}

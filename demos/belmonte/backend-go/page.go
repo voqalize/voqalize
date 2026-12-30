@@ -32,18 +32,17 @@ func (c *call) OnRTVI(ctx context.Context, s *voqalize.Session, msg voqalize.RTV
 	if !ok {
 		return nil
 	}
-	if result, ok := event.(stage.StageResult); ok {
-		// Not Detail or the refusals, which may quote what the guest said.
-		slog.InfoContext(ctx, "belmonte: move answered", "call_ref", result.CallRef, "outcome", result.Outcome, "moved", result.Moved)
-	}
-	var known string // the event's name, once it is one of ours
+	// For the log, once they are known to be ours: a name or a call_ref that the app made up
+	// may be anything, and so may a result's detail and its refusals.
+	var pressed string
+	var made stage.StageResult
 	err := c.step(s, func() error {
 		switch event := event.(type) {
 		case stage.StageEvent:
-			c.stage.Handle(event)
+			// The Stage need not hear of it: what it could keep of the app is in the stay.
 			did := c.appDid(event.Name, event.By != stage.ByAgent, eventFields(event.Data))
 			if did.note != "" {
-				known = event.Name
+				pressed = event.Name
 				c.AppendNote("[" + did.note + "]")
 			}
 			if did.say != "" {
@@ -51,6 +50,7 @@ func (c *call) OnRTVI(ctx context.Context, s *voqalize.Session, msg voqalize.RTV
 			}
 		case stage.StageResult:
 			if result, ok := c.stage.Handle(event).(stage.StageResult); ok {
+				made = result
 				c.settle(result)
 			}
 		default:
@@ -58,8 +58,11 @@ func (c *call) OnRTVI(ctx context.Context, s *voqalize.Session, msg voqalize.RTV
 		}
 		return nil
 	})
-	if known != "" {
-		slog.InfoContext(ctx, "belmonte: the guest did something in the app", "event", known)
+	if pressed != "" {
+		slog.InfoContext(ctx, "belmonte: the guest did something in the app", "event", pressed)
+	}
+	if made.CallRef != "" {
+		slog.InfoContext(ctx, "belmonte: move answered", "call_ref", made.CallRef, "move", made.Move, "outcome", made.Outcome, "moved", made.Moved)
 	}
 	return err
 }

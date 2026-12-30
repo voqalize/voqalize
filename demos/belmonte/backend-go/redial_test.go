@@ -34,7 +34,7 @@ func TestACallOutlivesEveryDrop(t *testing.T) {
 		t.Errorf("a tool after a redial showed %+v", got)
 	}
 	c.Says("Anything left?")
-	if read := readLast(c); !strings.Contains(read, "A bay mule, please.") || !strings.Contains(read, "Removed 1 Bay mule") {
+	if read := readLast(c); !strings.Contains(read, "A bay mule, please.") || strings.Contains(read[strings.LastIndex(read, "[Stay now"):], "Bay mule") {
 		t.Errorf("the model has lost the start of the call: %q", read)
 	}
 }
