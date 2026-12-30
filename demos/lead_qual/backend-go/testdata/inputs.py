@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import itertools
+import random
 from typing import Any
 
-from pytable import call, idle, message, say, tool
+from pytable import around, call, idle, message, redial, say, texts, tool
 from voqalize_demos._loaded.lead_qual import brain
 from voqalize_demos.testing import Reply
 
@@ -25,9 +26,17 @@ ODD = {
     "city": 1.0,
     "language": {"it's": True},
     "branch_name": False,
-    "branch_address": {"line": "MI \"Road\"", "pin": [302001, 2.50, 1e22, None]},
+    "branch_address": {"line": 'MI "Road"', "pin": [302001, 2.50, 1e22, None]},
 }
 
+WEIGHTS_AND_LOANS: list[tuple[Any, Any]] = [
+    (0.1 + 0.2, 3), (1e16, "3"), ("1e-5", 10_000), (-2, 10_000.0), (True, 10_001),
+    ("20 grams", 50), (None, 50), (20, 2.5), (20, None), (20, "1,000"),
+]  # fmt: skip
+WEIGHTS_AND_RUPEES: list[tuple[Any, Any]] = [
+    (0, 0), (-0.5, 1e22), ("20.5", "200000"), (None, None), (1e-7, 123456789012.345), ("twenty", 1),
+]  # fmt: skip
+LOAN = "loan_amount_thousands"
 CALLS = [
     call(
         tool(
@@ -87,6 +96,31 @@ CALLS = [
         ),
     ),
     call(tool("end_call", outcome="qualified", loan_purpose="wedding"), init=ODD),
+    # Numbers a model writes in another way, and what is no number.
+    call(
+        *(
+            tool("check_eligibility", is_jewellery=True, gold_weight_grams=grams, **{LOAN: loan})
+            for grams, loan in WEIGHTS_AND_LOANS
+        ),
+        *(
+            tool("end_call", outcome="other", gold_weight_grams=grams, loan_amount_inr=rupees)
+            for grams, rupees in WEIGHTS_AND_RUPEES
+        ),
+        tool("end_call", outcome="Qualified"),
+        tool("end_call", outcome="other", gold_form="", timeline=None),
+        tool("switch_language", language=" Tamil"),
+        tool("switch_language", language="Tamil"),
+        tool("end_call", outcome="other"),
+        # A new brain reads the form again: the switch is forgotten.
+        redial(),
+        tool("end_call", outcome="other", loan_purpose='It\'s "mine"\n\\ ढ़'),
+        init={**FORM, "state": "Kerala"},
+    ),
+    # A field that is null reads "None", and one that is missing reads nothing.
+    call(
+        tool("end_call", outcome="qualified"),
+        init={"name": "", "phone": 0, "state": None, "branch_name": [], "branch_address": {}},
+    ),
     # Every opening.
     *(call(init={"language": name, "state": "Goa"}) for name in brain._LANG_BY_NAME),
 ]
@@ -117,8 +151,40 @@ def tables() -> dict[str, Any]:
                 "gold_weight_grams": grams,
                 "loan_amount_thousands": loan,
                 "tenure_months": tenure,
-                "verdict": str(brain._check_gold_eligibility(jewellery, float(grams), loan, tenure)),
+                "verdict": str(
+                    brain._check_gold_eligibility(jewellery, float(grams), loan, tenure)
+                ),
             }
             for jewellery, grams, loan, tenure in questions
         ],
+    }
+
+
+def edges() -> dict[str, list[Any]]:
+    rng = random.Random(7)
+    names = texts(rng, brain._LANG_BY_NAME, 450)
+    states = texts(rng, brain._STATE_LANG, 350)
+    forms = [
+        *({"language": n} for n in names),
+        *({"state": s} for s in states),
+        # The choice wins, but for one she does not speak.
+        *({"language": rng.choice(names), "state": rng.choice(states)} for _ in range(100)),
+    ]
+
+    loans = [n for n in around(3, 10_000, 10**12) if isinstance(n, int)]
+    months = [None, *(n for n in around(3, 12, 10**12) if isinstance(n, int))]
+    grams = [
+        *(float(n) for n in around(20, 1e16, 1e-4)),
+        *(rng.uniform(0, 100) for _ in range(40)),
+        *(round(rng.uniform(0, 1000), 2) for _ in range(20)),
+        0.1 + 0.2, 1e22, 1e-5, 9999999999999998.0, 5e-324, 1.7976931348623157e308,
+    ]  # fmt: skip
+    asked: list[tuple[bool, float, int, int | None]] = [
+        *((True, 20.0, loan, month) for loan in loans for month in months),
+        *((False, 20.0, loan, month) for loan in (2, 3, 10_001) for month in (2, 3, 13)),
+        *((True, g, 3, None) for g in grams),
+    ]
+    return {
+        "language": [[form, brain._resolve_initial_language(form)] for form in forms],
+        "eligibility": [[*a, str(brain._check_gold_eligibility(*a))] for a in asked],
     }
