@@ -1,0 +1,1 @@
+Your last reply tried to call a function but wrote the call as text, or wrote it malformed. No function ran, and the user heard none of that text: only the words before it, if there were any, which are above as your own. Make the call through function calling now, or answer in speech, and do not say again what was already said. Do not mention this note.

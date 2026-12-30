@@ -296,7 +296,7 @@ def quiet() -> None:
 
 # ─── Writing a case file ──────────────────────────────────────────────────────
 
-CASE_KEYS = ("name", "about", "invariant", "phase", "inbound_queue_size", "brain", "steps", "ended")
+CASE_KEYS = ("name", "about", "invariant", "inbound_queue_size", "brain", "steps", "ended")
 STEP_KEYS = ("send", "send_hex", "open", "advance_ms", "hold_writes", "close", "note", "expect")
 
 
