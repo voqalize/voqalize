@@ -5,6 +5,7 @@ package main
 import (
 	"github.com/voqalize/voqalize/go/brainkit/host"
 
+	belmonte "github.com/voqalize/voqalize/demos/belmonte/backend-go"
 	interviewbot "github.com/voqalize/voqalize/demos/interview_bot/backend-go"
 	leadqual "github.com/voqalize/voqalize/demos/lead_qual/backend-go"
 	legal "github.com/voqalize/voqalize/demos/legal/backend-go"
@@ -16,6 +17,7 @@ import (
 // brains is every demo ported to Go, by name. Add a port here;
 // TestEveryBackendGoIsServed fails until it is.
 var brains = []host.Brain{
+	belmonte.Brain,
 	interviewbot.Brain,
 	leadqual.Brain,
 	legal.Brain,
