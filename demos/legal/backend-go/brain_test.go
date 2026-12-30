@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/voqalize/voqalize-go"
 	"github.com/voqalize/voqalize-go/wire"
@@ -95,27 +96,65 @@ func TestTheReadingPositionIsTheCallsOwn(t *testing.T) {
 	}
 }
 
-// Turns that overlap may point at once. The page stays at the clause it was sent to last,
-// and the brain has to mean that one.
+// Turns that overlap may point at once. Whenever the lock is free, the brain has to mean the
+// clause that the page was sent to last. So beside the turns that point, others look: each has
+// the page say what the brain believes.
 func TestPointingAtOnceLeavesOneClause(t *testing.T) {
-	c, b := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) (points []func()) {
-		for range 5 {
-			for _, to := range clauses {
-				points = append(points, func() { _, _ = b.pointToClause(ctx, s, PointToClause{ClauseID: to.ID}) })
+	const believed = "believed"
+	c, _ := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) (work []func()) {
+		look := func() {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			if b.focus != nil {
+				_ = s.Dispatch(PointToClause{ClauseID: b.focus.ID, Reason: believed})
 			}
 		}
-		return points
+		// Who wakes after a millisecond's wait for a mutex and finds it taken again is handed
+		// it by the next Unlock, and so are those behind. So this lets a look in between two
+		// halves of a step, which else is rare.
+		work = append(work, func() {
+			for range 2 {
+				b.mu.Lock()
+				time.Sleep(2 * time.Millisecond)
+				b.mu.Unlock()
+			}
+		})
+		for _, to := range clauses {
+			work = append(work, look, func() { _, _ = b.pointToClause(ctx, s, PointToClause{ClauseID: to.ID}) }, look)
+		}
+		return work
 	})
-	for range 100 { // the wrong order is rare
-		shown := c.Says("Go.").Shown
-		if len(shown) != 5*len(clauses) {
-			t.Fatalf("%d scrolls, want %d", len(shown), 5*len(clauses))
+	var last any
+	for range 20 {
+		for _, action := range c.Says("Go.").Shown {
+			to := action.Payload["clause_id"]
+			if action.Payload["reason"] == believed && to != last {
+				t.Fatalf("the page shows %v, and the brain believes %v", last, to)
+			}
+			last = to
 		}
-		b.mu.Lock()
-		believed := b.focus.ID
-		b.mu.Unlock()
-		if last := shown[len(shown)-1].Payload["clause_id"]; last != string(believed) {
-			t.Fatalf("the page shows %v, and the brain believes %s", last, believed)
-		}
+	}
+	if last == nil {
+		t.Error("nothing was shown")
+	}
+}
+
+// Where the lawyer reads and the line that says they moved are one change. In between, a turn
+// would be told the new clause, and only the next one that they had moved.
+func TestAScrollIsToldWithTheClause(t *testing.T) {
+	log := demotest.HoldLog(t, "legal: clause focused")
+	c := demo.Dial(t, demotest.Calls("get_reading_position", nil), demotest.Reply("Payment."))
+	c.Message(wire.RTVITypeUIEvent, scroll("c3"))
+	<-log.Reached
+	c.Begin("And this?")
+	c.Hears("Payment.")
+	close(log.Release)
+	c.Settle()
+	requests := c.Requests()
+	if got := demotest.Results(requests[1]); len(got) != 1 || !strings.Contains(got[0].(string), "clause_id c3") {
+		t.Errorf("the lawyer is said to be at %v", got)
+	}
+	if got := demotest.Conversation(requests[1]); strings.Count(got, moved) != 1 {
+		t.Errorf("the model reads %q", got)
 	}
 }
