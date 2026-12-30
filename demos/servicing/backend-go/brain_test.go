@@ -98,7 +98,7 @@ func TestACaseInAnotherShapeIsLeftAlone(t *testing.T) {
 
 // Nor is the model told of something the advisor did that the picture cannot hold.
 func TestAGestureOnACaseInAnotherShapeIsDropped(t *testing.T) {
-	c := board(map[string]any{"notes": "none", "pending_approvals": "none"}).Dial(t, moveTo(Done))
+	c := board(map[string]any{"notes": "none", "pending_approvals": 3}).Dial(t, moveTo(Done))
 	does(c, "note_added", map[string]any{"ref": cho, "text": "x", "dept": "legal"})
 	does(c, "approval_decided", map[string]any{"ref": cho, "approval_id": "a1", "decision": "approved"})
 	c.Settle()

@@ -3,7 +3,6 @@ package servicing
 import (
 	"errors"
 	"fmt"
-	"slices"
 
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
@@ -147,17 +146,35 @@ func (c *console) part(ref, name string) *kit.Dict {
 	return part
 }
 
-// without is a row's list of titles but for one.
+// without is a row's titles but for one. What is not a list is gone through as Python goes
+// through it, which is a bug of its: a text by its characters, and a dict by
+// its keys.
 func without(titles any, title string) ([]any, error) {
 	left := []any{}
 	if !kit.Truthy(titles) {
 		return left, nil
 	}
-	list, ok := titles.([]any)
-	if !ok {
+	var all []any
+	switch t := titles.(type) {
+	case []any:
+		all = t
+	case string:
+		for _, char := range t {
+			all = append(all, string(char))
+		}
+	case *kit.Dict:
+		for _, item := range *t {
+			all = append(all, item.Key)
+		}
+	default:
 		return nil, errNotRow
 	}
-	return append(left, slices.DeleteFunc(slices.Clone(list), func(t any) bool { return t == any(title) })...), nil
+	for _, t := range all {
+		if t != any(title) {
+			left = append(left, t)
+		}
+	}
+	return left, nil
 }
 
 // ─── What the desk does ──────────────────────────────────────────────────────
