@@ -128,11 +128,14 @@ karnatakadigital.in sends no Content-Security-Policy today. If it adds one, it
 has to allow:
 
 ```text
-script-src  https://cdn.jsdelivr.net https://avatar.voqalize.com
-connect-src https://app.dev.voqalize.com https://avatar.voqalize.com blob:
+script-src  https://cdn.jsdelivr.net https://cdn.voqalize.com 'wasm-unsafe-eval'
+connect-src https://app.dev.voqalize.com https://cdn.voqalize.com blob:
             and the media node each session names for its offer
-img-src     https://avatar.voqalize.com blob:
+img-src     https://cdn.voqalize.com blob:
 ```
+
+`'wasm-unsafe-eval'` lets the page compile the avatar's WebAssembly. Without it
+Aria is a still picture for the whole call.
 
 The media node is chosen per session, so ask Voqalize for the hosts to list.
 It does not need `c.daily.co` or `'unsafe-eval'`: those were for daily's call
