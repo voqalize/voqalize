@@ -64,7 +64,9 @@ from __future__ import annotations
 
 import contextlib
 import hmac
+import os
 import random
+import re
 import secrets
 import time
 from collections.abc import AsyncGenerator, Callable
@@ -160,9 +162,22 @@ _ARIA_VOICES: dict[str, str] = {
 }
 _ROHAN_VOICES: dict[str, str] = dict.fromkeys(_ARIA_VOICES, "aurivox-1/rohan")
 
+#: Google's TTS model, named by the deploy where speech serves it (dev only,
+#: `demos/cloudbuild.brains-vm.yaml`); unset, the desk speaks with Aurivox. It is
+#: a setting and not a fallback because Voqalize does not refuse an unserved
+#: voice at `configure`: the greeting would go out in the agent's default voice.
+_TTS_MODEL = os.environ.get("AURA_TTS_MODEL", "").strip()
+
+
+def _voices(aurivox: dict[str, str], google: str) -> dict[str, str]:
+    """A persona's voice per language: `google`, one voice for every language,
+    when the deploy names Google's model; else its Aurivox voices."""
+    return dict.fromkeys(aurivox, f"{_TTS_MODEL}/{google}") if _TTS_MODEL else aurivox
+
+
 _PERSONAS: dict[str, tuple[str, dict[str, str], str]] = {
-    "ananya": (AGENT_NAME, _ARIA_VOICES, "woman"),
-    "rohan": ("Rohan", _ROHAN_VOICES, "man"),
+    "ananya": (AGENT_NAME, _voices(_ARIA_VOICES, "kore"), "woman"),
+    "rohan": ("Rohan", _voices(_ROHAN_VOICES, "puck"), "man"),
 }
 
 # Who answers when the page names no one, or someone this brain does not know —
@@ -329,7 +344,7 @@ def _trim(row: Any) -> Any:
 # ``on_session_start``: the greeting is spoken in it, and it is the language the
 # call starts in.
 #
-# **Then the call follows the customer.** The recognizer is ``audira-multi``,
+# **Then the call follows the customer.** The recognizer is ``likhita``,
 # listening for every language on the page with the picked one first, and it says
 # on each turn which language it heard (``msg.language``). When the customer has
 # moved into another language on the page — one long turn in it, or two short
@@ -466,7 +481,7 @@ _GREETINGS: dict[str, dict[LanguageName, str]] = {"ananya": _GREETING, "rohan": 
 
 #: The recognizer that hears every language on the page in one call and names,
 #: per turn, the one it heard. ``audira`` hears one language per session.
-_STT_MODEL = "audira-multi"
+_STT_MODEL = "likhita"
 
 #: The fewest words a turn needs to count toward another language at all. A
 #: one-word turn — "OK", "हाँ", "yes" — is said the same way in every language on
@@ -484,7 +499,7 @@ _SWITCH_MIN_WORDS = 2
 #: we learn what it should be).
 _FOLLOW_MIN_WORDS = 4
 
-#: The page's languages ``audira-multi`` cannot choose between per turn, so it
+#: The page's languages ``likhita`` cannot choose between per turn, so it
 #: refuses a list that names one, whole. They stay off the list the recognizer
 #: listens for; a call the customer starts in one hears that language alone, on
 #: ``audira``, and does not follow them out of it.
@@ -504,7 +519,7 @@ def _listening_for(primary: LanguageName) -> tuple[Language, ...]:
     primary language, so the call's current language leads the list and the rest
     are the languages the customer may move into. Every one pairs: the page offers
     English and languages of India, and those pair with each other. The languages
-    ``audira-multi`` cannot route (``_ONE_LANGUAGE_ONLY``) are left out."""
+    ``likhita`` cannot route (``_ONE_LANGUAGE_ONLY``) are left out."""
     return (
         _LANG_BY_NAME[primary],
         *(t for n, t in _LANG_BY_NAME.items() if n != primary and n not in _ONE_LANGUAGE_ONLY),
@@ -538,6 +553,81 @@ class _LanguageBelief:
         return None
 
 
+#: Hindi's commonest words as ``likhita`` spells them in Latin letters. It hears
+#: Hindi mixed with English on its English side, writes it in Latin script and
+#: tags the turn ``en``, so on the tag alone "mera balance kitna hai" would move a
+#: Hindi call into English. None of these is an English word.
+_LATIN_HINDI: frozenset[str] = frozenset(
+    {
+        "aap",
+        "aapka",
+        "abhi",
+        "apna",
+        "apne",
+        "apni",
+        "aur",
+        "batao",
+        "bataiye",
+        "batayein",
+        "bhi",
+        "chahiye",
+        "dijiye",
+        "dikhao",
+        "dikhaiye",
+        "gaya",
+        "haan",
+        "hai",
+        "hain",
+        "hoga",
+        "hoon",
+        "hota",
+        "isko",
+        "iska",
+        "kab",
+        "kahan",
+        "kaise",
+        "kaisa",
+        "karna",
+        "karo",
+        "karein",
+        "kaun",
+        "kitna",
+        "kitne",
+        "kitni",
+        "kya",
+        "kyun",
+        "kyon",
+        "mera",
+        "mere",
+        "meri",
+        "mein",
+        "mujhe",
+        "mujhko",
+        "nahi",
+        "nahin",
+        "raha",
+        "rahi",
+        "sakta",
+        "sakte",
+        "sakti",
+        "theek",
+        "thik",
+        "tha",
+        "woh",
+        "wala",
+        "yeh",
+    }
+)
+#: How many different ones make the turn Hindi: a lone "haan" in an English
+#: sentence does not.
+_LATIN_HINDI_MIN_WORDS = 2
+
+
+def _is_latin_hindi(text: str) -> bool:
+    words = set(re.findall(r"[a-z]+", text.lower()))
+    return len(words & _LATIN_HINDI) >= _LATIN_HINDI_MIN_WORDS
+
+
 def _heard_in(msg: UserMessage) -> LanguageName | None:
     """The page language this turn was heard in, or ``None`` when it says nothing.
 
@@ -546,6 +636,8 @@ def _heard_in(msg: UserMessage) -> LanguageName | None:
     if len(msg.text.split()) < _SWITCH_MIN_WORDS:
         return None
     tag = msg.language.split("-")[0].lower()
+    if tag == "en" and _is_latin_hindi(msg.text):
+        return "Hindi"
     return _NAME_BY_TAG.get(tag)
 
 
@@ -555,7 +647,7 @@ def _config(language_name: LanguageName, voice: str | None = None, *, multi: boo
     The voice defaults to Aria's for the language (``_ARIA_VOICES``). The
     recognizer listens for every language on the page (``_listening_for``) with
     this one first; ``multi=False`` is the one-language recognizer, for a
-    Voqalize that predates ``audira-multi``. Naming one leg and not the other is
+    Voqalize that predates ``likhita``. Naming one leg and not the other is
     refused at the call site rather than half-applied, which is why they are
     written together here and never apart.
     """
@@ -1489,7 +1581,7 @@ class AuraBrain(GeminiBrain):
         self.language: LanguageName = _DEFAULT_LANGUAGE
         self.persona = _DEFAULT_PERSONA
         self.agent_name, self.voices, self.gender = _PERSONAS[self.persona]
-        # False when this Voqalize refused ``audira-multi``: the call then stays
+        # False when this Voqalize refused ``likhita``: the call then stays
         # in the language the page picked, as it did before the recognizer could
         # say which language it heard.
         self.multi = True
@@ -1580,15 +1672,15 @@ class AuraBrain(GeminiBrain):
         # and the TTS reference clip, which is the accent. The voice is the
         # persona's for that language (`_PERSONAS`). This lands before the
         # greeting, so the opener below is spoken by the clip the customer asked
-        # for. A Voqalize older than `audira-multi` refuses the recognizer whole,
+        # for. A Voqalize older than `likhita` refuses the recognizer whole,
         # and the call then keeps to the picked language.
-        # A call started in a language `audira-multi` cannot route is that
+        # A call started in a language `likhita` cannot route is that
         # language's alone (`_ONE_LANGUAGE_ONLY`).
         self.multi = self.language not in _ONE_LANGUAGE_ONLY
         try:
             await session.configure(_config(self.language, self.voices[self.language]))
         except RequestRejected as e:
-            logger.warning("aura: audira-multi refused ({}); one language for this call", e)
+            logger.warning("aura: likhita refused ({}); one language for this call", e)
             self.multi = False
             await session.configure(_config(self.language, self.voices[self.language], multi=False))
 
