@@ -9,8 +9,30 @@ import random
 from datetime import date
 from typing import Any
 
-from pytable import Call, Step, call, idle, message, redial, say, tool
-from voqalize_demos._loaded.insurance import brain, claims, persona, policies, quotes, rating, store
+from pytable import (
+    MOMENTS,
+    Call,
+    Step,
+    around,
+    at,
+    call,
+    idle,
+    message,
+    redial,
+    say,
+    texts,
+    tool,
+)
+from voqalize_demos._loaded.insurance import (
+    amounts,
+    brain,
+    claims,
+    persona,
+    policies,
+    quotes,
+    rating,
+    store,
+)
 from voqalize_demos.testing import Reply
 
 # Now is Tuesday 8 December 2026, 10:30 in India.
@@ -731,3 +753,87 @@ def tables() -> dict[str, Any]:
         "motor": MOTOR,
         "health": HEALTH,
     }
+
+
+# ─── The edges ───────────────────────────────────────────────────────────────
+
+#: Amounts as a customer says them, with ड़ and ढ़ as one character and as two.
+AMOUNTS = (
+    "\u0921\u0947\u095d लाख",  # डेढ़ लाख
+    "साढ\u093cे तीन लाख",
+    "ढाई हज\u093cार",
+    "दो करो\u095c",
+    "about 1.5 lakh",
+    "₹1,50,000",
+    "1 to 1.5 lakh",
+    "15k",
+)
+
+
+def premiums() -> list[list[Any]]:
+    """One number at a time over all it may be, or at its limits and beside them, with every
+    add-on: what it comes to, what is refused, and why an add-on is not to be had."""
+    rows: list[list[Any]] = []
+    done: set[tuple[str, str]] = set()
+    for product, answers, _ in rating.CASES:
+        spec = rating.PRODUCTS[product]
+        addons = [a["id"] for a in spec["addons"]]
+        for f in spec["fields"]:
+            if f["type"] not in ("integer", "money") or (product, f["id"]) in done:
+                continue
+            if rating.quote(product, answers, addons).error:
+                continue
+            done.add((product, f["id"]))
+            low, high = f["min"], f["max"]
+            values = range(low, high + 1)
+            if len(values) > 100:
+                values = [n for n in around(low, high) if isinstance(n, int) and low <= n <= high]
+            for n in values:
+                asked = answers | {f["id"]: str(n)}
+                q = rating.quote(product, asked, addons)
+                rows.append([product, asked, addons, q.net, q.total, q.error, q.unavailable])
+    # The eldest of two adults on one cover, for whom maternity ends.
+    couple = {"cover_type": "family_floater", "adults": "2", "children": "0"}
+    health = next(a for p, a, _ in rating.CASES if p == "health") | couple
+    for age in (18, 44, 45, 46):
+        asked = health | {"eldest_age": str(age)}
+        q = rating.quote("health", asked, ["maternity"])
+        rows.append(["health", asked, ["maternity"], q.net, q.total, q.error, q.unavailable])
+    # The years a term cover runs: one less than the fewest, the fewest, and one more.
+    term = next(a for p, a, _ in rating.CASES if p == "term")
+    fewest = rating.PRODUCTS["term"]["tables"]["min_term_years"]
+    for till in (60, 65, 75):
+        for years in (fewest - 1, fewest, fewest + 1):
+            asked = term | {"age": str(till - years), "cover_till_age": str(till)}
+            q = rating.quote("term", asked, [])
+            rows.append(["term", asked, [], q.net, q.total, q.error, q.unavailable])
+    return rows
+
+
+def edges() -> dict[str, list[Any]]:
+    rng = random.Random(7)
+    today: list[Any] = []
+    for moment in MOMENTS:
+        with at(moment):
+            now = brain.InsuranceBrain(client=None).today  # type: ignore[arg-type]
+        claim = claims.ClaimState()
+        claim.start("motor", None)
+        near = [str(date.fromordinal(now.toordinal() + n)) for n in (-1, 0, 1)]
+        dated = [[d, *claims.normalise("incident_date", d, claim, now)] for d in near]
+        today.append([moment, str(now), dated])
+    heard: list[Any] = []
+    spoken: list[Any] = []
+    for text in texts(rng, AMOUNTS, 700):
+        spoken.append([text, amounts.speakable(text, "hi"), amounts.speakable(text, "en")])
+        try:
+            amount = amounts.parse(text)
+        except (OverflowError, ValueError):
+            continue  # phrases.json has what is no number
+        heard.append(
+            [
+                text,
+                amount and [amount.rupees, amount.low, amount.approx],
+                *claims.money("claim_amount", text),
+            ]
+        )
+    return {"premiums": premiums(), "today": today, "heard": heard, "spoken": spoken}
