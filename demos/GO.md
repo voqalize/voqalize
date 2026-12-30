@@ -11,32 +11,37 @@ whether it is right, not opinion. The orchestrator owns this file.
 - **Same data:** read the Python demo's own data files with `go:embed` where they are files. `go:embed` cannot
   reach `../data`, so a small Go file in `demos/<name>/` embeds them for the brain. Where the data is Python code,
   port it and prove it equal with a generated comparison, never by eye.
-- **Same words:** prompts, tool names, tool descriptions, schemas, tool results, spoken lines and action payloads
-  are byte-equal to Python's. The one known difference is Gemini's `args` parameter name.
+- **Same words:** prompts, tool names, parameter names, tool descriptions, schemas, tool results, spoken lines and
+  action payloads are byte-equal to Python's.
 - **Same frontend:** `actions.gen.ts` made from the Go brain means the same as the committed file, but is not the
   same text. The header differs, and a closed set of strings that Python writes in place is a named type in Go's. The
   shared check (`demotest.Generated`, run by `cmd/brains-go`) leaves out the header and writes the named sets in place
   first; after that every byte must be equal. Do not commit Go's output over the page's file.
-- **State and its screen command are one step.** Where a brain changes something of its own and tells the page the
-  result (a count, a cart, a form, a step), hold the lock over the check, the change and the `Dispatch`:
+- **What the brain believes, what the page is told and what the model is told change in one step.** Hold the brain's
+  lock over the check, the change, and the `Dispatch` or `AppendNote` that says it:
 
   ```go
   b.mu.Lock()
   defer b.mu.Unlock()
-  b.ids = append(b.ids, id)
-  return len(b.ids), show(len(b.ids)) // show only dispatches
+  b.AppendNote(submitted) // the model will read it
+  b.owed = true           // and the next silence answers it
+  return s.Dispatch(ShowThanks{})
   ```
 
-  Turns overlap: one the user talked over can still be in a tool when the next one's runs. Let go of the lock between
-  the change and the `Dispatch`, and the newer count can go out first and the older one last. The page keeps the last it
-  is sent, so it stays wrong. Python has no `await` there, so it cannot happen in Python, and the bench, which plays one
-  turn at a time, does not see it. The first shopping port did this in 94 of 600 sequences. Pattern: `basket.add` in
-  shopping, and `overlap_test.go`, which holds one tool half-way without a sleep.
-  - `Dispatch`, `SendRTVI` and `End` are safe under a lock. They put a frame in the session's queue in memory and
-    return: they do not wait for the socket, however slow the other side, and do not call the brain back.
-  - Nothing else is. Never hold the lock over a `Speaker` call, `Configure`, `CancelSpeech`, a model or network call,
-    or a log line, and take no second lock under it. On Stage, `kit.StageTurn.With` is a lock too: take it first and
-    the brain's inside it, everywhere.
+  Turns overlap: one the user talked over can still be in a tool when the next one's runs, and `OnRTVI` runs beside
+  both. Let go of the lock in between, and the newer count can reach the page first and the older one last, where it
+  stays; or a photo is answered twice. Python has no `await` there, so it cannot happen in Python, and the bench, which
+  plays one turn at a time, does not see it. Test it with `demotest.AtOnce` and `demotest.HoldLog`. Patterns:
+  `basket.add` in shopping, `brain.tell` in support.
+  - **Allowed under the lock:** `Dispatch`, `SendRTVI`, `End`, `kit.ConfigureSoon`, `AppendNote`, `AppendToContext` and
+    `SetSystemInstruction`. They change memory and return: none waits for the socket or calls the brain back. The SDK
+    has a lock of its own for the context, and never holds it while it calls a tool, a hook, `Tools` or a `Speaker`,
+    so the order is always the brain's lock and then the SDK's, and they cannot deadlock.
+  - **Nothing else is:** no `Speaker` call, `Respond`, `SayLine`, `Configure`, `CancelSpeech`, model or network call, or
+    log line, and no second lock of your own. On Stage, `kit.StageTurn.With` is a lock too: take it first and the
+    brain's inside it, everywhere.
+  - The model's request is made later, in `Respond`. What the page says between your `AppendNote` and that is read by
+    this turn too.
 - **Written as Go:** another agent will learn from it. Short files by purpose (`brain.go`, `prompt.go`,
   `tools.go`, `catalog.go`), doc comments that say why, no Python habits. Shared state behind a mutex, since
   app messages and finalizes run beside a turn. Background work only through `kit.Go`.
@@ -46,6 +51,10 @@ whether it is right, not opinion. The orchestrator owns this file.
 ## The steps, in order
 
 `demos/shopping/backend-go` is the pattern. Commands run in `demos/`.
+
+**Other agents work beside you.** Make a folder of your own in the scratchpad for every script, binary, log and Python
+environment, and write nothing beside it: names like `env.sh` have been overwritten there. Stop a process by the id you
+started it with, never by name (`pkill`, `killall`): that has stopped another agent's run.
 
 1. **Read** the Python brain and its scenarios (`parity/scenarios/<name>`, `parity/covers`).
 2. **Ask Python first.** Write `backend-go/testdata/inputs.py`: every tool with each kind of argument it tells
@@ -57,51 +66,53 @@ whether it is right, not opinion. The orchestrator owns this file.
    a package of its own because it exports names like `Go`, `Set` and `Line`.
 4. **The brain:** `catalog.go`, `prompt.go`, `tools.go`, `brain.go`, with long texts and data written from Python by
    a script.
-5. **Tests:** `demotest.Demo{Brain, Model}`, `python.Replay(t, demo)`, `demo.Conformance(t)`, and your own for what a
-   table cannot hold: talking over a turn (`Begin`, `Hears`, `Interrupt`), a message during one, a redial with speech
-   still playing, state that two turns share. Reuse the demo's `*_cases.json`.
+5. **Tests:** `python.Replay(t, demo)`, `python.LogsNoWords(t, demo, …)`, `demo.Conformance(t)` and, with a
+   `kit.FallbackLine`, `demo.FallbackLine(t, …)`. Then your own for what a table cannot hold: talking over a turn or a
+   silence (`Begin`, `BeginIdle`, `Hears`, `Interrupt`), also when its tool has run (`scripted.NewHoldAfterCalls`,
+   `Sees`), a message during one, a redial with speech still playing, state that two turns share (`AtOnce`).
+   Reuse the demo's `*_cases.json`.
 6. **Serve it:** add it to `cmd/brains-go/main.go`. The tests there then check `actions.gen.ts`, `scene.gen.ts` and
    `scene.go`.
 7. **Check:** `gofmt`, `go vet`, `go test -race -count=20`, then
-   `PARITY_GO_CMD=<brains-go binary> uv run python -m parity check <name> --impl go`. Build that binary to a path only
-   you use (`go build -o <your own folder>/brains-go ./cmd/brains-go`): the bench starts it anew for each scenario, and
-   in a shared folder another agent once overwrote it in the middle of a check. Break the brain in five places
-   and see a test fail for each.
+   `PARITY_GO_CMD=<brains-go binary> uv run python -m parity check <name> --impl go`. Build that binary into
+   your own folder (`go build -o <your folder>/brains-go ./cmd/brains-go`): the bench starts it anew for each scenario.
+   Break the brain in five places and see a test fail for each.
 
 ## What is shared
 
 | For | Use |
 |---|---|
 | Tests | `brainkit/demotest`, `brainkit/scripted`, `bin/pytable.py` |
+| What a tool's parameter is called | `kit.Takes` |
 | What tools return | `kit.PyRepr`, `kit.Dict` |
 | `session.Init()` in a prompt or kept as the page's state | `kit.ParseJSON`, `kit.Truthy`, `kit.Strip` |
-| Searching and comparing words | `kit.Lower`, `kit.Casefold`, `kit.Strip`, `kit.Fields` |
+| Searching, comparing and splitting words (Python's `\s` too) | `kit.Lower`, `kit.Casefold`, `kit.Strip`, `kit.Fields` |
 | The date | `kit.Now`, never `time.Now`: the bench stops it |
 | A silent turn, a language switch, a mirrored screen | `kit.FallbackLine`, `kit.ConfigureSoon`, `kit.ScreenState` |
 | Stage in a call | `kit.StageTurn`, `kit.Rejoin` |
 
+## What the SDK's v0.4.0 says for you
+
+- **Defaults and limits** are tags: `default:"1"`, `default:"null"`, `default_factory:"[]"`, `limits:"ge=1,le=20"`. The
+  model may leave the field out, and the page is still always sent it, so an action that is also a tool's arguments is
+  one struct. Do not add `omitempty` to it. A struct you build in Go starts at Go's zero values, not at these.
+- **`kit.Takes("action", tool)`** (`Tool.Param`) gives a Gemini tool's parameter Python's name; `voice.FlatParams` is for
+  a Python tool with plain parameters.
+- **A closed set** is a type with a `JSONSchemaEnum` method. A tool and an app event both refuse any other value, `""`
+  included.
+- **A computed description** comes from `JSONSchemaFieldDescriptions()`. Use it also for a text with a backquote,
+  which a tag in backquotes cannot hold.
+- **`//voqalize:nodoc`** in a type's doc comment keeps its comments for Go readers. Without it, those on an action and its
+  fields go into the page's file. That file never takes the `jsonschema` tag, so write such a description twice.
+- **A redial that goes on with the old brain** calls its `ForgetUnfinalized(s)` in `OnSessionStart`: what the old socket
+  spoke is then not mixed up with what the new one does.
+
 ## Traps in the SDK
 
-- **A field optional for the model and always sent to the page** needs two types: `omitempty` does both. **Do not
-  copy shopping's `openFaqTool`,** a second type of the same name inside a function with an embedded interface. It is a
-  stopgap: the SDK is getting a `default:"null"` tag (its branch `feat/schema-parity`), with which one struct does. If
-  your port needs this before the tag is in, tell the orchestrator.
-- **Defaults:** a schema can only state Go's zero value. A Python default such as `"other"` or `1`, `ge`/`le`,
-  `min_length`, and a list from `default_factory` all come out different, and the brain has to apply them itself.
-  An optional or titled Literal is titled by its Go type in an OpenAI tool. See the open question below.
-- **Doc comments on an action or its fields are copied into the page's file.** Put a note for Go readers apart from
-  the declaration.
-- **A field's description is written twice:** the model reads the `jsonschema` tag, the page's file the comment.
-- **A tag cannot be computed.** Write out the list, and hold it to the data with a test.
 - **`voqalize types` finds an action** by its `ActionName` method or a direct `Dispatch`, not through a helper. Give
   every action the method. Events come out in the order they are declared.
-- **An app event's closed set is not checked** by `AppEvents.Parse`: `"tab": "zzz"` arrives. Python drops it. Check it.
 - **`StageEvent.By` is empty** when the page leaves it out, where Python says `visitor`.
 - **Only the `*Session` a hook was handed knows its turn.** A stored one sends actions without it.
-- **`OnRTVI` runs beside a turn,** so the rule above on state and its screen command holds for it too, stale check
-  included.
-- **After a redial, units nobody finalized stay in the old brain's queue** and the next finalize goes to the wrong
-  one. Before the old brain goes on, call its embedded `OnFinalize` for each with the whole text.
 - **`strings.ToLower`, `TrimSpace` and `Fields` are not Python's `lower()`, `strip()` and `split()`.** Go does not take
   U+001C to U+001F for spaces, turns `İ` into a plain `i` (so `İphone` finds iPhones, and in Python nothing), and never
   writes the final sigma `ς`. `strings.EqualFold` is not `casefold()`: it does not know that `ß` is `ss`. Use `kit.Lower`,
@@ -112,12 +123,15 @@ whether it is right, not opinion. The orchestrator owns this file.
 rounds them (9007199254740993 arrives as 9007199254740992), and above 2^63, such as 1e20, one does not fit Go's `int`,
 so the tool refuses a number Python takes when it is written out in digits. Do not work around either.
 
-**Open, to be settled before the ports that need it:** defaults and limits in tool schemas (all but shopping,
-lead_qual and interview_bot), and whether the bench may ignore the order of a `configure` and a tool's `turn_step`.
+**Open:** whether the bench may ignore the order of a `configure` and a tool's `turn_step`.
 
 ## Never log what a person said or typed
 
-Log ids, counts, lengths and tool names. Not the words, search text, names, numbers or form values, not what the agent
-said, and not an error whose text may quote them. Python demos sometimes do; do not copy that. Logs are kept for
-months, and a read-back of someone's phone number is personal data. Add a test that runs a call with a made-up name and
-number and finds neither in the log.
+Log counts, lengths, tool names, and an id once you have found it in your own data: one the model wrote may be anything.
+Not the words, search text, names, numbers or form values, not what the agent said, and not an error whose text may
+quote them. Python demos sometimes do; do not copy that. Logs are kept for months, and a read-back of someone's phone
+number is personal data.
+
+`python.LogsNoWords(t, demo)` puts a made-up name and number in every value of the recording, refused ones too, and
+looks for them in the log. The SDK still logs some of what it refuses: pass those lines, `demotest.SDK…`, and no line of
+the brain's own.

@@ -64,6 +64,7 @@ Environment read by `host.ConfigFromEnv`: `PORT` (8080), `VOQALIZE_GIT_SHA` ("un
 | `kit.LanguageHold` | `language_hold.py` |
 | `kit.SpeechLocale(lang)` | `speech_locale.py` |
 | `kit.PyRepr(v)` | Python's `str({...})`, which tools return to the model |
+| `kit.Takes(parameter, tool)` | the name of a tool method's one parameter |
 | `kit.Go(ctx, name, fn)` | none: starts background work that recovers and logs a panic |
 | `kit.ParseJSON`, `Truthy`, `Strip`, `Rejoin`, `Rupees` | Python's own behaviour that several demos rely on |
 | `kit.Now()` | the clock a brain reads; stops at `PARITY_NOW` when set (tests only) |
@@ -84,13 +85,20 @@ streaming formats, so a brain runs with its real client and only the base URL ch
 script format of `demos/parity/FORMAT.md` section 2, and record each request.
 `scripted.NewGemini(script)` / `scripted.NewOpenAI(script)` return a server with `URL()`, `Requests()`,
 `Unused()`, `Err()` and `Close()`. `Err()` reports every mismatch, undeclared tool and unused reply; a test
-must check it. A reply's `Hold` stops the stream after n chunks until the test releases it.
+must check it. A reply's `Hold` stops the stream after n chunks (`NewHold`) or n tool calls
+(`NewHoldAfterCalls`) until the test releases it. `Otherwise(answer)` answers requests the script has no reply for.
 
 ## 4. `demotest`: what a Go demo's tests start from
 
 The rig that runs one brain with a scripted model, the replay of `testdata/python.json` (recorded from the Python
 brain by `demos/bin/pytable.py`), the SDK conformance scenarios, and the checks of generated TypeScript. It checks
 `scripted`'s `Err()` itself. See `demos/GO.md`.
+
+- `Call`: `Says`, `Idle`, `Message`, `Redial`; `Begin`, `BeginIn`, `BeginIdle`, `Hears`, `Sees`, `Interrupt`, `Settle`.
+- `Demo.Conformance`, also that a brain without a model's key fails; `Demo.FallbackLine(t, silent, line)`.
+- `Python.Replay`, which compares parameter names and pictures too, and `Python.LogsNoWords(t, demo, known...)`, with the
+  SDK's known lines as `SDKRefusedCall`, `SDKUnknownArgument`, `SDKNumberTooBig`, `SDKUnknownEvent`, `SDKRefusedEvent`.
+- `AtOnce(t, demo, work)`, `Inside(demo, wrap)` and `HoldLog(t, message)`, for turns that overlap.
 
 ## Rules for every package
 
