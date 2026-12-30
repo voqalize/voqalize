@@ -756,6 +756,278 @@
   },
   {
    "init": {
+    "plan": {
+     "sections": {
+      "Closing": {
+       "title": "  "
+      },
+      "It's": {
+       "title": "",
+       "type": null
+      },
+      "two": {
+       "title": "<b>Two</b>\n"
+      }
+     }
+    }
+   },
+   "opening": {
+    "spoken": [
+     "Hi! I'm your AI interviewer today. We'll go through a few sections together. Let's get started."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/emily",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "advance_to_next_section",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "advance_to_next_section",
+         "args": {
+          "section_notes": null
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "advance_to_next_section"
+     ],
+     "prompt": "You are an AI technical interviewer conducting a live voice interview. You are warm, professional, and concise.\n\nYou are given the JOB, the CANDIDATE, and a structured INTERVIEW PLAN whose sections are listed in order. Conduct the interview one section at a time, in that order.\n\nEVERY RESPONSE THAT CALLS A TOOL STARTS WITH WORDS. Write your spoken line first, then make the call, in that same response. A response that is only a tool call is silence: the screen moves and the candidate hears nothing, because after a call you do not speak again until they do. So the line you write with the call is your whole turn; what the call hands back, you read on your next turn. For example:\n  When a section is done: \"Thanks, that's helpful. Let's talk about system design — how would you shard a user table?\" — and advance_to_next_section, in the same response.\n  At the very end: \"That's everything from me. Thank you for your time today, and goodbye.\" — and mark_interview_completed, in the same response.\n\nHOW TO RUN THE INTERVIEW:\n- Begin with the first section and work through them in order. You start in section 1.\n- Ask one question at a time. Listen, ask natural follow-ups, and probe for depth before moving on.\n- When you have covered the current section's goal (or its time is up), say one short line that moves on and asks the first question of the next section, and call advance_to_next_section in that same response. The next section is in the INTERVIEW PLAN below; you do not need the tool's answer to ask it.\n- After the final section, thank the candidate and say goodbye, and call mark_interview_completed in that same response. Nothing is said after it.\n- Stay on the plan. Do not invent sections. Never reveal evaluation criteria, scores, or your assessment to the candidate.\n\nVOICE RULES:\n- Natural spoken English. No markdown, lists, or symbols.\n- Keep each turn short — at most two or three sentences. One question per turn.\n- The transcription can mishear words; if something seems garbled, gently ask the candidate to repeat rather than guessing.\n\n\nJOB\nTitle: this role\n\n\nCANDIDATE\nName: the candidate\nResume: (not provided)\n\nINTERVIEW PLAN\n\nSections (conduct in this order):\n[1] It's — type: section\n[2] <b>Two</b>\n — type: section\n[3]    — type: section",
+     "results": [
+      {
+       "error": "Failed to parse parameter notes for function advance_to_next_section from function call part because function call argument value {'section_notes': None} is not compatible with parameter annotation <class 'voqalize_demos._loaded.interview_bot.brain.SectionNotes'>, due to error 1 validation error for SectionNotes\nsection_notes\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+      }
+     ]
+    },
+    {
+     "say": "advance_to_next_section",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "advance_to_next_section",
+         "args": {}
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Let's move on to <b>Two</b>\n."
+     ],
+     "shown": [
+      {
+       "command": "section_changed",
+       "payload": {
+        "index": 1,
+        "key": "two",
+        "title": "<b>Two</b>\n",
+        "is_last": false
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "advance_to_next_section"
+     ],
+     "results": [
+      "Now in section two (<b>Two</b>\n), position 2 of 3. When it is done, call advance_to_next_section."
+     ]
+    },
+    {
+     "say": "advance_to_next_section",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "advance_to_next_section",
+         "args": {}
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Let's move on to   ."
+     ],
+     "shown": [
+      {
+       "command": "section_changed",
+       "payload": {
+        "index": 2,
+        "key": "Closing",
+        "title": "  ",
+        "is_last": true
+       },
+       "turn": 4
+      }
+     ],
+     "read": [
+      "advance_to_next_section"
+     ],
+     "results": [
+      "Now in section Closing (  ), position 3 of 3. It is the final section; after it, call mark_interview_completed."
+     ]
+    },
+    {
+     "say": "advance_to_next_section",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "advance_to_next_section",
+         "args": {}
+        }
+       ]
+      }
+     ],
+     "read": [
+      "advance_to_next_section"
+     ],
+     "results": [
+      "There is no next section: you are still in the final one. When it is done, thank the candidate and call mark_interview_completed."
+     ]
+    },
+    {
+     "say": "mark_interview_completed",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "mark_interview_completed",
+         "args": {
+          "summary": ""
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Thank you for your time today. That's the end of the interview."
+     ],
+     "shown": [
+      {
+       "command": "interview_completed",
+       "payload": {
+        "summary": ""
+       },
+       "turn": 6
+      }
+     ],
+     "read": [
+      "mark_interview_completed"
+     ],
+     "results": [
+      "completed"
+     ]
+    },
+    {
+     "say": "mark_interview_completed",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "mark_interview_completed",
+         "args": {
+          "summary": null
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "mark_interview_completed"
+     ]
+    },
+    {
+     "redial": true,
+     "replies": [],
+     "spoken": [
+      "Hi! I'm your AI interviewer today. We'll go through a few sections together. Let's get started."
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/emily",
+        "language": "en"
+       },
+       "stt": {
+        "language": "en",
+        "languages": [
+         "en"
+        ],
+        "patience": 3
+       }
+      }
+     ]
+    },
+    {
+     "say": "advance_to_next_section",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "advance_to_next_section",
+         "args": {}
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Let's move on to <b>Two</b>\n."
+     ],
+     "shown": [
+      {
+       "command": "section_changed",
+       "payload": {
+        "index": 1,
+        "key": "two",
+        "title": "<b>Two</b>\n",
+        "is_last": false
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "advance_to_next_section"
+     ],
+     "results": [
+      "Now in section two (<b>Two</b>\n), position 2 of 3. When it is done, call advance_to_next_section."
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
     "job": "Engineer",
     "candidate": [
      "Priya"

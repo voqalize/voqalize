@@ -242,3 +242,27 @@ func TestTheAppKnowsTheNames(t *testing.T) {
 		}
 	}
 }
+
+// A refused change of language leaves the call as it was, as in Python: the turn is answered
+// in English, with the English prompt, and the next Hindi one asks again.
+func TestARefusedLanguageLeavesTheCall(t *testing.T) {
+	quietLog(t)
+	d := demo
+	d.Refuse = func(c wire.Config) string {
+		if *c.TTS.Language == hindi {
+			return "no such voice"
+		}
+		return ""
+	}
+	c := d.Dial(t, demotest.Reply("Sure."), demotest.Reply("Yes."))
+	for i, says := range []string{"Mujhe Pune ke leads dikhao.", "Haan wahi dikhao na."} {
+		c.BeginIn(hindi, says)
+		got := c.Settle()
+		if len(got.Configured) != 1 || *got.Configured[0].TTS.Language != hindi || len(got.Spoken) != 1 {
+			t.Errorf("%q: configured %v and spoke %q, want Hindi asked for and one reply", says, got.Configured, got.Spoken)
+		}
+		if !strings.HasSuffix(demotest.Prompt(c.Requests()[i]), inEnglish) {
+			t.Error("the prompt has left English, and the voice has not")
+		}
+	}
+}

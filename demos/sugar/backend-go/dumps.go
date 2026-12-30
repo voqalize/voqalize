@@ -45,8 +45,8 @@ func writeJSON(b *strings.Builder, v any) {
 			writeJSON(b, item)
 		}
 		b.WriteByte(']')
-	default: // a json.Number: json.dumps writes it as repr does
-		b.WriteString(kit.PyRepr(v))
+	default: // a json.Number: json.dumps writes it as repr does, but for one too large
+		b.WriteString(strings.Replace(kit.PyRepr(v), "inf", "Infinity", 1)) // 1e400
 	}
 }
 

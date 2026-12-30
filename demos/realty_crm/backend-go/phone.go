@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"reflect"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -101,7 +101,10 @@ func (m *mirror) pick(phone string) record {
 
 // toLog is the agent having tapped "Log it" on a call.
 func (m *mirror) toLog(call record) string {
-	same := func(c record) bool { return c.text("at") == call.text("at") && c.text("phone") == call.text("phone") }
+	// A hidden number that is null and one that is "" are two calls, as in Python.
+	same := func(c record) bool {
+		return reflect.DeepEqual(c["at"], call["at"]) && reflect.DeepEqual(c["phone"], call["phone"])
+	}
 	if !slices.ContainsFunc(m.calls, same) {
 		m.calls = slices.Insert(m.calls, 0, call)
 	}
@@ -362,9 +365,9 @@ func shortDate(call record) string {
 
 // duration is how long a call was. Half a minute goes to the even number, as in Python.
 func duration(call record) string {
-	seconds := math.Trunc(call.number("seconds"))
+	seconds := int(call.number("seconds"))
 	if seconds < 60 {
-		return fmt.Sprintf("%.0f sec", seconds)
+		return fmt.Sprintf("%d sec", seconds)
 	}
-	return strconv.Itoa(int(math.RoundToEven(seconds/60))) + " min"
+	return fmt.Sprintf("%.0f min", math.RoundToEven(float64(seconds)/60))
 }

@@ -14,7 +14,8 @@ for is left out and counted, by the kind of error, in what the script prints.
 
 The table ``calls`` holds whole calls: a stay, and tools one after the other with random
 arguments. Of each it keeps what the tool returned, the moves it made, the brain's own
-lines, and the note on the stay after it.
+lines, and the note on the stay after it. ``night`` holds more, at hours that neither of
+the demo's days has.
 """
 
 # ruff: noqa: RUF001 - digits of other scripts are part of what this asks about.
@@ -48,6 +49,15 @@ raised: Counter[str] = Counter()
 
 GAPS = [" ", " ", " ", " ", "  ", "-", "_", ", ", ".", "", "\t", "\u00a0", "\x1c", "\u0301"]
 ODD = ["İ", "ß", "Σ", "é", "٣", "७", "²", "½", "'", '"', "\\", "\n", ":", "$5", "", "ﬁ", "\u200d"]
+
+
+#: Beside a word, a space or a number: marks, letters, digits, numbers that are none, signs
+#: of no width, and the spaces that only Python's \\s has or has not.
+BESIDE = [
+    "\u0301", "\u0903", "\u200b", "\u200d", "\ufeff", "\u2060", "\u203f", "\u00b2", "\u00bd", "\u2167",
+    "\u3007", "\u4e00", "\u00aa", "\u02b0", "\x1c", "\x1f", "\x85", "\u00a0", "\u180e", "\u2028", "\u3000",
+    "\uff15", "\u0966", "\u0660", "\U0001d7ce",
+]  # fmt: skip
 
 
 def ask(f: Callable[..., Any], *args: Any) -> list[Any]:
@@ -151,6 +161,7 @@ def times(rng: random.Random, n: int) -> list[Row]:
     said += [f"{h}{m}{x}" for h in range(26) for m in ("", ":00", ":05", ":59", "00", "30", " 15")
              for x in ("", " am", " pm")]  # fmt: skip
     said += [jumble(rng, TIME_WORDS) for _ in range(n)]
+    said += [t for c in BESIDE for t in (f"7{c}pm", f"{c}7:30 am{c}", f"five{c}ten", f"{c}:30")]
     return [
         [s, *plain, *with_now]
         for s in dict.fromkeys(said)
@@ -168,6 +179,10 @@ def dates(rng: random.Random, n: int) -> list[Row]:
         for s in dict.fromkeys(said)
         for day in [rng.choice(today)]
         if (got := ask(spoken.parse_date, s, day))
+    ] + [
+        [s, "2026-11-25", *ask(spoken.parse_date, s, "2026-11-25")]
+        for c in BESIDE
+        for s in (f"nov{c}27", f"{c}27th", f"{c}today{c}", f"1{c}")
     ]
 
 
@@ -192,6 +207,10 @@ def texts(rng: random.Random, n: int) -> list[Row]:
     said += [f"{a}{b}{c}{d}" for a in ("", "x", "é", "_") for b in ("room", "Room", "ROOM", "RooM")
              for c in (" ", "", "\u00a0", " \t", "\x1f") for d in ("304", "1412!", "14123", "30", "304_")]  # fmt: skip
     said += [jumble(rng, SPEECH, 7) for _ in range(n)]
+    said += [t for c in BESIDE for t in (f"room{c}304", f"{c}room 1412", f"Room 0516{c}")]
+    said += [
+        f"room {a}{b}" for a in "0\u0966\u0660" for b in ("04", "\u0966", "34", "\u096600", "012")
+    ]
     return [[s, *got] for s in dict.fromkeys(said) if (got := ask(spoken.speak_text, s))]
 
 
@@ -452,17 +471,43 @@ def stay(rng: random.Random) -> dict[str, Any]:
     }  # fmt: skip
 
 
-def calls(rng: random.Random, n: int) -> list[Row]:
-    """``n`` tools, eight to a call."""
+#: The minutes at which a menu, the alcohol, the cabanas or the spa changes, and beside them.
+HOURS = ["00:00", "01:59", "02:00", "05:59", "06:00", "06:29", "06:30", "10:59", "11:00",
+         "11:30", "11:31", "15:50", "15:59", "16:00", "17:59", "18:00", "21:59", "22:00", "23:59"]  # fmt: skip
+
+
+def night(n: int) -> list[Row]:
+    """Calls at other times of the day: ``now`` in the stay is for the test, not the app's."""
+    rows: list[Row] = []
+    scenario = hotel.SCENARIOS["arrival"]
+    before = scenario["now"]
+    # Those that ask what time it is.
+    menus = {"show_menu", "add_to_order"}
+    others = {"set_room_preferences", "set_early_check_in", "spa_times", "choose_spa_time",
+              "book_activity", "front_desk_request"}  # fmt: skip
+    carts = {"dining": [{"item_id": "latte"}], "bar": [{"item_id": "bay-mule", "qty": 3}]}
+    known = {"scenario": "arrival", "checked_out": False, "carts": carts}
+    for i, now in enumerate(HOURS * max(1, n // 1600)):
+        scenario["now"] = now
+        try:
+            for tools in (menus, {"review_order"}, others):
+                rows += calls(random.Random(i), 8, tools, now=now, **known)
+        finally:
+            scenario["now"] = before
+    return rows
+
+
+def calls(rng: random.Random, n: int, only: set[str] | None = None, **known: Any) -> list[Row]:
+    """``n`` tools, eight to a call: ``only`` some of them, of a stay with ``known`` in it."""
     rows: list[Row] = []
     for _ in range(max(1, n // 8)):
-        at = stay(rng)
+        at = stay(rng) | known
         b = new_brain(at)
         moves: list[Row] = []
         b._send = lambda move, args, moves=moves: moves.append([move, args])
         steps: list[Row] = []
         for _ in range(8):
-            method = rng.choice(b.tools)
+            method = rng.choice([t for t in b.tools if not only or t.__name__ in only])
             name = method.__name__
             types = [t for t in method.__func__.__annotations__ if t != "return"]
             asked: dict[str, Any] = {}
@@ -514,6 +559,7 @@ def main() -> None:
         "slots": slots(),
         "rooms": rooms(),
         "calls": calls(rng, n),
+        "night": night(n),
     }
     for error, count in sorted(raised.items()):
         print(f"left out, {error}: {count}", file=sys.stderr)

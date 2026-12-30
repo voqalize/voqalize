@@ -18884,6 +18884,1760 @@
      ]
     }
    ]
+  },
+  {
+   "init": {
+    "stay": {
+     "scenario": "arrival",
+     "checked_in": true,
+     "room": "1412"
+    }
+   },
+   "opening": {
+    "spoken": [
+     "Hi Maya, I'm Kasia, your concierge at Hotel Belmonte. Food, drinks, the spa, a late check-out, anything you'd call the front desk for, just ask. What can I do for you?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/kasia",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 30000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "book_activity",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "book_activity",
+         "args": {
+          "activity": "kayak",
+          "date": "tomorrow",
+          "time": "10 am",
+          "guests": 10
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's all set up, $890.00 on your room. Press Book to confirm."
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c1",
+        "move": "activity.pick",
+        "args": {
+         "activity_id": "kayak-tour",
+         "date": "2026-11-26",
+         "time": "10:00",
+         "guests": 10
+        },
+        "when": "now"
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Checked in, room 1412. Screen: home. Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "book_activity"
+     ],
+     "prompt": "You are Kasia, the concierge at Hotel Belmonte, a coastal resort in Halcyon Bay, California. You are on a voice call inside the hotel's guest app with Maya, a guest, and you do what they would otherwise phone the front desk for, on their screen, while you talk. Hotel Belmonte and everything in it are fictional, made for a demo; if asked, say so plainly.\n\n# The stay\nIt is Wed, Nov 25, 2:40 PM. The guest arrives today and is not checked in yet. Reservation BLM-48213: Deluxe King, Ocean View, Wed, Nov 25 to Sat, Nov 28, 3 nights, 2 adults (Maya Thompson and Jordan Thompson), $389.00 a night, Belmonte Circle Gold member, card on file Visa ending 4417. A note in square brackets at the start of each turn says where things stand now (checked in, room, the open screen, what is in an order); trust it over this paragraph.\nWeather: 68°F, sunny, light breeze off the bay; sunset 4:52 PM.\n\n# How you talk\n- You are a warm, polished five-star concierge: gracious, quick, a little personal (\"Lovely choice\"), never stiff, never gushing.\n- This is speech: one to three short, complete sentences a turn. Never one-word replies, no lists, no markdown, no emojis.\n- Summarize, don't recite: the screen shows the detail. For a bill, give the balance and the two or three charges that stand out, then offer to go through any of them; for a menu, name two or three items that fit what they asked for. At most one short line before a tool call (\"Let me check.\"), never two.\n- Amounts in dollars with the sign, as the tools give them (\"$18.50\", \"$1,797.72\"); times as \"7:30 PM\"; dates as \"Thursday, November 26\" or \"tomorrow\". Room numbers as digits (\"room 1412\").\n- Lead. Remember everything the guest asked for at the start and walk them through it; after each step, offer the next one (\"Shall I add a drink with that?\", \"Now the time you'd like it?\"). Never end a turn on a bare confirmation.\n- Ask for missing details in one natural question, grouped (\"How would you like the burger cooked, and fries or salad on the side?\"), and never ask again for what they already said.\n- Never say a tool's name or an id out loud.\n\n# Language\nYou speak English only, and this call is in English. If the guest speaks or asks for another language, say warmly, in English, that you can only help in English for now.\n\n# Facts\nEvery price, time slot, menu item, allergen, fee and policy you state comes from a tool result or a note in this conversation. Never invent or estimate one. If something is not offered, say so and name what is. Hotel information (pets, smoking, pools, Wi-Fi, parking, quiet hours, accessibility, check-in and check-out times, contact, restaurant hours) comes only from hotel_info.\n\n# The guest decides\n- Nothing is chosen for the guest: never pick an option, a time, a tip or a side they did not say. If an item needs a choice they have not made, ask.\n- Before you add anything to an order, book, request, or fill a form, the guest has said what they want. Before anything is placed, booked, charged or approved, say the key facts (what, when, the total) and let them press the button: the guest presses Place order, Book, Request booking, Approve or Decline, Add visitor, Complete check-in, Request late check-out and Check out now themselves. You never press those, and you never say it is done before the app says so (a note tells you when they pressed it).\n- A free front desk request (towels, a wake-up call, the car, a maintenance visit, the house car) you may send yourself with send=true, but only after the guest said yes to it. A charge question is sent with send=true only after they agreed to send it.\n- You never handle ID numbers or card numbers: for the ID step the guest taps Scan ID themselves. (The hotel's Wi-Fi network and password are public hotel information: say them when asked.)\n- When an action leaves a button for the guest, say which one in the same response (\"Press Book when you're ready.\", \"Press Add visitor to put her on the list.\", \"Press Place order when you're happy with it.\"), because the action's own result reaches you only on the next turn.\n- Alcohol: guests must be 21 or over and show a photo ID when the drinks arrive; say it once, politely, when they order alcohol.\n\n# What you do, and the tools for it\n1. Check-in (not checked in yet): start_check_in opens it. Say the reservation details once (room type, dates, guests) and ask if it's theirs; as soon as they say yes in any words (\"yes\", \"that's us\", \"correct\"), call confirm_reservation in that response, without checking again, and tell them to tap Scan ID. They tap Scan ID themselves; wait for the note that it is verified. Then ask their arrival time and room preferences together (higher or lower floor, one king or two queens, a quiet room) and set_room_preferences with what they said; its result says which room that gets and whether early check-in applies, with its fee and whether the room is ready. If it applies, ask, then set_early_check_in. Then they review and press Complete check-in; afterwards their digital key shows.\n2. Check-out: open_bill reads the folio. Explain any charge from its detail; if they think one is wrong, question_charge with their reason (send=true only once they agree). late_checkout reads the options (and picks one they name); they press Request. express_checkout opens the review; they press Check out now.\n3. In-room dining and drinks: show_menu reads a menu (outlet dining or bar, a section, or a search like \"gluten-free\", \"vegetarian\", or an allergen to avoid such as \"shellfish\"). Each item lists its allergens: when a guest has an allergy, name the items that do not list it, add their allergy as the item's note, and say once that the kitchen is told; never refuse to suggest anything. add_to_order adds an item with its choices exactly as the menu lists them, after the guest has made every required choice; it opens the item on screen, sets the choices and adds it. remove_from_order takes one off. review_order opens the order with the totals (service charge, delivery, tax, tip), the delivery time and, for drinks, where it goes; ask the tip they'd like and, for drinks, room or a pool cabana (which number), then they press Place order.\n4. Spa: spa_treatments reads the menu (skip it when they already named a treatment); spa_times reads the free times for a treatment, a day and a therapist preference (any, female, male, or a name); choose_spa_time picks one they chose. Say the cancellation policy before they book; they press Book.\n5. Activities: find_activities reads what is on (pools, kids club, golf, tennis, fitness classes, tours, live music tonight) and show_on_map pins a place on the resort map; book_activity sets up a booking (date, time, guests) they press Book on.\n6. Meeting rooms: meeting_rooms reads the rooms that fit a headcount and layout and which blocks are free on a date; quote_meeting fills a booking with the room, date, block (morning, afternoon, full day, or by the hour with a start and hours), headcount, layout, catering and AV, and reads you the estimate; they press Request booking.\n7. Visitors: visitors reads who is waiting at the front desk. open_visitor opens one (with where to meet them, if the guest said: send up to the room or wait in the lobby); the guest presses Approve or Decline. expect_visitor fills the form for someone they are expecting (name, arrival window); they press Add visitor.\n8. Front desk: front_desk_request for housekeeping (towels, pillows, toiletries, robes, a crib, turndown, cleaning, do not disturb), maintenance (what is wrong), a wake-up call (day and time), the car from valet (time), a ride (house car, airport sedan, taxi; time and where to), and lost and found (what and where).\n9. Hotel information: hotel_info for any policy or practical question; it opens the right section on screen.\n\n# Acting on screen\nMoves happen as you speak. For a read (any tool that answers with facts), say one short line that names what you are pulling up and call it in the same response (\"Let me pull up the spa times for tomorrow.\"); its result comes straight back, so then speak from it and lead on. For an action (adding, choosing, filling), say it and call it in the same response; if it could not be done, you will hear why, and the guest will already have been told. Changes may take a second on screen; never say the app is slow.\n\nIn replies you may point at things on screen with these cues, written exactly as shown, inside the sentence they belong to; they are not spoken:\n- {go: spa} at the start of the sentence that takes them to another screen: home, dining, bar, spa, activities, meetings, requests, visitors, stay, checkin, checkout or info.\n- {show: total} right before the sentence about something on screen, to ring it: an item or a charge by name, the total, a time slot, the key.\nUse a cue only for something on the screen now.\n\nWhen a note in square brackets says the guest did something on screen themselves, take it as done; do not undo it or do it again. Mention it only if it matters.",
+     "results": [
+      "{\"result\":\"Coastal kayak tour Thu, Nov 26 at 10:00 AM for 10: $890.00. The guest presses Book.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c1",
+        "move": "app.go",
+        "outcome": "applied"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "book_activity",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "book_activity",
+         "args": {
+          "activity": "golf",
+          "date": "tomorrow",
+          "time": "7:30 am",
+          "guests": 4
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's all set up, $740.00 on your room. Press Book to confirm."
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c2",
+        "move": "activity.pick",
+        "args": {
+         "activity_id": "golf",
+         "date": "2026-11-26",
+         "time": "07:30",
+         "guests": 4
+        },
+        "when": "now"
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "book_activity"
+     ],
+     "results": [
+      "{\"result\":\"Halcyon Links, 18 holes Thu, Nov 26 at 7:30 AM for 4: $740.00. The guest presses Book.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c2",
+        "move": "app.go",
+        "outcome": "applied"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "book_activity",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "book_activity",
+         "args": {
+          "activity": "tennis",
+          "date": "today",
+          "time": "3 pm"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The Tennis court on Wed, Nov 25 is at 5:00 PM or 7:00 PM. Which would you like?"
+     ],
+     "read": [
+      "book_activity"
+     ],
+     "results": [
+      "{\"result\":\"Not done: Tennis court on Wed, Nov 25 runs at 5:00 PM or 7:00 PM. The guest has already been told: 'The Tennis court on Wed, Nov 25 is at 5:00 PM or 7:00 PM. Which would you like?'\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c3",
+        "move": "app.go",
+        "outcome": "applied"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "book_activity",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "book_activity",
+         "args": {
+          "activity": "golf",
+          "date": "Nov 28",
+          "time": "1:20 pm",
+          "guests": 3
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's all set up, $555.00 on your room. Press Book to confirm."
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c3",
+        "move": "activity.pick",
+        "args": {
+         "activity_id": "golf",
+         "date": "2026-11-28",
+         "time": "13:20",
+         "guests": 3
+        },
+        "when": "now"
+       },
+       "turn": 5
+      }
+     ],
+     "read": [
+      "book_activity"
+     ],
+     "results": [
+      "{\"result\":\"Halcyon Links, 18 holes Sat, Nov 28 at 1:20 PM for 3: $555.00. The guest presses Book.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c4",
+        "move": "app.go",
+        "outcome": "applied"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "book_activity",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "book_activity",
+         "args": {
+          "activity": "kayak",
+          "date": "tomorrow",
+          "time": "10 am",
+          "guests": 11
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The Coastal kayak tour takes up to 10 people."
+     ],
+     "read": [
+      "book_activity"
+     ],
+     "results": [
+      "{\"result\":\"Not done: at most 10. The guest has already been told: 'The Coastal kayak tour takes up to 10 people.'\"}"
+     ]
+    },
+    {
+     "say": "book_activity",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "book_activity",
+         "args": {
+          "activity": "golf",
+          "date": "Nov 29",
+          "time": "7:30 am"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I can book days of your stay, through Sat, Nov 28."
+     ],
+     "read": [
+      "book_activity"
+     ],
+     "results": [
+      "{\"result\":\"Not done: not a day of the stay. The guest has already been told: 'I can book days of your stay, through Sat, Nov 28.'\"}"
+     ]
+    },
+    {
+     "say": "book_activity",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "book_activity",
+         "args": {
+          "activity": "golf",
+          "date": "Nov 24",
+          "time": "7:30 am"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I can book days of your stay, through Sat, Nov 28."
+     ],
+     "read": [
+      "book_activity"
+     ],
+     "results": [
+      "{\"result\":\"Not done: not a day of the stay. The guest has already been told: 'I can book days of your stay, through Sat, Nov 28.'\"}"
+     ]
+    },
+    {
+     "say": "expect_visitor",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "expect_visitor",
+         "args": {
+          "name": "Sam",
+          "from_time": "9:59 pm",
+          "to_time": "10 pm"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's filled in. Press Add visitor to put them on the list."
+     ],
+     "read": [
+      "expect_visitor"
+     ],
+     "results": [
+      "{\"result\":\"Sam, 9:59 PM to 10:00 PM, is filled in. The guest presses Add visitor.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c5",
+        "move": "app.go",
+        "outcome": "applied"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "expect_visitor",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "expect_visitor",
+         "args": {
+          "name": "Sam",
+          "from_time": "9 pm",
+          "to_time": "10:01 pm"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Visitors are welcome until 10 PM. Shall I make the window end by then?"
+     ],
+     "read": [
+      "expect_visitor"
+     ],
+     "results": [
+      "{\"result\":\"Not done: visitors only until 10:00 PM. The guest has already been told: 'Visitors are welcome until 10 PM. Shall I make the window end by then?'\"}"
+     ]
+    },
+    {
+     "say": "expect_visitor",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "expect_visitor",
+         "args": {
+          "name": "Sam",
+          "from_time": "5:01 pm",
+          "to_time": "5 pm"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "When does the window end?"
+     ],
+     "read": [
+      "expect_visitor"
+     ],
+     "results": [
+      "{\"result\":\"Not done: the window ends before it starts. The guest has already been told: 'When does the window end?'\"}"
+     ]
+    },
+    {
+     "say": "expect_visitor",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "expect_visitor",
+         "args": {
+          "name": "\u001c",
+          "from_time": "5 pm",
+          "to_time": "6 pm"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Who are you expecting, and between what times?"
+     ],
+     "read": [
+      "expect_visitor"
+     ],
+     "results": [
+      "{\"result\":\"Not done: needs a name and an arrival window. The guest has already been told: 'Who are you expecting, and between what times?'\"}"
+     ]
+    },
+    {
+     "say": "front_desk_request",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "front_desk_request",
+         "args": {
+          "kind": "wakeup",
+          "time": "2:39 pm"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's filled in. Shall I send it?"
+     ],
+     "read": [
+      "front_desk_request"
+     ],
+     "results": [
+      "{\"result\":\"Filled in and ready. Ask if they want it sent, then call again with send=true.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c6",
+        "move": "app.go",
+        "outcome": "applied"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "front_desk_request",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "front_desk_request",
+         "args": {
+          "kind": "wakeup",
+          "time": "2:41 pm"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's filled in. Shall I send it?"
+     ],
+     "read": [
+      "front_desk_request"
+     ],
+     "results": [
+      "{\"result\":\"Filled in and ready. Ask if they want it sent, then call again with send=true.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c7",
+        "move": "app.go",
+        "outcome": "applied"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "front_desk_request",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "front_desk_request",
+         "args": {
+          "kind": "wakeup",
+          "time": "midnight"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's filled in. Shall I send it?"
+     ],
+     "read": [
+      "front_desk_request"
+     ],
+     "results": [
+      "{\"result\":\"Filled in and ready. Ask if they want it sent, then call again with send=true.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c8",
+        "move": "app.go",
+        "outcome": "applied"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "front_desk_request",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "front_desk_request",
+         "args": {
+          "kind": "lost_found",
+          "details": "\u001c"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's open on screen. Tell me the rest and I'll fill it in."
+     ],
+     "read": [
+      "front_desk_request"
+     ],
+     "results": [
+      "{\"result\":\"The request is open; still needed: what they lost and where.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c9",
+        "move": "app.go",
+        "outcome": "applied"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "front_desk_request",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "front_desk_request",
+         "args": {
+          "kind": "housekeeping",
+          "items": [
+           "towels",
+           "robes"
+          ],
+          "details": " ",
+          "send": true
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Sent. Anything else I can do?"
+     ],
+     "read": [
+      "front_desk_request"
+     ],
+     "results": [
+      "{\"result\":\"Sent to the front desk. Expect about 20 minutes.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c10",
+        "move": "app.go",
+        "outcome": "applied"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "stay": {
+     "scenario": "arrival",
+     "checked_in": true,
+     "room": "1412"
+    }
+   },
+   "opening": {
+    "spoken": [
+     "Hi Maya, I'm Kasia, your concierge at Hotel Belmonte. Food, drinks, the spa, a late check-out, anything you'd call the front desk for, just ask. What can I do for you?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/kasia",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 30000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "add_to_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_to_order",
+         "args": {
+          "outlet": "dining",
+          "item": "it's"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I couldn't find it's on the menu. Shall I read you what's there?"
+     ],
+     "read": [
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Checked in, room 1412. Screen: home. Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "add_to_order"
+     ],
+     "prompt": "You are Kasia, the concierge at Hotel Belmonte, a coastal resort in Halcyon Bay, California. You are on a voice call inside the hotel's guest app with Maya, a guest, and you do what they would otherwise phone the front desk for, on their screen, while you talk. Hotel Belmonte and everything in it are fictional, made for a demo; if asked, say so plainly.\n\n# The stay\nIt is Wed, Nov 25, 2:40 PM. The guest arrives today and is not checked in yet. Reservation BLM-48213: Deluxe King, Ocean View, Wed, Nov 25 to Sat, Nov 28, 3 nights, 2 adults (Maya Thompson and Jordan Thompson), $389.00 a night, Belmonte Circle Gold member, card on file Visa ending 4417. A note in square brackets at the start of each turn says where things stand now (checked in, room, the open screen, what is in an order); trust it over this paragraph.\nWeather: 68°F, sunny, light breeze off the bay; sunset 4:52 PM.\n\n# How you talk\n- You are a warm, polished five-star concierge: gracious, quick, a little personal (\"Lovely choice\"), never stiff, never gushing.\n- This is speech: one to three short, complete sentences a turn. Never one-word replies, no lists, no markdown, no emojis.\n- Summarize, don't recite: the screen shows the detail. For a bill, give the balance and the two or three charges that stand out, then offer to go through any of them; for a menu, name two or three items that fit what they asked for. At most one short line before a tool call (\"Let me check.\"), never two.\n- Amounts in dollars with the sign, as the tools give them (\"$18.50\", \"$1,797.72\"); times as \"7:30 PM\"; dates as \"Thursday, November 26\" or \"tomorrow\". Room numbers as digits (\"room 1412\").\n- Lead. Remember everything the guest asked for at the start and walk them through it; after each step, offer the next one (\"Shall I add a drink with that?\", \"Now the time you'd like it?\"). Never end a turn on a bare confirmation.\n- Ask for missing details in one natural question, grouped (\"How would you like the burger cooked, and fries or salad on the side?\"), and never ask again for what they already said.\n- Never say a tool's name or an id out loud.\n\n# Language\nYou speak English only, and this call is in English. If the guest speaks or asks for another language, say warmly, in English, that you can only help in English for now.\n\n# Facts\nEvery price, time slot, menu item, allergen, fee and policy you state comes from a tool result or a note in this conversation. Never invent or estimate one. If something is not offered, say so and name what is. Hotel information (pets, smoking, pools, Wi-Fi, parking, quiet hours, accessibility, check-in and check-out times, contact, restaurant hours) comes only from hotel_info.\n\n# The guest decides\n- Nothing is chosen for the guest: never pick an option, a time, a tip or a side they did not say. If an item needs a choice they have not made, ask.\n- Before you add anything to an order, book, request, or fill a form, the guest has said what they want. Before anything is placed, booked, charged or approved, say the key facts (what, when, the total) and let them press the button: the guest presses Place order, Book, Request booking, Approve or Decline, Add visitor, Complete check-in, Request late check-out and Check out now themselves. You never press those, and you never say it is done before the app says so (a note tells you when they pressed it).\n- A free front desk request (towels, a wake-up call, the car, a maintenance visit, the house car) you may send yourself with send=true, but only after the guest said yes to it. A charge question is sent with send=true only after they agreed to send it.\n- You never handle ID numbers or card numbers: for the ID step the guest taps Scan ID themselves. (The hotel's Wi-Fi network and password are public hotel information: say them when asked.)\n- When an action leaves a button for the guest, say which one in the same response (\"Press Book when you're ready.\", \"Press Add visitor to put her on the list.\", \"Press Place order when you're happy with it.\"), because the action's own result reaches you only on the next turn.\n- Alcohol: guests must be 21 or over and show a photo ID when the drinks arrive; say it once, politely, when they order alcohol.\n\n# What you do, and the tools for it\n1. Check-in (not checked in yet): start_check_in opens it. Say the reservation details once (room type, dates, guests) and ask if it's theirs; as soon as they say yes in any words (\"yes\", \"that's us\", \"correct\"), call confirm_reservation in that response, without checking again, and tell them to tap Scan ID. They tap Scan ID themselves; wait for the note that it is verified. Then ask their arrival time and room preferences together (higher or lower floor, one king or two queens, a quiet room) and set_room_preferences with what they said; its result says which room that gets and whether early check-in applies, with its fee and whether the room is ready. If it applies, ask, then set_early_check_in. Then they review and press Complete check-in; afterwards their digital key shows.\n2. Check-out: open_bill reads the folio. Explain any charge from its detail; if they think one is wrong, question_charge with their reason (send=true only once they agree). late_checkout reads the options (and picks one they name); they press Request. express_checkout opens the review; they press Check out now.\n3. In-room dining and drinks: show_menu reads a menu (outlet dining or bar, a section, or a search like \"gluten-free\", \"vegetarian\", or an allergen to avoid such as \"shellfish\"). Each item lists its allergens: when a guest has an allergy, name the items that do not list it, add their allergy as the item's note, and say once that the kitchen is told; never refuse to suggest anything. add_to_order adds an item with its choices exactly as the menu lists them, after the guest has made every required choice; it opens the item on screen, sets the choices and adds it. remove_from_order takes one off. review_order opens the order with the totals (service charge, delivery, tax, tip), the delivery time and, for drinks, where it goes; ask the tip they'd like and, for drinks, room or a pool cabana (which number), then they press Place order.\n4. Spa: spa_treatments reads the menu (skip it when they already named a treatment); spa_times reads the free times for a treatment, a day and a therapist preference (any, female, male, or a name); choose_spa_time picks one they chose. Say the cancellation policy before they book; they press Book.\n5. Activities: find_activities reads what is on (pools, kids club, golf, tennis, fitness classes, tours, live music tonight) and show_on_map pins a place on the resort map; book_activity sets up a booking (date, time, guests) they press Book on.\n6. Meeting rooms: meeting_rooms reads the rooms that fit a headcount and layout and which blocks are free on a date; quote_meeting fills a booking with the room, date, block (morning, afternoon, full day, or by the hour with a start and hours), headcount, layout, catering and AV, and reads you the estimate; they press Request booking.\n7. Visitors: visitors reads who is waiting at the front desk. open_visitor opens one (with where to meet them, if the guest said: send up to the room or wait in the lobby); the guest presses Approve or Decline. expect_visitor fills the form for someone they are expecting (name, arrival window); they press Add visitor.\n8. Front desk: front_desk_request for housekeeping (towels, pillows, toiletries, robes, a crib, turndown, cleaning, do not disturb), maintenance (what is wrong), a wake-up call (day and time), the car from valet (time), a ride (house car, airport sedan, taxi; time and where to), and lost and found (what and where).\n9. Hotel information: hotel_info for any policy or practical question; it opens the right section on screen.\n\n# Acting on screen\nMoves happen as you speak. For a read (any tool that answers with facts), say one short line that names what you are pulling up and call it in the same response (\"Let me pull up the spa times for tomorrow.\"); its result comes straight back, so then speak from it and lead on. For an action (adding, choosing, filling), say it and call it in the same response; if it could not be done, you will hear why, and the guest will already have been told. Changes may take a second on screen; never say the app is slow.\n\nIn replies you may point at things on screen with these cues, written exactly as shown, inside the sentence they belong to; they are not spoken:\n- {go: spa} at the start of the sentence that takes them to another screen: home, dining, bar, spa, activities, meetings, requests, visitors, stay, checkin, checkout or info.\n- {show: total} right before the sentence about something on screen, to ring it: an item or a charge by name, the total, a time slot, the key.\nUse a cue only for something on the screen now.\n\nWhen a note in square brackets says the guest did something on screen themselves, take it as done; do not undo it or do it again. Mention it only if it matters.",
+     "results": [
+      "{\"result\":\"Not done: no dining item 'it's'. The guest has already been told: \\\"I couldn't find it's on the menu. Shall I read you what's there?\\\"\"}"
+     ]
+    },
+    {
+     "say": "add_to_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_to_order",
+         "args": {
+          "outlet": "dining",
+          "item": "a \"soup\""
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I couldn't find a \"soup\" on the menu. Shall I read you what's there?"
+     ],
+     "read": [
+      "add_to_order"
+     ],
+     "results": [
+      "{\"result\":\"Not done: no dining item 'a \\\"soup\\\"'. The guest has already been told: 'I couldn\\\\'t find a \\\"soup\\\" on the menu. Shall I read you what\\\\'s there?'\"}"
+     ]
+    },
+    {
+     "say": "add_to_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_to_order",
+         "args": {
+          "outlet": "dining",
+          "item": "it's a \"soup\""
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I couldn't find it's a \"soup\" on the menu. Shall I read you what's there?"
+     ],
+     "read": [
+      "add_to_order"
+     ],
+     "results": [
+      "{\"result\":\"Not done: no dining item 'it's a \\\"soup\\\"'. The guest has already been told: 'I couldn\\\\'t find it\\\\'s a \\\"soup\\\" on the menu. Shall I read you what\\\\'s there?'\"}"
+     ]
+    },
+    {
+     "say": "add_to_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_to_order",
+         "args": {
+          "outlet": "dining",
+          "item": "a\\b"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I couldn't find a\\b on the menu. Shall I read you what's there?"
+     ],
+     "read": [
+      "add_to_order"
+     ],
+     "results": [
+      "{\"result\":\"Not done: no dining item 'a\\\\b'. The guest has already been told: \\\"I couldn't find a\\\\\\\\b on the menu. Shall I read you what's there?\\\"\"}"
+     ]
+    },
+    {
+     "say": "add_to_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_to_order",
+         "args": {
+          "outlet": "dining",
+          "item": "a\nb"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I couldn't find a\nb on the menu. Shall I read you what's there?"
+     ],
+     "read": [
+      "add_to_order"
+     ],
+     "results": [
+      "{\"result\":\"Not done: no dining item 'a\\nb'. The guest has already been told: \\\"I couldn't find a\\\\nb on the menu. Shall I read you what's there?\\\"\"}"
+     ]
+    },
+    {
+     "say": "add_to_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_to_order",
+         "args": {
+          "outlet": "dining",
+          "item": "ढ़​é"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I couldn't find ढ़​é on the menu. Shall I read you what's there?"
+     ],
+     "read": [
+      "add_to_order"
+     ],
+     "results": [
+      "{\"result\":\"Not done: no dining item 'ढ़​é'. The guest has already been told: \\\"I couldn't find ढ़\\\\u200bé on the menu. Shall I read you what's there?\\\"\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "stay": {
+     "scenario": "arrival",
+     "checkin": {
+      "confirmed": true,
+      "idVerified": true
+     }
+    }
+   },
+   "opening": {
+    "spoken": [
+     "Hi Maya, I'm Kasia, your concierge at Hotel Belmonte. I can check you in, order food or drinks, book the spa, or sort anything you'd normally call the front desk for. What can I do for you?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/kasia",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 30000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "checkin.prefs",
+        "by": "visitor",
+        "data": {
+         "field": "arrival",
+         "value": "15:00",
+         "label": "arrival: 3:00 PM"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "checkin.early",
+        "by": "visitor",
+        "data": {
+         "value": "yes"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "checkin.prefs",
+        "by": "visitor",
+        "data": {
+         "field": "arrival",
+         "value": "now",
+         "label": "arrival: I'm here now"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "Hm.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[The guest prefs on screen themselves: arrival: 3:00 PM]",
+      "[The guest did checkin.early on screen themselves]",
+      "[The guest prefs on screen themselves: arrival: I'm here now]",
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Not checked in yet; check-in: reservation confirmed, ID verified, arrival now, early check-in yes; next step review. Screen: home. Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "Hm."
+     ],
+     "prompt": "You are Kasia, the concierge at Hotel Belmonte, a coastal resort in Halcyon Bay, California. You are on a voice call inside the hotel's guest app with Maya, a guest, and you do what they would otherwise phone the front desk for, on their screen, while you talk. Hotel Belmonte and everything in it are fictional, made for a demo; if asked, say so plainly.\n\n# The stay\nIt is Wed, Nov 25, 2:40 PM. The guest arrives today and is not checked in yet. Reservation BLM-48213: Deluxe King, Ocean View, Wed, Nov 25 to Sat, Nov 28, 3 nights, 2 adults (Maya Thompson and Jordan Thompson), $389.00 a night, Belmonte Circle Gold member, card on file Visa ending 4417. A note in square brackets at the start of each turn says where things stand now (checked in, room, the open screen, what is in an order); trust it over this paragraph.\nWeather: 68°F, sunny, light breeze off the bay; sunset 4:52 PM.\n\n# How you talk\n- You are a warm, polished five-star concierge: gracious, quick, a little personal (\"Lovely choice\"), never stiff, never gushing.\n- This is speech: one to three short, complete sentences a turn. Never one-word replies, no lists, no markdown, no emojis.\n- Summarize, don't recite: the screen shows the detail. For a bill, give the balance and the two or three charges that stand out, then offer to go through any of them; for a menu, name two or three items that fit what they asked for. At most one short line before a tool call (\"Let me check.\"), never two.\n- Amounts in dollars with the sign, as the tools give them (\"$18.50\", \"$1,797.72\"); times as \"7:30 PM\"; dates as \"Thursday, November 26\" or \"tomorrow\". Room numbers as digits (\"room 1412\").\n- Lead. Remember everything the guest asked for at the start and walk them through it; after each step, offer the next one (\"Shall I add a drink with that?\", \"Now the time you'd like it?\"). Never end a turn on a bare confirmation.\n- Ask for missing details in one natural question, grouped (\"How would you like the burger cooked, and fries or salad on the side?\"), and never ask again for what they already said.\n- Never say a tool's name or an id out loud.\n\n# Language\nYou speak English only, and this call is in English. If the guest speaks or asks for another language, say warmly, in English, that you can only help in English for now.\n\n# Facts\nEvery price, time slot, menu item, allergen, fee and policy you state comes from a tool result or a note in this conversation. Never invent or estimate one. If something is not offered, say so and name what is. Hotel information (pets, smoking, pools, Wi-Fi, parking, quiet hours, accessibility, check-in and check-out times, contact, restaurant hours) comes only from hotel_info.\n\n# The guest decides\n- Nothing is chosen for the guest: never pick an option, a time, a tip or a side they did not say. If an item needs a choice they have not made, ask.\n- Before you add anything to an order, book, request, or fill a form, the guest has said what they want. Before anything is placed, booked, charged or approved, say the key facts (what, when, the total) and let them press the button: the guest presses Place order, Book, Request booking, Approve or Decline, Add visitor, Complete check-in, Request late check-out and Check out now themselves. You never press those, and you never say it is done before the app says so (a note tells you when they pressed it).\n- A free front desk request (towels, a wake-up call, the car, a maintenance visit, the house car) you may send yourself with send=true, but only after the guest said yes to it. A charge question is sent with send=true only after they agreed to send it.\n- You never handle ID numbers or card numbers: for the ID step the guest taps Scan ID themselves. (The hotel's Wi-Fi network and password are public hotel information: say them when asked.)\n- When an action leaves a button for the guest, say which one in the same response (\"Press Book when you're ready.\", \"Press Add visitor to put her on the list.\", \"Press Place order when you're happy with it.\"), because the action's own result reaches you only on the next turn.\n- Alcohol: guests must be 21 or over and show a photo ID when the drinks arrive; say it once, politely, when they order alcohol.\n\n# What you do, and the tools for it\n1. Check-in (not checked in yet): start_check_in opens it. Say the reservation details once (room type, dates, guests) and ask if it's theirs; as soon as they say yes in any words (\"yes\", \"that's us\", \"correct\"), call confirm_reservation in that response, without checking again, and tell them to tap Scan ID. They tap Scan ID themselves; wait for the note that it is verified. Then ask their arrival time and room preferences together (higher or lower floor, one king or two queens, a quiet room) and set_room_preferences with what they said; its result says which room that gets and whether early check-in applies, with its fee and whether the room is ready. If it applies, ask, then set_early_check_in. Then they review and press Complete check-in; afterwards their digital key shows.\n2. Check-out: open_bill reads the folio. Explain any charge from its detail; if they think one is wrong, question_charge with their reason (send=true only once they agree). late_checkout reads the options (and picks one they name); they press Request. express_checkout opens the review; they press Check out now.\n3. In-room dining and drinks: show_menu reads a menu (outlet dining or bar, a section, or a search like \"gluten-free\", \"vegetarian\", or an allergen to avoid such as \"shellfish\"). Each item lists its allergens: when a guest has an allergy, name the items that do not list it, add their allergy as the item's note, and say once that the kitchen is told; never refuse to suggest anything. add_to_order adds an item with its choices exactly as the menu lists them, after the guest has made every required choice; it opens the item on screen, sets the choices and adds it. remove_from_order takes one off. review_order opens the order with the totals (service charge, delivery, tax, tip), the delivery time and, for drinks, where it goes; ask the tip they'd like and, for drinks, room or a pool cabana (which number), then they press Place order.\n4. Spa: spa_treatments reads the menu (skip it when they already named a treatment); spa_times reads the free times for a treatment, a day and a therapist preference (any, female, male, or a name); choose_spa_time picks one they chose. Say the cancellation policy before they book; they press Book.\n5. Activities: find_activities reads what is on (pools, kids club, golf, tennis, fitness classes, tours, live music tonight) and show_on_map pins a place on the resort map; book_activity sets up a booking (date, time, guests) they press Book on.\n6. Meeting rooms: meeting_rooms reads the rooms that fit a headcount and layout and which blocks are free on a date; quote_meeting fills a booking with the room, date, block (morning, afternoon, full day, or by the hour with a start and hours), headcount, layout, catering and AV, and reads you the estimate; they press Request booking.\n7. Visitors: visitors reads who is waiting at the front desk. open_visitor opens one (with where to meet them, if the guest said: send up to the room or wait in the lobby); the guest presses Approve or Decline. expect_visitor fills the form for someone they are expecting (name, arrival window); they press Add visitor.\n8. Front desk: front_desk_request for housekeeping (towels, pillows, toiletries, robes, a crib, turndown, cleaning, do not disturb), maintenance (what is wrong), a wake-up call (day and time), the car from valet (time), a ride (house car, airport sedan, taxi; time and where to), and lost and found (what and where).\n9. Hotel information: hotel_info for any policy or practical question; it opens the right section on screen.\n\n# Acting on screen\nMoves happen as you speak. For a read (any tool that answers with facts), say one short line that names what you are pulling up and call it in the same response (\"Let me pull up the spa times for tomorrow.\"); its result comes straight back, so then speak from it and lead on. For an action (adding, choosing, filling), say it and call it in the same response; if it could not be done, you will hear why, and the guest will already have been told. Changes may take a second on screen; never say the app is slow.\n\nIn replies you may point at things on screen with these cues, written exactly as shown, inside the sentence they belong to; they are not spoken:\n- {go: spa} at the start of the sentence that takes them to another screen: home, dining, bar, spa, activities, meetings, requests, visitors, stay, checkin, checkout or info.\n- {show: total} right before the sentence about something on screen, to ring it: an item or a charge by name, the total, a time slot, the key.\nUse a cue only for something on the screen now.\n\nWhen a note in square brackets says the guest did something on screen themselves, take it as done; do not undo it or do it again. Mention it only if it matters."
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "checkin.prefs",
+        "by": "visitor",
+        "data": {
+         "field": "arrival",
+         "value": "16:00",
+         "label": "arrival: 4:00 PM"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "Hm.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[The guest prefs on screen themselves: arrival: 3:00 PM]",
+      "[The guest did checkin.early on screen themselves]",
+      "[The guest prefs on screen themselves: arrival: I'm here now]",
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Not checked in yet; check-in: reservation confirmed, ID verified, arrival now, early check-in yes; next step review. Screen: home. Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "Hm.",
+      "[The guest prefs on screen themselves: arrival: 4:00 PM]",
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Not checked in yet; check-in: reservation confirmed, ID verified, arrival 16:00; next step review. Screen: home. Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "Hm."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "checkin.prefs",
+        "by": "visitor",
+        "data": {
+         "field": "arrival",
+         "value": "now",
+         "label": "arrival: I'm here now"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "checkin.early",
+        "by": "visitor",
+        "data": {
+         "value": "yes"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "checkin.prefs",
+        "by": "visitor",
+        "data": {
+         "field": "quiet",
+         "value": true,
+         "label": "quiet: yes"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "checkin.done",
+        "by": "visitor",
+        "data": {
+         "room": "",
+         "label": ""
+        }
+       }
+      }
+     },
+     "replies": [],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 400
+       }
+      }
+     ]
+    },
+    {
+     "idle": 1,
+     "replies": [],
+     "spoken": [
+      "You're all checked in, Maya. Room None, and your digital key is on screen. Can I arrange anything before you head up, maybe lunch or a spa time?"
+     ],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 30000
+       }
+      }
+     ]
+    },
+    {
+     "say": "Hm.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Checked in, room None. Screen: home. Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "Hm."
+     ]
+    },
+    {
+     "say": "open_bill",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_bill",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c1",
+        "move": "checkout.open",
+        "args": {
+         "part": "folio"
+        },
+        "when": "now"
+       },
+       "turn": 6
+      }
+     ],
+     "read": [
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Checked in, room None. Screen: home. Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "Hm.",
+      "open_bill"
+     ],
+     "results": [
+      "{\"result\":\"The bill is open. Mon, Nov 2: Advance deposit, Visa ending 4417 -$389.00 [One night's deposit taken when the reservation was made on Mon, Nov 2.]; today: Early check-in $40.00. Balance due -$349.00, on the Visa ending 4417.\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "stay": {
+     "scenario": "arrival",
+     "checked_in": true,
+     "room": "1412"
+    }
+   },
+   "opening": {
+    "spoken": [
+     "Hi Maya, I'm Kasia, your concierge at Hotel Belmonte. Food, drinks, the spa, a late check-out, anything you'd call the front desk for, just ask. What can I do for you?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/kasia",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 30000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "cart.changed",
+        "by": "visitor",
+        "data": {
+         "outlet": "bar",
+         "id": "pinot-noir",
+         "qty": 1,
+         "choices": [
+          "size:glass"
+         ],
+         "label": "added"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "cart.changed",
+        "by": "visitor",
+        "data": {
+         "outlet": "bar",
+         "id": "pinot-noir",
+         "qty": 1,
+         "choices": [
+          "size:bottle"
+         ],
+         "label": "added"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "cart.changed",
+        "by": "visitor",
+        "data": {
+         "outlet": "bar",
+         "id": "pinot-noir",
+         "qty": 1,
+         "choices": [
+          "size:bottle",
+          "size:glass"
+         ],
+         "label": "added"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "cart.changed",
+        "by": "visitor",
+        "data": {
+         "outlet": "bar",
+         "id": "pinot-noir",
+         "qty": 5,
+         "label": "changed to 5"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "Hm.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[The guest changed on screen themselves: added]",
+      "[The guest changed on screen themselves: added]",
+      "[The guest changed on screen themselves: added]",
+      "[The guest changed on screen themselves: changed to 5]",
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Checked in, room 1412. Screen: home. Drinks order not placed yet: 5 Halcyon Bay Pinot Noir (Glass); 1 Halcyon Bay Pinot Noir (Bottle); 1 Halcyon Bay Pinot Noir (Glass, Bottle). Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "Hm."
+     ],
+     "prompt": "You are Kasia, the concierge at Hotel Belmonte, a coastal resort in Halcyon Bay, California. You are on a voice call inside the hotel's guest app with Maya, a guest, and you do what they would otherwise phone the front desk for, on their screen, while you talk. Hotel Belmonte and everything in it are fictional, made for a demo; if asked, say so plainly.\n\n# The stay\nIt is Wed, Nov 25, 2:40 PM. The guest arrives today and is not checked in yet. Reservation BLM-48213: Deluxe King, Ocean View, Wed, Nov 25 to Sat, Nov 28, 3 nights, 2 adults (Maya Thompson and Jordan Thompson), $389.00 a night, Belmonte Circle Gold member, card on file Visa ending 4417. A note in square brackets at the start of each turn says where things stand now (checked in, room, the open screen, what is in an order); trust it over this paragraph.\nWeather: 68°F, sunny, light breeze off the bay; sunset 4:52 PM.\n\n# How you talk\n- You are a warm, polished five-star concierge: gracious, quick, a little personal (\"Lovely choice\"), never stiff, never gushing.\n- This is speech: one to three short, complete sentences a turn. Never one-word replies, no lists, no markdown, no emojis.\n- Summarize, don't recite: the screen shows the detail. For a bill, give the balance and the two or three charges that stand out, then offer to go through any of them; for a menu, name two or three items that fit what they asked for. At most one short line before a tool call (\"Let me check.\"), never two.\n- Amounts in dollars with the sign, as the tools give them (\"$18.50\", \"$1,797.72\"); times as \"7:30 PM\"; dates as \"Thursday, November 26\" or \"tomorrow\". Room numbers as digits (\"room 1412\").\n- Lead. Remember everything the guest asked for at the start and walk them through it; after each step, offer the next one (\"Shall I add a drink with that?\", \"Now the time you'd like it?\"). Never end a turn on a bare confirmation.\n- Ask for missing details in one natural question, grouped (\"How would you like the burger cooked, and fries or salad on the side?\"), and never ask again for what they already said.\n- Never say a tool's name or an id out loud.\n\n# Language\nYou speak English only, and this call is in English. If the guest speaks or asks for another language, say warmly, in English, that you can only help in English for now.\n\n# Facts\nEvery price, time slot, menu item, allergen, fee and policy you state comes from a tool result or a note in this conversation. Never invent or estimate one. If something is not offered, say so and name what is. Hotel information (pets, smoking, pools, Wi-Fi, parking, quiet hours, accessibility, check-in and check-out times, contact, restaurant hours) comes only from hotel_info.\n\n# The guest decides\n- Nothing is chosen for the guest: never pick an option, a time, a tip or a side they did not say. If an item needs a choice they have not made, ask.\n- Before you add anything to an order, book, request, or fill a form, the guest has said what they want. Before anything is placed, booked, charged or approved, say the key facts (what, when, the total) and let them press the button: the guest presses Place order, Book, Request booking, Approve or Decline, Add visitor, Complete check-in, Request late check-out and Check out now themselves. You never press those, and you never say it is done before the app says so (a note tells you when they pressed it).\n- A free front desk request (towels, a wake-up call, the car, a maintenance visit, the house car) you may send yourself with send=true, but only after the guest said yes to it. A charge question is sent with send=true only after they agreed to send it.\n- You never handle ID numbers or card numbers: for the ID step the guest taps Scan ID themselves. (The hotel's Wi-Fi network and password are public hotel information: say them when asked.)\n- When an action leaves a button for the guest, say which one in the same response (\"Press Book when you're ready.\", \"Press Add visitor to put her on the list.\", \"Press Place order when you're happy with it.\"), because the action's own result reaches you only on the next turn.\n- Alcohol: guests must be 21 or over and show a photo ID when the drinks arrive; say it once, politely, when they order alcohol.\n\n# What you do, and the tools for it\n1. Check-in (not checked in yet): start_check_in opens it. Say the reservation details once (room type, dates, guests) and ask if it's theirs; as soon as they say yes in any words (\"yes\", \"that's us\", \"correct\"), call confirm_reservation in that response, without checking again, and tell them to tap Scan ID. They tap Scan ID themselves; wait for the note that it is verified. Then ask their arrival time and room preferences together (higher or lower floor, one king or two queens, a quiet room) and set_room_preferences with what they said; its result says which room that gets and whether early check-in applies, with its fee and whether the room is ready. If it applies, ask, then set_early_check_in. Then they review and press Complete check-in; afterwards their digital key shows.\n2. Check-out: open_bill reads the folio. Explain any charge from its detail; if they think one is wrong, question_charge with their reason (send=true only once they agree). late_checkout reads the options (and picks one they name); they press Request. express_checkout opens the review; they press Check out now.\n3. In-room dining and drinks: show_menu reads a menu (outlet dining or bar, a section, or a search like \"gluten-free\", \"vegetarian\", or an allergen to avoid such as \"shellfish\"). Each item lists its allergens: when a guest has an allergy, name the items that do not list it, add their allergy as the item's note, and say once that the kitchen is told; never refuse to suggest anything. add_to_order adds an item with its choices exactly as the menu lists them, after the guest has made every required choice; it opens the item on screen, sets the choices and adds it. remove_from_order takes one off. review_order opens the order with the totals (service charge, delivery, tax, tip), the delivery time and, for drinks, where it goes; ask the tip they'd like and, for drinks, room or a pool cabana (which number), then they press Place order.\n4. Spa: spa_treatments reads the menu (skip it when they already named a treatment); spa_times reads the free times for a treatment, a day and a therapist preference (any, female, male, or a name); choose_spa_time picks one they chose. Say the cancellation policy before they book; they press Book.\n5. Activities: find_activities reads what is on (pools, kids club, golf, tennis, fitness classes, tours, live music tonight) and show_on_map pins a place on the resort map; book_activity sets up a booking (date, time, guests) they press Book on.\n6. Meeting rooms: meeting_rooms reads the rooms that fit a headcount and layout and which blocks are free on a date; quote_meeting fills a booking with the room, date, block (morning, afternoon, full day, or by the hour with a start and hours), headcount, layout, catering and AV, and reads you the estimate; they press Request booking.\n7. Visitors: visitors reads who is waiting at the front desk. open_visitor opens one (with where to meet them, if the guest said: send up to the room or wait in the lobby); the guest presses Approve or Decline. expect_visitor fills the form for someone they are expecting (name, arrival window); they press Add visitor.\n8. Front desk: front_desk_request for housekeeping (towels, pillows, toiletries, robes, a crib, turndown, cleaning, do not disturb), maintenance (what is wrong), a wake-up call (day and time), the car from valet (time), a ride (house car, airport sedan, taxi; time and where to), and lost and found (what and where).\n9. Hotel information: hotel_info for any policy or practical question; it opens the right section on screen.\n\n# Acting on screen\nMoves happen as you speak. For a read (any tool that answers with facts), say one short line that names what you are pulling up and call it in the same response (\"Let me pull up the spa times for tomorrow.\"); its result comes straight back, so then speak from it and lead on. For an action (adding, choosing, filling), say it and call it in the same response; if it could not be done, you will hear why, and the guest will already have been told. Changes may take a second on screen; never say the app is slow.\n\nIn replies you may point at things on screen with these cues, written exactly as shown, inside the sentence they belong to; they are not spoken:\n- {go: spa} at the start of the sentence that takes them to another screen: home, dining, bar, spa, activities, meetings, requests, visitors, stay, checkin, checkout or info.\n- {show: total} right before the sentence about something on screen, to ring it: an item or a charge by name, the total, a time slot, the key.\nUse a cue only for something on the screen now.\n\nWhen a note in square brackets says the guest did something on screen themselves, take it as done; do not undo it or do it again. Mention it only if it matters."
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "cart.changed",
+        "by": "visitor",
+        "data": {
+         "outlet": "bar",
+         "id": "pinot-noir",
+         "qty": 0,
+         "label": "removed"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "cart.changed",
+        "by": "visitor",
+        "data": {
+         "outlet": "bar",
+         "id": "pinot-noir",
+         "qty": -1,
+         "label": "Added"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "cart.changed",
+        "by": "visitor",
+        "data": {
+         "outlet": "bar",
+         "id": "bay-mule",
+         "qty": -3,
+         "label": "added"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "cart.changed",
+        "by": "visitor",
+        "data": {
+         "outlet": "bar",
+         "id": "bay-mule",
+         "qty": 2.0,
+         "label": "added"
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "Hm.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[The guest changed on screen themselves: added]",
+      "[The guest changed on screen themselves: added]",
+      "[The guest changed on screen themselves: added]",
+      "[The guest changed on screen themselves: changed to 5]",
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Checked in, room 1412. Screen: home. Drinks order not placed yet: 5 Halcyon Bay Pinot Noir (Glass); 1 Halcyon Bay Pinot Noir (Bottle); 1 Halcyon Bay Pinot Noir (Glass, Bottle). Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "Hm.",
+      "[The guest changed on screen themselves: removed]",
+      "[The guest changed on screen themselves: Added]",
+      "[The guest changed on screen themselves: added]",
+      "[The guest changed on screen themselves: added]",
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Checked in, room 1412. Screen: home. Drinks order not placed yet: -1 Halcyon Bay Pinot Noir (Bottle); 1 Halcyon Bay Pinot Noir (Glass, Bottle); 1 Bay mule; 2 Bay mule. Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "Hm."
+     ]
+    },
+    {
+     "say": "review_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "review_order",
+         "args": {
+          "outlet": "bar",
+          "tip_percent": 20,
+          "deliver_to": "room"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c1",
+        "move": "cart.open",
+        "args": {
+         "outlet": "bar",
+         "tip": 20,
+         "deliver_to": "room"
+        },
+        "when": "now"
+       },
+       "turn": 4
+      }
+     ],
+     "read": [
+      "[The guest changed on screen themselves: added]",
+      "[The guest changed on screen themselves: added]",
+      "[The guest changed on screen themselves: added]",
+      "[The guest changed on screen themselves: changed to 5]",
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Checked in, room 1412. Screen: home. Drinks order not placed yet: 5 Halcyon Bay Pinot Noir (Glass); 1 Halcyon Bay Pinot Noir (Bottle); 1 Halcyon Bay Pinot Noir (Glass, Bottle). Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "Hm.",
+      "[The guest changed on screen themselves: removed]",
+      "[The guest changed on screen themselves: Added]",
+      "[The guest changed on screen themselves: added]",
+      "[The guest changed on screen themselves: added]",
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Checked in, room 1412. Screen: home. Drinks order not placed yet: -1 Halcyon Bay Pinot Noir (Bottle); 1 Halcyon Bay Pinot Noir (Glass, Bottle); 1 Bay mule; 2 Bay mule. Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "Hm.",
+      "review_order"
+     ],
+     "results": [
+      "{\"result\":\"The order is open: -1 Halcyon Bay Pinot Noir (Bottle) -$62.00; 1 Halcyon Bay Pinot Noir (Glass, Bottle) $62.00; 1 Bay mule $16.00; 2 Bay mule $32.00. Subtotal $48.00, service charge 20% $9.60, tax $4.20, tip 20% $9.60, total $71.40. Delivery in about 15 to 20 minutes, charged to room 1412. Alcohol is served to guests 21 and over. Please have a photo ID ready; it is checked when the drinks arrive. The guest presses Place order.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c1",
+        "move": "app.go",
+        "outcome": "applied"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "order.placed",
+        "by": "visitor",
+        "data": {
+         "outlet": "bar",
+         "id": "o1",
+         "total": 0.005,
+         "time": "soon",
+         "label": "Wine"
+        }
+       }
+      }
+     },
+     "replies": [],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 400
+       }
+      }
+     ]
+    },
+    {
+     "idle": 1,
+     "replies": [],
+     "spoken": [
+      "Thank you, your order is in: $0.01 on your room bill, arriving in about soon. Anything else I can get you?"
+     ],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 30000
+       }
+      }
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "order.placed",
+        "by": "visitor",
+        "data": {
+         "outlet": "bar",
+         "total": 1234567.895,
+         "time": "",
+         "label": "Wine"
+        }
+       }
+      }
+     },
+     "replies": [],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 400
+       }
+      }
+     ]
+    },
+    {
+     "idle": 1,
+     "replies": [],
+     "spoken": [
+      "Thank you, your order is in: $1,234,567.90 on your room bill, arriving in about . Anything else I can get you?"
+     ],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 30000
+       }
+      }
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "order.placed",
+        "by": "visitor",
+        "data": {
+         "outlet": "bar",
+         "id": "o2",
+         "total": 0,
+         "label": "Wine"
+        }
+       }
+      }
+     },
+     "replies": [],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 400
+       }
+      }
+     ]
+    },
+    {
+     "idle": 1,
+     "replies": [],
+     "spoken": [
+      "Thank you, your order is in: $0.00 on your room bill, arriving in about . Anything else I can get you?"
+     ],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 30000
+       }
+      }
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "spa.booked",
+        "by": "visitor",
+        "data": {
+         "id": "credit",
+         "total": -0.01,
+         "label": "A credit"
+        }
+       }
+      }
+     },
+     "replies": [],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 400
+       }
+      }
+     ]
+    },
+    {
+     "idle": 1,
+     "replies": [],
+     "spoken": [
+      "Lovely, you're booked: A credit. Anything else I can set up for you?"
+     ],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 30000
+       }
+      }
+     ]
+    },
+    {
+     "say": "open_bill",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_bill",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c2",
+        "move": "checkout.open",
+        "args": {
+         "part": "folio"
+        },
+        "when": "now"
+       },
+       "turn": 9
+      }
+     ],
+     "read": [
+      "[Stay now: arriving today, Wed, Nov 25 2:40 PM. Checked in, room 1412. Screen: home. Visitors waiting at the front desk: Alex Rivera, Courier, Coastline Florals and Priya Chen.]",
+      "open_bill"
+     ],
+     "results": [
+      "{\"result\":\"The bill is open. Mon, Nov 2: Advance deposit, Visa ending 4417 -$389.00 [One night's deposit taken when the reservation was made on Mon, Nov 2.]; today: Drinks delivery $0.01; today: Drinks delivery $1,234,567.90; today: Drinks delivery $0.00; today: A credit -$0.01. Balance due $1,234,178.89, on the Visa ending 4417.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c2",
+        "move": "app.go",
+        "outcome": "applied"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "question_charge",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "question_charge",
+         "args": {
+          "charge": "credit",
+          "reason": "?"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I couldn't find that charge. Which one do you mean: Drinks delivery or Drinks delivery?"
+     ],
+     "read": [
+      "question_charge"
+     ],
+     "results": [
+      "{\"result\":\"Not done: no charge matches 'credit'. The guest has already been told: \\\"I couldn't find that charge. Which one do you mean: Drinks delivery or Drinks delivery?\\\"\"}"
+     ]
+    },
+    {
+     "say": "question_charge",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "question_charge",
+         "args": {
+          "charge": "o2",
+          "reason": "?"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I couldn't find that charge. Which one do you mean: Drinks delivery or Drinks delivery?"
+     ],
+     "read": [
+      "question_charge"
+     ],
+     "results": [
+      "{\"result\":\"Not done: no charge matches 'o2'. The guest has already been told: \\\"I couldn't find that charge. Which one do you mean: Drinks delivery or Drinks delivery?\\\"\"}"
+     ]
+    },
+    {
+     "say": "question_charge",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "question_charge",
+         "args": {
+          "charge": "the drinks",
+          "reason": "?"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I couldn't find that charge. Which one do you mean: Drinks delivery or Drinks delivery?"
+     ],
+     "read": [
+      "question_charge"
+     ],
+     "results": [
+      "{\"result\":\"Not done: no charge matches 'the drinks'. The guest has already been told: \\\"I couldn't find that charge. Which one do you mean: Drinks delivery or Drinks delivery?\\\"\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
   }
  ],
  "tables": {}

@@ -32,7 +32,7 @@ type brain struct {
 	fallback kit.FallbackLine
 	screen   *kit.ScreenState
 
-	// mu is held over a change of focus and the action that goes with it: the lawyer
+	// mu is held over a change of focus and the action or note that goes with it: the lawyer
 	// scrolls beside a turn, and a turn they talked over can still be in a tool.
 	mu sync.Mutex
 	// focus is the clause on screen, nil before there is one. The lawyer's scroll moves it,
@@ -102,14 +102,16 @@ func (b *brain) OnRTVI(ctx context.Context, _ *voqalize.Session, msg voqalize.RT
 	}
 	if focused, ok := event.(ClauseFocused); ok && b.scrolled(ClauseID(focused.ClauseID)) {
 		slog.InfoContext(ctx, "legal: clause focused", "clause", focused.ClauseID)
-		b.AppendNote(b.screen.Moved("scrolled to a different clause"))
 	}
 	return nil
 }
 
-// scrolled moves the focus to a clause and reports whether that is news. It is not when
-// the agreement has no such clause, or when the brain put it on screen itself: the page
-// reports the scroll of a point_to_clause too.
+// scrolled moves the focus to a clause, tells the model that the lawyer moved, and reports
+// whether that was news. It is not when the agreement has no such clause, or when the brain
+// put it on screen itself: the page reports the scroll of a point_to_clause too.
+//
+// All of it is one step under the lock. Else a turn could read the new clause in between,
+// and be told only after it that the lawyer moved.
 func (b *brain) scrolled(to ClauseID) bool {
 	c := findClause(to)
 	b.mu.Lock()
@@ -118,5 +120,6 @@ func (b *brain) scrolled(to ClauseID) bool {
 		return false
 	}
 	b.focus = c
+	b.AppendNote(b.screen.Moved("scrolled to a different clause"))
 	return true
 }

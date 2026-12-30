@@ -88,6 +88,37 @@ func TestEditsAtOnceReachThePageInThePicturesOrder(t *testing.T) {
 	}
 }
 
+// Between the turns that show a panel others look: each has the page say what Ada believes.
+func TestThePageShowsThePanelAdaBelieves(t *testing.T) {
+	c, _ := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) []func() {
+		restart(b, "access")
+		look := func() {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			_ = s.Dispatch(FocusState{ID: string(b.studio.panel)})
+		}
+		work := []func(){demotest.Contend(&b.mu)}
+		for _, p := range []Panel{FlowPanel, CodePanel, TestsPanel, RuntimePanel} {
+			work = append(work, look, func() { _, _ = b.setPanel(ctx, s, SetPanel{Panel: p}) }, look)
+		}
+		return work
+	})
+	for range 20 {
+		panel, moved := any(string(FlowPanel)), 0
+		for _, shown := range c.Says("Go.").Shown {
+			if shown.Command == (SetPanel{}).ActionName() {
+				panel = shown.Payload["panel"]
+				moved++
+			} else if believed := shown.Payload["id"]; believed != panel {
+				t.Fatalf("the page shows %v, and Ada believes %v", panel, believed)
+			}
+		}
+		if moved != 4 {
+			t.Fatalf("%d panels were shown, want 4", moved)
+		}
+	}
+}
+
 // together runs all of work at once, and returns when it is done.
 func together(work ...func()) {
 	var all sync.WaitGroup

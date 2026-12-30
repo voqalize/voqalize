@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import random
 from typing import Any
 
-from pytable import Step, call, idle, message, redial, say, tool
+from pytable import Step, call, idle, message, redial, say, texts, tool
 from voqalize_demos._loaded.legal import brain, content
 from voqalize_demos.testing import reply_and_call
 
@@ -50,6 +51,11 @@ OUTCOMES = {
     },
     "memo": {"memo_body": "TerraLogix took 15%; Meridian none."},
 }
+
+AMOUNTS: list[Any] = [
+    -1, 0, -0.0, 0.1 + 0.2, 1e16, 1e22, 10**15, 5e-7, 1.005, " 2.50 ", "1e3", True, None,
+    "$250,000", "250,000", "",
+]  # fmt: skip
 
 CALLS = [
     # Every tool, with what each may leave out.
@@ -108,6 +114,41 @@ CALLS = [
         tool("run_diligence", jobs=[{**JOB, "kind": "opinion"}]),
         where(),
     ),
+    # Figures and lists a model writes in another way, and what is neither.
+    call(
+        *(tool("route_for_approval", **ROUTE, amount=amount) for amount in AMOUNTS),
+        tool("route_for_approval", **ROUTE, lines=None),
+        tool("route_for_approval", **ROUTE, lines="One."),
+        tool("route_for_approval", **ROUTE, lines=["", "It's “one”\n", "ढ़ ढ़ é é"]),
+        tool("route_for_approval", **{**ROUTE, "title": ""}),
+        tool("route_for_approval", **{**ROUTE, "title": None}),
+        tool("route_for_approval", **{**ROUTE, "title": 8}),
+        tool("point_to_clause", clause_id="c10", reason=None),
+        tool("point_to_clause", clause_id="C8"),
+        tool("point_to_clause", clause_id=" c8"),
+        tool("point_to_clause", clause_id=8),
+        where(),
+        tool("extract_obligations", obligations=[{"clause_id": "c0", "label": "", "window": ""}]),
+        tool("extract_obligations", obligations=None),
+        tool("run_diligence", jobs=[{**JOB, "finding_flag": ""}]),
+        tool("run_diligence", jobs=[{**JOB, "detail": None}]),
+        tool("summarize_session", headline="", highlights=[""], open_items=None),
+    ),
+    # A scroll to the clause that a call has left, and a refused call that moves nothing.
+    call(
+        tool("point_to_clause", clause_id="c8"),
+        scroll("c2"),
+        scroll("c8"),
+        tool("point_to_clause", clause_id="c11"),
+        scroll("c8"),
+        where(),
+        tool("point_to_clause", clause_id="c8"),
+        scroll("c8"),
+        say("Thanks."),
+        redial(),
+        scroll("c8"),
+        where(),
+    ),
     # Where the lawyer is reading, from both sides.
     call(
         scroll("c2"),
@@ -151,3 +192,9 @@ CALLS = [
 def tables() -> dict[str, Any]:
     """The rest of the matter is in the prompt."""
     return {"clauses": CLAUSES}
+
+
+def edges() -> dict[str, list[Any]]:
+    """Which clause a page's word for one is, by its number."""
+    words = [*(f"c{n}" for n in range(12)), *texts(random.Random(7), CLAUSES, 700)]
+    return {"clause": [[w, content.CLAUSES_BY_ID.get(w, {}).get("number", "")] for w in words]}

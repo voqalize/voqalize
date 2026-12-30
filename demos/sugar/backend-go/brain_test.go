@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"sync"
@@ -199,32 +200,50 @@ func TestTheDayIsTheCallsOwn(t *testing.T) {
 }
 
 // Turns that overlap may move the phone at once. It stays as it was moved last, and the
-// brain has to take it for that.
+// brain has to take it for that. Between the turns others look: each has the page say what the
+// brain believes.
 func TestMovesAtOnceLeaveOnePhone(t *testing.T) {
-	c, b := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) (moves []func()) {
-		for i := range 20 {
-			moves = append(moves,
-				func() { _, _ = b.setCommitment(ctx, s, SetCommitment{Text: fmt.Sprint("walk ", i)}) },
+	const believed = "believed"
+	c, b := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) []func() {
+		look := func() {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			if commitment, ok := b.phone.commitment.(kit.Dict); ok {
+				text, _ := commitment.Get("text")
+				_ = s.Dispatch(SetCommitment{Text: text.(string), When: believed})
+			}
+		}
+		work := []func(){demotest.Contend(&b.mu)}
+		for i := range 10 {
+			work = append(work, look,
+				func() { _, _ = b.setCommitment(ctx, s, SetCommitment{Text: fmt.Sprint("walk ", i)}) }, look,
 				func() { _, _ = b.switchLanguage(ctx, s, SwitchLanguage{[]LanguageName{English, Hindi}[i%2]}) },
 			)
 		}
-		return moves
+		return work
 	})
-	for range 100 { // the wrong order is rare
+	var last any
+	for range 20 {
 		got := c.Says("Go.")
-		if len(got.Shown) != 20 || len(got.Configured) != 20 {
-			t.Fatalf("%d actions and %d languages, want 20 of each", len(got.Shown), len(got.Configured))
+		for _, action := range got.Shown {
+			text := action.Payload["text"]
+			if action.Payload["when"] == believed && text != last {
+				t.Fatalf("the phone shows %v, and the brain believes %v", last, text)
+			}
+			last = text
+		}
+		if len(got.Configured) != 10 {
+			t.Fatalf("%d languages, want 10", len(got.Configured))
 		}
 		b.mu.Lock()
-		commitment, _ := b.phone.commitment.(kit.Dict).Get("text")
 		language := spoken[b.language]
 		b.mu.Unlock()
-		if last := got.Shown[19].Payload["text"]; last != commitment {
-			t.Fatalf("the phone shows %v, and the brain believes %v", last, commitment)
-		}
-		if last := *got.Configured[19].TTS.Language; last != language {
+		if last := *got.Configured[9].TTS.Language; last != language {
 			t.Fatalf("the call is in %s, and the brain believes %s", last, language)
 		}
+	}
+	if last == nil {
+		t.Error("nothing was shown")
 	}
 }
 
@@ -239,6 +258,8 @@ func together(b *brain, work ...func()) {
 			}
 		})
 	}
+	// On one processor the last one started runs first, every time.
+	rand.Shuffle(len(work), func(i, j int) { work[i], work[j] = work[j], work[i] })
 	var all sync.WaitGroup
 	start := make(chan struct{})
 	for _, do := range work {

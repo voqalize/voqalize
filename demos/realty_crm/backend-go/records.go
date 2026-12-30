@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"math"
 	"regexp"
 	"slices"
 	"strconv"
@@ -189,8 +190,8 @@ func problems(kind Kind, form record) (missing []string) {
 		} else {
 			need(false, "a mobile number")
 		}
-		low, high := form.number("budget_min"), form.number("budget_max")
-		need(low == 0 || high == 0 || low <= high, "a minimum budget below the maximum")
+		both := form.has("budget_min") && form.has("budget_max")
+		need(!both || form.rupeesIn("budget_min") <= form.rupeesIn("budget_max"), "a minimum budget below the maximum")
 		return missing
 	}
 	need(form.has("listing"), "whether it is for sale or rent")
@@ -286,13 +287,16 @@ func leadSummary(r record) string {
 	return strings.Join(bits, ", ")
 }
 
+// rupeesIn is the whole rupees in a field: Python's int(), which cuts and does not round.
+func (r record) rupeesIn(field string) float64 { return math.Trunc(r.number(field)) }
+
 // amount is what a property costs in its own terms: the rent of a rental, else the price.
-// It is 0 when neither is known.
-func amount(r record) float64 {
+func amount(r record) (cost float64, known bool) {
+	field := "price"
 	if r["listing"] == "rent" {
-		return r.number("rent")
+		field = "rent"
 	}
-	return r.number("price")
+	return r.rupeesIn(field), r.has(field)
 }
 
 // book is the records of one kind by id, in the order the app sent them.

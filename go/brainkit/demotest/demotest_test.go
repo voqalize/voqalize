@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/voqalize/voqalize-go"
 	"github.com/voqalize/voqalize-go/gemini"
@@ -17,6 +18,7 @@ import (
 	"github.com/voqalize/voqalize-go/wire"
 
 	"github.com/voqalize/voqalize/go/brainkit/host"
+	"github.com/voqalize/voqalize/go/brainkit/kit"
 	"github.com/voqalize/voqalize/go/brainkit/scripted"
 )
 
@@ -406,4 +408,61 @@ func TestNamedSetsAreWrittenInPlace(t *testing.T) {
 	if got := inlineSets(strings.Replace(brain, "'blue'", "'green'", 1), page); got == page {
 		t.Error("another set reads the same")
 	}
+}
+
+// A recording may say that a call began at another moment, and that the clock moved in it.
+func TestReplayMovesTheClock(t *testing.T) {
+	var at []string
+	recording := Load([]byte(`{"now": "2026-12-08T05:00:00+00:00", "calls": [
+		{"opening": {"spoken": ["Hello."]}, "declarations": [], "steps": []},
+		{"now": "2026-12-08T18:30:00+00:00", "opening": {"spoken": ["Hello."]}, "declarations": [], "steps": [
+			{"clock": "2026-12-09T00:00:00+00:00"}, {"message": {"type": "ui-event", "data": {}}}]}
+	]}`), nil)
+	d := Demo{Model: scripted.NewGemini, Brain: host.Brain{Name: "clock", New: func(_ context.Context, deps *host.Deps, _ voqalize.Identity) (voqalize.Brain, error) {
+		client, err := deps.Gemini()
+		if err != nil {
+			return nil, err
+		}
+		b := gemini.New(client.Models, gemini.Options{SystemInstruction: "Be brief."})
+		return clocked{b, &at}, nil
+	}}}
+	recording.Replay(t, d)
+	want := []string{"2026-12-08T05:00:00Z", "2026-12-08T18:30:00Z", "2026-12-09T00:00:00Z"}
+	if !slices.Equal(at, want) {
+		t.Errorf("the brain began and heard the page at %q, want %q", at, want)
+	}
+}
+
+func TestLoadEdges(t *testing.T) {
+	var edges struct{ Words []Case }
+	LoadEdges([]byte(`{"words": [["a", null, 1.5], ["b", 2, 3]]}`), &edges)
+	var word string
+	var limit *int
+	var share float64
+	edges.Words[0].Scan(t, &word, &limit, &share)
+	if word != "a" || limit != nil || share != 1.5 {
+		t.Errorf("read %q, %v, %v", word, limit, share)
+	}
+	defer func() {
+		if recover() == nil {
+			t.Error("a table nobody reads is not refused")
+		}
+	}()
+	LoadEdges([]byte(`{"numbers": []}`), &edges)
+}
+
+// clocked notes the time when a call begins, and when the page says something.
+type clocked struct {
+	hooks
+	at *[]string
+}
+
+func (b clocked) Greet(context.Context, *voqalize.Session) (string, error) {
+	*b.at = append(*b.at, kit.Now().UTC().Format(time.RFC3339))
+	return "Hello.", nil
+}
+
+func (b clocked) OnRTVI(context.Context, *voqalize.Session, voqalize.RTVIMessage) error {
+	*b.at = append(*b.at, kit.Now().UTC().Format(time.RFC3339))
+	return nil
 }

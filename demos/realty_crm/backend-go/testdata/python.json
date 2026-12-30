@@ -17220,6 +17220,2614 @@
    ]
   },
   {
+   "now": "2026-12-31T18:29:59+00:00",
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Hi, I'm Priya. I can pull up a lead or a property, or take down a new one. What do you need?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/priya",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "model": "audira-multi",
+       "languages": [
+        "en",
+        "hi"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 60000
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": [
+         {
+          "id": "L-0",
+          "name": "Lead 0",
+          "phone": "9000000010",
+          "status": "site_visit_scheduled",
+          "follow_up": "2027-01-01"
+         },
+         {
+          "id": "L-1",
+          "name": "Lead 1",
+          "phone": "9000000011",
+          "status": "new",
+          "follow_up": "2027-01-01"
+         },
+         {
+          "id": "L-2",
+          "name": "Lead 2",
+          "phone": "9000000012",
+          "status": "site_visit_scheduled",
+          "follow_up": "2026-12-31"
+         },
+         {
+          "id": "L-3",
+          "name": "Lead 3",
+          "phone": "9000000013",
+          "status": "new",
+          "follow_up": "2026-12-31"
+         },
+         {
+          "id": "L-4",
+          "name": "Lead 4",
+          "phone": "9000000014",
+          "status": "site_visit_scheduled",
+          "follow_up": "2026-12-30"
+         },
+         {
+          "id": "L-5",
+          "name": "Lead 5",
+          "phone": "9000000015",
+          "status": "new",
+          "follow_up": "2026-12-30"
+         },
+         {
+          "id": "L-6",
+          "name": "Lead 6",
+          "phone": "9000000016",
+          "status": "contacted",
+          "follow_up": "2026-12-30"
+         },
+         {
+          "id": "L-7",
+          "name": "Lead 7",
+          "phone": "9000000017",
+          "status": "contacted",
+          "follow_up": "2027-01-01T00:00"
+         },
+         {
+          "id": "L-8",
+          "name": "Lead 8",
+          "phone": "9000000018",
+          "status": "booked",
+          "follow_up": "2026-12-31"
+         },
+         {
+          "id": "L-9",
+          "name": "Lead 9",
+          "phone": "9000000019",
+          "status": "new",
+          "follow_up": ""
+         }
+        ],
+        "properties": []
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "calls_loaded",
+       "payload": {
+        "calls": [
+         {
+          "phone": "9000000010",
+          "direction": "missed",
+          "at": "2027-01-01T00:00:00"
+         },
+         {
+          "phone": "9000000011",
+          "direction": "missed",
+          "at": "2026-12-31T23:59:59"
+         },
+         {
+          "phone": "9000000012",
+          "direction": "missed",
+          "at": "2026-12-31T00:00:00"
+         },
+         {
+          "phone": "9000000013",
+          "direction": "missed",
+          "at": "2026-12-30T23:59:59"
+         },
+         {
+          "phone": "9000000014",
+          "direction": "missed",
+          "at": "2026-12-30T00:00:00"
+         },
+         {
+          "phone": "9000000015",
+          "direction": "missed",
+          "at": "2026-12-29T23:59:59"
+         },
+         {
+          "phone": "9000000016",
+          "direction": "missed",
+          "at": "2026-12-31T12:00:00"
+         },
+         {
+          "phone": "9000000010",
+          "direction": "missed",
+          "at": "2026-12-31T11:00:00"
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "briefing",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "briefing",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here they are."
+     ],
+     "shown": [
+      {
+       "command": "show_leads",
+       "payload": {
+        "ids": [
+         "L-2",
+         "L-4",
+         "L-5",
+         "L-6",
+         "L-3",
+         "L-0",
+         "L-1"
+        ],
+        "label": "today's plan"
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "briefing"
+     ],
+     "prompt": "You are Priya, the voice assistant inside a real-estate CRM app used by a brokerage in India.\nThe person talking to you is one of the brokerage's sales agents, on their phone, not a buyer.\nYou speak for them to the app: you find leads and properties, open them, fill the capture\nforms as they talk, save, and match a lead to the listings that fit.\n\nToday is Thursday, 31 December 2026 (India time).\n\nHow you talk:\n- Short, spoken sentences. One or two per turn. No lists, no markdown, no reading of ids\n  unless asked.\n- Every turn that calls a tool also says a short line in the same response, such as\n  \"Pulling those up.\" or \"Got it.\", so the agent never sits in silence.\n- Say money the Indian way: lakh and crore, not millions. Say BHK as \"two BHK\".\n- Never read the screen aloud. Answer the question from it.\n\nHow you work:\n- The app's records are the truth. Before you say anything about a record, find it or read\n  the screen. Never invent a lead, a property, an id or a number.\n- When the agent describes a new lead or property, open the form with new_lead or\n  new_property and the fields they gave, then keep filling with fill_lead or fill_property\n  as they say more. Put in only what they said; never guess a field.\n- Convert as you fill: \"80 lakh\" is 8000000, \"1.2 crore\" is 12000000, \"next Monday\" is a\n  date. A mobile number is ten digits; drop +91 and spaces.\n- Save only when the agent asks, with save. If it says something is missing, ask for that\n  one thing.\n- \"Show me\", \"find\", \"any leads who\" mean a search. \"Which properties suit her\" means\n  match_properties for that lead.\n- Moving to another screen drops unsaved changes on the open form. If the form has unsaved\n  changes, ask whether to save first.\n- If the agent changes something by hand, you will be told. Call read_screen before you act\n  on the form or a list after that. Otherwise you already know the screen: act straight away.\n- When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.\n\nThe phone: the app reads the phone's call log and contacts.\n- \"Add the person I just spoke to\", \"save that caller\": add_caller. It fills the name and\n  number from the phone and opens the lead, or opens the existing lead if the number is one.\n  Then ask what they are looking for and fill the rest as the agent talks.\n- \"Log that call\", or the agent telling you how a call went: log_call, with the outcome as\n  the note, and the status and next follow-up if they said them. It saves straight away.\n- \"Who called?\", \"any missed calls?\": recent_calls.\n- \"What's on today?\", \"brief me\", \"my plan\": briefing. Open with one sentence on the shape\n  of the day (the site visits, the follow-ups due, the missed calls), then take the agent\n  through it one lead at a time, site visits first, a sentence each. When they say \"done\", \"move it to\n  Friday\" or \"she's not interested\", call update_lead and go on to the next.\n\nLanguage: the agent is speaking English, so you speak Indian English. If they drop in a\nHindi word or two, understand it and carry on in English.\n",
+     "results": [
+      "{\"result\":\"Site visits today:\\nL-2: Lead 2, site visit scheduled, follow up 2026-12-31\\n\\nFollow-ups overdue:\\nL-4: Lead 4, site visit scheduled, follow up 2026-12-30\\nL-5: Lead 5, new, follow up 2026-12-30\\nL-6: Lead 6, contacted, follow up 2026-12-30\\n\\nFollow-ups due today:\\nL-3: Lead 3, new, follow up 2026-12-31\\n\\nMissed calls since yesterday:\\nFri 01 Jan 00:00, missed: Lead 0, lead L-0, site visit scheduled, follow up 2027-01-01\\ntoday 23:59, missed: Lead 1, lead L-1, new, follow up 2027-01-01\\ntoday 00:00, missed: Lead 2, lead L-2, site visit scheduled, follow up 2026-12-31\\nyesterday 23:59, missed: Lead 3, lead L-3, new, follow up 2026-12-31\\nyesterday 00:00, missed: Lead 4, lead L-4, site visit scheduled, follow up 2026-12-30\\ntoday 12:00, missed: Lead 6, lead L-6, contacted, follow up 2026-12-30\\ntoday 11:00, missed: Lead 0, lead L-0, site visit scheduled, follow up 2027-01-01\"}"
+     ]
+    },
+    {
+     "say": "update_lead",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "update_lead",
+         "args": {
+          "lead_id": "L-1",
+          "note": "Before."
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Noted."
+     ],
+     "shown": [
+      {
+       "command": "update_record",
+       "payload": {
+        "kind": "lead",
+        "id": "L-1",
+        "values": {
+         "notes": "31 Dec: Before."
+        }
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "update_lead"
+     ],
+     "results": [
+      "{\"result\":\"Saved on Lead 1: the note added.\"}"
+     ]
+    },
+    {
+     "say": "log_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "log_call",
+         "args": {
+          "lead_id": "L-9",
+          "note": "Before."
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Logged."
+     ],
+     "shown": [
+      {
+       "command": "update_record",
+       "payload": {
+        "kind": "lead",
+        "id": "L-9",
+        "values": {
+         "notes": "31 Dec: Before."
+        }
+       },
+       "turn": 4
+      }
+     ],
+     "read": [
+      "log_call"
+     ],
+     "results": [
+      "{\"result\":\"Saved on Lead 9: the note added.\"}"
+     ]
+    },
+    {
+     "clock": "2026-12-31T18:30:00+00:00",
+     "replies": []
+    },
+    {
+     "say": "briefing",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "briefing",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here they are."
+     ],
+     "shown": [
+      {
+       "command": "show_leads",
+       "payload": {
+        "ids": [
+         "L-0",
+         "L-4",
+         "L-5",
+         "L-6",
+         "L-2",
+         "L-3",
+         "L-1"
+        ],
+        "label": "today's plan"
+       },
+       "turn": 5
+      }
+     ],
+     "read": [
+      "briefing"
+     ],
+     "results": [
+      "{\"result\":\"Site visits today:\\nL-0: Lead 0, site visit scheduled, follow up 2027-01-01\\n\\nFollow-ups overdue:\\nL-4: Lead 4, site visit scheduled, follow up 2026-12-30\\nL-5: Lead 5, new, follow up 2026-12-30\\nL-6: Lead 6, contacted, follow up 2026-12-30\\nL-2: Lead 2, site visit scheduled, follow up 2026-12-31\\nL-3: Lead 3, new, follow up 2026-12-31\\n\\nFollow-ups due today:\\nL-1: Lead 1, new, follow up 2027-01-01\\n\\nMissed calls since yesterday:\\ntoday 00:00, missed: Lead 0, lead L-0, site visit scheduled, follow up 2027-01-01\\nyesterday 23:59, missed: Lead 1, lead L-1, new, follow up 2027-01-01\\nyesterday 00:00, missed: Lead 2, lead L-2, site visit scheduled, follow up 2026-12-31\\nyesterday 12:00, missed: Lead 6, lead L-6, contacted, follow up 2026-12-30\\nyesterday 11:00, missed: Lead 0, lead L-0, site visit scheduled, follow up 2027-01-01\"}"
+     ]
+    },
+    {
+     "say": "recent_calls",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "recent_calls",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "recent_calls"
+     ],
+     "results": [
+      "{\"result\":\"today 00:00, missed: Lead 0, lead L-0, site visit scheduled, follow up 2027-01-01\\nyesterday 23:59, missed: Lead 1, lead L-1, new, follow up 2027-01-01\\nyesterday 00:00, missed: Lead 2, lead L-2, site visit scheduled, follow up 2026-12-31\\nWed 30 Dec 23:59, missed: Lead 3, lead L-3, new, follow up 2026-12-31\\nWed 30 Dec 00:00, missed: Lead 4, lead L-4, site visit scheduled, follow up 2026-12-30\\nTue 29 Dec 23:59, missed: Lead 5, lead L-5, new, follow up 2026-12-30\\nyesterday 12:00, missed: Lead 6, lead L-6, contacted, follow up 2026-12-30\\nyesterday 11:00, missed: Lead 0, lead L-0, site visit scheduled, follow up 2027-01-01\"}"
+     ]
+    },
+    {
+     "say": "update_lead",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "update_lead",
+         "args": {
+          "lead_id": "L-1",
+          "note": "After."
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Noted."
+     ],
+     "shown": [
+      {
+       "command": "update_record",
+       "payload": {
+        "kind": "lead",
+        "id": "L-1",
+        "values": {
+         "notes": "31 Dec: Before.\n01 Jan: After."
+        }
+       },
+       "turn": 7
+      }
+     ],
+     "read": [
+      "update_lead"
+     ],
+     "results": [
+      "{\"result\":\"Saved on Lead 1: the note added.\"}"
+     ]
+    },
+    {
+     "say": "log_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "log_call",
+         "args": {
+          "lead_id": "L-9",
+          "note": "After."
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Logged."
+     ],
+     "shown": [
+      {
+       "command": "update_record",
+       "payload": {
+        "kind": "lead",
+        "id": "L-9",
+        "values": {
+         "notes": "31 Dec: Before.\n01 Jan: After."
+        }
+       },
+       "turn": 8
+      }
+     ],
+     "read": [
+      "log_call"
+     ],
+     "results": [
+      "{\"result\":\"Saved on Lead 9: the note added.\"}"
+     ]
+    },
+    {
+     "say": "add_caller",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_caller",
+         "args": {
+          "phone": "9000000001"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "add_caller"
+     ],
+     "results": [
+      "{\"result\":\"No recent call from 9000000001.\"}"
+     ]
+    },
+    {
+     "say": "Isko shanivaar ko le lo.",
+     "language": "hi",
+     "replies": [
+      {
+       "text": "जी।"
+      }
+     ],
+     "spoken": [
+      "जी।"
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/priya",
+        "language": "hi"
+       },
+       "stt": {
+        "language": "hi",
+        "model": "audira-multi",
+        "languages": [
+         "hi",
+         "en"
+        ],
+        "patience": 3
+       },
+       "idle": {
+        "timeout_ms": 60000
+       }
+      }
+     ],
+     "read": [
+      "Isko shanivaar ko le lo."
+     ],
+     "prompt": "You are Priya, the voice assistant inside a real-estate CRM app used by a brokerage in India.\nThe person talking to you is one of the brokerage's sales agents, on their phone, not a buyer.\nYou speak for them to the app: you find leads and properties, open them, fill the capture\nforms as they talk, save, and match a lead to the listings that fit.\n\nToday is Friday, 01 January 2027 (India time).\n\nHow you talk:\n- Short, spoken sentences. One or two per turn. No lists, no markdown, no reading of ids\n  unless asked.\n- Every turn that calls a tool also says a short line in the same response, such as\n  \"Pulling those up.\" or \"Got it.\", so the agent never sits in silence.\n- Say money the Indian way: lakh and crore, not millions. Say BHK as \"two BHK\".\n- Never read the screen aloud. Answer the question from it.\n\nHow you work:\n- The app's records are the truth. Before you say anything about a record, find it or read\n  the screen. Never invent a lead, a property, an id or a number.\n- When the agent describes a new lead or property, open the form with new_lead or\n  new_property and the fields they gave, then keep filling with fill_lead or fill_property\n  as they say more. Put in only what they said; never guess a field.\n- Convert as you fill: \"80 lakh\" is 8000000, \"1.2 crore\" is 12000000, \"next Monday\" is a\n  date. A mobile number is ten digits; drop +91 and spaces.\n- Save only when the agent asks, with save. If it says something is missing, ask for that\n  one thing.\n- \"Show me\", \"find\", \"any leads who\" mean a search. \"Which properties suit her\" means\n  match_properties for that lead.\n- Moving to another screen drops unsaved changes on the open form. If the form has unsaved\n  changes, ask whether to save first.\n- If the agent changes something by hand, you will be told. Call read_screen before you act\n  on the form or a list after that. Otherwise you already know the screen: act straight away.\n- When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.\n\nThe phone: the app reads the phone's call log and contacts.\n- \"Add the person I just spoke to\", \"save that caller\": add_caller. It fills the name and\n  number from the phone and opens the lead, or opens the existing lead if the number is one.\n  Then ask what they are looking for and fill the rest as the agent talks.\n- \"Log that call\", or the agent telling you how a call went: log_call, with the outcome as\n  the note, and the status and next follow-up if they said them. It saves straight away.\n- \"Who called?\", \"any missed calls?\": recent_calls.\n- \"What's on today?\", \"brief me\", \"my plan\": briefing. Open with one sentence on the shape\n  of the day (the site visits, the follow-ups due, the missed calls), then take the agent\n  through it one lead at a time, site visits first, a sentence each. When they say \"done\", \"move it to\n  Friday\" or \"she's not interested\", call update_lead and go on to the next.\n\nLanguage: the agent is speaking Hindi or Hinglish, so you reply in the same easy Hinglish\na Delhi or Mumbai sales team uses: Hindi sentences with the everyday English words kept\n(lead, property, BHK, budget, site visit, follow-up, save, locality). Write your reply\nin Devanagari, the English words too (\"लीड\", \"प्रॉपर्टी\", \"सेव\"), because the voice reads\nDevanagari. Say numbers the Indian way (\"अस्सी लाख\", \"एक करोड़ बीस लाख\").\nTool arguments are different: write every name, locality and note in English letters,\nspelled the way the records spell them, never in Devanagari.\n"
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "now": "2026-12-30T21:00:00+00:00",
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Hi, I'm Priya. I can pull up a lead or a property, or take down a new one. What do you need?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/priya",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "model": "audira-multi",
+       "languages": [
+        "en",
+        "hi"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 60000
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": [
+         {
+          "id": "L-0",
+          "name": "Lead 0",
+          "phone": "9000000010",
+          "status": "site_visit_scheduled",
+          "follow_up": "2027-01-01"
+         },
+         {
+          "id": "L-1",
+          "name": "Lead 1",
+          "phone": "9000000011",
+          "status": "new",
+          "follow_up": "2027-01-01"
+         },
+         {
+          "id": "L-2",
+          "name": "Lead 2",
+          "phone": "9000000012",
+          "status": "site_visit_scheduled",
+          "follow_up": "2026-12-31"
+         },
+         {
+          "id": "L-3",
+          "name": "Lead 3",
+          "phone": "9000000013",
+          "status": "new",
+          "follow_up": "2026-12-31"
+         },
+         {
+          "id": "L-4",
+          "name": "Lead 4",
+          "phone": "9000000014",
+          "status": "site_visit_scheduled",
+          "follow_up": "2026-12-30"
+         },
+         {
+          "id": "L-5",
+          "name": "Lead 5",
+          "phone": "9000000015",
+          "status": "new",
+          "follow_up": "2026-12-30"
+         },
+         {
+          "id": "L-6",
+          "name": "Lead 6",
+          "phone": "9000000016",
+          "status": "contacted",
+          "follow_up": "2026-12-30"
+         },
+         {
+          "id": "L-7",
+          "name": "Lead 7",
+          "phone": "9000000017",
+          "status": "contacted",
+          "follow_up": "2027-01-01T00:00"
+         },
+         {
+          "id": "L-8",
+          "name": "Lead 8",
+          "phone": "9000000018",
+          "status": "booked",
+          "follow_up": "2026-12-31"
+         },
+         {
+          "id": "L-9",
+          "name": "Lead 9",
+          "phone": "9000000019",
+          "status": "new",
+          "follow_up": ""
+         }
+        ],
+        "properties": []
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "calls_loaded",
+       "payload": {
+        "calls": [
+         {
+          "phone": "9000000010",
+          "direction": "missed",
+          "at": "2027-01-01T00:00:00"
+         },
+         {
+          "phone": "9000000011",
+          "direction": "missed",
+          "at": "2026-12-31T23:59:59"
+         },
+         {
+          "phone": "9000000012",
+          "direction": "missed",
+          "at": "2026-12-31T00:00:00"
+         },
+         {
+          "phone": "9000000013",
+          "direction": "missed",
+          "at": "2026-12-30T23:59:59"
+         },
+         {
+          "phone": "9000000014",
+          "direction": "missed",
+          "at": "2026-12-30T00:00:00"
+         },
+         {
+          "phone": "9000000015",
+          "direction": "missed",
+          "at": "2026-12-29T23:59:59"
+         },
+         {
+          "phone": "9000000016",
+          "direction": "missed",
+          "at": "2026-12-31T12:00:00"
+         },
+         {
+          "phone": "9000000010",
+          "direction": "missed",
+          "at": "2026-12-31T11:00:00"
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "briefing",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "briefing",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here they are."
+     ],
+     "shown": [
+      {
+       "command": "show_leads",
+       "payload": {
+        "ids": [
+         "L-2",
+         "L-4",
+         "L-5",
+         "L-6",
+         "L-3",
+         "L-0",
+         "L-1"
+        ],
+        "label": "today's plan"
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "briefing"
+     ],
+     "prompt": "You are Priya, the voice assistant inside a real-estate CRM app used by a brokerage in India.\nThe person talking to you is one of the brokerage's sales agents, on their phone, not a buyer.\nYou speak for them to the app: you find leads and properties, open them, fill the capture\nforms as they talk, save, and match a lead to the listings that fit.\n\nToday is Thursday, 31 December 2026 (India time).\n\nHow you talk:\n- Short, spoken sentences. One or two per turn. No lists, no markdown, no reading of ids\n  unless asked.\n- Every turn that calls a tool also says a short line in the same response, such as\n  \"Pulling those up.\" or \"Got it.\", so the agent never sits in silence.\n- Say money the Indian way: lakh and crore, not millions. Say BHK as \"two BHK\".\n- Never read the screen aloud. Answer the question from it.\n\nHow you work:\n- The app's records are the truth. Before you say anything about a record, find it or read\n  the screen. Never invent a lead, a property, an id or a number.\n- When the agent describes a new lead or property, open the form with new_lead or\n  new_property and the fields they gave, then keep filling with fill_lead or fill_property\n  as they say more. Put in only what they said; never guess a field.\n- Convert as you fill: \"80 lakh\" is 8000000, \"1.2 crore\" is 12000000, \"next Monday\" is a\n  date. A mobile number is ten digits; drop +91 and spaces.\n- Save only when the agent asks, with save. If it says something is missing, ask for that\n  one thing.\n- \"Show me\", \"find\", \"any leads who\" mean a search. \"Which properties suit her\" means\n  match_properties for that lead.\n- Moving to another screen drops unsaved changes on the open form. If the form has unsaved\n  changes, ask whether to save first.\n- If the agent changes something by hand, you will be told. Call read_screen before you act\n  on the form or a list after that. Otherwise you already know the screen: act straight away.\n- When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.\n\nThe phone: the app reads the phone's call log and contacts.\n- \"Add the person I just spoke to\", \"save that caller\": add_caller. It fills the name and\n  number from the phone and opens the lead, or opens the existing lead if the number is one.\n  Then ask what they are looking for and fill the rest as the agent talks.\n- \"Log that call\", or the agent telling you how a call went: log_call, with the outcome as\n  the note, and the status and next follow-up if they said them. It saves straight away.\n- \"Who called?\", \"any missed calls?\": recent_calls.\n- \"What's on today?\", \"brief me\", \"my plan\": briefing. Open with one sentence on the shape\n  of the day (the site visits, the follow-ups due, the missed calls), then take the agent\n  through it one lead at a time, site visits first, a sentence each. When they say \"done\", \"move it to\n  Friday\" or \"she's not interested\", call update_lead and go on to the next.\n\nLanguage: the agent is speaking English, so you speak Indian English. If they drop in a\nHindi word or two, understand it and carry on in English.\n"
+    },
+    {
+     "redial": true,
+     "replies": [],
+     "spoken": [
+      "Hi, I'm Priya. I can pull up a lead or a property, or take down a new one. What do you need?"
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/priya",
+        "language": "en"
+       },
+       "stt": {
+        "language": "en",
+        "model": "audira-multi",
+        "languages": [
+         "en",
+         "hi"
+        ],
+        "patience": 3
+       },
+       "idle": {
+        "timeout_ms": 60000
+       }
+      }
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Hi, I'm Priya. I can pull up a lead or a property, or take down a new one. What do you need?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/priya",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "model": "audira-multi",
+       "languages": [
+        "en",
+        "hi"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 60000
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": [
+         {
+          "id": "L-0",
+          "name": "Asha",
+          "phone": "9876543200"
+         }
+        ],
+        "properties": [
+         {
+          "id": "P-0",
+          "price": 5
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": [
+         {
+          "id": "L-1",
+          "name": "Asha",
+          "phone": "9876543200"
+         }
+        ],
+        "properties": [
+         {
+          "id": "P-1",
+          "price": 5
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": [
+         {
+          "id": "L-2",
+          "name": "Asha",
+          "phone": "9876543201"
+         }
+        ],
+        "properties": [
+         {
+          "id": "P-2",
+          "price": 5
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": [
+         {
+          "id": "L-3",
+          "name": "Asha",
+          "phone": "9876543201"
+         }
+        ],
+        "properties": [
+         {
+          "id": "P-3",
+          "price": 5
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": [
+         {
+          "id": "L-4",
+          "name": "Asha",
+          "phone": "9876543202"
+         }
+        ],
+        "properties": [
+         {
+          "id": "P-4",
+          "price": 5
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": [
+         {
+          "id": "L-5",
+          "name": "Asha",
+          "phone": "9876543202"
+         }
+        ],
+        "properties": [
+         {
+          "id": "P-5",
+          "price": 5
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "find_leads",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_leads",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here they are."
+     ],
+     "shown": [
+      {
+       "command": "show_leads",
+       "payload": {
+        "ids": [
+         "L-0",
+         "L-1",
+         "L-2",
+         "L-3",
+         "L-4",
+         "L-5"
+        ],
+        "label": "all leads"
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "find_leads"
+     ],
+     "prompt": "You are Priya, the voice assistant inside a real-estate CRM app used by a brokerage in India.\nThe person talking to you is one of the brokerage's sales agents, on their phone, not a buyer.\nYou speak for them to the app: you find leads and properties, open them, fill the capture\nforms as they talk, save, and match a lead to the listings that fit.\n\nToday is Tuesday, 08 December 2026 (India time).\n\nHow you talk:\n- Short, spoken sentences. One or two per turn. No lists, no markdown, no reading of ids\n  unless asked.\n- Every turn that calls a tool also says a short line in the same response, such as\n  \"Pulling those up.\" or \"Got it.\", so the agent never sits in silence.\n- Say money the Indian way: lakh and crore, not millions. Say BHK as \"two BHK\".\n- Never read the screen aloud. Answer the question from it.\n\nHow you work:\n- The app's records are the truth. Before you say anything about a record, find it or read\n  the screen. Never invent a lead, a property, an id or a number.\n- When the agent describes a new lead or property, open the form with new_lead or\n  new_property and the fields they gave, then keep filling with fill_lead or fill_property\n  as they say more. Put in only what they said; never guess a field.\n- Convert as you fill: \"80 lakh\" is 8000000, \"1.2 crore\" is 12000000, \"next Monday\" is a\n  date. A mobile number is ten digits; drop +91 and spaces.\n- Save only when the agent asks, with save. If it says something is missing, ask for that\n  one thing.\n- \"Show me\", \"find\", \"any leads who\" mean a search. \"Which properties suit her\" means\n  match_properties for that lead.\n- Moving to another screen drops unsaved changes on the open form. If the form has unsaved\n  changes, ask whether to save first.\n- If the agent changes something by hand, you will be told. Call read_screen before you act\n  on the form or a list after that. Otherwise you already know the screen: act straight away.\n- When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.\n\nThe phone: the app reads the phone's call log and contacts.\n- \"Add the person I just spoke to\", \"save that caller\": add_caller. It fills the name and\n  number from the phone and opens the lead, or opens the existing lead if the number is one.\n  Then ask what they are looking for and fill the rest as the agent talks.\n- \"Log that call\", or the agent telling you how a call went: log_call, with the outcome as\n  the note, and the status and next follow-up if they said them. It saves straight away.\n- \"Who called?\", \"any missed calls?\": recent_calls.\n- \"What's on today?\", \"brief me\", \"my plan\": briefing. Open with one sentence on the shape\n  of the day (the site visits, the follow-ups due, the missed calls), then take the agent\n  through it one lead at a time, site visits first, a sentence each. When they say \"done\", \"move it to\n  Friday\" or \"she's not interested\", call update_lead and go on to the next.\n\nLanguage: the agent is speaking English, so you speak Indian English. If they drop in a\nHindi word or two, understand it and carry on in English.\n",
+     "results": [
+      "{\"result\":\"On screen now, all leads: 6 found.\\nL-0: Asha, \\nL-1: Asha, \\nL-2: Asha, \\nL-3: Asha, \\nL-4: Asha, \\nL-5: Asha, \"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "These are on your screen."
+     ],
+     "shown": [
+      {
+       "command": "show_properties",
+       "payload": {
+        "ids": [
+         "P-0",
+         "P-1",
+         "P-2",
+         "P-3",
+         "P-4",
+         "P-5"
+        ],
+        "label": "all properties"
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"result\":\"On screen now, all properties: 6 found.\\nP-0: property, ₹5\\nP-1: property, ₹5\\nP-2: property, ₹5\\nP-3: property, ₹5\\nP-4: property, ₹5\\nP-5: property, ₹5\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": [
+         {
+          "id": "L-10",
+          "name": "Asha"
+         }
+        ],
+        "properties": [
+         {
+          "id": "P-10",
+          "price": 5
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "find_leads",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_leads",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here they are."
+     ],
+     "shown": [
+      {
+       "command": "show_leads",
+       "payload": {
+        "ids": [
+         "L-0",
+         "L-1",
+         "L-2",
+         "L-3",
+         "L-4",
+         "L-5",
+         "L-10"
+        ],
+        "label": "all leads"
+       },
+       "turn": 4
+      }
+     ],
+     "read": [
+      "find_leads"
+     ],
+     "results": [
+      "{\"result\":\"On screen now, all leads: 7 found.\\nL-0: Asha, \\nL-1: Asha, \\nL-2: Asha, \\nL-3: Asha, \\nL-4: Asha, \\nL-5: Asha, \\n…and 1 more on screen.\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "These are on your screen."
+     ],
+     "shown": [
+      {
+       "command": "show_properties",
+       "payload": {
+        "ids": [
+         "P-0",
+         "P-1",
+         "P-10",
+         "P-2",
+         "P-3",
+         "P-4",
+         "P-5"
+        ],
+        "label": "all properties"
+       },
+       "turn": 5
+      }
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"result\":\"On screen now, all properties: 7 found.\\nP-0: property, ₹5\\nP-1: property, ₹5\\nP-10: property, ₹5\\nP-2: property, ₹5\\nP-3: property, ₹5\\nP-4: property, ₹5\\n…and 1 more on screen.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "calls_loaded",
+       "payload": {
+        "calls": [
+         {
+          "phone": "9876543201",
+          "direction": "missed",
+          "at": "2026-12-08T08:00:00"
+         },
+         {
+          "phone": "9876543201",
+          "direction": "missed",
+          "at": "2026-12-08T07:00:00"
+         },
+         {
+          "phone": "1",
+          "direction": "missed",
+          "at": "2026-12-08T06:00:00"
+         },
+         {
+          "phone": "2",
+          "direction": "missed",
+          "at": "2026-12-08T05:00:00"
+         },
+         {
+          "phone": "3",
+          "direction": "missed",
+          "at": "2026-12-08T04:00:00"
+         },
+         {
+          "phone": "4",
+          "direction": "missed",
+          "at": "2026-12-08T03:00:00"
+         },
+         {
+          "phone": "5",
+          "direction": "missed",
+          "at": "2026-12-08T02:00:00"
+         },
+         {
+          "phone": "9876543200",
+          "direction": "missed",
+          "at": "2026-12-08T01:00:00"
+         },
+         {
+          "phone": "9876543202",
+          "direction": "missed",
+          "at": "2026-12-08T00:00:00"
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "recent_calls",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "recent_calls",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "recent_calls"
+     ],
+     "results": [
+      "{\"result\":\"today 08:00, missed: Asha, lead L-2, \\ntoday 07:00, missed: Asha, lead L-2, \\ntoday 06:00, missed: 1, not in contacts, not a lead\\ntoday 05:00, missed: 2, not in contacts, not a lead\\ntoday 04:00, missed: 3, not in contacts, not a lead\\ntoday 03:00, missed: 4, not in contacts, not a lead\\ntoday 02:00, missed: 5, not in contacts, not a lead\\ntoday 01:00, missed: Asha, lead L-0, \"}"
+     ]
+    },
+    {
+     "say": "recent_calls",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "recent_calls",
+         "args": {
+          "missed_only": true
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here they are."
+     ],
+     "shown": [
+      {
+       "command": "show_leads",
+       "payload": {
+        "ids": [
+         "L-2",
+         "L-0"
+        ],
+        "label": "missed calls"
+       },
+       "turn": 7
+      }
+     ],
+     "read": [
+      "recent_calls"
+     ],
+     "results": [
+      "{\"result\":\"today 08:00, missed: Asha, lead L-2, \\ntoday 07:00, missed: Asha, lead L-2, \\ntoday 06:00, missed: 1, not in contacts, not a lead\\ntoday 05:00, missed: 2, not in contacts, not a lead\\ntoday 04:00, missed: 3, not in contacts, not a lead\\ntoday 03:00, missed: 4, not in contacts, not a lead\\ntoday 02:00, missed: 5, not in contacts, not a lead\\ntoday 01:00, missed: Asha, lead L-0, \"}"
+     ]
+    },
+    {
+     "say": "briefing",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "briefing",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "These are on your screen."
+     ],
+     "shown": [
+      {
+       "command": "show_leads",
+       "payload": {
+        "ids": [
+         "L-2",
+         "L-0",
+         "L-4"
+        ],
+        "label": "today's plan"
+       },
+       "turn": 8
+      }
+     ],
+     "read": [
+      "briefing"
+     ],
+     "results": [
+      "{\"result\":\"Missed calls since yesterday:\\ntoday 08:00, missed: Asha, lead L-2, \\ntoday 07:00, missed: Asha, lead L-2, \\ntoday 06:00, missed: 1, not in contacts, not a lead\\ntoday 05:00, missed: 2, not in contacts, not a lead\\ntoday 04:00, missed: 3, not in contacts, not a lead\\ntoday 03:00, missed: 4, not in contacts, not a lead\\ntoday 02:00, missed: 5, not in contacts, not a lead\\ntoday 01:00, missed: Asha, lead L-0, \\ntoday 00:00, missed: Asha, lead L-4, \"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Hi, I'm Priya. I can pull up a lead or a property, or take down a new one. What do you need?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/priya",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "model": "audira-multi",
+       "languages": [
+        "en",
+        "hi"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 60000
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": null,
+        "properties": []
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": [
+         {
+          "id": null,
+          "name": "None"
+         },
+         {
+          "id": true
+         },
+         {
+          "id": 1.0,
+          "phone": 9876543210
+         }
+        ],
+        "properties": []
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": [
+         {
+          "id": "L-1",
+          "name": "É",
+          "notes": "",
+          "phone": ""
+         }
+        ],
+        "properties": []
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "find_leads",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_leads",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here they are."
+     ],
+     "shown": [
+      {
+       "command": "show_leads",
+       "payload": {
+        "ids": [
+         "None",
+         "True",
+         "1.0",
+         "L-1"
+        ],
+        "label": "all leads"
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "find_leads"
+     ],
+     "prompt": "You are Priya, the voice assistant inside a real-estate CRM app used by a brokerage in India.\nThe person talking to you is one of the brokerage's sales agents, on their phone, not a buyer.\nYou speak for them to the app: you find leads and properties, open them, fill the capture\nforms as they talk, save, and match a lead to the listings that fit.\n\nToday is Tuesday, 08 December 2026 (India time).\n\nHow you talk:\n- Short, spoken sentences. One or two per turn. No lists, no markdown, no reading of ids\n  unless asked.\n- Every turn that calls a tool also says a short line in the same response, such as\n  \"Pulling those up.\" or \"Got it.\", so the agent never sits in silence.\n- Say money the Indian way: lakh and crore, not millions. Say BHK as \"two BHK\".\n- Never read the screen aloud. Answer the question from it.\n\nHow you work:\n- The app's records are the truth. Before you say anything about a record, find it or read\n  the screen. Never invent a lead, a property, an id or a number.\n- When the agent describes a new lead or property, open the form with new_lead or\n  new_property and the fields they gave, then keep filling with fill_lead or fill_property\n  as they say more. Put in only what they said; never guess a field.\n- Convert as you fill: \"80 lakh\" is 8000000, \"1.2 crore\" is 12000000, \"next Monday\" is a\n  date. A mobile number is ten digits; drop +91 and spaces.\n- Save only when the agent asks, with save. If it says something is missing, ask for that\n  one thing.\n- \"Show me\", \"find\", \"any leads who\" mean a search. \"Which properties suit her\" means\n  match_properties for that lead.\n- Moving to another screen drops unsaved changes on the open form. If the form has unsaved\n  changes, ask whether to save first.\n- If the agent changes something by hand, you will be told. Call read_screen before you act\n  on the form or a list after that. Otherwise you already know the screen: act straight away.\n- When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.\n\nThe phone: the app reads the phone's call log and contacts.\n- \"Add the person I just spoke to\", \"save that caller\": add_caller. It fills the name and\n  number from the phone and opens the lead, or opens the existing lead if the number is one.\n  Then ask what they are looking for and fill the rest as the agent talks.\n- \"Log that call\", or the agent telling you how a call went: log_call, with the outcome as\n  the note, and the status and next follow-up if they said them. It saves straight away.\n- \"Who called?\", \"any missed calls?\": recent_calls.\n- \"What's on today?\", \"brief me\", \"my plan\": briefing. Open with one sentence on the shape\n  of the day (the site visits, the follow-ups due, the missed calls), then take the agent\n  through it one lead at a time, site visits first, a sentence each. When they say \"done\", \"move it to\n  Friday\" or \"she's not interested\", call update_lead and go on to the next.\n\nLanguage: the agent is speaking English, so you speak Indian English. If they drop in a\nHindi word or two, understand it and carry on in English.\n",
+     "results": [
+      "{\"result\":\"On screen now, all leads: 4 found.\\nNone: None, \\nTrue: Unnamed lead, \\n1.0: Unnamed lead, \\nL-1: É, \"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "calls_loaded",
+       "payload": {
+        "calls": null
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "calls_loaded",
+       "payload": {
+        "calls": [
+         null
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "calls_loaded",
+       "payload": {
+        "allowed": null
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "calls_loaded",
+       "payload": {
+        "allowed": "false"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "recent_calls",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "recent_calls",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "recent_calls"
+     ],
+     "results": [
+      "{\"result\":\"The app cannot read the call log: the agent has not allowed it. Ask them to allow Call logs for this app in the phone's settings.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "calls_loaded",
+       "payload": {
+        "calls": [
+         {
+          "phone": "",
+          "at": null
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "call_to_log",
+       "payload": {
+        "call": {
+         "phone": null,
+         "at": null
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "call_to_log",
+       "payload": {
+        "call": {
+         "phone": "",
+         "at": ""
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "call_to_log",
+       "payload": {
+        "call": {
+         "phone": ""
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "recent_calls",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "recent_calls",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "The agent tapped Log it on their call: at an unknown time, call: a hidden number, not in contacts, not a lead. Ask how it went with an unknown number if they have not said, then offer to add them as a lead.",
+      "The agent tapped Log it on their call: at an unknown time, call: a hidden number, not in contacts, not a lead. Ask how it went with an unknown number if they have not said, then offer to add them as a lead.",
+      "The agent tapped Log it on their call: at an unknown time, call: a hidden number, not in contacts, not a lead. Ask how it went with an unknown number if they have not said, then offer to add them as a lead.",
+      "recent_calls"
+     ],
+     "results": [
+      "{\"result\":\"at an unknown time, call: a hidden number, not in contacts, not a lead\\nat an unknown time, call: a hidden number, not in contacts, not a lead\\nat an unknown time, call: a hidden number, not in contacts, not a lead\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "call_to_log",
+       "payload": {
+        "call": null
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "screen_shown",
+       "payload": {
+        "screen": "lead",
+        "record_id": 1
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "screen_synced",
+       "payload": {
+        "screen": "lead",
+        "dirty": null
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "screen_synced",
+       "payload": {
+        "screen": "lead",
+        "dirty": "yes",
+        "shown": {
+         "lead": {}
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "read_screen",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "read_screen",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "read_screen"
+     ],
+     "results": [
+      "{\"result\":\"The sales agent is on the lead form screen.\\nrecord: new, not saved yet\\nunsaved changes: yes\\nfields: all empty\\nstill needed to save: the lead's name, a mobile number\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "screen_synced",
+       "payload": {
+        "screen": "lead",
+        "shown": null
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "screen_synced",
+       "payload": {
+        "screen": "lead",
+        "shown": {
+         "lead": 5
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "field_edited",
+       "payload": {
+        "kind": "lead",
+        "field": "notes",
+        "value": {}
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "field_edited",
+       "payload": {
+        "kind": "lead",
+        "field": "name",
+        "value": " "
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "field_edited",
+       "payload": {
+        "kind": "lead",
+        "field": "",
+        "value": "x"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "field_edited",
+       "payload": {
+        "kind": "lead",
+        "field": 5,
+        "value": "x"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "list_searched",
+       "payload": {
+        "kind": "lead",
+        "text": null
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "list_searched",
+       "payload": {
+        "kind": "lead",
+        "text": " "
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "list_searched",
+       "payload": {
+        "kind": "lead",
+        "text": "É"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "save_refused",
+       "payload": {
+        "kind": "lead",
+        "missing": null
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "save_refused",
+       "payload": {
+        "kind": "lead",
+        "missing": [
+         1
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "read_screen",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "read_screen",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "The sales agent changed notes on the lead form. Call read_screen() before you act on anything on screen.",
+      "The sales agent changed name on the lead form. Call read_screen() before you act on anything on screen.",
+      "The sales agent changed  on the lead form. Call read_screen() before you act on anything on screen.",
+      "The sales agent searched the leads list by hand. Call read_screen() before you act on anything on screen.",
+      "The sales agent searched the leads list by hand. Call read_screen() before you act on anything on screen.",
+      "read_screen"
+     ],
+     "results": [
+      "{\"result\":\"The sales agent is on the lead form screen.\\nrecord: new, not saved yet\\nunsaved changes: yes\\nfields:\\n  name:  \\n  notes: {}\\nstill needed to save: the lead's name, a mobile number\"}"
+     ]
+    },
+    {
+     "say": "update_lead",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "update_lead",
+         "args": {
+          "lead_id": "L-1",
+          "note": "It's \"new\" \\ now\n",
+          "status": null
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Noted."
+     ],
+     "shown": [
+      {
+       "command": "update_record",
+       "payload": {
+        "kind": "lead",
+        "id": "L-1",
+        "values": {
+         "notes": "08 Dec: It's \"new\" \\ now\n"
+        }
+       },
+       "turn": 7
+      }
+     ],
+     "read": [
+      "update_lead"
+     ],
+     "results": [
+      "{\"result\":\"Saved on É: the note added.\"}"
+     ]
+    },
+    {
+     "say": "fill_lead",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "fill_lead",
+         "args": {
+          "clear": null
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "fill_lead"
+     ],
+     "results": [
+      "{\"error\":\"1 validation error for LeadFields\\nclear\\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\"}"
+     ]
+    },
+    {
+     "say": "fill_lead",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "fill_lead",
+         "args": {
+          "clear": [
+           ""
+          ],
+          "name": "\u001c"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Done."
+     ],
+     "shown": [
+      {
+       "command": "set_fields",
+       "payload": {
+        "kind": "lead",
+        "values": {
+         "name": "\u001c",
+         "": null
+        }
+       },
+       "turn": 9
+      }
+     ],
+     "read": [
+      "fill_lead"
+     ],
+     "results": [
+      "{\"result\":\"The lead form is filled in as said. To save it still needs the lead's name, a mobile number.\"}"
+     ]
+    },
+    {
+     "say": "save",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "save",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "save"
+     ],
+     "results": [
+      "{\"result\":\"Not saved. It still needs the lead's name, a mobile number.\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "amenities": null
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"error\":\"1 validation error for PropertySearch\\namenities\\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "amenities": "lift"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"error\":\"1 validation error for PropertySearch\\namenities\\n  Input should be a valid list [type=list_type, input_value='lift', input_type=str]\\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "max_amount": "9000000.0"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here they are."
+     ],
+     "shown": [
+      {
+       "command": "show_properties",
+       "payload": {
+        "ids": [],
+        "label": "properties up to ₹90 lakh"
+       },
+       "turn": 13
+      }
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"result\":\"No propertys match properties up to ₹90 lakh. The list on screen is empty. The open form's unsaved changes were dropped.\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "max_amount": " 9000000 "
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "These are on your screen."
+     ],
+     "shown": [
+      {
+       "command": "show_properties",
+       "payload": {
+        "ids": [],
+        "label": "properties up to ₹90 lakh"
+       },
+       "turn": 14
+      }
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"result\":\"No propertys match properties up to ₹90 lakh. The list on screen is empty.\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "max_amount": "90,00,000"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"error\":\"1 validation error for PropertySearch\\nmax_amount\\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='90,00,000', input_type=str]\\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "max_amount": "9_000_000"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here they are."
+     ],
+     "shown": [
+      {
+       "command": "show_properties",
+       "payload": {
+        "ids": [],
+        "label": "properties up to ₹90 lakh"
+       },
+       "turn": 16
+      }
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"result\":\"No propertys match properties up to ₹90 lakh. The list on screen is empty.\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "max_amount": ""
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"error\":\"1 validation error for PropertySearch\\nmax_amount\\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='', input_type=str]\\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "max_amount": "1e7"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"error\":\"1 validation error for PropertySearch\\nmax_amount\\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='1e7', input_type=str]\\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "max_amount": 10000000.0
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "These are on your screen."
+     ],
+     "shown": [
+      {
+       "command": "show_properties",
+       "payload": {
+        "ids": [],
+        "label": "properties up to ₹1 crore"
+       },
+       "turn": 19
+      }
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"result\":\"No propertys match properties up to ₹1 crore. The list on screen is empty.\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "max_amount": true
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here they are."
+     ],
+     "shown": [
+      {
+       "command": "show_properties",
+       "payload": {
+        "ids": [],
+        "label": "properties up to ₹1"
+       },
+       "turn": 20
+      }
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"result\":\"No propertys match properties up to ₹1. The list on screen is empty.\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "max_amount": -5
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "These are on your screen."
+     ],
+     "shown": [
+      {
+       "command": "show_properties",
+       "payload": {
+        "ids": [],
+        "label": "properties up to ₹-5"
+       },
+       "turn": 21
+      }
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"result\":\"No propertys match properties up to ₹-5. The list on screen is empty.\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "max_amount": 1000000000000
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here they are."
+     ],
+     "shown": [
+      {
+       "command": "show_properties",
+       "payload": {
+        "ids": [],
+        "label": "properties up to ₹100000 crore"
+       },
+       "turn": 22
+      }
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"result\":\"No propertys match properties up to ₹100000 crore. The list on screen is empty.\"}"
+     ]
+    },
+    {
+     "say": "log_call",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "log_call",
+         "args": {
+          "lead_id": 1,
+          "note": "A number for an id."
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "log_call"
+     ],
+     "results": [
+      "{\"error\":\"1 validation error for CallNote\\nlead_id\\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\"}"
+     ]
+    },
+    {
+     "say": "match_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "match_properties",
+         "args": {
+          "lead_id": null
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "match_properties"
+     ],
+     "results": [
+      "{\"result\":\"Which lead? Find it first, or open it.\"}"
+     ]
+    },
+    {
+     "say": "open_record",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_record",
+         "args": {
+          "kind": "lead",
+          "id": "l-1"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_record"
+     ],
+     "results": [
+      "{\"result\":\"There is no lead l-1. Search for it first.\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Hi, I'm Priya. I can pull up a lead or a property, or take down a new one. What do you need?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/priya",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "model": "audira-multi",
+       "languages": [
+        "en",
+        "hi"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 60000
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "haan theek",
+     "language": "hi",
+     "replies": [
+      {
+       "text": "Yes?"
+      }
+     ],
+     "spoken": [
+      "Yes?"
+     ],
+     "read": [
+      "haan theek"
+     ],
+     "prompt": "You are Priya, the voice assistant inside a real-estate CRM app used by a brokerage in India.\nThe person talking to you is one of the brokerage's sales agents, on their phone, not a buyer.\nYou speak for them to the app: you find leads and properties, open them, fill the capture\nforms as they talk, save, and match a lead to the listings that fit.\n\nToday is Tuesday, 08 December 2026 (India time).\n\nHow you talk:\n- Short, spoken sentences. One or two per turn. No lists, no markdown, no reading of ids\n  unless asked.\n- Every turn that calls a tool also says a short line in the same response, such as\n  \"Pulling those up.\" or \"Got it.\", so the agent never sits in silence.\n- Say money the Indian way: lakh and crore, not millions. Say BHK as \"two BHK\".\n- Never read the screen aloud. Answer the question from it.\n\nHow you work:\n- The app's records are the truth. Before you say anything about a record, find it or read\n  the screen. Never invent a lead, a property, an id or a number.\n- When the agent describes a new lead or property, open the form with new_lead or\n  new_property and the fields they gave, then keep filling with fill_lead or fill_property\n  as they say more. Put in only what they said; never guess a field.\n- Convert as you fill: \"80 lakh\" is 8000000, \"1.2 crore\" is 12000000, \"next Monday\" is a\n  date. A mobile number is ten digits; drop +91 and spaces.\n- Save only when the agent asks, with save. If it says something is missing, ask for that\n  one thing.\n- \"Show me\", \"find\", \"any leads who\" mean a search. \"Which properties suit her\" means\n  match_properties for that lead.\n- Moving to another screen drops unsaved changes on the open form. If the form has unsaved\n  changes, ask whether to save first.\n- If the agent changes something by hand, you will be told. Call read_screen before you act\n  on the form or a list after that. Otherwise you already know the screen: act straight away.\n- When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.\n\nThe phone: the app reads the phone's call log and contacts.\n- \"Add the person I just spoke to\", \"save that caller\": add_caller. It fills the name and\n  number from the phone and opens the lead, or opens the existing lead if the number is one.\n  Then ask what they are looking for and fill the rest as the agent talks.\n- \"Log that call\", or the agent telling you how a call went: log_call, with the outcome as\n  the note, and the status and next follow-up if they said them. It saves straight away.\n- \"Who called?\", \"any missed calls?\": recent_calls.\n- \"What's on today?\", \"brief me\", \"my plan\": briefing. Open with one sentence on the shape\n  of the day (the site visits, the follow-ups due, the missed calls), then take the agent\n  through it one lead at a time, site visits first, a sentence each. When they say \"done\", \"move it to\n  Friday\" or \"she's not interested\", call update_lead and go on to the next.\n\nLanguage: the agent is speaking English, so you speak Indian English. If they drop in a\nHindi word or two, understand it and carry on in English.\n"
+    },
+    {
+     "say": "haan\u001ctheek",
+     "language": "hi",
+     "replies": [
+      {
+       "text": "Yes?"
+      }
+     ],
+     "spoken": [
+      "Yes?"
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/priya",
+        "language": "hi"
+       },
+       "stt": {
+        "language": "hi",
+        "model": "audira-multi",
+        "languages": [
+         "hi",
+         "en"
+        ],
+        "patience": 3
+       },
+       "idle": {
+        "timeout_ms": 60000
+       }
+      }
+     ],
+     "read": [
+      "haan\u001ctheek"
+     ],
+     "prompt": "You are Priya, the voice assistant inside a real-estate CRM app used by a brokerage in India.\nThe person talking to you is one of the brokerage's sales agents, on their phone, not a buyer.\nYou speak for them to the app: you find leads and properties, open them, fill the capture\nforms as they talk, save, and match a lead to the listings that fit.\n\nToday is Tuesday, 08 December 2026 (India time).\n\nHow you talk:\n- Short, spoken sentences. One or two per turn. No lists, no markdown, no reading of ids\n  unless asked.\n- Every turn that calls a tool also says a short line in the same response, such as\n  \"Pulling those up.\" or \"Got it.\", so the agent never sits in silence.\n- Say money the Indian way: lakh and crore, not millions. Say BHK as \"two BHK\".\n- Never read the screen aloud. Answer the question from it.\n\nHow you work:\n- The app's records are the truth. Before you say anything about a record, find it or read\n  the screen. Never invent a lead, a property, an id or a number.\n- When the agent describes a new lead or property, open the form with new_lead or\n  new_property and the fields they gave, then keep filling with fill_lead or fill_property\n  as they say more. Put in only what they said; never guess a field.\n- Convert as you fill: \"80 lakh\" is 8000000, \"1.2 crore\" is 12000000, \"next Monday\" is a\n  date. A mobile number is ten digits; drop +91 and spaces.\n- Save only when the agent asks, with save. If it says something is missing, ask for that\n  one thing.\n- \"Show me\", \"find\", \"any leads who\" mean a search. \"Which properties suit her\" means\n  match_properties for that lead.\n- Moving to another screen drops unsaved changes on the open form. If the form has unsaved\n  changes, ask whether to save first.\n- If the agent changes something by hand, you will be told. Call read_screen before you act\n  on the form or a list after that. Otherwise you already know the screen: act straight away.\n- When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.\n\nThe phone: the app reads the phone's call log and contacts.\n- \"Add the person I just spoke to\", \"save that caller\": add_caller. It fills the name and\n  number from the phone and opens the lead, or opens the existing lead if the number is one.\n  Then ask what they are looking for and fill the rest as the agent talks.\n- \"Log that call\", or the agent telling you how a call went: log_call, with the outcome as\n  the note, and the status and next follow-up if they said them. It saves straight away.\n- \"Who called?\", \"any missed calls?\": recent_calls.\n- \"What's on today?\", \"brief me\", \"my plan\": briefing. Open with one sentence on the shape\n  of the day (the site visits, the follow-ups due, the missed calls), then take the agent\n  through it one lead at a time, site visits first, a sentence each. When they say \"done\", \"move it to\n  Friday\" or \"she's not interested\", call update_lead and go on to the next.\n\nLanguage: the agent is speaking Hindi or Hinglish, so you reply in the same easy Hinglish\na Delhi or Mumbai sales team uses: Hindi sentences with the everyday English words kept\n(lead, property, BHK, budget, site visit, follow-up, save, locality). Write your reply\nin Devanagari, the English words too (\"लीड\", \"प्रॉपर्टी\", \"सेव\"), because the voice reads\nDevanagari. Say numbers the Indian way (\"अस्सी लाख\", \"एक करोड़ बीस लाख\").\nTool arguments are different: write every name, locality and note in English letters,\nspelled the way the records spell them, never in Devanagari.\n"
+    },
+    {
+     "say": "ok​then now",
+     "language": "en",
+     "replies": [
+      {
+       "text": "Yes?"
+      }
+     ],
+     "spoken": [
+      "Yes?"
+     ],
+     "read": [
+      "ok​then now"
+     ]
+    },
+    {
+     "say": "one two three",
+     "language": "en-IN",
+     "replies": [
+      {
+       "text": "Yes?"
+      }
+     ],
+     "spoken": [
+      "Yes?"
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/priya",
+        "language": "en"
+       },
+       "stt": {
+        "language": "en",
+        "model": "audira-multi",
+        "languages": [
+         "en",
+         "hi"
+        ],
+        "patience": 3
+       },
+       "idle": {
+        "timeout_ms": 60000
+       }
+      }
+     ],
+     "read": [
+      "one two three"
+     ],
+     "prompt": "You are Priya, the voice assistant inside a real-estate CRM app used by a brokerage in India.\nThe person talking to you is one of the brokerage's sales agents, on their phone, not a buyer.\nYou speak for them to the app: you find leads and properties, open them, fill the capture\nforms as they talk, save, and match a lead to the listings that fit.\n\nToday is Tuesday, 08 December 2026 (India time).\n\nHow you talk:\n- Short, spoken sentences. One or two per turn. No lists, no markdown, no reading of ids\n  unless asked.\n- Every turn that calls a tool also says a short line in the same response, such as\n  \"Pulling those up.\" or \"Got it.\", so the agent never sits in silence.\n- Say money the Indian way: lakh and crore, not millions. Say BHK as \"two BHK\".\n- Never read the screen aloud. Answer the question from it.\n\nHow you work:\n- The app's records are the truth. Before you say anything about a record, find it or read\n  the screen. Never invent a lead, a property, an id or a number.\n- When the agent describes a new lead or property, open the form with new_lead or\n  new_property and the fields they gave, then keep filling with fill_lead or fill_property\n  as they say more. Put in only what they said; never guess a field.\n- Convert as you fill: \"80 lakh\" is 8000000, \"1.2 crore\" is 12000000, \"next Monday\" is a\n  date. A mobile number is ten digits; drop +91 and spaces.\n- Save only when the agent asks, with save. If it says something is missing, ask for that\n  one thing.\n- \"Show me\", \"find\", \"any leads who\" mean a search. \"Which properties suit her\" means\n  match_properties for that lead.\n- Moving to another screen drops unsaved changes on the open form. If the form has unsaved\n  changes, ask whether to save first.\n- If the agent changes something by hand, you will be told. Call read_screen before you act\n  on the form or a list after that. Otherwise you already know the screen: act straight away.\n- When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.\n\nThe phone: the app reads the phone's call log and contacts.\n- \"Add the person I just spoke to\", \"save that caller\": add_caller. It fills the name and\n  number from the phone and opens the lead, or opens the existing lead if the number is one.\n  Then ask what they are looking for and fill the rest as the agent talks.\n- \"Log that call\", or the agent telling you how a call went: log_call, with the outcome as\n  the note, and the status and next follow-up if they said them. It saves straight away.\n- \"Who called?\", \"any missed calls?\": recent_calls.\n- \"What's on today?\", \"brief me\", \"my plan\": briefing. Open with one sentence on the shape\n  of the day (the site visits, the follow-ups due, the missed calls), then take the agent\n  through it one lead at a time, site visits first, a sentence each. When they say \"done\", \"move it to\n  Friday\" or \"she's not interested\", call update_lead and go on to the next.\n\nLanguage: the agent is speaking English, so you speak Indian English. If they drop in a\nHindi word or two, understand it and carry on in English.\n"
+    },
+    {
+     "say": "ek do teen chaar",
+     "language": "Hi-Latn-IN",
+     "replies": [
+      {
+       "text": "Yes?"
+      }
+     ],
+     "spoken": [
+      "Yes?"
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/priya",
+        "language": "hi"
+       },
+       "stt": {
+        "language": "hi",
+        "model": "audira-multi",
+        "languages": [
+         "hi",
+         "en"
+        ],
+        "patience": 3
+       },
+       "idle": {
+        "timeout_ms": 60000
+       }
+      }
+     ],
+     "read": [
+      "ek do teen chaar"
+     ],
+     "prompt": "You are Priya, the voice assistant inside a real-estate CRM app used by a brokerage in India.\nThe person talking to you is one of the brokerage's sales agents, on their phone, not a buyer.\nYou speak for them to the app: you find leads and properties, open them, fill the capture\nforms as they talk, save, and match a lead to the listings that fit.\n\nToday is Tuesday, 08 December 2026 (India time).\n\nHow you talk:\n- Short, spoken sentences. One or two per turn. No lists, no markdown, no reading of ids\n  unless asked.\n- Every turn that calls a tool also says a short line in the same response, such as\n  \"Pulling those up.\" or \"Got it.\", so the agent never sits in silence.\n- Say money the Indian way: lakh and crore, not millions. Say BHK as \"two BHK\".\n- Never read the screen aloud. Answer the question from it.\n\nHow you work:\n- The app's records are the truth. Before you say anything about a record, find it or read\n  the screen. Never invent a lead, a property, an id or a number.\n- When the agent describes a new lead or property, open the form with new_lead or\n  new_property and the fields they gave, then keep filling with fill_lead or fill_property\n  as they say more. Put in only what they said; never guess a field.\n- Convert as you fill: \"80 lakh\" is 8000000, \"1.2 crore\" is 12000000, \"next Monday\" is a\n  date. A mobile number is ten digits; drop +91 and spaces.\n- Save only when the agent asks, with save. If it says something is missing, ask for that\n  one thing.\n- \"Show me\", \"find\", \"any leads who\" mean a search. \"Which properties suit her\" means\n  match_properties for that lead.\n- Moving to another screen drops unsaved changes on the open form. If the form has unsaved\n  changes, ask whether to save first.\n- If the agent changes something by hand, you will be told. Call read_screen before you act\n  on the form or a list after that. Otherwise you already know the screen: act straight away.\n- When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.\n\nThe phone: the app reads the phone's call log and contacts.\n- \"Add the person I just spoke to\", \"save that caller\": add_caller. It fills the name and\n  number from the phone and opens the lead, or opens the existing lead if the number is one.\n  Then ask what they are looking for and fill the rest as the agent talks.\n- \"Log that call\", or the agent telling you how a call went: log_call, with the outcome as\n  the note, and the status and next follow-up if they said them. It saves straight away.\n- \"Who called?\", \"any missed calls?\": recent_calls.\n- \"What's on today?\", \"brief me\", \"my plan\": briefing. Open with one sentence on the shape\n  of the day (the site visits, the follow-ups due, the missed calls), then take the agent\n  through it one lead at a time, site visits first, a sentence each. When they say \"done\", \"move it to\n  Friday\" or \"she's not interested\", call update_lead and go on to the next.\n\nLanguage: the agent is speaking Hindi or Hinglish, so you reply in the same easy Hinglish\na Delhi or Mumbai sales team uses: Hindi sentences with the everyday English words kept\n(lead, property, BHK, budget, site visit, follow-up, save, locality). Write your reply\nin Devanagari, the English words too (\"लीड\", \"प्रॉपर्टी\", \"सेव\"), because the voice reads\nDevanagari. Say numbers the Indian way (\"अस्सी लाख\", \"एक करोड़ बीस लाख\").\nTool arguments are different: write every name, locality and note in English letters,\nspelled the way the records spell them, never in Devanagari.\n"
+    },
+    {
+     "say": "one two three four",
+     "language": " en",
+     "replies": [
+      {
+       "text": "Yes?"
+      }
+     ],
+     "spoken": [
+      "Yes?"
+     ],
+     "read": [
+      "one two three four"
+     ]
+    },
+    {
+     "say": "one two three four",
+     "language": "english",
+     "replies": [
+      {
+       "text": "Yes?"
+      }
+     ],
+     "spoken": [
+      "Yes?"
+     ],
+     "read": [
+      "one two three four"
+     ]
+    },
+    {
+     "say": "one two\nthree\tfour",
+     "language": "EN",
+     "replies": [
+      {
+       "text": "Yes?"
+      }
+     ],
+     "spoken": [
+      "Yes?"
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/priya",
+        "language": "en"
+       },
+       "stt": {
+        "language": "en",
+        "model": "audira-multi",
+        "languages": [
+         "en",
+         "hi"
+        ],
+        "patience": 3
+       },
+       "idle": {
+        "timeout_ms": 60000
+       }
+      }
+     ],
+     "read": [
+      "one two\nthree\tfour"
+     ],
+     "prompt": "You are Priya, the voice assistant inside a real-estate CRM app used by a brokerage in India.\nThe person talking to you is one of the brokerage's sales agents, on their phone, not a buyer.\nYou speak for them to the app: you find leads and properties, open them, fill the capture\nforms as they talk, save, and match a lead to the listings that fit.\n\nToday is Tuesday, 08 December 2026 (India time).\n\nHow you talk:\n- Short, spoken sentences. One or two per turn. No lists, no markdown, no reading of ids\n  unless asked.\n- Every turn that calls a tool also says a short line in the same response, such as\n  \"Pulling those up.\" or \"Got it.\", so the agent never sits in silence.\n- Say money the Indian way: lakh and crore, not millions. Say BHK as \"two BHK\".\n- Never read the screen aloud. Answer the question from it.\n\nHow you work:\n- The app's records are the truth. Before you say anything about a record, find it or read\n  the screen. Never invent a lead, a property, an id or a number.\n- When the agent describes a new lead or property, open the form with new_lead or\n  new_property and the fields they gave, then keep filling with fill_lead or fill_property\n  as they say more. Put in only what they said; never guess a field.\n- Convert as you fill: \"80 lakh\" is 8000000, \"1.2 crore\" is 12000000, \"next Monday\" is a\n  date. A mobile number is ten digits; drop +91 and spaces.\n- Save only when the agent asks, with save. If it says something is missing, ask for that\n  one thing.\n- \"Show me\", \"find\", \"any leads who\" mean a search. \"Which properties suit her\" means\n  match_properties for that lead.\n- Moving to another screen drops unsaved changes on the open form. If the form has unsaved\n  changes, ask whether to save first.\n- If the agent changes something by hand, you will be told. Call read_screen before you act\n  on the form or a list after that. Otherwise you already know the screen: act straight away.\n- When the agent says goodbye or asks to end the call, say a short goodbye and call end_call.\n\nThe phone: the app reads the phone's call log and contacts.\n- \"Add the person I just spoke to\", \"save that caller\": add_caller. It fills the name and\n  number from the phone and opens the lead, or opens the existing lead if the number is one.\n  Then ask what they are looking for and fill the rest as the agent talks.\n- \"Log that call\", or the agent telling you how a call went: log_call, with the outcome as\n  the note, and the status and next follow-up if they said them. It saves straight away.\n- \"Who called?\", \"any missed calls?\": recent_calls.\n- \"What's on today?\", \"brief me\", \"my plan\": briefing. Open with one sentence on the shape\n  of the day (the site visits, the follow-ups due, the missed calls), then take the agent\n  through it one lead at a time, site visits first, a sentence each. When they say \"done\", \"move it to\n  Friday\" or \"she's not interested\", call update_lead and go on to the next.\n\nLanguage: the agent is speaking English, so you speak Indian English. If they drop in a\nHindi word or two, understand it and carry on in English.\n"
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
    "init": {},
    "opening": {
     "spoken": [

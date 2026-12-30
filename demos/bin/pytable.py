@@ -28,9 +28,18 @@ otherwise no request says.
     def tables():                      # optional: whatever else the port must equal
         return {"phones": [str(p) for p in catalog.CATALOG]}
 
+    def edges():                       # optional: thousands of cases, for edges.json
+        return {"words": [[text, words(text)] for text in texts(random.Random(7), ["ढ़"], 2000)]}
+
+``tables`` is for data. ``edges`` is for the logic: the real functions, asked where their
+answer changes (demos/GO.md, "The edges"). It is written to ``edges.json``, one case a line,
+which ``demotest.LoadEdges`` reads. :data:`MOMENTS`, :func:`at`, :func:`around` and
+:func:`texts` help to ask, and ``call(…, at=moment)`` and ``clock(moment)`` play a call at
+another time.
+
 A tool step's model is silent, which shows the most: the fallback line is the brain's
 own, and the number of requests says whether the tool holds the turn. Random choices
-take the first item, and a backend's clock stands at :data:`NOW`, as in the parity
+take the first item, and a backend's clock stands at :data:`NOW` unless told otherwise, as in the parity
 bench and as ``BRAINKIT_DETERMINISTIC`` and ``PARITY_NOW`` do in Go.
 """
 
@@ -40,6 +49,7 @@ import argparse
 import asyncio
 import base64
 import builtins
+import contextlib
 import copy
 import datetime as dt
 import hashlib
@@ -50,7 +60,8 @@ import os
 import random
 import sys
 import typing
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+import unicodedata
+from collections.abc import Awaitable, Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
@@ -71,6 +82,31 @@ DEMOS = Path(__file__).resolve().parents[1]
 #: The moment every brain believes it is: a Tuesday, 10:30 in India. The bench's own.
 NOW = "2026-12-08T05:00:00+00:00"
 FAILSAFE_S = 30.0
+#: Where a date goes wrong: both sides of midnight in UTC and in India (18:30 UTC), where
+#: the two have different dates, at the end of a month, of a year and of February, and on
+#: the days a clock in Europe and in America is moved.
+MOMENTS = (
+    "2026-12-08T18:29:59+00:00",
+    "2026-12-08T18:30:00+00:00",
+    "2026-12-08T21:15:00+00:00",
+    "2026-12-08T23:59:59+00:00",
+    "2026-12-09T00:00:00+00:00",
+    "2026-12-12T18:30:00+00:00",  # Saturday in UTC, Sunday in India
+    "2026-12-13T19:00:00+00:00",  # Sunday in UTC, Monday in India
+    "2026-12-31T18:29:59+00:00",
+    "2026-12-31T18:30:00+00:00",
+    "2026-12-31T23:59:59.999999+00:00",
+    "2027-01-31T20:00:00+00:00",
+    "2027-02-28T20:00:00+00:00",
+    "2028-02-28T18:30:00+00:00",
+    "2028-02-29T23:00:00+00:00",
+    "2027-03-14T06:59:59+00:00",
+    "2027-03-14T07:00:00+00:00",
+    "2027-03-28T00:59:59+00:00",
+    "2027-03-28T01:00:00+00:00",
+    "2027-10-31T00:30:00+00:00",
+    "2027-10-31T01:30:00+00:00",
+)
 
 
 # ─── What inputs.py is written with ──────────────────────────────────────────
@@ -90,11 +126,12 @@ class Call:
 
     steps: tuple[Step, ...]
     init: dict[str, Any] = field(default_factory=dict[str, Any])
+    at: str = NOW
 
 
-def call(*steps: Step, init: dict[str, Any] | None = None) -> Call:
-    """One call, on a brain of its own."""
-    return Call(steps, init or {})
+def call(*steps: Step, init: dict[str, Any] | None = None, at: str = NOW) -> Call:
+    """One call, on a brain of its own, that begins ``at`` a moment."""
+    return Call(steps, init or {}, at)
 
 
 def tool(name: str, /, **fields: Any) -> Step:
@@ -123,6 +160,76 @@ def redial() -> Step:
     """The socket drops, and Voqalize dials again: a new brain, with the same session id
     and init. What the step holds is that brain's opening."""
     return Step({"redial": True})
+
+
+def clock(moment: str) -> Step:
+    """It is ``moment`` from here on: midnight passes during a call."""
+    return Step({"clock": moment})
+
+
+# ─── What edges() is written with ────────────────────────────────────────────
+
+_now = dt.datetime.fromisoformat(NOW)
+
+
+@contextlib.contextmanager
+def at(moment: str) -> Iterator[None]:
+    """The backend's clock stands at ``moment`` inside."""
+    global _now
+    before, _now = _now, dt.datetime.fromisoformat(moment)
+    try:
+        yield
+    finally:
+        _now = before
+
+
+def around(*limits: float) -> list[int | float]:
+    """Each limit, what is next to it as a whole number and as a float, its negative, and
+    zero."""
+    out: dict[str, int | float] = {}
+    for limit in (0, *limits):
+        near = [limit - 1, limit, limit + 1, limit - 0.5, limit + 0.5, limit - 1e-9, limit + 1e-9]
+        for n in (*near, float(limit), -limit):
+            out[repr(n)] = n
+    return list(out.values())
+
+
+#: What a text hides that a port reads otherwise: spaces only one language knows, signs
+#: of no width, letters that change length with their case, digits that are not ASCII,
+#: quotes that repr() turns on, and two characters for one letter.
+ODD = (
+    "", " ", "  ", "\t", "\n", "\r\n", "\x1c", "\x1f", "\x85", "\xa0", "\u2009", "\u3000",
+    "\u200b", "\u200d", "\ufeff", "\u0301", "\u093c", "\u0130", "\u0131", "\xdf", "\u1e9e",
+    "\u03a3", "\u03c2", "\u017f", "\ufb01", "\u212a", "0", "\u0663", "\u096b", "\uff15", "\xb2", "\xbd",
+    "'", '"', "\\", "\x00", "\u2019", "-", "\u2013", "\u2014", ".", ",", "_", "%",
+    "\xe9", "e\u0301", "\u095c", "\u0921\u093c", "\u095d", "\u0922\u093c", "क", "ñ", "😀",
+    "\U0001f468\u200d\U0001f469",
+)  # fmt: skip
+
+
+def texts(rng: random.Random, words: Iterable[str], count: int) -> list[str]:
+    """``words`` as they are, in every case and Unicode form, cut short and with
+    :data:`ODD` before, in and after them; then random joins of all that, ``count`` in all
+    or a little more. The same ``rng`` gives the same texts."""
+    words = list(dict.fromkeys(words))
+    forms = list(words)
+    for w in words:
+        forms += [w.upper(), w.lower(), w.title(), w.swapcase(), w.casefold()]
+        forms += [unicodedata.normalize(form, w) for form in ("NFC", "NFD", "NFKC", "NFKD")]
+        forms += [w[:-1], w[1:], w + w]
+    forms = list(dict.fromkeys(forms))
+    out = dict.fromkeys([*forms, *ODD])
+    for _ in range(20 * count):
+        if len(out) >= count:
+            break
+        w, odd = rng.choice(forms or [""]), rng.choice(ODD)
+        cut = rng.randint(0, len(w))
+        joined = "".join(
+            rng.choice((rng.choice(forms or [""]), rng.choice(ODD), " "))
+            for _ in range(rng.randint(2, 6))
+        )
+        out[rng.choice((odd + w, w + odd, w[:cut] + odd + w[cut:], joined))] = None
+    return list(out)
 
 
 # ─── The model ───────────────────────────────────────────────────────────────
@@ -475,10 +582,13 @@ async def _play(build: Any, model: Any, asked: Call, session_id: str) -> dict[st
         end.drop()
         await asyncio.gather(session, return_exceptions=True)
 
+    global _now
+    _now = dt.datetime.fromisoformat(asked.at)
     end, session = dial()
     try:
         opening = await end.open()
-        out: dict[str, Any] = {"init": asked.init, "opening": _file_turn(opening)}
+        out: dict[str, Any] = {"now": asked.at} if asked.at != NOW else {}
+        out |= {"init": asked.init, "opening": _file_turn(opening)}
         steps: list[dict[str, Any]] = []
         # Requests made by the end of a step, its calls, and the redials so far.
         counts: list[tuple[int, int, int]] = []
@@ -496,7 +606,10 @@ async def _play(build: Any, model: Any, asked: Call, session_id: str) -> dict[st
                 raise SystemExit(f"{step.ask}: no tool {unknown}; there are {offered}")
             model.played = []
             model.next = [_reply(model, built[-1], r) for r in step.replies]
-            if "redial" in step.ask:
+            if "clock" in step.ask:
+                _now = dt.datetime.fromisoformat(step.ask["clock"])
+                turn = _Turn()
+            elif "redial" in step.ask:
                 await drop()
                 model.dial += 1
                 end, session = dial()
@@ -529,6 +642,7 @@ async def _play(build: Any, model: Any, asked: Call, session_id: str) -> dict[st
         return out | {"steps": steps}
     finally:
         await drop()
+        _now = dt.datetime.fromisoformat(NOW)
 
 
 def _file_turn(turn: _Turn) -> dict[str, Any]:
@@ -543,8 +657,8 @@ def _first(items: Sequence[Any]) -> Any:
     return items[0]
 
 
-def _freeze(now: dt.datetime) -> None:
-    """``datetime.now`` and ``date.today`` answer ``now`` in a demo's backend, and
+def _freeze() -> None:
+    """``datetime.now`` and ``date.today`` answer ``_now`` in a demo's backend, and
     nowhere else. This is the parity bench's (demos/parity/host.py)."""
     real_datetime, real_date = dt.datetime, dt.date
 
@@ -553,7 +667,7 @@ def _freeze(now: dt.datetime) -> None:
             return isinstance(instance, real_datetime if cls.__name__ == "datetime" else real_date)
 
     def frozen_now(tz: dt.tzinfo | None = None) -> dt.datetime:
-        return now.astimezone(tz) if tz else now.astimezone(dt.UTC).replace(tzinfo=None)
+        return _now.astimezone(tz) if tz else _now.astimezone(dt.UTC).replace(tzinfo=None)
 
     def new_datetime(_cls: type, *args: Any, **kwargs: Any) -> dt.datetime:
         return real_datetime(*args, **kwargs)
@@ -597,7 +711,7 @@ def _inputs(path: Path) -> ModuleType:
     return module
 
 
-async def _record(name: str, folder: Path) -> dict[str, Any]:
+async def _record(name: str, folder: Path) -> tuple[dict[str, Any], dict[str, list[Any]] | None]:
     backend = discovery._load_backend_package(name, DEMOS / name / "backend")
     inputs = _inputs(folder / "inputs.py")
     routes = (DEMOS / name / "backend" / "routes.py").read_text(encoding="utf-8")
@@ -614,7 +728,18 @@ async def _record(name: str, folder: Path) -> dict[str, Any]:
             calls[i].pop("declarations", None)
     tables = inputs.tables() if hasattr(inputs, "tables") else {}
     provider = "openai" if model is _OpenAI else "gemini"
-    return {"provider": provider, "now": NOW, "calls": calls, "tables": tables}
+    edges = inputs.edges() if hasattr(inputs, "edges") else None
+    return {"provider": provider, "now": NOW, "calls": calls, "tables": tables}, edges
+
+
+def _one_a_line(edges: dict[str, list[Any]]) -> str:
+    """The cases of edges(), each on a line of its own: short, and a diff says which."""
+    tables: list[str] = []
+    for name, cases in edges.items():
+        # A lone surrogate is no text in JSON for Go, and NaN no number: ask neither.
+        rows = ",\n".join(json.dumps(c, ensure_ascii=False, allow_nan=False) for c in cases)
+        tables.append(f"{json.dumps(name)}: [\n{rows}\n]")
+    return "{\n" + ",\n".join(tables) + "\n}\n"
 
 
 def main() -> None:
@@ -626,19 +751,21 @@ def main() -> None:
     logger.add(sys.stderr, level="ERROR")
     random.choice = _first
     os.environ["TZ"] = "UTC"
-    _freeze(dt.datetime.fromisoformat(NOW))
+    _freeze()
     defaults = Stage.__init__.__kwdefaults__
     assert defaults is not None
     defaults["clock"] = lambda: 1000.0  # a move nobody answers does not expire
     folder = DEMOS / args.demo / "backend-go" / "testdata"
-    out = asyncio.run(_record(args.demo, folder))
+    out, edges = asyncio.run(_record(args.demo, folder))
     text = json.dumps(out, ensure_ascii=False, indent=1, default=str) + "\n"
-    path = folder / "python.json"
-    if args.check:
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+    files = {folder / "python.json": text}
+    if edges is not None:
+        files[folder / "edges.json"] = _one_a_line(edges)
+    for path, text in files.items():
+        if not args.check:
+            path.write_text(text, encoding="utf-8")
+        elif not path.is_file() or path.read_text(encoding="utf-8") != text:
             sys.exit(f"{path} is not what the Python brain answers now")
-        return
-    path.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

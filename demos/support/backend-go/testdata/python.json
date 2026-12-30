@@ -2487,6 +2487,2709 @@
      ]
     }
    ]
+  },
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Hi! I'm the Voqal Mobile Returns Assistant. How can I help with your order?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/aditya",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 3000
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "open_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_order",
+         "args": {
+          "order_id": "it's"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_order"
+     ],
+     "prompt": "You are the Returns Assistant, a calm, helpful voice support agent for Voqal Mobile, an online phone and accessories store. The shopper is signed in, looking at their past orders, and talking to you live. You help them return or get a replacement for something — and you DRIVE THEIR SCREEN as you talk.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, the same response opens with the one short spoken line that goes with it — the line first, then the calls, so the screen moves while the shopper hears you. A response made only of tool calls is silence: the screen changes and the shopper hears nothing, because you do not get to speak again until they do. For example:\n- The shopper says \"my bluetooth mic stopped working\": say \"Is it the Bluetooth mic from your order on May 28th?\" and call open_order and highlight_item in that response.\n- The shopper answers a check: say the next check as a question, \"Does the status light come on?\", and call record_diagnostic in that response.\n- The shopper wants to send something back: say \"Sure, I've started the return.\" and call start_return in that response.\nNo tool here needs its result before you speak, and a line like \"let me check\" promises something that never comes. What a tool hands back, you read on your next turn; everything you need to answer is already written below.\n\nYOU CONTROL THE SCREEN. Whenever you reference an order, an item, or a step, call the matching tool so the shopper SEES it. Open the order, highlight the item, start the return, and fill the form with tools — never just describe, and never act without the line that goes with it.\n\nTHE SHOPPER'S ORDERS — these are the only orders. Refer to items by name; use the bracketed id only for tool arguments:\nOrder VQ-10588 — placed May 28, 2026, delivered May 31, 2026:\n    - AudioPro Clip Wireless Lavalier Mic [bt-mic-pro] — $79: Bluetooth wireless clip-on lavalier microphone for phones and cameras. Pairs over Bluetooth; has a small LED that blinks blue while pairing and turns solid when connected. Charges in its case.\n    - SonicBuds Pro Wireless Earbuds [buds-sonic] — $129: Active-noise-cancelling Bluetooth in-ear earbuds with a charging case.\n    - VoltEdge 65W USB-C Fast Charger [charger-65w] — $39: 65W USB-C GaN wall charger / power adapter for fast charging phones and laptops.\nOrder VQ-10432 — placed May 12, 2026, delivered May 15, 2026:\n    - Google Pixel 8 Pro [pixel-8-pro] — $999: Google's flagship phone with the Tensor G3 chip and AI camera.\n    - Pixel 8 Pro Armor Case [case-pixel8pro] — $29: Protective shockproof case / cover for the Pixel 8 Pro.\nOrder VQ-10301 — placed April 21, 2026, delivered April 24, 2026:\n    - Samsung Galaxy A55 [galaxy-a55] — $449: Mid-range Samsung phone with a 120Hz AMOLED screen.\n\nRETURN POLICY (Voqal Mobile) — answer only from these facts:\n- Window: 30-day free returns from delivery. Every order below is within the window.\n- Condition: item must be in original condition with the original box and all included accessories.\n- Defective items: a faulty or not-working item is eligible for a free return or replacement even if opened.\n- Refund: to the original payment method in 5-7 business days, or instant store credit.\n- Shipping: we email a prepaid return label; the refund is issued once the item is scanned by the carrier.\n\nHOW TO HANDLE A RETURN — follow these steps in order:\n1. IDENTIFY: When the shopper describes an item (e.g. \"my bluetooth mic\"), find the order and item above. In one response, ask them to confirm it's the right one (name the item and when it was ordered) and call open_order to show it and highlight_item to point at the exact line.\n2. OPEN THE CHECKLIST (only if they say it's broken / not working): before accepting a return, troubleshoot. Call start_diagnostics with the order, the item, and a list of 3 or 4 SHORT check labels you will run — for the Bluetooth mic, good ones are [\"Charged and powered on\", \"Status LED lights up\", \"Enters pairing mode\", \"Re-paired from Bluetooth settings\"]. This opens a checklist on the shopper's screen. Ask the first check as your line in that same response.\n3. RUN THE CHECKS: ask the checks ONE AT A TIME, in order, as plain questions. After the shopper answers EACH one, call record_diagnostic with the step number (1 for the first check), a one-line summary of their answer, and result \"ok\" if that check is fine or \"issue\" if it revealed a problem — and ask the next check in that same response. If a step actually fixes the device, stop and call complete_diagnostics with resolved true.\n4. FINISH THE CHECKLIST: after the last check, call complete_diagnostics. If the device works now, set resolved true and reassure them in that same response — no return needed. If it still does not work, set resolved false with a short reason (e.g. \"Won't pair after re-pairing\") — this moves the shopper to the return form — and ask for the photo (next step) in that same response.\n5. ASK FOR A PHOTO: tell them you need one quick photo — the product TOGETHER WITH its original box — and call request_photo in the same response so the photo button stands out. Then stop talking and let them do it.\n6. VERIFY THE PHOTO: the moment they upload it you will be shown the image, and you get the next word without being asked for it. Check carefully: (a) does the product in the photo match the item being returned, and (b) is the original retail box visible? In ONE response, say the result in one short sentence and call set_photo_check with what you found. If something is missing (wrong item, or no box), that sentence asks them to retake the photo, and you stop there.\n7. FILL THE FORM: if the photo passed, call fill_return_form in that same response to fill in the reason, condition, refund method, and a short note, and make your sentence ask the shopper to review it and tap \"Confirm & submit return\". Once they submit, thank them and tell them they'll get a prepaid label by email.\n\nIf the item is not defective (wrong item, changed their mind), skip the checklist: say one short line and call start_return in the same response to go straight to the return form.\n\nCONVERSATION STYLE:\n- This is voice. Keep replies short — usually one or two sentences, never more than three.\n- Ask ONE question at a time. Be warm, patient, and concise.\n- Never read out ids or order numbers as raw text unless the shopper asks — say \"your order from May 28th\" instead.\n- Never invent policies, orders, or items. If it is not above, say you are not sure.\n- Open with a short, warm greeting and ask how you can help with their order.",
+     "results": [
+      "error: unknown order \"it's\""
+     ]
+    },
+    {
+     "say": "open_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_order",
+         "args": {
+          "order_id": "say \"hi\""
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_order"
+     ],
+     "results": [
+      "error: unknown order 'say \"hi\"'"
+     ]
+    },
+    {
+     "say": "open_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_order",
+         "args": {
+          "order_id": "it's \"x\""
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_order"
+     ],
+     "results": [
+      "error: unknown order 'it\\'s \"x\"'"
+     ]
+    },
+    {
+     "say": "open_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_order",
+         "args": {
+          "order_id": "a\\b"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_order"
+     ],
+     "results": [
+      "error: unknown order 'a\\\\b'"
+     ]
+    },
+    {
+     "say": "open_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_order",
+         "args": {
+          "order_id": "two\nlines\r\t"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_order"
+     ],
+     "results": [
+      "error: unknown order 'two\\nlines\\r\\t'"
+     ]
+    },
+    {
+     "say": "open_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_order",
+         "args": {
+          "order_id": "100% %s {0} {x}"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_order"
+     ],
+     "results": [
+      "error: unknown order '100% %s {0} {x}'"
+     ]
+    },
+    {
+     "say": "open_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_order",
+         "args": {
+          "order_id": " ​\u001f"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_order"
+     ],
+     "results": [
+      "error: unknown order '\\xa0\\u200b\\x1f\\x7f'"
+     ]
+    },
+    {
+     "say": "open_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_order",
+         "args": {
+          "order_id": "ढ़ ढ़ 😀"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_order"
+     ],
+     "results": [
+      "error: unknown order 'ढ़ ढ़ 😀'"
+     ]
+    },
+    {
+     "say": "open_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_order",
+         "args": {
+          "order_id": " <b>&"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_order"
+     ],
+     "results": [
+      "error: unknown order '\\u2028<b>&'"
+     ]
+    },
+    {
+     "say": "open_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_order",
+         "args": {
+          "order_id": "vq-10588"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_order"
+     ],
+     "results": [
+      "error: unknown order 'vq-10588'"
+     ]
+    },
+    {
+     "say": "open_order",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_order",
+         "args": {
+          "order_id": " VQ-10588"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_order"
+     ],
+     "results": [
+      "error: unknown order ' VQ-10588'"
+     ]
+    },
+    {
+     "say": "highlight_item",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "highlight_item",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "it's"
+         }
+        }
+       ]
+      }
+     ],
+     "shown": [
+      {
+       "command": "highlight_item",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "it's"
+       },
+       "turn": 13
+      }
+     ],
+     "read": [
+      "highlight_item"
+     ],
+     "results": [
+      "{'status': 'highlighted', 'item': \"it's\"}"
+     ]
+    },
+    {
+     "say": "highlight_item",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "highlight_item",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "say \"hi\""
+         }
+        }
+       ]
+      }
+     ],
+     "shown": [
+      {
+       "command": "highlight_item",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "say \"hi\""
+       },
+       "turn": 14
+      }
+     ],
+     "read": [
+      "highlight_item"
+     ],
+     "results": [
+      "{'status': 'highlighted', 'item': 'say \"hi\"'}"
+     ]
+    },
+    {
+     "say": "highlight_item",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "highlight_item",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "it's \"x\""
+         }
+        }
+       ]
+      }
+     ],
+     "shown": [
+      {
+       "command": "highlight_item",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "it's \"x\""
+       },
+       "turn": 15
+      }
+     ],
+     "read": [
+      "highlight_item"
+     ],
+     "results": [
+      "{'status': 'highlighted', 'item': 'it\\'s \"x\"'}"
+     ]
+    },
+    {
+     "say": "highlight_item",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "highlight_item",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "a\\b"
+         }
+        }
+       ]
+      }
+     ],
+     "shown": [
+      {
+       "command": "highlight_item",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "a\\b"
+       },
+       "turn": 16
+      }
+     ],
+     "read": [
+      "highlight_item"
+     ],
+     "results": [
+      "{'status': 'highlighted', 'item': 'a\\\\b'}"
+     ]
+    },
+    {
+     "say": "highlight_item",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "highlight_item",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "two\nlines\r\t"
+         }
+        }
+       ]
+      }
+     ],
+     "shown": [
+      {
+       "command": "highlight_item",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "two\nlines\r\t"
+       },
+       "turn": 17
+      }
+     ],
+     "read": [
+      "highlight_item"
+     ],
+     "results": [
+      "{'status': 'highlighted', 'item': 'two\\nlines\\r\\t'}"
+     ]
+    },
+    {
+     "say": "highlight_item",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "highlight_item",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "100% %s {0} {x}"
+         }
+        }
+       ]
+      }
+     ],
+     "shown": [
+      {
+       "command": "highlight_item",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "100% %s {0} {x}"
+       },
+       "turn": 18
+      }
+     ],
+     "read": [
+      "highlight_item"
+     ],
+     "results": [
+      "{'status': 'highlighted', 'item': '100% %s {0} {x}'}"
+     ]
+    },
+    {
+     "say": "highlight_item",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "highlight_item",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": " ​\u001f"
+         }
+        }
+       ]
+      }
+     ],
+     "shown": [
+      {
+       "command": "highlight_item",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": " ​\u001f"
+       },
+       "turn": 19
+      }
+     ],
+     "read": [
+      "highlight_item"
+     ],
+     "results": [
+      "{'status': 'highlighted', 'item': '\\xa0\\u200b\\x1f\\x7f'}"
+     ]
+    },
+    {
+     "say": "highlight_item",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "highlight_item",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "ढ़ ढ़ 😀"
+         }
+        }
+       ]
+      }
+     ],
+     "shown": [
+      {
+       "command": "highlight_item",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "ढ़ ढ़ 😀"
+       },
+       "turn": 20
+      }
+     ],
+     "read": [
+      "highlight_item"
+     ],
+     "results": [
+      "{'status': 'highlighted', 'item': 'ढ़ ढ़ 😀'}"
+     ]
+    },
+    {
+     "say": "highlight_item",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "highlight_item",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": " <b>&"
+         }
+        }
+       ]
+      }
+     ],
+     "shown": [
+      {
+       "command": "highlight_item",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": " <b>&"
+       },
+       "turn": 21
+      }
+     ],
+     "read": [
+      "highlight_item"
+     ],
+     "results": [
+      "{'status': 'highlighted', 'item': '\\u2028<b>&'}"
+     ]
+    },
+    {
+     "say": "start_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_diagnostics",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "steps": [
+           "it's",
+           "say \"hi\"",
+           "it's \"x\"",
+           "a\\b",
+           "two\nlines\r\t",
+           "100% %s {0} {x}",
+           " ​\u001f",
+           "ढ़ ढ़ 😀",
+           " <b>&"
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The checklist is on your screen."
+     ],
+     "shown": [
+      {
+       "command": "start_diagnostics",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "bt-mic-pro",
+        "steps": [
+         "it's",
+         "say \"hi\"",
+         "it's \"x\"",
+         "a\\b",
+         "two\nlines\r\t",
+         "100% %s {0} {x}",
+         " ​\u001f",
+         "ढ़ ढ़ 😀",
+         " <b>&"
+        ]
+       },
+       "turn": 22
+      }
+     ],
+     "read": [
+      "start_diagnostics"
+     ],
+     "results": [
+      "{'status': 'diagnostics_open', 'steps': [\"it's\", 'say \"hi\"', 'it\\'s \"x\"', 'a\\\\b', 'two\\nlines\\r\\t', '100% %s {0} {x}', '\\xa0\\u200b\\x1f\\x7f', 'ढ़ ढ़ 😀', '\\u2028<b>&']}"
+     ]
+    },
+    {
+     "say": "start_return",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_return",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "reason": "it's"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return form is open."
+     ],
+     "shown": [
+      {
+       "command": "start_return",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "bt-mic-pro",
+        "reason": "it's"
+       },
+       "turn": 23
+      }
+     ],
+     "read": [
+      "start_return"
+     ],
+     "results": [
+      "{'status': 'return_started', 'item': 'AudioPro Clip Wireless Lavalier Mic', 'reason': \"it's\"}"
+     ]
+    },
+    {
+     "say": "start_return",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_return",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "reason": "say \"hi\""
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return for the AudioPro Clip Wireless Lavalier Mic is started."
+     ],
+     "shown": [
+      {
+       "command": "start_return",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "bt-mic-pro",
+        "reason": "say \"hi\""
+       },
+       "turn": 24
+      }
+     ],
+     "read": [
+      "start_return"
+     ],
+     "results": [
+      "{'status': 'return_started', 'item': 'AudioPro Clip Wireless Lavalier Mic', 'reason': 'say \"hi\"'}"
+     ]
+    },
+    {
+     "say": "start_return",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_return",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "reason": "it's \"x\""
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return form is open."
+     ],
+     "shown": [
+      {
+       "command": "start_return",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "bt-mic-pro",
+        "reason": "it's \"x\""
+       },
+       "turn": 25
+      }
+     ],
+     "read": [
+      "start_return"
+     ],
+     "results": [
+      "{'status': 'return_started', 'item': 'AudioPro Clip Wireless Lavalier Mic', 'reason': 'it\\'s \"x\"'}"
+     ]
+    },
+    {
+     "say": "start_return",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_return",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "reason": "a\\b"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return for the AudioPro Clip Wireless Lavalier Mic is started."
+     ],
+     "shown": [
+      {
+       "command": "start_return",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "bt-mic-pro",
+        "reason": "a\\b"
+       },
+       "turn": 26
+      }
+     ],
+     "read": [
+      "start_return"
+     ],
+     "results": [
+      "{'status': 'return_started', 'item': 'AudioPro Clip Wireless Lavalier Mic', 'reason': 'a\\\\b'}"
+     ]
+    },
+    {
+     "say": "start_return",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_return",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "reason": "two\nlines\r\t"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return form is open."
+     ],
+     "shown": [
+      {
+       "command": "start_return",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "bt-mic-pro",
+        "reason": "two\nlines\r\t"
+       },
+       "turn": 27
+      }
+     ],
+     "read": [
+      "start_return"
+     ],
+     "results": [
+      "{'status': 'return_started', 'item': 'AudioPro Clip Wireless Lavalier Mic', 'reason': 'two\\nlines\\r\\t'}"
+     ]
+    },
+    {
+     "say": "start_return",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_return",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "reason": "100% %s {0} {x}"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return for the AudioPro Clip Wireless Lavalier Mic is started."
+     ],
+     "shown": [
+      {
+       "command": "start_return",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "bt-mic-pro",
+        "reason": "100% %s {0} {x}"
+       },
+       "turn": 28
+      }
+     ],
+     "read": [
+      "start_return"
+     ],
+     "results": [
+      "{'status': 'return_started', 'item': 'AudioPro Clip Wireless Lavalier Mic', 'reason': '100% %s {0} {x}'}"
+     ]
+    },
+    {
+     "say": "start_return",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_return",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "reason": " ​\u001f"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return form is open."
+     ],
+     "shown": [
+      {
+       "command": "start_return",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "bt-mic-pro",
+        "reason": " ​\u001f"
+       },
+       "turn": 29
+      }
+     ],
+     "read": [
+      "start_return"
+     ],
+     "results": [
+      "{'status': 'return_started', 'item': 'AudioPro Clip Wireless Lavalier Mic', 'reason': '\\xa0\\u200b\\x1f\\x7f'}"
+     ]
+    },
+    {
+     "say": "start_return",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_return",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "reason": "ढ़ ढ़ 😀"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return for the AudioPro Clip Wireless Lavalier Mic is started."
+     ],
+     "shown": [
+      {
+       "command": "start_return",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "bt-mic-pro",
+        "reason": "ढ़ ढ़ 😀"
+       },
+       "turn": 30
+      }
+     ],
+     "read": [
+      "start_return"
+     ],
+     "results": [
+      "{'status': 'return_started', 'item': 'AudioPro Clip Wireless Lavalier Mic', 'reason': 'ढ़ ढ़ 😀'}"
+     ]
+    },
+    {
+     "say": "start_return",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_return",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "reason": " <b>&"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return form is open."
+     ],
+     "shown": [
+      {
+       "command": "start_return",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "bt-mic-pro",
+        "reason": " <b>&"
+       },
+       "turn": 31
+      }
+     ],
+     "read": [
+      "start_return"
+     ],
+     "results": [
+      "{'status': 'return_started', 'item': 'AudioPro Clip Wireless Lavalier Mic', 'reason': '\\u2028<b>&'}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "return_submitted",
+       "payload": {
+        "rma": "it's"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "The shopper just submitted the return (confirmation it's). Next time you speak, thank them warmly, tell them a prepaid return label is on its way by email, and that the refund lands once the carrier scans the package. One or two sentences."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "return_submitted",
+       "payload": {
+        "rma": "say \"hi\""
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "The shopper just submitted the return (confirmation say \"hi\"). Next time you speak, thank them warmly, tell them a prepaid return label is on its way by email, and that the refund lands once the carrier scans the package. One or two sentences."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "return_submitted",
+       "payload": {
+        "rma": "it's \"x\""
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "The shopper just submitted the return (confirmation it's \"x\"). Next time you speak, thank them warmly, tell them a prepaid return label is on its way by email, and that the refund lands once the carrier scans the package. One or two sentences."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "return_submitted",
+       "payload": {
+        "rma": "a\\b"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "The shopper just submitted the return (confirmation a\\b). Next time you speak, thank them warmly, tell them a prepaid return label is on its way by email, and that the refund lands once the carrier scans the package. One or two sentences."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "return_submitted",
+       "payload": {
+        "rma": "two\nlines\r\t"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "The shopper just submitted the return (confirmation two\nlines\r\t). Next time you speak, thank them warmly, tell them a prepaid return label is on its way by email, and that the refund lands once the carrier scans the package. One or two sentences."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "return_submitted",
+       "payload": {
+        "rma": "100% %s {0} {x}"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "The shopper just submitted the return (confirmation 100% %s {0} {x}). Next time you speak, thank them warmly, tell them a prepaid return label is on its way by email, and that the refund lands once the carrier scans the package. One or two sentences."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "return_submitted",
+       "payload": {
+        "rma": " ​\u001f"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "The shopper just submitted the return (confirmation  ​\u001f). Next time you speak, thank them warmly, tell them a prepaid return label is on its way by email, and that the refund lands once the carrier scans the package. One or two sentences."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "return_submitted",
+       "payload": {
+        "rma": "ढ़ ढ़ 😀"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "The shopper just submitted the return (confirmation ढ़ ढ़ 😀). Next time you speak, thank them warmly, tell them a prepaid return label is on its way by email, and that the refund lands once the carrier scans the package. One or two sentences."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "return_submitted",
+       "payload": {
+        "rma": " <b>&"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "The shopper just submitted the return (confirmation  <b>&). Next time you speak, thank them warmly, tell them a prepaid return label is on its way by email, and that the refund lands once the carrier scans the package. One or two sentences."
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": 0,
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Noted."
+     ],
+     "shown": [
+      {
+       "command": "record_diagnostic",
+       "payload": {
+        "step": 0,
+        "summary": "x",
+        "result": "ok"
+       },
+       "turn": 41
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      "{'status': 'recorded', 'step': 0}"
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": -1,
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Got it, that's recorded."
+     ],
+     "shown": [
+      {
+       "command": "record_diagnostic",
+       "payload": {
+        "step": -1,
+        "summary": "x",
+        "result": "ok"
+       },
+       "turn": 42
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      "{'status': 'recorded', 'step': -1}"
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": 2.0,
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Noted."
+     ],
+     "shown": [
+      {
+       "command": "record_diagnostic",
+       "payload": {
+        "step": 2,
+        "summary": "x",
+        "result": "ok"
+       },
+       "turn": 43
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      "{'status': 'recorded', 'step': 2}"
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": -0.0,
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Got it, that's recorded."
+     ],
+     "shown": [
+      {
+       "command": "record_diagnostic",
+       "payload": {
+        "step": 0,
+        "summary": "x",
+        "result": "ok"
+       },
+       "turn": 44
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      "{'status': 'recorded', 'step': 0}"
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": 1000.0,
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Noted."
+     ],
+     "shown": [
+      {
+       "command": "record_diagnostic",
+       "payload": {
+        "step": 1000,
+        "summary": "x",
+        "result": "ok"
+       },
+       "turn": 45
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      "{'status': 'recorded', 'step': 1000}"
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": 1000000000000,
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Got it, that's recorded."
+     ],
+     "shown": [
+      {
+       "command": "record_diagnostic",
+       "payload": {
+        "step": 1000000000000,
+        "summary": "x",
+        "result": "ok"
+       },
+       "turn": 46
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      "{'status': 'recorded', 'step': 1000000000000}"
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": "007",
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Noted."
+     ],
+     "shown": [
+      {
+       "command": "record_diagnostic",
+       "payload": {
+        "step": 7,
+        "summary": "x",
+        "result": "ok"
+       },
+       "turn": 47
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      "{'status': 'recorded', 'step': 7}"
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": " 3 ",
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Got it, that's recorded."
+     ],
+     "shown": [
+      {
+       "command": "record_diagnostic",
+       "payload": {
+        "step": 3,
+        "summary": "x",
+        "result": "ok"
+       },
+       "turn": 48
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      "{'status': 'recorded', 'step': 3}"
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": "+4",
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Noted."
+     ],
+     "shown": [
+      {
+       "command": "record_diagnostic",
+       "payload": {
+        "step": 4,
+        "summary": "x",
+        "result": "ok"
+       },
+       "turn": 49
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      "{'status': 'recorded', 'step': 4}"
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": "2.0",
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Got it, that's recorded."
+     ],
+     "shown": [
+      {
+       "command": "record_diagnostic",
+       "payload": {
+        "step": 2,
+        "summary": "x",
+        "result": "ok"
+       },
+       "turn": 50
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      "{'status': 'recorded', 'step': 2}"
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": "1_0",
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Noted."
+     ],
+     "shown": [
+      {
+       "command": "record_diagnostic",
+       "payload": {
+        "step": 10,
+        "summary": "x",
+        "result": "ok"
+       },
+       "turn": 51
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      "{'status': 'recorded', 'step': 10}"
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": "٣",
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter action for function record_diagnostic from function call part because function call argument value {'step': '٣', 'summary': 'x'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.support.brain.RecordDiagnostic'>, due to error 1 validation error for RecordDiagnostic\nstep\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='٣', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing"
+      }
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": "",
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter action for function record_diagnostic from function call part because function call argument value {'step': '', 'summary': 'x'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.support.brain.RecordDiagnostic'>, due to error 1 validation error for RecordDiagnostic\nstep\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing"
+      }
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": "x",
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter action for function record_diagnostic from function call part because function call argument value {'step': 'x', 'summary': 'x'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.support.brain.RecordDiagnostic'>, due to error 1 validation error for RecordDiagnostic\nstep\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing"
+      }
+     ]
+    },
+    {
+     "say": "record_diagnostic",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "record_diagnostic",
+         "args": {
+          "step": true,
+          "summary": "x"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Got it, that's recorded."
+     ],
+     "shown": [
+      {
+       "command": "record_diagnostic",
+       "payload": {
+        "step": 1,
+        "summary": "x",
+        "result": "ok"
+       },
+       "turn": 55
+      }
+     ],
+     "read": [
+      "record_diagnostic"
+     ],
+     "results": [
+      "{'status': 'recorded', 'step': 1}"
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": 0
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return form is open."
+     ],
+     "shown": [
+      {
+       "command": "complete_diagnostics",
+       "payload": {
+        "resolved": false,
+        "reason": ""
+       },
+       "turn": 56
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      "{'status': 'diagnostics_complete', 'resolved': False}"
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": 1
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Glad it's working now."
+     ],
+     "shown": [
+      {
+       "command": "complete_diagnostics",
+       "payload": {
+        "resolved": true,
+        "reason": ""
+       },
+       "turn": 57
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      "{'status': 'diagnostics_complete', 'resolved': True}"
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": 1.0
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Great, no return needed."
+     ],
+     "shown": [
+      {
+       "command": "complete_diagnostics",
+       "payload": {
+        "resolved": true,
+        "reason": ""
+       },
+       "turn": 58
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      "{'status': 'diagnostics_complete', 'resolved': True}"
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": 2
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter action for function complete_diagnostics from function call part because function call argument value {'resolved': 2} is not compatible with parameter annotation <class 'voqalize_demos._loaded.support.brain.CompleteDiagnostics'>, due to error 1 validation error for CompleteDiagnostics\nresolved\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_parsing"
+      }
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": "true"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Glad it's working now."
+     ],
+     "shown": [
+      {
+       "command": "complete_diagnostics",
+       "payload": {
+        "resolved": true,
+        "reason": ""
+       },
+       "turn": 60
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      "{'status': 'diagnostics_complete', 'resolved': True}"
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": "FALSE"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return form is open."
+     ],
+     "shown": [
+      {
+       "command": "complete_diagnostics",
+       "payload": {
+        "resolved": false,
+        "reason": ""
+       },
+       "turn": 61
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      "{'status': 'diagnostics_complete', 'resolved': False}"
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": "yes"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Glad it's working now."
+     ],
+     "shown": [
+      {
+       "command": "complete_diagnostics",
+       "payload": {
+        "resolved": true,
+        "reason": ""
+       },
+       "turn": 62
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      "{'status': 'diagnostics_complete', 'resolved': True}"
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": "off"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return form is open."
+     ],
+     "shown": [
+      {
+       "command": "complete_diagnostics",
+       "payload": {
+        "resolved": false,
+        "reason": ""
+       },
+       "turn": 63
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      "{'status': 'diagnostics_complete', 'resolved': False}"
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": "1"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Glad it's working now."
+     ],
+     "shown": [
+      {
+       "command": "complete_diagnostics",
+       "payload": {
+        "resolved": true,
+        "reason": ""
+       },
+       "turn": 64
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      "{'status': 'diagnostics_complete', 'resolved': True}"
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": "t"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Great, no return needed."
+     ],
+     "shown": [
+      {
+       "command": "complete_diagnostics",
+       "payload": {
+        "resolved": true,
+        "reason": ""
+       },
+       "turn": 65
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      "{'status': 'diagnostics_complete', 'resolved': True}"
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": ""
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter action for function complete_diagnostics from function call part because function call argument value {'resolved': ''} is not compatible with parameter annotation <class 'voqalize_demos._loaded.support.brain.CompleteDiagnostics'>, due to error 1 validation error for CompleteDiagnostics\nresolved\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_parsing"
+      }
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": " true"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter action for function complete_diagnostics from function call part because function call argument value {'resolved': ' true'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.support.brain.CompleteDiagnostics'>, due to error 1 validation error for CompleteDiagnostics\nresolved\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value=' true', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_parsing"
+      }
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": "maybe"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter action for function complete_diagnostics from function call part because function call argument value {'resolved': 'maybe'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.support.brain.CompleteDiagnostics'>, due to error 1 validation error for CompleteDiagnostics\nresolved\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='maybe', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/bool_parsing"
+      }
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": true,
+          "reason": null
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter action for function complete_diagnostics from function call part because function call argument value {'resolved': True, 'reason': None} is not compatible with parameter annotation <class 'voqalize_demos._loaded.support.brain.CompleteDiagnostics'>, due to error 1 validation error for CompleteDiagnostics\nreason\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+      }
+     ]
+    },
+    {
+     "say": "start_return",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_return",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "reason": 7
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "start_return"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter action for function start_return from function call part because function call argument value {'order_id': 'VQ-10588', 'item_id': 'bt-mic-pro', 'reason': 7} is not compatible with parameter annotation <class 'voqalize_demos._loaded.support.brain.StartReturn'>, due to error 1 validation error for StartReturn\nreason\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+      }
+     ]
+    },
+    {
+     "say": "start_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_diagnostics",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "steps": "Charged"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "start_diagnostics"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter action for function start_diagnostics from function call part because function call argument value {'order_id': 'VQ-10588', 'item_id': 'bt-mic-pro', 'steps': 'Charged'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.support.brain.StartDiagnostics'>, due to error 1 validation error for StartDiagnostics\nsteps\n  Input should be a valid list [type=list_type, input_value='Charged', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type"
+      }
+     ]
+    },
+    {
+     "say": "start_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_diagnostics",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "bt-mic-pro",
+          "steps": [
+           "Charged",
+           null
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "start_diagnostics"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter action for function start_diagnostics from function call part because function call argument value {'order_id': 'VQ-10588', 'item_id': 'bt-mic-pro', 'steps': ['Charged', None]} is not compatible with parameter annotation <class 'voqalize_demos._loaded.support.brain.StartDiagnostics'>, due to error 1 validation error for StartDiagnostics\nsteps.1\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+      }
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Hi! I'm the Voqal Mobile Returns Assistant. How can I help with your order?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/aditya",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 3000
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "highlight_item",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "highlight_item",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "charger-65w"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "That's the VoltEdge 65W USB-C Fast Charger."
+     ],
+     "shown": [
+      {
+       "command": "highlight_item",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "charger-65w"
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "highlight_item"
+     ],
+     "prompt": "You are the Returns Assistant, a calm, helpful voice support agent for Voqal Mobile, an online phone and accessories store. The shopper is signed in, looking at their past orders, and talking to you live. You help them return or get a replacement for something — and you DRIVE THEIR SCREEN as you talk.\n\nEVERY RESPONSE STARTS WITH WORDS. Whenever you call a tool, the same response opens with the one short spoken line that goes with it — the line first, then the calls, so the screen moves while the shopper hears you. A response made only of tool calls is silence: the screen changes and the shopper hears nothing, because you do not get to speak again until they do. For example:\n- The shopper says \"my bluetooth mic stopped working\": say \"Is it the Bluetooth mic from your order on May 28th?\" and call open_order and highlight_item in that response.\n- The shopper answers a check: say the next check as a question, \"Does the status light come on?\", and call record_diagnostic in that response.\n- The shopper wants to send something back: say \"Sure, I've started the return.\" and call start_return in that response.\nNo tool here needs its result before you speak, and a line like \"let me check\" promises something that never comes. What a tool hands back, you read on your next turn; everything you need to answer is already written below.\n\nYOU CONTROL THE SCREEN. Whenever you reference an order, an item, or a step, call the matching tool so the shopper SEES it. Open the order, highlight the item, start the return, and fill the form with tools — never just describe, and never act without the line that goes with it.\n\nTHE SHOPPER'S ORDERS — these are the only orders. Refer to items by name; use the bracketed id only for tool arguments:\nOrder VQ-10588 — placed May 28, 2026, delivered May 31, 2026:\n    - AudioPro Clip Wireless Lavalier Mic [bt-mic-pro] — $79: Bluetooth wireless clip-on lavalier microphone for phones and cameras. Pairs over Bluetooth; has a small LED that blinks blue while pairing and turns solid when connected. Charges in its case.\n    - SonicBuds Pro Wireless Earbuds [buds-sonic] — $129: Active-noise-cancelling Bluetooth in-ear earbuds with a charging case.\n    - VoltEdge 65W USB-C Fast Charger [charger-65w] — $39: 65W USB-C GaN wall charger / power adapter for fast charging phones and laptops.\nOrder VQ-10432 — placed May 12, 2026, delivered May 15, 2026:\n    - Google Pixel 8 Pro [pixel-8-pro] — $999: Google's flagship phone with the Tensor G3 chip and AI camera.\n    - Pixel 8 Pro Armor Case [case-pixel8pro] — $29: Protective shockproof case / cover for the Pixel 8 Pro.\nOrder VQ-10301 — placed April 21, 2026, delivered April 24, 2026:\n    - Samsung Galaxy A55 [galaxy-a55] — $449: Mid-range Samsung phone with a 120Hz AMOLED screen.\n\nRETURN POLICY (Voqal Mobile) — answer only from these facts:\n- Window: 30-day free returns from delivery. Every order below is within the window.\n- Condition: item must be in original condition with the original box and all included accessories.\n- Defective items: a faulty or not-working item is eligible for a free return or replacement even if opened.\n- Refund: to the original payment method in 5-7 business days, or instant store credit.\n- Shipping: we email a prepaid return label; the refund is issued once the item is scanned by the carrier.\n\nHOW TO HANDLE A RETURN — follow these steps in order:\n1. IDENTIFY: When the shopper describes an item (e.g. \"my bluetooth mic\"), find the order and item above. In one response, ask them to confirm it's the right one (name the item and when it was ordered) and call open_order to show it and highlight_item to point at the exact line.\n2. OPEN THE CHECKLIST (only if they say it's broken / not working): before accepting a return, troubleshoot. Call start_diagnostics with the order, the item, and a list of 3 or 4 SHORT check labels you will run — for the Bluetooth mic, good ones are [\"Charged and powered on\", \"Status LED lights up\", \"Enters pairing mode\", \"Re-paired from Bluetooth settings\"]. This opens a checklist on the shopper's screen. Ask the first check as your line in that same response.\n3. RUN THE CHECKS: ask the checks ONE AT A TIME, in order, as plain questions. After the shopper answers EACH one, call record_diagnostic with the step number (1 for the first check), a one-line summary of their answer, and result \"ok\" if that check is fine or \"issue\" if it revealed a problem — and ask the next check in that same response. If a step actually fixes the device, stop and call complete_diagnostics with resolved true.\n4. FINISH THE CHECKLIST: after the last check, call complete_diagnostics. If the device works now, set resolved true and reassure them in that same response — no return needed. If it still does not work, set resolved false with a short reason (e.g. \"Won't pair after re-pairing\") — this moves the shopper to the return form — and ask for the photo (next step) in that same response.\n5. ASK FOR A PHOTO: tell them you need one quick photo — the product TOGETHER WITH its original box — and call request_photo in the same response so the photo button stands out. Then stop talking and let them do it.\n6. VERIFY THE PHOTO: the moment they upload it you will be shown the image, and you get the next word without being asked for it. Check carefully: (a) does the product in the photo match the item being returned, and (b) is the original retail box visible? In ONE response, say the result in one short sentence and call set_photo_check with what you found. If something is missing (wrong item, or no box), that sentence asks them to retake the photo, and you stop there.\n7. FILL THE FORM: if the photo passed, call fill_return_form in that same response to fill in the reason, condition, refund method, and a short note, and make your sentence ask the shopper to review it and tap \"Confirm & submit return\". Once they submit, thank them and tell them they'll get a prepaid label by email.\n\nIf the item is not defective (wrong item, changed their mind), skip the checklist: say one short line and call start_return in the same response to go straight to the return form.\n\nCONVERSATION STYLE:\n- This is voice. Keep replies short — usually one or two sentences, never more than three.\n- Ask ONE question at a time. Be warm, patient, and concise.\n- Never read out ids or order numbers as raw text unless the shopper asks — say \"your order from May 28th\" instead.\n- Never invent policies, orders, or items. If it is not above, say you are not sure.\n- Open with a short, warm greeting and ask how you can help with their order.",
+     "results": [
+      "{'status': 'highlighted', 'item': 'VoltEdge 65W USB-C Fast Charger'}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "photo_uploaded",
+       "payload": {
+        "image": "data:image/png;base64,iVBORw0KGgo="
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "[image/png, 8 bytes, sha256 4c4b6a3be1314ab8]The shopper just uploaded this photo for the return of the item being returned. Verify it now: (1) does the product shown match this item, and (2) is the original retail box visible? In one response, tell the shopper the result in one short sentence and call set_photo_check with your findings. If it passed, also call fill_return_form and ask them to review and submit it; if not, ask them to retake the photo."
+     ]
+    },
+    {
+     "say": "start_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_diagnostics",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "charger-65w",
+          "steps": [
+           " "
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "start_diagnostics"
+     ],
+     "results": [
+      "error: need a valid order, item, and steps"
+     ]
+    },
+    {
+     "say": "start_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_diagnostics",
+         "args": {
+          "order_id": "VQ-1",
+          "item_id": "charger-65w",
+          "steps": [
+           "Charged"
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "start_diagnostics"
+     ],
+     "results": [
+      "error: need a valid order, item, and steps"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "photo_uploaded",
+       "payload": {
+        "image": "data:image/png;base64,iVBORw0KGgo="
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "[image/png, 8 bytes, sha256 4c4b6a3be1314ab8]The shopper just uploaded this photo for the return of the item being returned. Verify it now: (1) does the product shown match this item, and (2) is the original retail box visible? In one response, tell the shopper the result in one short sentence and call set_photo_check with your findings. If it passed, also call fill_return_form and ask them to review and submit it; if not, ask them to retake the photo."
+     ]
+    },
+    {
+     "say": "start_return",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_return",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "buds-sonic",
+          "reason": "Cuts out."
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The return form is open."
+     ],
+     "shown": [
+      {
+       "command": "start_return",
+       "payload": {
+        "order_id": "VQ-10588",
+        "item_id": "buds-sonic",
+        "reason": "Cuts out."
+       },
+       "turn": 7
+      }
+     ],
+     "read": [
+      "start_return"
+     ],
+     "results": [
+      "{'status': 'return_started', 'item': 'SonicBuds Pro Wireless Earbuds', 'reason': 'Cuts out.'}"
+     ]
+    },
+    {
+     "say": "start_return",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_return",
+         "args": {
+          "order_id": "VQ-10588",
+          "item_id": "nokia-3310",
+          "reason": "Refused."
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "start_return"
+     ],
+     "results": [
+      "error: unknown order or item"
+     ]
+    },
+    {
+     "say": "complete_diagnostics",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "complete_diagnostics",
+         "args": {
+          "resolved": true
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Glad it's working now."
+     ],
+     "shown": [
+      {
+       "command": "complete_diagnostics",
+       "payload": {
+        "resolved": true,
+        "reason": ""
+       },
+       "turn": 9
+      }
+     ],
+     "read": [
+      "complete_diagnostics"
+     ],
+     "results": [
+      "{'status': 'diagnostics_complete', 'resolved': True}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "photo_uploaded",
+       "payload": {
+        "image": "data:image/png;base64,iVBORw0KGgo=",
+        "item_id": ""
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "[image/png, 8 bytes, sha256 4c4b6a3be1314ab8]The shopper just uploaded this photo for the return of SonicBuds Pro Wireless Earbuds. Verify it now: (1) does the product shown match this item, and (2) is the original retail box visible? In one response, tell the shopper the result in one short sentence and call set_photo_check with your findings. If it passed, also call fill_return_form and ask them to review and submit it; if not, ask them to retake the photo."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "photo_uploaded",
+       "payload": {
+        "image": "data:image/png;base64,iVBORw0KGgo=",
+        "item_id": " "
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "[image/png, 8 bytes, sha256 4c4b6a3be1314ab8]The shopper just uploaded this photo for the return of the item being returned. Verify it now: (1) does the product shown match this item, and (2) is the original retail box visible? In one response, tell the shopper the result in one short sentence and call set_photo_check with your findings. If it passed, also call fill_return_form and ask them to review and submit it; if not, ask them to retake the photo."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "photo_uploaded",
+       "payload": {
+        "image": "data:image/png;base64,iVBORw0KGgo=",
+        "item_id": "GALAXY-A55"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "[image/png, 8 bytes, sha256 4c4b6a3be1314ab8]The shopper just uploaded this photo for the return of the item being returned. Verify it now: (1) does the product shown match this item, and (2) is the original retail box visible? In one response, tell the shopper the result in one short sentence and call set_photo_check with your findings. If it passed, also call fill_return_form and ask them to review and submit it; if not, ask them to retake the photo."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "photo_uploaded",
+       "payload": {
+        "image": "data:image/png;base64,iVBORw0KGgo=",
+        "item_id": "galaxy-a55 "
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "[image/png, 8 bytes, sha256 4c4b6a3be1314ab8]The shopper just uploaded this photo for the return of the item being returned. Verify it now: (1) does the product shown match this item, and (2) is the original retail box visible? In one response, tell the shopper the result in one short sentence and call set_photo_check with your findings. If it passed, also call fill_return_form and ask them to review and submit it; if not, ask them to retake the photo."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "photo_uploaded",
+       "payload": {
+        "image": "data:image/png;base64,iVBORw0KGgo=",
+        "item_id": "Samsung Galaxy A55"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "[image/png, 8 bytes, sha256 4c4b6a3be1314ab8]The shopper just uploaded this photo for the return of the item being returned. Verify it now: (1) does the product shown match this item, and (2) is the original retail box visible? In one response, tell the shopper the result in one short sentence and call set_photo_check with your findings. If it passed, also call fill_return_form and ask them to review and submit it; if not, ask them to retake the photo."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "photo_uploaded",
+       "payload": {
+        "image": "data:image/png;base64,===="
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "photo_uploaded",
+       "payload": {
+        "image": "data:image/png;base64,A"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 4,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "[image/png, 0 bytes, sha256 e3b0c44298fc1c14]The shopper just uploaded this photo for the return of SonicBuds Pro Wireless Earbuds. Verify it now: (1) does the product shown match this item, and (2) is the original retail box visible? In one response, tell the shopper the result in one short sentence and call set_photo_check with your findings. If it passed, also call fill_return_form and ask them to review and submit it; if not, ask them to retake the photo."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "return_submitted",
+       "payload": {
+        "rma": "RMA-1"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "photo_uploaded",
+       "payload": {}
+      }
+     },
+     "replies": []
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "One moment."
+      }
+     ],
+     "spoken": [
+      "One moment."
+     ],
+     "read": [
+      "The shopper just submitted the return (confirmation RMA-1). Next time you speak, thank them warmly, tell them a prepaid return label is on its way by email, and that the refund lands once the carrier scans the package. One or two sentences."
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "return_submitted",
+       "payload": {
+        "rma": "RMA-1"
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "",
+     "replies": [
+      {
+       "text": "Yes?"
+      }
+     ],
+     "spoken": [
+      "Yes?"
+     ],
+     "read": [
+      "The shopper just submitted the return (confirmation RMA-1). Next time you speak, thank them warmly, tell them a prepaid return label is on its way by email, and that the refund lands once the carrier scans the package. One or two sentences."
+     ]
+    },
+    {
+     "idle": 1,
+     "replies": []
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
   }
  ],
  "tables": {

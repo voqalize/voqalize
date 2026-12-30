@@ -55,8 +55,10 @@ func TestARedialStartsTheInterviewOver(t *testing.T) {
 }
 
 // Turns that overlap may move on at once. The page draws the last move it gets, so the moves
-// have to reach it in order.
+// have to reach it in order, and whenever the lock is free it has the one the brain is at.
+// So beside the turns that move, others look: each has the page say where the brain is.
 func TestMovesAtOnceReachThePageInOrder(t *testing.T) {
+	const believed = "believed"
 	sections := map[string]any{}
 	for i := range 40 {
 		sections[fmt.Sprint(i)] = map[string]any{}
@@ -65,15 +67,40 @@ func TestMovesAtOnceReachThePageInOrder(t *testing.T) {
 	d.Init = map[string]any{"plan": map[string]any{"sections": sections}}
 	c, _ := demotest.AtOnce(t, d, func(ctx context.Context, b *brain, s *voqalize.Session) []func() {
 		move := func() { _, _ = b.advance(ctx, s, SectionNotes{}) }
-		return slices.Repeat([]func(){move}, len(sections)+5)
-	})
-	shown := c.Says("Go.").Shown
-	if len(shown) != len(sections)-1 {
-		t.Fatalf("%d moves, want %d", len(shown), len(sections)-1)
-	}
-	for i, move := range shown {
-		if move.Payload["index"] != float64(i+1) {
-			t.Fatalf("move %d goes to section %v", i+1, move.Payload["index"])
+		look := func() {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			_ = s.Dispatch(SectionChanged{Index: b.current, Key: believed})
 		}
+		return append(slices.Repeat([]func(){look, move}, len(sections)+5), demotest.Contend(&b.mu))
+	})
+	at := 0
+	for _, move := range c.Says("Go.").Shown {
+		if move.Payload["key"] != believed {
+			at++
+		}
+		if move.Payload["index"] != float64(at) {
+			t.Fatalf("the page is at section %d, and is sent %+v", at, move.Payload)
+		}
+	}
+	if at != len(sections)-1 {
+		t.Fatalf("%d moves, want %d", at, len(sections)-1)
+	}
+}
+
+// A log line is written to a slow place sometimes. A turn held there must not hold the next
+// one's move up, and the two moves still reach the page in order.
+func TestAMoveDoesNotWaitForTheLog(t *testing.T) {
+	first := demotest.HoldLog(t, "interview: advance")
+	move := demotest.Calls("advance_to_next_section", nil)
+	c := demo.Dial(t, move, move)
+	c.Begin("Done.")
+	<-first.Reached
+	c.Begin("Done again.")
+	c.Hears("Let's move on to Gamma.") // the second move is over
+	close(first.Release)
+	shown := c.Settle().Shown
+	if len(shown) != 2 || shown[0].Payload["key"] != "b" || shown[1].Payload["key"] != "c" {
+		t.Errorf("the page was shown %+v", shown)
 	}
 }

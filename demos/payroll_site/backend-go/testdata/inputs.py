@@ -1,15 +1,40 @@
-"""What the payroll_site brain is asked, for ``python.json`` (see demos/bin/pytable.py)."""
+"""What the payroll_site brain is asked, for ``python.json`` and ``edges.json`` (see
+demos/bin/pytable.py)."""
 
 from __future__ import annotations
 
+import inspect
 import itertools
+import random
+import re
+import time
+import typing
 from datetime import date, timedelta
+from types import SimpleNamespace
 from typing import Any
 
-from pytable import Call, Step, call, idle, message, redial, say, tool
-from voqalize_demos._loaded.payroll_site import brain, calendar_rules, lines, pricing
+from pytable import (
+    MOMENTS,
+    Call,
+    Step,
+    around,
+    at,
+    call,
+    clock,
+    idle,
+    message,
+    redial,
+    say,
+    texts,
+    tool,
+)
+from voqalize_demos._loaded.payroll_site import brain, calendar_rules, data, lines, pricing
 from voqalize_demos._loaded.payroll_site.data import MODULES
 from voqalize_demos.testing import Reply
+
+# The brain asks for the day with ``datetime.now().astimezone()``, which reads the machine's
+# zone. pytable.py says it is UTC, and this makes Python see that.
+time.tzset()
 
 # Now is Tuesday 8 December 2026, 10:30 in India.
 SLOT = "2026-12-10-1000-arjun"
@@ -213,6 +238,32 @@ CALLS: list[Call] = [
         hold(topic="lunch"),
         init=BOOK,
     ),
+    # Midnight in India, which is 18:30 in UTC, passes during a call: the note's day, what
+    # tomorrow is, and a slot that was on the calendar a moment before.
+    call(
+        tool("demo_slots", day="tomorrow"),
+        hold("2026-12-31-1000-arjun"),
+        tool("demo_slots", day="thursday", part="morning"),
+        *(
+            step
+            for moment in (
+                "2026-12-30T18:29:59+00:00",
+                "2026-12-30T18:30:00+00:00",
+                "2026-12-31T18:29:59+00:00",
+                "2026-12-31T18:30:00+00:00",
+                "2027-01-03T18:30:00+00:00",
+            )
+            for step in (
+                clock(moment),
+                tool("demo_slots", day="tomorrow"),
+                tool("demo_slots", part="evening"),
+                hold("2026-12-31-1000-arjun"),
+                hold("2027-01-04-1200-arjun"),
+            )
+        ),
+        init=BOOK,
+        at="2026-12-29T18:29:59+00:00",
+    ),
     # Every answer to "shall I confirm it?", and what the page says to it.
     call(
         hold(),
@@ -349,6 +400,8 @@ CALLS: list[Call] = [
             field="pains",
         ),
         say("Hm."),
+        tool("update_lead", company=" ", name="\u3000"),
+        tool("update_lead", company=" ", name=" "),
         changed("lead.changed", "agent", field="name"),
         changed("page.exploded", why="?"),
         event("stage_hello", {"runtime": "1", "contract": 1}),
@@ -509,3 +562,189 @@ def tables() -> dict[str, Any]:
             )
         ],
     }
+
+
+# ─── The edges ───────────────────────────────────────────────────────────────
+
+PARTS = ("morning", "afternoon", "evening", "any")
+#: How many random texts each function gets, and calls each tool. More, while looking for a
+#: difference; the file is to stay under some 300 KB.
+TEXTS, TRIES = 150, 45
+
+
+def ask(name: str, heard: list[str], card: dict[str, Any], args: dict[str, Any]) -> list[Any]:
+    """What one tool answers a call that has heard this and has this on its lead card, with
+    the slots that are booked, and the moves it makes."""
+    moves: list[Any] = []
+    b = brain.PaynoraSiteBrain(client=typing.cast(Any, None))
+    b._session = typing.cast(Any, SimpleNamespace(dispatch=moves.append))
+    b._heard_recent = heard
+    b.lead.update(card)
+    b.booked = set(card.get("booked") or [])
+    method = getattr(b, name)
+    (kind,) = (h for n, h in typing.get_type_hints(method).items() if n != "return")
+    waiting = method(kind(**args))
+    assert inspect.iscoroutine(waiting)
+    try:
+        waiting.send(None)
+    except StopIteration as done:
+        return [name, heard, card, args, done.value, [[m.move, m.args] for m in moves]]
+    raise AssertionError(f"{name} waits for something")
+
+
+def tool_calls(rng: random.Random) -> list[list[Any]]:
+    """Each tool with arguments on both sides of what it tells apart."""
+    states = texts(rng, data.STATES, TEXTS)
+    pains = texts(rng, [*data.PAINS, *(p["label"] for p in data.PAINS.values())], TEXTS)
+    modules = texts(rng, MODULES, TEXTS)
+    pages = texts(rng, [*data.PAGES, "/modules/tax", "pricing", "/demos/payroll_site/tax"], TEXTS)
+    names = texts(rng, ["Asha", "O'Neil", 'Say "hi"', "ढ़ाबा"], TEXTS)
+    emails = texts(
+        rng, ["asha at inkwell dot example", "a@b.in", "a@b.c", "a@.b.", "a@@b.c"], TEXTS
+    )
+    heard = [
+        "",
+        "dedh hazaar",
+        "about do sau log",
+        "one lakh",
+        "डेढ\u093c हज\u093cार",
+        "50 thousand 999.5",
+    ]
+    teams = [
+        n for n in around(1, 2, 15, 50, 300, 1000, 1500, 100_000, 10**12) if isinstance(n, int)
+    ]
+    spelled = "asha dot rao at inkwell dot co dot in"
+    cards: list[dict[str, Any]] = [
+        {},
+        {"company": None, "name": None, "headcount": None, "current_tool": None},
+        {"company": "Asha", "name": "Asha", "headcount": 50, "recommended_plan": "starter"},
+        {
+            "states": ["Goa"],
+            "pains": ["leave", "multi_entity"],
+            "headcount": 1001,
+            "has_email": True,
+        },
+    ]
+
+    def maybe(value: Any) -> Any:
+        return value if rng.random() < 0.6 else None
+
+    def some(items: list[str]) -> list[str]:
+        return [rng.choice(items) for _ in range(rng.randint(0, 3))]
+
+    out: list[list[Any]] = []
+    for card in cards:
+        out += [
+            ask("update_lead", [], card, {"company": w, "name": w})
+            for w in (" ", "\x1f", "Asha\u3000")
+        ]
+    out.append(ask("update_lead", [], {}, {"email": spelled, "email_confirmed": True}))
+    for card in cards[1:3]:
+        out += [ask("update_lead", [], card, {"headcount": n}) for n in teams]
+    for day in ("2026-12-10", "monday", "tue", "wed", "18 december", None):
+        for part, booked in itertools.product(PARTS, ([], [SLOT, "2026-12-14-1200-arjun"])):
+            card = {"booked": booked}
+            out.append(ask("demo_slots", [], card, {"day": day, "part": part}))
+    for _ in range(TRIES):
+        lead = {
+            "company": maybe(rng.choice(names)),
+            "name": maybe(rng.choice(names)),
+            "headcount": maybe(rng.choice(teams)),
+            "states": maybe(some(states)),
+            "pains": maybe(some(pains)),
+            "current_tool": maybe(rng.choice(list(data.TOOLS))),
+            "email": maybe(rng.choice(emails)),
+            "email_confirmed": rng.random() < 0.7,
+        }
+        out.append(ask("update_lead", [rng.choice(heard)], rng.choice(cards), lead))
+        price = {
+            "headcount": rng.choice(teams),
+            "modules": some([*MODULES, *modules]),
+            "billing": rng.choice(["monthly", "annual"]),
+            "filing": rng.random() < 0.5,
+        }
+        out.append(ask("price_plan", [rng.choice(heard), rng.choice(heard)], {}, price))
+        out.append(ask("mark_modules", [], {}, {"ids": some(modules)}))
+        out.append(ask("open_page", [], {}, {"page": rng.choice(pages)}))
+        form = {
+            "slot_id": rng.choice([SLOT, SLOT, OTHER, TAKEN, f"\x1c{SLOT}\u3000"]),
+            "name": rng.choice(names),
+            "company": rng.choice(names),
+            "email": maybe(rng.choice(emails)),
+            "email_confirmed": rng.random() < 0.7,
+            "headcount": maybe(rng.choice(teams)),
+            "topic": rng.choice(list(data.TOPICS)),
+        }
+        out.append(ask("hold_slot", [], {}, form))
+    return out
+
+
+def halves() -> list[list[Any]]:
+    """Every price in which a discount or a tax is half a rupee, and those beside a limit."""
+    out: list[list[Any]] = []
+    limits = {n for limit in (1, 32, 50, 51, 237, 300, 1000) for n in (limit - 1, limit, limit + 1)}
+    for n, mods, billing, filing in itertools.product(
+        range(1002), ([], ["declarations"], ["api"]), ("monthly", "annual"), (False, True)
+    ):
+        q = pricing.quote(n, mods, billing, filing)
+        half = (billing == "annual" and q.monthly * 15 % 100 == 50) or any(
+            x * 18 % 100 == 50 for x in (q.monthly_net, q.annual_net, q.setup_due)
+        )
+        if half or n in limits:
+            sums = [q.monthly, q.discount, q.monthly_net, q.gst, q.monthly_total, q.setup_gst]
+            out.append([n, mods, billing, filing, q.plan, [*sums, q.annual_total]])
+    return out
+
+
+def edges() -> dict[str, list[Any]]:
+    rng = random.Random(7)
+    out: dict[str, list[Any]] = {"today": [], "days": []}
+    said = ["2026-12-10", "10 december", "December 10", "thursday", "Mon", "tomorrow", "1 january"]
+    said = [w for w in texts(rng, said, TEXTS) if w]
+    for moment in MOMENTS:
+        with at(moment):
+            now = calendar_rules.today_ist()
+            days = calendar_rules.business_days(now)
+            out["today"].append([moment, calendar_rules.day_label(now), [str(d) for d in days]])
+            who = typing.cast(Any, SimpleNamespace(today=now))
+            words = [*("tomorrow", "mon", "Friday"), *(f"{d.day} {d:%B}" for d in days), str(now)]
+            for text in [*words, *(said if moment == MOMENTS[1] else [])]:
+                found = brain.PaynoraSiteBrain._day(who, text)
+                out["days"].append([moment, text, None if found == "closed" else str(found)])
+
+    ids = [SLOT, OTHER, "2028-02-29-1200-arjun", "2027-02-29-1000-arjun", "1969-12-31-1000-kavya"]
+    ids += ["2026-12-9-1030-kavya", " 2026 - 12 -+10-1000-arjun", "2_026-1_2-10-1000-arjun"]
+    ids += ["२०२६-१२-१०-1000-arjun", "2026-12-10-१०००-arjun", "2026-012-010-1000-arjun"]
+    ids += ["-2026-12-10-1000-arjun", "2026-12--10-1000-arjun", "2026-12-1__0-1000-arjun"]
+    ids += ["2026-12-_10-1000-arjun", "2026-12-10_-1000-arjun", "2026-00-10-1000-arjun"]
+    # Not asked: years of five digits, which no calendar here shows, and the four control
+    # characters that str.strip() takes for spaces and int() does not.
+    out["slots"] = [
+        [text, None if (slot := calendar_rules.parse_slot(text)) is None else slot.id]
+        for text in texts(rng, ids, TEXTS)
+        if not re.search(r"\d{5}|[\x1c-\x1f]", text)
+    ]
+    out["prices"] = halves()
+    sums = around(1, 999, 1000, 99_999, 100_000, 10**7, 10**12, 2**50)
+    out["rupees"] = [[n, data.inr(n)] for n in [*sums, 0.5, 1.5, 2.5, 1000.5, 99_999.5]]
+    paths = ["/modules/tax/x", "/modules/api", "/pricing", "/book-demo", "/customers/", "/tax?a#b"]
+    paths += ["/demos/payroll_site/tax", "/demos/payroll_site"]
+    out["pages"] = [
+        [p, c := brain.canonical(p), brain.page_title(c), brain.JOB_NAMES[brain.job_of(c)]]
+        for p in texts(rng, paths, TEXTS)
+    ]
+    tags = [*brain.PERSONA.languages, *brain.PERSONA.language_names.values(), "Hindi", "english"]
+    out["tags"] = [[t, brain.PERSONA.tag(t)] for t in texts(rng, tags, TEXTS)]
+    names = [*MODULES, *(m["name"] for m in MODULES.values())]
+    stage = brain.PaynoraSiteBrain(client=typing.cast(Any, None))
+    show = brain.STAGE_MOVES["modules.show"]
+    out["cues"] = [
+        [t, stage._resolve(show, [t])] for t in [*texts(rng, names, 2 * TEXTS), "multi entity\x1f"]
+    ]
+    answers = [*lines.YES_WORDS, *lines.NO_WORDS]
+    # Python's small İ is an i and a dot of its own, which is no letter: no word goes on over it.
+    said = [*texts(rng, answers, 2 * TEXTS), "wa\u0130t", "conf\u0130rm"]
+    out["answers"] = [[t, brain._yes_no(t)] for t in said]
+    with at(MOMENTS[1]):
+        out["tools"] = tool_calls(rng)
+    return out

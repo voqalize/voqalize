@@ -286,7 +286,7 @@ func startsWithDigit(w string) bool {
 // toFloat is Python's float() for a number that a pattern here has matched. One too large
 // is infinite in both.
 func toFloat(raw string) float64 {
-	f, _ := strconv.ParseFloat(plainDigits(raw), 64)
+	f, _ := strconv.ParseFloat(PlainDigits(raw), 64)
 	return f
 }
 
@@ -297,9 +297,9 @@ func round2(f float64) float64 {
 	return f
 }
 
-// plainDigits is raw without its commas and with ASCII digits. Python's \d, int and float
+// PlainDigits is raw without its commas and with ASCII digits. Python's \d, int and float
 // take the digits of every script.
-func plainDigits(raw string) string {
+func PlainDigits(raw string) string {
 	return strings.Map(func(r rune) rune {
 		switch {
 		case r == ',':

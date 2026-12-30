@@ -8,17 +8,24 @@ from __future__ import annotations
 
 import json
 import random
+from collections.abc import Coroutine
+from types import SimpleNamespace
 from typing import Any
 
-from pytable import Step, call, idle, message, redial, say, tool
+from pytable import ODD, Step, call, idle, message, redial, say, texts, tool
 from voqalize_demos._loaded.sugar import brain
-from voqalize_demos.testing import reply
+from voqalize_demos.testing import Reply, reply
 
 DAY = {
     "date": "Thursday, 16 July",
     "logged_meals": [
-        {"meal": "breakfast", "time": "8:30 AM", "items": ["Poha × 1 plate"], "total_kcal": 250},
-        {"meal": "snack", "time": "11 AM", "items": ["Guava × 1"], "total_kcal": 60.5},
+        {
+            "meal": "breakfast",
+            "time": "8:30 AM",
+            "items": ["Poha \u00d7 1 plate"],
+            "total_kcal": 250,
+        },
+        {"meal": "snack", "time": "11 AM", "items": ["Guava \u00d7 1"], "total_kcal": 60.5},
         {"time": "noon"},
     ],
     "logged_activity": ["Walk, 20 min (7:00 AM)"],
@@ -43,6 +50,20 @@ ROTI = {"name": "Roti", "quantity": "2", "calories": 180}
 DAL = {"name": "Dal (katori)", "quantity": "1 katori", "calories": "150"}
 
 
+# What repr() and a format turn on, in what the model writes and the screen then shows.
+WORDS = [
+    "it's",
+    """it's "x\"""",
+    "a\\b",
+    "two\nlines\t",
+    "100% %s {0}",
+    "snake_case",
+    "\x1f\xa0\u200b",
+    "\u095d \u0922\u093c 😀",
+    "\u2028<b>&",
+]
+
+
 def event(name: str, **payload: Any) -> Step:
     return message("ui-event", {"event": name, "payload": payload})
 
@@ -59,6 +80,12 @@ def meal(kind: str, *items: dict[str, Any], **more: Any) -> Step:
 
 def dose(name: str, status: str = "taken", **more: Any) -> Step:
     return tool("mark_medication", name=name, status=status, **more)
+
+
+def both(*names: str) -> Step:
+    """Tools called in one response that says nothing."""
+    fields: dict[str, dict[str, Any]] = {"switch_language": {"language": "Hindi"}}
+    return say(" ".join(names), Reply(calls=tuple((n, fields.get(n, {})) for n in names)))
 
 
 def moves() -> list[Step]:
@@ -151,6 +178,37 @@ CALLS = [
         tool("highlight", section="plan"),
         init={"scenario": SCENARIO},
     ),
+    # Odd words, numbers that pydantic reads as whole, and sums of them.
+    call(
+        meal("dinner", *({"name": w, "quantity": w, "calories": 1} for w in WORDS)),
+        *(tool("log_activity", kind=w, duration_min=1, time_label=w) for w in WORDS),
+        *(
+            tool("log_activity", kind="Walk", duration_min=n, time_label="now")
+            for n in (0, -1, 2.0, -0.0, "007", " 3 ", "2.0", "1_0", "+4", True, 10**12)
+        ),
+        *(tool("flag_for_care_team", topic=w, detail=w) for w in WORDS),
+        tool("set_commitment", text=WORDS[1], when=WORDS[2]),
+        tool("play_video", video_id=WORDS[4], start_sec=-1),
+        meal(
+            "lunch", *({"name": "x", "quantity": "", "calories": n} for n in (10**12, "7", -8, 2.0))
+        ),
+        meal("snack", *[ROTI] * 40),
+        dose("aspirin"),
+        read(),
+    ),
+    # The line for a silent response is in the language the call was in at its last move.
+    call(
+        both("show_glucose", "switch_language"),
+        both("switch_language"),
+        both("switch_language", "pause_video"),
+        both("show_glucose", "show_sensor_renewal", "pause_video"),
+        event("video_closed"),
+        both("confirm_sensor_order"),
+        both("show_glucose", "confirm_sensor_order"),
+        redial(),
+        both("confirm_sensor_order"),
+        read(),
+    ),
     # What the page may send for the language and the scenario.
     *(
         call(read(), tool("pause_video"), dose("Metformin"), init=init)
@@ -161,7 +219,11 @@ CALLS = [
             {"language": ["Hindi"], "scenario": ["a"]},
             {"language": "\x1cHindi\u3000", "scenario": {}},
             {"language": "French", "scenario": {"today": "Thursday", "patient": "Meera"}},
-            {"scenario": {"today": {"logged_meals": None, "logged_activity": "", "medications": {}}}},
+            {
+                "scenario": {
+                    "today": {"logged_meals": None, "logged_activity": "", "medications": {}}
+                }
+            },
             {
                 "scenario": {
                     "today": {"logged_meals": 0, "logged_activity": False, "medications": 0.0}
@@ -198,9 +260,7 @@ def _value(rng: random.Random, depth: int = 0) -> Any:
         return "".join(rng.choices(alphabet, k=rng.randint(0, 8)))
     if kind == 5:
         return [_value(rng, depth + 1) for _ in range(rng.randint(0, 4))]
-    return {
-        str(_value(rng, 3)): _value(rng, depth + 1) for _ in range(rng.randint(0, 4))
-    }
+    return {str(_value(rng, 3)): _value(rng, depth + 1) for _ in range(rng.randint(0, 4))}
 
 
 def tables() -> dict[str, Any]:
@@ -212,4 +272,120 @@ def tables() -> dict[str, Any]:
             {"sent": json.dumps(v), "written": json.dumps(v, ensure_ascii=False)}
             for v in values
         ]
+    }
+
+
+MEDICINES = [
+    "Metformin 500mg",
+    "Glimepiride",
+    "\u0922\u093c\u093e\u0908 मेटफ़ॉर्मिन",
+    "İnsulin ΟΔΟΣ",
+    "Straße ß",
+    "Vitamin D3",
+]
+
+
+def _run(hook: Coroutine[Any, Any, Any]) -> Any:
+    """What a hook that waits for nothing returns: a loop is running already."""
+    try:
+        hook.send(None)
+    except StopIteration as done:
+        return done.value
+    raise AssertionError("the hook waits")
+
+
+def _brain(init: dict[str, Any]) -> brain.SugarBrain:
+    """The brain as the session's start leaves it."""
+    b = brain.SugarBrain(client=None)  # pyright: ignore[reportArgumentType]
+    _run(b.on_session_start(SimpleNamespace(init=init)))  # pyright: ignore[reportArgumentType]
+    return b
+
+
+def _day(rng: random.Random, names: list[str]) -> dict[str, Any]:
+    """A day a page might send, and now and then one it should not."""
+    odd: list[Any] = [None, "Roti", 7, 0, True, [], {}, ["Roti"], {"meal": "lunch"}, 1.5]
+
+    def rows(row: Any) -> Any:
+        if rng.random() < 0.12:
+            return rng.choice(odd)
+        return [rng.choice(odd) if rng.random() < 0.08 else row() for _ in range(rng.randint(0, 4))]
+
+    def meal() -> dict[str, Any]:
+        kind = rng.choice([*brain.MealType.__args__, "Lunch", None, 3])
+        return {"meal": kind, "total_kcal": rng.choice((60.5, 250, 71.0))}
+
+    def medicine() -> dict[str, Any]:
+        out: dict[str, Any] = {"name": rng.choice([*names, None, 7, 1.0, True, "", ["Metformin"]])}
+        if rng.random() < 0.2:
+            out.pop("name")
+        if rng.random() < 0.7:
+            out["status"] = rng.choice(("pending", "taken", None))
+        return out | {"timing": "night"}
+
+    day = {"logged_meals": rows(meal), "logged_activity": rows(lambda: "Walk")}
+    day["medications"] = rows(medicine)
+    if rng.random() < 0.2:
+        day.pop(rng.choice(list(day)))
+    return day
+
+
+def _moved(rng: random.Random) -> list[Any]:
+    """A day, some moves, which of them Python can make, and the screen after them."""
+    names = texts(rng, [rng.choice(MEDICINES)], 1)  # one name in all its forms, for some to meet
+    names = [n for n in names if n not in ODD] + rng.choices(ODD, k=4)
+    sent = json.dumps(_day(rng, names))
+    b = _brain({"scenario": {"today": json.loads(sent)}})
+    moves: list[Any] = []
+    for _ in range(rng.randint(1, 5)):
+        action = rng.choice(
+            (
+                brain.LogMeal(
+                    meal_type=rng.choice(brain.MealType.__args__),
+                    time_label=rng.choice(("8 PM", "")),
+                    items=[brain.MealItem(name="Roti", quantity="2", calories=rng.randint(-9, 99))],
+                ),
+                brain.LogActivity(kind="Yoga", duration_min=rng.randint(-1, 90), time_label="now"),
+                *[
+                    brain.MarkMedication(name=rng.choice(names), status=status)
+                    for status in ("taken", "missed", "skipped")
+                ],
+                brain.PauseVideo(),
+                brain.ResumeVideo(),
+            )
+        )
+        try:
+            b._mirror(action)
+            made = True
+        except (AttributeError, TypeError):
+            made = False
+        moves.append([type(action).__name__, action.model_dump(mode="json"), made])
+    return [sent, moves, _run(b.read_screen())]
+
+
+def _opening(init: dict[str, Any]) -> list[Any]:
+    b = _brain(init)
+    context = b.system_instruction.removeprefix(brain._SYSTEM_INSTRUCTION)
+    return [init, b.language_name, context, _run(b.read_screen())]
+
+
+# As a page may write them: JavaScript has one kind of number, and JSON takes a key twice.
+WRITTEN = [
+    *("-0", "-0.0", "0.0", "1E5", "1e+2", "1.50", "1e16", "1e15", "123456789012345678", "1e22"),
+    *("0.0001", "0.00001", "1e400", "-1e400", "1e-400", "9007199254740993", "9007199254740993.0"),
+    *('{"a": 1, "b": 2, "a": {"c": []}}', '{"": {"": [{}]}}', "[ ]", '"\\ud83d\\ude00\\/\\u007f"'),
+]
+
+
+def edges() -> dict[str, list[Any]]:
+    rng = random.Random(7)
+    scenarios: list[Any] = [None, 0, "", "x", [], ["a"], {}, {"today": None}, {"today": []}]
+    scenarios += [{"today": {"logged_meals": v}} for v in (0.0, "", "x", {"a": 1}, [0], True, 1)]
+    scenarios += [{"talk_mode": 3, "patient": ["x"], "today": "x", "b": 1, "a": "\u2028"}]
+    languages: list[Any] = [None, True, 7, ["Hindi"], {"Hindi": 1}, *texts(rng, brain._LANG, 150)]
+    languages += [w for odd in ODD for w in (f"{odd}Hindi", f"Hindi{odd}")]
+    return {
+        "opening": [_opening({"scenario": s, "language": "Hindi"}) for s in scenarios],
+        "language": [[w, _brain({"language": w}).language_name] for w in languages],
+        "moved": [_moved(rng) for _ in range(280)],
+        "dumps": [[text, json.dumps(json.loads(text), ensure_ascii=False)] for text in WRITTEN],
     }

@@ -3,12 +3,15 @@ package payrollsite
 import (
 	"cmp"
 	"fmt"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/voqalize/voqalize/go/brainkit/kit"
+
+	"github.com/voqalize/voqalize/demos/payroll_site/backend-go/spoken"
 )
 
 // The sales calendar on /book-demo: which 30-minute slots there are, and which are taken.
@@ -90,8 +93,11 @@ func slotsOn(day time.Time) []slot {
 	return out
 }
 
+// wholeNumber is what Python's int() reads: 10, but +10 and 1_0 as well.
+var wholeNumber = regexp.MustCompile(`^\+?\p{Nd}+(?:_\p{Nd}+)*$`)
+
 // parseSlot is the slot with an id the model wrote, if the calendar has one. The parts of
-// the date are read as numbers, so 2026-12-9 is a day too.
+// the date are read as numbers, in any script, so 2026-12-9 and २०२६-१२-०९ are days too.
 func parseSlot(id string) (slot, bool) {
 	parts := strings.SplitN(kit.Strip(id), "-", 5)
 	if len(parts) != 5 {
@@ -99,7 +105,11 @@ func parseSlot(id string) (slot, bool) {
 	}
 	var ymd [3]int
 	for i := range ymd {
-		n, err := strconv.Atoi(kit.Strip(parts[i]))
+		part := kit.Strip(parts[i])
+		if !wholeNumber.MatchString(part) {
+			return slot{}, false
+		}
+		n, err := strconv.Atoi(strings.ReplaceAll(spoken.PlainDigits(part), "_", ""))
 		if err != nil {
 			return slot{}, false
 		}

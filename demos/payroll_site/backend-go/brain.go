@@ -107,6 +107,7 @@ func newBrain(_ context.Context, deps *host.Deps, _ voqalize.Identity) (voqalize
 		lang:    persona.DefaultLanguage,
 		path:    "/",
 		job:     salesRep,
+		lead:    emptyLead(),
 		booked:  map[string]bool{},
 		flights: map[string]*hold{},
 	}
