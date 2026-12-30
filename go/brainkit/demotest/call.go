@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -19,8 +20,42 @@ import (
 	"github.com/voqalize/voqalize/go/brainkit/scripted"
 )
 
-// failsafe turns a hang into a failure. Nothing waits for it to pass.
+// failsafe turns a hang into a failure. Nothing waits for it to pass. It is time that
+// this process ran for, see running.
 const failsafe = 30 * time.Second
+
+// errHung is why a call's context ended, when the failsafe did it.
+var errHung = errors.New("demotest: the call hung")
+
+// running returns a context that ends once this process has run for limit, with where every
+// goroutine then stood in the test's log. A deadline would go by the clock on the wall, which
+// goes on while the process does not: a machine that ran out of memory stood still for 80
+// seconds, and every call of that moment failed as if its brain had hung. A ticker drops the
+// beats that nobody took, so a pause counts as one, however long it is.
+func running(t testing.TB, limit time.Duration) (context.Context, context.CancelFunc) {
+	ctx, cancel := context.WithCancelCause(t.Context())
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		const beats = 30
+		beat := time.NewTicker(limit / beats)
+		defer beat.Stop()
+		for range beats {
+			select {
+			case <-beat.C:
+			case <-ctx.Done():
+				return
+			}
+		}
+		stacks := make([]byte, 1<<20)
+		t.Logf("the call hung; every goroutine:\n%s", stacks[:runtime.Stack(stacks, true)])
+		cancel(errHung)
+	}()
+	return ctx, func() {
+		cancel(nil)
+		<-stopped // it may not log once the test is over
+	}
+}
 
 // Demo is a brain under test and the model it speaks to.
 type Demo struct {
@@ -122,7 +157,7 @@ func (d Demo) dial(t testing.TB, limit time.Duration, model *scripted.Server) *C
 	if d.Init == nil {
 		init = nil
 	}
-	ctx, cancel := context.WithTimeout(t.Context(), limit)
+	ctx, cancel := running(t, limit)
 	c := &Call{t: t, ctx: ctx, init: init, model: model, changed: make(chan struct{}, 1),
 		session: fmt.Sprintf("call %d", sessions.Add(1))}
 	deps := d.deps(c.model)
@@ -352,7 +387,7 @@ func (c *Call) wait(otherwise string, ready func() bool) {
 		case <-c.socket.over:
 			c.t.Fatalf("%s: the session is over (%v); so far %+v", otherwise, c.socket.err, now)
 		case <-c.ctx.Done():
-			c.t.Fatalf("%s; so far %+v", otherwise, now)
+			c.t.Fatalf("%s (%v); so far %+v", otherwise, context.Cause(c.ctx), now)
 		}
 	}
 }
@@ -380,7 +415,7 @@ func (k *socket) put(ctx context.Context, f wire.Frame) error {
 	case k.inbox <- data:
 		return nil
 	case <-ctx.Done():
-		return ctx.Err()
+		return context.Cause(ctx)
 	}
 }
 
