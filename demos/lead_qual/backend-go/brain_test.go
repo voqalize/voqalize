@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/voqalize/voqalize-go"
 
@@ -54,27 +55,46 @@ func TestALanguageSwitchOutlivesABargeIn(t *testing.T) {
 	}
 }
 
-// Turns that overlap may switch at once. The language the brain believes in is the one the
-// voice was switched to last.
+// Turns that overlap may switch at once. Whenever the lock is free, the language the brain
+// believes in is the one the voice was switched to last. So beside the turns that switch,
+// others look: each configures what the brain believes, with a patience no call has.
 func TestSwitchesAtOnceLeaveOneLanguage(t *testing.T) {
-	c, b := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) (switches []func()) {
-		for range 5 {
-			for l := range speech {
-				switches = append(switches, func() { _, _ = b.switchLanguage(ctx, s, SwitchLanguage{l}) })
+	const believed = 9
+	c, _ := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) (work []func()) {
+		look := func() {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			config := b.language.config()
+			config.STT.Patience = new(believed)
+			_ = kit.ConfigureSoon(ctx, s, config)
+		}
+		// Who wakes after a millisecond's wait for a mutex and finds it taken again is handed
+		// it by the next Unlock, and so are those behind. So this lets a look in between two
+		// halves of a step, which else is rare.
+		work = append(work, func() {
+			for range 2 {
+				b.mu.Lock()
+				time.Sleep(2 * time.Millisecond)
+				b.mu.Unlock()
 			}
+		})
+		for l := range speech {
+			work = append(work, look, func() { _, _ = b.switchLanguage(ctx, s, SwitchLanguage{l}) }, look)
 		}
-		return switches
+		return work
 	})
-	for range 100 { // the wrong order is rare
+	last := "hi" // the call begins in Hindi
+	for range 20 {
 		asked := c.Says("Go.").Configured
-		if len(asked) != 5*len(speech) {
-			t.Fatalf("%d switches, want %d", len(asked), 5*len(speech))
+		if len(asked) != 3*len(speech) {
+			t.Fatalf("%d requests, want %d", len(asked), 3*len(speech))
 		}
-		b.mu.Lock()
-		believed := b.language
-		b.mu.Unlock()
-		if last := *asked[len(asked)-1].STT.Language; last != speech[believed].tag {
-			t.Fatalf("the voice speaks %q, and the brain believes %s", last, believed)
+		for _, config := range asked {
+			to := *config.STT.Language
+			if *config.STT.Patience == believed && to != last {
+				t.Fatalf("the voice speaks %q, and the brain believes %q", last, to)
+			}
+			last = to
 		}
 	}
 }
