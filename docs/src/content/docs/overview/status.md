@@ -33,7 +33,7 @@ brain API.
 | `openai` | `OpenAIBrain` |
 | `litellm` | `LiteLLMBrain` |
 
-The published Go SDK is `github.com/voqalize/voqalize-go` v0.3.0, for Go 1.26 or
+The published Go SDK is `github.com/voqalize/voqalize-go` v0.4.0, for Go 1.26 or
 later. It matches the Python SDK 0.18.0 and ships `GeminiBrain` and `OpenAIBrain`.
 Choose it to host many live calls on less CPU:
 [Write the brain in Go](/build/go-sdk/).
