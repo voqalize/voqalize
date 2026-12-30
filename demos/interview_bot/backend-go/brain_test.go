@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/voqalize/voqalize-go"
 
@@ -55,8 +56,10 @@ func TestARedialStartsTheInterviewOver(t *testing.T) {
 }
 
 // Turns that overlap may move on at once. The page draws the last move it gets, so the moves
-// have to reach it in order.
+// have to reach it in order, and whenever the lock is free it has the one the brain is at.
+// So beside the turns that move, others look: each has the page say where the brain is.
 func TestMovesAtOnceReachThePageInOrder(t *testing.T) {
+	const believed = "believed"
 	sections := map[string]any{}
 	for i := range 40 {
 		sections[fmt.Sprint(i)] = map[string]any{}
@@ -65,16 +68,34 @@ func TestMovesAtOnceReachThePageInOrder(t *testing.T) {
 	d.Init = map[string]any{"plan": map[string]any{"sections": sections}}
 	c, _ := demotest.AtOnce(t, d, func(ctx context.Context, b *brain, s *voqalize.Session) []func() {
 		move := func() { _, _ = b.advance(ctx, s, SectionNotes{}) }
-		return slices.Repeat([]func(){move}, len(sections)+5)
-	})
-	shown := c.Says("Go.").Shown
-	if len(shown) != len(sections)-1 {
-		t.Fatalf("%d moves, want %d", len(shown), len(sections)-1)
-	}
-	for i, move := range shown {
-		if move.Payload["index"] != float64(i+1) {
-			t.Fatalf("move %d goes to section %v", i+1, move.Payload["index"])
+		look := func() {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			_ = s.Dispatch(SectionChanged{Index: b.current, Key: believed})
 		}
+		// Who wakes after a millisecond's wait for a mutex and finds it taken again is handed
+		// it by the next Unlock, and so are those behind. So this lets a look in between two
+		// halves of a step, which else is rare.
+		hold := func() {
+			for range 2 {
+				b.mu.Lock()
+				time.Sleep(2 * time.Millisecond)
+				b.mu.Unlock()
+			}
+		}
+		return append(slices.Repeat([]func(){look, move}, len(sections)+5), hold)
+	})
+	at := 0
+	for _, move := range c.Says("Go.").Shown {
+		if move.Payload["key"] != believed {
+			at++
+		}
+		if move.Payload["index"] != float64(at) {
+			t.Fatalf("the page is at section %d, and is sent %+v", at, move.Payload)
+		}
+	}
+	if at != len(sections)-1 {
+		t.Fatalf("%d moves, want %d", at, len(sections)-1)
 	}
 }
 
