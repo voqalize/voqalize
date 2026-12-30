@@ -1,0 +1,71 @@
+# Go demos -> image -> the brains VM (brains.dev.voqalize.com). The Python demos have their own
+# build, cloudbuild.brains-vm.yaml, and stay on the voice node.
+#
+# Build the image, push it, and have the VM roll it. The VM does the work: this build's key can
+# only roll the demos there, to an image from their own repository, and calls in progress end by
+# themselves.
+#
+# Trigger: set _PROJECT, _DOMAIN and the service account per environment.
+serviceAccount: projects/${_PROJECT}/serviceAccounts/brains-demos-deployer@${_PROJECT}.iam.gserviceaccount.com
+substitutions:
+  _PROJECT: voqal-cloud-dev
+  _DOMAIN: brains.dev.voqalize.com
+  _ZONE: asia-south1-a
+  # The VM's address, for checking it whether or not DNS points there yet.
+  _VM_IP: ""
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        [ -n "$SHORT_SHA" ] || { echo "no commit: start this from a trigger, or pass SHORT_SHA"; exit 1; }
+        image="asia-south1-docker.pkg.dev/${_PROJECT}/brains-demos/demos-go"
+        docker build -f demos/go.Dockerfile --build-arg GO_DIR=demos --build-arg MAIN=./cmd/brains-go --build-arg "GIT_SHA=$SHORT_SHA" -t "$$image:$SHORT_SHA" .
+        docker push "$$image:$SHORT_SHA"
+        docker inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$$image:$SHORT_SHA" \
+          | grep -m1 "^$$image@sha256:" > /workspace/digest
+        cat /workspace/digest
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        umask 077
+        gcloud secrets versions access latest --project='${_PROJECT}' \
+          --secret=brains-vm-ssh-key-demos > /tmp/key
+        # IAP finds the VM by name and carries the connection to its port 22, so
+        # a new host key is taken as it is.
+        ssh -i /tmp/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new \
+          -o ServerAliveInterval=15 \
+          -o ProxyCommand="gcloud compute start-iap-tunnel brains-vm 22 --listen-on-stdin --project=${_PROJECT} --zone=${_ZONE} --verbosity=error" \
+          brains-demos@brains-vm "deploy demos-go $$(cat /workspace/digest)"
+
+  # The VM checked the container and Caddy from the inside. This checks the
+  # public name from outside: certificate, route and commit.
+  - id: verify
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        pin=(); [ -z "${_VM_IP}" ] || pin=(--resolve "${_DOMAIN}:443:${_VM_IP}")
+        curl -fsS --retry 10 --retry-delay 3 --retry-all-errors "$${pin[@]}" \
+          "https://${_DOMAIN}/_healthz/demos-go" | tee /workspace/health.json
+        grep -Eq "\"git_sha\": ?\"$SHORT_SHA\"" /workspace/health.json
+        # Every folder with a Go brain must be served.
+        for d in demos/*/backend-go; do
+          [ -d "$$d" ] || continue
+          name="$$(basename "$$(dirname "$$d")")"
+          grep -q "\"$$name\"" /workspace/health.json || { echo "not served: $$name"; exit 1; }
+        done
+
+timeout: 1800s
+options:
+  logging: CLOUD_LOGGING_ONLY
