@@ -100,8 +100,7 @@ Optional gains, from `0` to `2` (`1` is as authored):
 
 - `mouthGain`: how far the mouth moves.
 - `gestureGain`: the size of nods and other gestures.
-- `motionGain`: idle and speaking motion of the head, trunk and shoulders. It is
-  `0.5` when the user's system asks for reduced motion.
+- `motionGain`: idle and speaking motion of the head, trunk and shoulders.
 
 ### In React
 
