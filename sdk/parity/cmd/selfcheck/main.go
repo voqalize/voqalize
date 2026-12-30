@@ -300,6 +300,13 @@ func mutations() []mutation {
 				}
 			}
 		}), "stub", 1},
+		{"interface: one character of the retry note", "node.json", edit(func(m object) {
+			for _, x := range m["items"].([]any) {
+				if it := x.(object); it["id"] == "voqalize.sdk.voice._RETRY_TEXT" {
+					it["value"] = strings.Replace(it["value"].(string), ",", "", 1)
+				}
+			}
+		}), "value differs", 1},
 		{"interface: the file gone", "node.json", os.Remove, "no such file", 1},
 
 		{"wire: a result deleted", wire, edit(dropFirst("cases")), "missing wire result", 1},

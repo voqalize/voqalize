@@ -1,0 +1,65 @@
+name: parity
+
+# The shared parity bench, sdk/parity: Python still passes every case, the committed Python data
+# is not stale, and the judge works. Another SDK's results are judged in that SDK's own repo,
+# never here, so this cannot hold up a change to the Python SDK. The one use of another SDK is
+# the last step: a fixed commit of the Go SDK, to compare this judge with the one it comes from.
+
+on:
+  pull_request:
+    paths:
+      - "sdk/parity/**"
+      - ".github/workflows/parity.yml"
+  push:
+    branches: [main]
+    paths:
+      - "sdk/parity/**"
+      - ".github/workflows/parity.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: sdk/parity
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: voqalize/voqalize-go
+          ref: ba604ab2249034b418bf782859e259e152c99bda
+          path: build-go-sdk
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.x"
+          cache-dependency-path: sdk/parity/go.sum
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: sdk/parity/python/requirements.txt
+
+      - name: Python passes every case, and its committed data is fresh
+        run: make check-data
+
+      - name: The judge's tests
+        run: make test
+
+      - name: The judge finds what is spoiled, and only that
+        run: make python-results selfcheck
+
+      - name: The judge agrees with the Go SDK's own
+        run: make check-go GO_SDK="$GITHUB_WORKSPACE/build-go-sdk"

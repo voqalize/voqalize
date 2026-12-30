@@ -1,6 +1,7 @@
 package main
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -180,6 +181,53 @@ func TestNodeCLIFlag(t *testing.T) {
 		got := problemsText(analyze(in))
 		if (got == "") != (want == "") || !strings.Contains(got, want) {
 			t.Errorf("%s: %q, want %q", sig, got, want)
+		}
+	}
+}
+
+// A same constant has Python's value, to the character. The case that matters
+// is the retry note, taken from Python's real surface.
+func TestValues(t *testing.T) {
+	const id, target = "voqalize.sdk.voice._RETRY_TEXT", "voqalize/voice.RETRY_TEXT"
+	shared, err := loadSurface(filepath.Join(sharedDir(), "surface", "python.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	note := ""
+	for _, it := range shared.Items {
+		if it.ID == id {
+			note = *it.Value
+		}
+	}
+	if !strings.HasPrefix(note, `"Your last reply`) {
+		t.Fatalf("python.json has no value for %s: %q", id, note)
+	}
+	for _, tc := range []struct {
+		name         string
+		python, node SurfaceItem
+		status       string
+		fails        bool
+	}{
+		{"the same", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant", Value: ptr(note)}, StatusSame, false},
+		{"one character less", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant", Value: ptr(strings.Replace(note, ",", "", 1))}, StatusSame, true},
+		{"one letter's case", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant", Value: ptr(strings.Replace(note, "Your", "your", 1))}, StatusSame, true},
+		{"one space more at the end", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant", Value: ptr(strings.TrimSuffix(note, `"`) + ` "`)}, StatusSame, true},
+		{"an accepted difference", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant", Value: ptr(`"x"`)}, StatusDiffers, false},
+		{"an enum value", SurfaceItem{Kind: "enum_value", Value: ptr(`"internal"`)}, SurfaceItem{Kind: "enum_value", Value: ptr(`"Internal"`)}, StatusSame, true},
+		{"a constant for an enum value", SurfaceItem{Kind: "enum_value", Value: ptr("1")}, SurfaceItem{Kind: "constant", Value: ptr("2")}, StatusSame, true},
+		{"a number and its text", SurfaceItem{Kind: "constant", Value: ptr("1")}, SurfaceItem{Kind: "constant", Value: ptr(`"1"`)}, StatusSame, true},
+		{"no value recorded in Node", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant"}, StatusSame, false},
+		{"no value recorded in Python", SurfaceItem{Kind: "constant"}, SurfaceItem{Kind: "constant", Value: ptr("1")}, StatusSame, false},
+		{"not a constant in Node", SurfaceItem{Kind: "constant", Value: ptr("1")}, SurfaceItem{Kind: "attribute", Value: ptr("2")}, StatusSame, false},
+	} {
+		in := nodeInputs(t)
+		tc.python.ID, tc.node.ID = id, target
+		in.Python.Items = sortItems(append(in.Python.Items, tc.python))
+		in.Target.Items = sortItems(append(in.Target.Items, tc.node))
+		in.Map.Items[id] = Entry{Status: tc.status, Target: target, Reason: "an accepted wording"}
+		r := analyze(in)
+		if !tc.fails && !r.OK() || tc.fails && (len(r.Problems) != 1 || r.Problems[0].Class != ClassValue || r.Problems[0].ID != id) {
+			t.Errorf("%s: want an error: %v; got:\n%s", tc.name, tc.fails, problemsText(r))
 		}
 	}
 }

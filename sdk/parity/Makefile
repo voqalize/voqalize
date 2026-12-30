@@ -5,14 +5,22 @@
 #   make corpora          regenerate corpora/ (python/corpora.py)
 #   make python-results   run Python on every shared case -> results/python/{frames,stage,contract}.json
 #   make check-data       fail if a committed Python file is stale, or Python fails a case
+#   make test             the judge's own tests
+#   make selfcheck        the judge finds Python the same as itself, and finds every spoiled copy
+#                         (needs python-results)
+#   make check-go GO_SDK=PATH
+#                         this judge and the Go SDK's own judge agree on Go, item by item
+#                         (needs python-results; PATH is a checkout of voqalize-go, only read)
 
 UV     ?= uv
 PYTHON ?= 3.12
 PY     := .venv/bin/python
 
 export PYTHONDONTWRITEBYTECODE = 1
+# The repo's go.work does not list this module.
+export GOWORK = off
 
-.PHONY: venv python corpora python-results check-data
+.PHONY: venv python corpora python-results check-data test selfcheck check-go
 
 # Rebuilt when the pinned requirements change.
 .venv/.installed: python/requirements.txt PIN
@@ -32,7 +40,6 @@ corpora: venv
 
 # What Python did, never a verdict: the judge compares it with each case.
 python-results: venv
-	rm -rf results/python
 	$(PY) python/cases_runner.py --write
 	$(PY) -I python/stage_runner.py --write
 	$(PY) -I python/contract_runner.py --write
@@ -45,3 +52,15 @@ check-data: venv
 	$(PY) python/corpora.py --check
 	$(PY) python/cases_runner.py
 	$(PY) -I python/stage_runner.py
+
+test:
+	test -z "$$(gofmt -l cmd internal)"
+	go vet ./...
+	go test ./...
+
+selfcheck:
+	go run ./cmd/selfcheck
+
+check-go:
+	test -n "$(GO_SDK)"
+	go run ./cmd/checkgo -go "$(GO_SDK)"

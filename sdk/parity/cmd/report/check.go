@@ -65,6 +65,7 @@ const (
 	ClassGoldenPinDiffers = "golden differs from its pin"
 	ClassGoldenSameExempt = "golden accepted but same"
 	ClassCLIFlag          = "cli flag differs"
+	ClassValue            = "value differs"
 	ClassStub             = "stub"
 )
 
@@ -319,6 +320,10 @@ func analyze(in *Inputs) *Result {
 						add(1, ClassCLIFlag, id, "status same but %s (%s %s); fix the %s flag or mark differs with a reason", why, lang.ID, e.Target, lang.Name)
 					}
 				}
+				// Nor may the value of a same constant differ.
+				if pit, tit := py[id], targetItems[e.Target]; hasValue(pit) && hasValue(tit) && !tit.Stub && *pit.Value != *tit.Value {
+					add(1, ClassValue, id, "status same but python is %s, %s %s is %s", oneLine(*pit.Value), lang.ID, e.Target, oneLine(*tit.Value))
+				}
 			}
 		case StatusPending:
 			switch {
@@ -515,6 +520,11 @@ func reasonOK(s string) bool {
 		}
 	}
 	return n >= 8
+}
+
+// hasValue says whether an item is a constant whose value its lister recorded.
+func hasValue(it SurfaceItem) bool {
+	return (it.Kind == "constant" || it.Kind == "enum_value") && it.Value != nil
 }
 
 // kindGroups maps a Python kind to the Go kinds (as the Go SDK's gosurface
