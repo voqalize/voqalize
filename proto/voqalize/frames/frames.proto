@@ -468,28 +468,26 @@ message SttConfig {
   // Deprecated: use `languages`. One language, as a BCP-47 tag such as `ta`.
   optional string language_tag = 3 [deprecated = true];
 
-  // Which recognizer model listens, by its name. `audira` hears one language and is the default. `audira-multi`
-  // hears every one in `languages`, and decides for each turn which one was
-  // spoken.
+  // Which recognizer model listens, by its name. `audira` hears one language
+  // for the call and is the default. `audira-multi` and `likhita` hear a caller
+  // who moves between English and several of the languages of India, and no
+  // other language.
   // As with voice ids, a bare name floats to the newest version and a
-  // versioned one, such as `audira-1` or `audira-1-multi`, stays on that
-  // version. The models served are listed by the public catalog, and a
-  // name Voqalize does not serve is refused with
+  // versioned one, such as `audira-1` or `likhita-1`, stays on that version.
+  // The models, and the languages each one hears, are on the catalog page of
+  // the documentation, and a name Voqalize does not serve is refused with
   // UNSUPPORTED_MODEL. Applies once the open turn commits, like `languages`.
   optional string model = 4;
 
   // Every language the caller may speak, as BCP-47 tags, the primary one
-  // first. The primary language is the one a short opening turn is heard in,
-  // and the one the runtime's own acknowledgements are spoken in. A tag
-  // matches by its primary subtag, case-insensitively, and one the recognizer
-  // does not transcribe is refused with UNSUPPORTED_LANGUAGE.
+  // first. The order does not decide how a turn is heard, and the runtime's
+  // own acknowledgements are spoken in the TTS language, not in this one. A
+  // tag matches by its primary subtag, case-insensitively, and one the chosen
+  // model does not hear is refused with UNSUPPORTED_LANGUAGE.
   //
   // More than one needs a multilingual model: under a single-language model
-  // it is refused with INVALID_REQUEST. An Indic language pairs with English
-  // and with other Indic languages only: a list that holds an Indic language
-  // and any other language besides English is refused with
-  // UNSUPPORTED_LANGUAGE. A request that sets the list replaces the whole of
-  // it.
+  // it is refused with INVALID_REQUEST. A request that sets the list replaces
+  // the whole of it.
   //
   // Applies once the open turn commits, never mid-utterance: the recognizer
   // reads its decode language again at every segment, so switching it under a

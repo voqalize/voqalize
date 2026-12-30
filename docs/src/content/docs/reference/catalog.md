@@ -55,10 +55,16 @@ unset for `audira`.
 
 | `stt.model` | Hears | Pinned spelling |
 |---|---|---|
-| `audira` (default) | One language, the one in `stt.languages` | `audira-1` |
-| `audira-multi` | Every language in `stt.languages`, deciding for each turn which was spoken | `audira-1-multi` |
+| `audira` (default) | One language for the call, any on the catalog's [`languages` list](#languages-sttlanguages) | `audira-1` |
+| `audira-multi` | A caller who moves between English and the languages of India named below | `audira-1-multi` |
+| `likhita` | The same languages as `audira-multi`, in the same way | `likhita-1` |
 
-A bare name follows the newest version; a pinned one stays on its version. See
+A bare name follows the newest version; a pinned one stays on its version.
+
+**The multilingual models hear** English (`en`), Bengali (`bn`), Gujarati (`gu`),
+Hindi (`hi`), Kannada (`kn`), Malayalam (`ml`), Marathi (`mr`), Punjabi (`pa`),
+Tamil (`ta`) and Telugu (`te`), and no other language. Spanish, Odia and Urdu,
+for example, are heard only by `audira`, one at a time. See
 [a caller who switches languages](/build/voice-and-language/#a-caller-who-switches-languages).
 
 ## Turn-taking settings
@@ -79,8 +85,9 @@ in [the wire reference](/reference/wire/#config--tts-stt-idle-ack-redial-and-lat
 
 A language is a BCP-47 tag, such as `es`, `es-MX` or `ta`. The recognizer
 matches it by the part before the first hyphen, ignoring case, so `es-MX` is
-heard as Spanish. The languages it hears are the catalog's `languages` list,
-which is the only complete one: read it there, because the set changes. A
+heard as Spanish. The catalog's `languages` list is what `audira` hears, and the
+only complete list: read it there, because the set changes. The
+[multilingual models](#recognizer-models) hear fewer. A
 language the recognizer hears may have no voice that speaks it, so a session in
 it hears no reply until you set a `tts` language a voice does speak. Each entry
 has:
@@ -102,7 +109,9 @@ has:
 hear. From your brain it is a rejected `configure`. See
 [error codes](/reference/errors/#refused-before-your-brain-is-dialled).
 
-A language change applies at the **next end of turn**, never mid-utterance. More than one language needs the `audira-multi` model.
+A language change applies at the **next end of turn**, never mid-utterance. More
+than one language needs a [multilingual model](#recognizer-models), and every
+language in the list must be one that model hears.
 
 ## Text-to-speech
 

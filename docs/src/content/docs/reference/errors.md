@@ -19,7 +19,7 @@ listed by value. In Python, compare members: `error.code is ErrorCode.OVERLOAD`.
 | `overload` | `on_error`, minted by your SDK | No | Your own SDK shed frames from a full queue. |
 | `internal` | `on_error`, or sent by your SDK | Sometimes | From Voqalize: a language change did not land on the recognizer. From your SDK: `on_session_start` or `greet` raised. |
 | `unsupported_voice` | `RequestRejected.code` | No | No voice by that id is served. |
-| `unsupported_language` | `RequestRejected.code` | No | The voice does not speak the language, the recognizer does not hear it, the tag is malformed, or `stt.languages` pairs an Indic language with a language other than English. |
+| `unsupported_language` | `RequestRejected.code`, or `on_error` when the recognizer refuses it after the request was accepted | No | The voice does not speak the language, the tag is malformed, or `stt.languages` names a language [the chosen model](/reference/catalog/#recognizer-models) does not hear. |
 | `unsupported_model` | `RequestRejected.code` | No | No recognizer model by that `stt.model` name is served. |
 | `unsupported_field` | `RequestRejected.code` | No | The request carries a field the Voqalize serving this session does not read yet: your SDK is newer than it. Nothing applied. |
 | `invalid_request` | `RequestRejected.code` | No | Anything else wrong with a `configure`: a language on one leg only, a patience off the scale, one setting given in more than one spelling, or more than one of `stt.languages` under a single-language model. |
