@@ -1,0 +1,3 @@
+$ voqalize stage schema -o stage/expected/stage.schema.json
+[exit 0]
+stage.schema.json → stage/expected/stage.schema.json

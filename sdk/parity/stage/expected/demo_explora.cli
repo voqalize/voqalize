@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_explora.json --ts stage/expected/demo_explora.ts --json stage/expected/demo_explora.json --prompt stage/expected/demo_explora.prompt
+[exit 0]
+9 moves → stage/expected/demo_explora.ts
+9 moves → stage/expected/demo_explora.json
+2 cue lines → stage/expected/demo_explora.prompt
+$ voqalize stage check stage/specs/demo_explora.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_explora.json
+[exit 1]
+$ voqalize types --scene stage/specs/demo_explora.json -o /dev/null
+[exit 0]
+9 moves → /dev/null

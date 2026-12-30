@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/kit_watch.json --ts stage/expected/kit_watch.ts --json stage/expected/kit_watch.json --prompt stage/expected/kit_watch.prompt
+[exit 0]
+0 moves → stage/expected/kit_watch.ts
+0 moves → stage/expected/kit_watch.json
+0 cue lines → stage/expected/kit_watch.prompt
+$ voqalize stage check stage/specs/kit_watch.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/kit_watch.json
+[exit 0]
+$ voqalize types --scene stage/specs/kit_watch.json -o /dev/null
+[exit 0]
+0 moves → /dev/null

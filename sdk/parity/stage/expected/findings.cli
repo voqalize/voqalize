@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/findings.json --ts stage/expected/findings.ts --json stage/expected/findings.json --prompt stage/expected/findings.prompt
+[exit 0]
+16 moves → stage/expected/findings.ts
+16 moves → stage/expected/findings.json
+10 cue lines → stage/expected/findings.prompt
+$ voqalize stage check stage/specs/findings.json
+[exit 1]
+$ voqalize stage check --strict stage/specs/findings.json
+[exit 1]
+$ voqalize types --scene stage/specs/findings.json -o /dev/null
+[exit 0]
+16 moves → /dev/null

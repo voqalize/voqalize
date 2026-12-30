@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_holidays.json --ts stage/expected/demo_holidays.ts --json stage/expected/demo_holidays.json --prompt stage/expected/demo_holidays.prompt
+[exit 0]
+12 moves → stage/expected/demo_holidays.ts
+12 moves → stage/expected/demo_holidays.json
+3 cue lines → stage/expected/demo_holidays.prompt
+$ voqalize stage check stage/specs/demo_holidays.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_holidays.json
+[exit 0]
+$ voqalize types --scene stage/specs/demo_holidays.json -o /dev/null
+[exit 0]
+12 moves → /dev/null

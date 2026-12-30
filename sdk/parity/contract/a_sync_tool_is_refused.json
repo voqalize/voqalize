@@ -1,0 +1,22 @@
+{
+  "name": "a_sync_tool_is_refused",
+  "about": "A tool that is not a coroutine is refused when the tools are declared.",
+  "clause": "6",
+  "test": "test_a_sync_tool_is_refused",
+  "brain": {
+    "sync_tool": true
+  },
+  "hops": [],
+  "steps": [
+    {
+      "declare": true
+    }
+  ],
+  "assert": [
+    {
+      "check": "raised",
+      "step": 1,
+      "contains": "must be `async def`"
+    }
+  ]
+}

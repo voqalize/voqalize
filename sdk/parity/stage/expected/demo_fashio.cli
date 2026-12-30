@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_fashio.json --ts stage/expected/demo_fashio.ts --json stage/expected/demo_fashio.json --prompt stage/expected/demo_fashio.prompt
+[exit 0]
+22 moves → stage/expected/demo_fashio.ts
+22 moves → stage/expected/demo_fashio.json
+1 cue line → stage/expected/demo_fashio.prompt
+$ voqalize stage check stage/specs/demo_fashio.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_fashio.json
+[exit 1]
+$ voqalize types --scene stage/specs/demo_fashio.json -o /dev/null
+[exit 0]
+22 moves → /dev/null

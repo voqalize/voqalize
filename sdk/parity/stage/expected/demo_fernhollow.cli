@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_fernhollow.json --ts stage/expected/demo_fernhollow.ts --json stage/expected/demo_fernhollow.json --prompt stage/expected/demo_fernhollow.prompt
+[exit 0]
+14 moves → stage/expected/demo_fernhollow.ts
+14 moves → stage/expected/demo_fernhollow.json
+0 cue lines → stage/expected/demo_fernhollow.prompt
+$ voqalize stage check stage/specs/demo_fernhollow.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_fernhollow.json
+[exit 0]
+$ voqalize types --scene stage/specs/demo_fernhollow.json -o /dev/null
+[exit 0]
+14 moves → /dev/null

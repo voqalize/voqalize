@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_bank.json --ts stage/expected/demo_bank.ts --json stage/expected/demo_bank.json --prompt stage/expected/demo_bank.prompt
+[exit 0]
+15 moves → stage/expected/demo_bank.ts
+15 moves → stage/expected/demo_bank.json
+1 cue line → stage/expected/demo_bank.prompt
+$ voqalize stage check stage/specs/demo_bank.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_bank.json
+[exit 0]
+$ voqalize types --scene stage/specs/demo_bank.json -o /dev/null
+[exit 0]
+15 moves → /dev/null

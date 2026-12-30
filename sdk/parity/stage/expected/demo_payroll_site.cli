@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_payroll_site.json --ts stage/expected/demo_payroll_site.ts --json stage/expected/demo_payroll_site.json --prompt stage/expected/demo_payroll_site.prompt
+[exit 0]
+11 moves → stage/expected/demo_payroll_site.ts
+11 moves → stage/expected/demo_payroll_site.json
+3 cue lines → stage/expected/demo_payroll_site.prompt
+$ voqalize stage check stage/specs/demo_payroll_site.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_payroll_site.json
+[exit 0]
+$ voqalize types --scene stage/specs/demo_payroll_site.json -o /dev/null
+[exit 0]
+11 moves → /dev/null

@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_ethics.json --ts stage/expected/demo_ethics.ts --json stage/expected/demo_ethics.json --prompt stage/expected/demo_ethics.prompt
+[exit 0]
+14 moves → stage/expected/demo_ethics.ts
+14 moves → stage/expected/demo_ethics.json
+1 cue line → stage/expected/demo_ethics.prompt
+$ voqalize stage check stage/specs/demo_ethics.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_ethics.json
+[exit 0]
+$ voqalize types --scene stage/specs/demo_ethics.json -o /dev/null
+[exit 0]
+14 moves → /dev/null

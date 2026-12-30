@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/minimal.json --ts stage/expected/minimal.ts --json stage/expected/minimal.json --prompt stage/expected/minimal.prompt
+[exit 0]
+0 moves → stage/expected/minimal.ts
+0 moves → stage/expected/minimal.json
+0 cue lines → stage/expected/minimal.prompt
+$ voqalize stage check stage/specs/minimal.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/minimal.json
+[exit 0]
+$ voqalize types --scene stage/specs/minimal.json -o /dev/null
+[exit 0]
+0 moves → /dev/null

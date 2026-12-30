@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_dental.json --ts stage/expected/demo_dental.ts --json stage/expected/demo_dental.json --prompt stage/expected/demo_dental.prompt
+[exit 0]
+12 moves → stage/expected/demo_dental.ts
+12 moves → stage/expected/demo_dental.json
+3 cue lines → stage/expected/demo_dental.prompt
+$ voqalize stage check stage/specs/demo_dental.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_dental.json
+[exit 0]
+$ voqalize types --scene stage/specs/demo_dental.json -o /dev/null
+[exit 0]
+12 moves → /dev/null

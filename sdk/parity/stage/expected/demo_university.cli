@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_university.json --ts stage/expected/demo_university.ts --json stage/expected/demo_university.json --prompt stage/expected/demo_university.prompt
+[exit 0]
+10 moves → stage/expected/demo_university.ts
+10 moves → stage/expected/demo_university.json
+10 cue lines → stage/expected/demo_university.prompt
+$ voqalize stage check stage/specs/demo_university.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_university.json
+[exit 0]
+$ voqalize types --scene stage/specs/demo_university.json -o /dev/null
+[exit 0]
+10 moves → /dev/null

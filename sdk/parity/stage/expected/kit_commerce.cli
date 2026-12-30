@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/kit_commerce.json --ts stage/expected/kit_commerce.ts --json stage/expected/kit_commerce.json --prompt stage/expected/kit_commerce.prompt
+[exit 0]
+9 moves → stage/expected/kit_commerce.ts
+9 moves → stage/expected/kit_commerce.json
+5 cue lines → stage/expected/kit_commerce.prompt
+$ voqalize stage check stage/specs/kit_commerce.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/kit_commerce.json
+[exit 0]
+$ voqalize types --scene stage/specs/kit_commerce.json -o /dev/null
+[exit 0]
+9 moves → /dev/null

@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_pcfactory.json --ts stage/expected/demo_pcfactory.ts --json stage/expected/demo_pcfactory.json --prompt stage/expected/demo_pcfactory.prompt
+[exit 0]
+22 moves → stage/expected/demo_pcfactory.ts
+22 moves → stage/expected/demo_pcfactory.json
+10 cue lines → stage/expected/demo_pcfactory.prompt
+$ voqalize stage check stage/specs/demo_pcfactory.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_pcfactory.json
+[exit 0]
+$ voqalize types --scene stage/specs/demo_pcfactory.json -o /dev/null
+[exit 0]
+22 moves → /dev/null

@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+# What the Python runners write (make python-results)
+/results/
+# The judge's report, and what make selfcheck and make check-go write
+/report.md
+/build/

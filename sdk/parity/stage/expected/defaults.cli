@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/defaults.json --ts stage/expected/defaults.ts --json stage/expected/defaults.json --prompt stage/expected/defaults.prompt
+[exit 0]
+3 moves → stage/expected/defaults.ts
+3 moves → stage/expected/defaults.json
+1 cue line → stage/expected/defaults.prompt
+$ voqalize stage check stage/specs/defaults.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/defaults.json
+[exit 0]
+$ voqalize types --scene stage/specs/defaults.json -o /dev/null
+[exit 0]
+3 moves → /dev/null

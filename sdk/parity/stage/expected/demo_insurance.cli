@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_insurance.json --ts stage/expected/demo_insurance.ts --json stage/expected/demo_insurance.json --prompt stage/expected/demo_insurance.prompt
+[exit 0]
+12 moves → stage/expected/demo_insurance.ts
+12 moves → stage/expected/demo_insurance.json
+0 cue lines → stage/expected/demo_insurance.prompt
+$ voqalize stage check stage/specs/demo_insurance.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_insurance.json
+[exit 0]
+$ voqalize types --scene stage/specs/demo_insurance.json -o /dev/null
+[exit 0]
+12 moves → /dev/null

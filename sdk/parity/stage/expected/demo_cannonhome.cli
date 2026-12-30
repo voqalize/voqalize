@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_cannonhome.json --ts stage/expected/demo_cannonhome.ts --json stage/expected/demo_cannonhome.json --prompt stage/expected/demo_cannonhome.prompt
+[exit 0]
+15 moves → stage/expected/demo_cannonhome.ts
+15 moves → stage/expected/demo_cannonhome.json
+6 cue lines → stage/expected/demo_cannonhome.prompt
+$ voqalize stage check stage/specs/demo_cannonhome.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_cannonhome.json
+[exit 1]
+$ voqalize types --scene stage/specs/demo_cannonhome.json -o /dev/null
+[exit 0]
+15 moves → /dev/null

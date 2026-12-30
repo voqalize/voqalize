@@ -1,0 +1,16 @@
+# The workspace rules, eased for a test bench. Only this folder reads this file.
+extend = "../../pyproject.toml"
+
+# The generators of corpora/ are kept as they were when they wrote their data.
+extend-exclude = ["corpora"]
+
+[lint]
+extend-ignore = [
+    "E402",   # each script clears VOQAL* variables before it imports the SDK
+    "RUF001", # odd Unicode in the cases is the point
+    "RUF012",
+    "SIM102",
+    "SIM105",
+    "SIM114",
+    "UP042",
+]

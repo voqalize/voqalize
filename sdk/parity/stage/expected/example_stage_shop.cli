@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/example_stage_shop.json --ts stage/expected/example_stage_shop.ts --json stage/expected/example_stage_shop.json --prompt stage/expected/example_stage_shop.prompt
+[exit 0]
+4 moves → stage/expected/example_stage_shop.ts
+4 moves → stage/expected/example_stage_shop.json
+3 cue lines → stage/expected/example_stage_shop.prompt
+$ voqalize stage check stage/specs/example_stage_shop.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/example_stage_shop.json
+[exit 0]
+$ voqalize types --scene stage/specs/example_stage_shop.json -o /dev/null
+[exit 0]
+4 moves → /dev/null

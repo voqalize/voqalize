@@ -1,0 +1,12 @@
+$ voqalize stage gen stage/specs/demo_belmonte.json --ts stage/expected/demo_belmonte.ts --json stage/expected/demo_belmonte.json --prompt stage/expected/demo_belmonte.prompt
+[exit 0]
+25 moves → stage/expected/demo_belmonte.ts
+25 moves → stage/expected/demo_belmonte.json
+2 cue lines → stage/expected/demo_belmonte.prompt
+$ voqalize stage check stage/specs/demo_belmonte.json
+[exit 0]
+$ voqalize stage check --strict stage/specs/demo_belmonte.json
+[exit 0]
+$ voqalize types --scene stage/specs/demo_belmonte.json -o /dev/null
+[exit 0]
+25 moves → /dev/null
