@@ -77,14 +77,20 @@ func (c *call) moveTo(path string) (newJob bool) {
 }
 
 // lead is the lead card on the home page. The visitor and the brain both fill it.
+//
+// A text the visitor left empty is nil, as the page reports it, and not the "" it is at the
+// start. See [setText].
 type lead struct {
-	company, name string
+	company, name *string
 	headcount     int
 	currentTool   string
 	plan          string // the suggested one's id
 	states, pains []string
 	hasEmail      bool // the page never sends the email itself
 }
+
+// emptyLead is the card as a call begins.
+func emptyLead() lead { return lead{company: new(""), name: new("")} }
 
 func (l lead) String() string {
 	var bits []string
@@ -93,8 +99,8 @@ func (l lead) String() string {
 			bits = append(bits, field+" "+value)
 		}
 	}
-	add("company", l.company)
-	add("name", l.name)
+	add("company", orEmpty(l.company))
+	add("name", orEmpty(l.name))
 	if l.headcount != 0 {
 		add("headcount", strconv.Itoa(l.headcount))
 	}
@@ -115,8 +121,8 @@ func (l lead) empty() []string {
 		field string
 		empty bool
 	}{
-		{"company", l.company == ""},
-		{"name", l.name == ""},
+		{"company", orEmpty(l.company) == ""},
+		{"name", orEmpty(l.name) == ""},
 		{"headcount", l.headcount == 0},
 		{"states", len(l.states) == 0},
 		{"current_tool", l.currentTool == ""},

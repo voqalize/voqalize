@@ -164,7 +164,7 @@ func hindiRupees(raw string, size float64, scale string) string {
 	case "":
 		return asWritten
 	case "5", "50", "25", "75":
-		if strings.Trim(plainDigits(whole), "0") != "" {
+		if strings.Trim(PlainDigits(whole), "0") != "" {
 			return asWritten
 		}
 	}
@@ -178,7 +178,7 @@ func hindiRupees(raw string, size float64, scale string) string {
 // numberInWords is digits as written ("1.25", "1,25,000") in English words ("one point
 // two five").
 func numberInWords(raw string) string {
-	whole, frac, _ := strings.Cut(plainDigits(raw), ".")
+	whole, frac, _ := strings.Cut(PlainDigits(raw), ".")
 	said := cardinal(whole)
 	if frac != "" {
 		said += " point"

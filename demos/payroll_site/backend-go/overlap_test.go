@@ -181,3 +181,34 @@ func (b idler) OnUserIdle(ctx context.Context, s *voqalize.Session, idle voqaliz
 		}
 	}})
 }
+
+// A change of language that Voqalize does not take fails the hook, as in Python: the call
+// believes it is in the new language, no line and no note say so, and a yes in the same
+// words books nothing.
+func TestALanguageThatIsNotTaken(t *testing.T) {
+	c := dial(t, inside(onCalendar, func(b *brain) voqalize.Brain {
+		return rushed{b, func(ctx context.Context, s *voqalize.Session) {
+			ctx, cancel := context.WithCancel(ctx)
+			cancel() // Configure fails, as it does for a refusal
+			picked, _ := parseSlot("2026-12-10-1000-arjun")
+			b.held = &hold{slot: picked}
+			for name, hook := range map[string]func() error{
+				"the toggle": func() error { return b.toggled(ctx, s, "hi") },
+				"a turn": func() error {
+					return b.OnUserMessage(ctx, s, voqalize.UserMessage{Text: "हाँ"}, nil)
+				},
+			} {
+				b.lang = "en"
+				if err := hook(); err == nil {
+					t.Errorf("%s: no error", name)
+				}
+				if b.lang != "hi" || b.owed != nil || b.held == nil || len(b.flights) > 0 {
+					t.Errorf("%s leaves %s, a line owed: %v, held: %v", name, b.lang, b.owed != nil, b.held)
+				}
+			}
+		}}
+	}))
+	if got := moves(c.Says("Go.").Shown); got != nil {
+		t.Errorf("the page was sent %v", got)
+	}
+}

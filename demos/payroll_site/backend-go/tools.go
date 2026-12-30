@@ -116,13 +116,11 @@ func (c *call) updateLead(ctx context.Context, _ *voqalize.Session, r LeadUpdate
 		changes = append(changes, change{field, "items", items})
 	}
 
-	if said := orEmpty(r.Company); said != "" && kit.Strip(said) != lead.company {
-		lead.company = kit.Strip(said)
-		one(scene.LeadFillFieldCompany, lead.company)
+	if setText(&lead.company, r.Company) {
+		one(scene.LeadFillFieldCompany, *lead.company)
 	}
-	if said := orEmpty(r.Name); said != "" && kit.Strip(said) != lead.name {
-		lead.name = kit.Strip(said)
-		one(scene.LeadFillFieldName, lead.name)
+	if setText(&lead.name, r.Name) {
+		one(scene.LeadFillFieldName, *lead.name)
 	}
 	if r.Headcount != nil {
 		wrong := c.droppedScale(*r.Headcount)
@@ -200,6 +198,23 @@ func (c *call) updateLead(ctx context.Context, _ *voqalize.Session, r LeadUpdate
 		c.landed(ctx, "lead")
 	}
 	return strings.Join(append(leadSummary(*lead, modules, suggested, why), notes...), " "), nil
+}
+
+// setText puts what the model wrote in a text of the lead card, and says whether that
+// changed it.
+//
+// Known bug, kept as in Python: once the page has reported the text as empty (nil), a blank
+// one is a change, and the page is sent a move that fills in nothing.
+func setText(text **string, said *string) (changed bool) {
+	if orEmpty(said) == "" {
+		return false
+	}
+	now := kit.Strip(*said)
+	if *text != nil && **text == now {
+		return false
+	}
+	*text = &now
+	return true
 }
 
 // leadSummary is the card as update_lead returns it to the model, a sentence each.
