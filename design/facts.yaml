@@ -247,13 +247,13 @@ facts:
       two are deliberately apart between a bump and the tag that publishes it.
 
   sdk.go.version.published:
-    value: 'v0.3.0'
+    value: 'v0.4.0'
     source: https://proxy.golang.org/github.com/voqalize/voqalize-go/@latest
     verified: 2026-12-29
     reproduce: >-
       curl -s https://proxy.golang.org/github.com/voqalize/voqalize-go/@latest
     note: >-
-      The Go SDK is its own repo with its own version numbers; v0.3.0 matches
+      The Go SDK is its own repo with its own version numbers; v0.4.0 matches
       voqalize-agent-sdk 0.18.0 (parity/PIN there). docs build/go-sdk.md and
       overview/status.md name both versions, so move them together. The
       benchmark table in build/go-sdk.md is dated and names the versions it
