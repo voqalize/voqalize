@@ -363,3 +363,9 @@ type ReadRequest struct {
 	// Slice is which part of their screen to read. trip: the last change made to the trip on screen, by ids, as the page reports it
 	Slice SliceID `json:"slice" jsonschema:"Which part of their screen to read. trip: the last change made to the trip on screen, by ids, as the page reports it."`
 }
+
+// JSONSchemaDescription is what the model reads about the request
+// (voqalize.JSONSchema reads it).
+func (ReadRequest) JSONSchemaDescription() string {
+	return "What the read tool takes: the slice to read, from the brain's mirror."
+}

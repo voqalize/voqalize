@@ -414,16 +414,7 @@ func (c *call) setLanguage(ctx context.Context, s *voqalize.Session, r LanguageR
 	return "the call is now in " + persona.languageName(lang), nil
 }
 
-// ReadRequest is what read_screen takes. The scene's own type of this name has everything
-// but the description Python's has.
-type ReadRequest struct{ scene.ReadRequest }
-
-// JSONSchemaDescription is what the model reads of the type.
-func (ReadRequest) JSONSchemaDescription() string {
-	return "What the read tool takes: the slice to read, from the brain's mirror."
-}
-
-func (c *call) readScreen(_ context.Context, _ *voqalize.Session, r ReadRequest) (string, error) {
+func (c *call) readScreen(_ context.Context, _ *voqalize.Session, r scene.ReadRequest) (string, error) {
 	return c.stage.Mirror().Read(string(r.Slice)), nil
 }
 

@@ -319,3 +319,9 @@ type ReadRequest struct {
 	// Slice is which part of their screen to read. quote: the quote builder on screen: product, answers, add-ons on, and the total; policy_view: the policy document on screen; claim_form: the claim form: type, section in front, which fields hold something (names only) and which documents are uploaded; site: the language the visitor chose on the toggle
 	Slice SliceID `json:"slice" jsonschema:"Which part of their screen to read. quote: the quote builder on screen: product, answers, add-ons on, and the total; policy_view: the policy document on screen; claim_form: the claim form: type, section in front, which fields hold something (names only) and which documents are uploaded; site: the language the visitor chose on the toggle."`
 }
+
+// JSONSchemaDescription is what the model reads about the request
+// (voqalize.JSONSchema reads it).
+func (ReadRequest) JSONSchemaDescription() string {
+	return "What the read tool takes: the slice to read, from the brain's mirror."
+}
