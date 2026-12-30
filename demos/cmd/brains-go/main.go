@@ -6,6 +6,7 @@ import (
 	"github.com/voqalize/voqalize/go/brainkit/host"
 
 	belmonte "github.com/voqalize/voqalize/demos/belmonte/backend-go"
+	ethics "github.com/voqalize/voqalize/demos/ethics/backend-go"
 	forge "github.com/voqalize/voqalize/demos/forge/backend-go"
 	holidays "github.com/voqalize/voqalize/demos/holidays/backend-go"
 	insurance "github.com/voqalize/voqalize/demos/insurance/backend-go"
@@ -27,6 +28,7 @@ var brains = []host.Brain{
 	forge.Brain,
 	insurance.Brain,
 	holidays.Brain,
+	ethics.Brain,
 	interviewbot.Brain,
 	leadqual.Brain,
 	legal.Brain,
