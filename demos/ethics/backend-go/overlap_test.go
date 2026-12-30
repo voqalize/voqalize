@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/voqalize/voqalize-go"
@@ -15,42 +14,27 @@ import (
 	"github.com/voqalize/voqalize/go/brainkit/demotest"
 )
 
-// rushed is a brain whose turn does many things at once, as turns that overlap may.
-type rushed struct {
-	*brain
-	turn func(context.Context, *voqalize.Session)
-}
-
-func (r rushed) OnUserMessage(ctx context.Context, s *voqalize.Session, _ voqalize.UserMessage, _ voqalize.Speaker) error {
-	r.turn(ctx, s)
-	return nil
-}
-
-// atOnce calls one of the brain's tools as the model does, n times at once.
-func atOnce(ctx context.Context, s *voqalize.Session, b *brain, name string, n int, args func(i int) string) {
+// toolOf is one of the brain's tools as the model calls it, with its arguments as JSON.
+func toolOf(ctx context.Context, b *brain, s *voqalize.Session, name string) func(args string) func() {
 	tools := b.Tools()
 	fn := tools[slices.IndexFunc(tools, func(tool voice.Tool) bool { return tool.Name == name })].Fn
-	var calls sync.WaitGroup
-	for i := range n {
-		calls.Go(func() { _, _ = fn(ctx, s, json.RawMessage(args(i))) })
+	return func(args string) func() {
+		return func() { _, _ = fn(ctx, s, json.RawMessage(args)) }
 	}
-	calls.Wait()
 }
 
 // Turns that overlap add to one text. The page puts the pieces together in the order it is
 // sent them, and must end with the text the brain has.
 func TestATextGrowsInOrder(t *testing.T) {
-	var b *brain
-	c := inside(demo, func(made *brain) voqalize.Brain {
-		b = made
+	c, b := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) (work []func()) {
 		b.report.track = Ethics
-		return rushed{b, func(ctx context.Context, s *voqalize.Session) {
-			b.report.answers.drop("description")
-			atOnce(ctx, s, b, "write", 20, func(i int) string {
-				return fmt.Sprintf(`{"field": "description", "text": "piece-%02d", "mode": "append"}`, i)
-			})
-		}}
-	}).Dial(t)
+		b.report.answers.drop("description")
+		write := toolOf(ctx, b, s, "write")
+		for i := range 20 {
+			work = append(work, write(fmt.Sprintf(`{"field": "description", "text": "piece-%02d", "mode": "append"}`, i)))
+		}
+		return work
+	})
 	for range 60 { // the wrong order is rare
 		var page []string
 		for _, s := range c.Says("Go.").Shown {
@@ -64,12 +48,10 @@ func TestATextGrowsInOrder(t *testing.T) {
 
 // A matter goes to its team once, however many turns close it.
 func TestAMatterIsNotedOnce(t *testing.T) {
-	c := inside(demo, func(b *brain) voqalize.Brain {
+	c, _ := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) []func() {
 		b.report.track = Service
-		return rushed{b, func(ctx context.Context, s *voqalize.Session) {
-			atOnce(ctx, s, b, "close_noted", 8, func(int) string { return `{"summary": "Late."}` })
-		}}
-	}).Dial(t)
+		return slices.Repeat([]func(){toolOf(ctx, b, s, "close_noted")(`{"summary": "Late."}`)}, 8)
+	})
 	if got := moves(c.Says("Go.").Shown); !slices.Equal(got, []string{"intake.noted"}) {
 		t.Errorf("the page was sent %v", got)
 	}
@@ -78,21 +60,17 @@ func TestAMatterIsNotedOnce(t *testing.T) {
 // Of switches made at once, in tools that do not wait and turns that do, the last holds
 // for the page, the voice and the brain alike.
 func TestSwitchesAtOnceLeaveOneLanguage(t *testing.T) {
-	var b *brain
-	c := inside(demo, func(made *brain) voqalize.Brain {
-		b = made
-		return rushed{b, func(ctx context.Context, s *voqalize.Session) {
-			var switches sync.WaitGroup
-			for range 5 {
-				for _, l := range []string{"en", "hi"} {
-					switches.Go(func() { _ = b.speak(ctx, s, l, s.Configure) })
-					switches.Go(func() { _ = b.speak(ctx, s, l, soon(s)) })
-					switches.Go(func() { b.language() }) // the voice asks at any time
-				}
+	c, b := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) (work []func()) {
+		for range 5 {
+			for _, l := range []string{"en", "hi"} {
+				work = append(work,
+					func() { _ = b.speak(ctx, s, l, s.Configure) },
+					func() { _ = b.speak(ctx, s, l, soon(s)) },
+					func() { b.language() }) // the voice asks at any time
 			}
-			switches.Wait()
-		}}
-	}).Dial(t)
+		}
+		return work
+	})
 	for range 60 {
 		got := c.Says("Go.")
 		if len(got.Configured) != 20 {
@@ -140,7 +118,7 @@ func (sp said) End() error {
 // quiet, and the usual one that follows the first must not take its place.
 func TestALineOwedDuringALineKeepsItsQuiet(t *testing.T) {
 	for _, asks := range []bool{false, true} {
-		c := inside(demo, func(b *brain) voqalize.Brain {
+		c := demotest.Inside(demo, func(b *brain) voqalize.Brain {
 			b.owed = func() string { return "One." }
 			return idler{b, asks}
 		}).Dial(t)

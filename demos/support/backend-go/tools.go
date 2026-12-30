@@ -23,22 +23,22 @@ import (
 func (b *brain) tools() []voice.Tool {
 	return []voice.Tool{
 		voice.NewTool("open_orders", `Show the shopper's list of past orders on their screen.`, b.openOrders),
-		takes("action", voice.NewTool("open_order", `Open one order's detail page on the shopper's screen and get its
+		kit.Takes("action", voice.NewTool("open_order", `Open one order's detail page on the shopper's screen and get its
 items. Use when the shopper refers to something they bought.`, b.openOrder)),
-		takes("action", voice.NewTool("highlight_item", `Highlight one line item on the open order so the shopper sees
+		kit.Takes("action", voice.NewTool("highlight_item", `Highlight one line item on the open order so the shopper sees
 exactly which item you mean. Use to confirm the item before starting a
 return.`, b.highlightItem)),
-		takes("action", voice.NewTool("start_diagnostics", `Open a troubleshooting checklist on the shopper's screen for a
+		kit.Takes("action", voice.NewTool("start_diagnostics", `Open a troubleshooting checklist on the shopper's screen for a
 broken item. Pass the short labels of the checks you will run, in
 order. Ask the first check in the same response as this call.`, b.startDiagnostics)),
-		takes("action", voice.NewTool("record_diagnostic", `Record the shopper's answer to one checklist step: marks it done,
+		kit.Takes("action", voice.NewTool("record_diagnostic", `Record the shopper's answer to one checklist step: marks it done,
 shows a one-line summary under it, and advances the highlight to the
 next step. Call after the shopper answers each check, in the same
 response that asks the next one.`, b.recordDiagnostic)),
-		takes("action", voice.NewTool("complete_diagnostics", `Finish the checklist. resolved=true if troubleshooting fixed the
+		kit.Takes("action", voice.NewTool("complete_diagnostics", `Finish the checklist. resolved=true if troubleshooting fixed the
 item (no return needed); resolved=false moves the shopper to the
 return form.`, b.completeDiagnostics)),
-		takes("action", voice.NewTool("start_return", `Begin a return for one item: opens the return form on the
+		kit.Takes("action", voice.NewTool("start_return", `Begin a return for one item: opens the return form on the
 shopper's screen, pre-filled for that item. Call after the shopper
 confirms the item and troubleshooting did not fix it — or straight
 away, skipping the checklist, if the item is not defective (wrong
@@ -48,20 +48,14 @@ its original box. You are shown the image as soon as it lands and get
 the next word, so do not ask them to tell you. Makes the photo button on the return
 form stand out. Call after start_return, in the same response as the line
 that asks for the photo.`, b.requestPhoto),
-		takes("result", voice.NewTool("set_photo_check", `Record the result of verifying the shopper's uploaded photo, once
+		kit.Takes("result", voice.NewTool("set_photo_check", `Record the result of verifying the shopper's uploaded photo, once
 you have looked at the image in the conversation. Call it in the same
 response as the one short sentence that tells the shopper the result.`, b.setPhotoCheck)),
-		takes("action", voice.NewTool("fill_return_form", `Fill in the return form fields on the shopper's screen and enable
+		kit.Takes("action", voice.NewTool("fill_return_form", `Fill in the return form fields on the shopper's screen and enable
 the submit button. Call only after the photo check has passed, in the
 same response as the line asking the shopper to review it and tap
 'Confirm & submit return'.`, b.fillReturnForm)),
 	}
-}
-
-// takes names the one parameter of a tool, which the model reads.
-func takes(parameter string, t voice.Tool) voice.Tool {
-	t.Param = parameter
-	return t
 }
 
 func (b *brain) openOrders(ctx context.Context, s *voqalize.Session, _ struct{}) (string, error) {

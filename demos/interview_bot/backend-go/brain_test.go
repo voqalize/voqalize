@@ -4,14 +4,11 @@ import (
 	"context"
 	"fmt"
 	"slices"
-	"strings"
-	"sync"
 	"testing"
 
 	"github.com/voqalize/voqalize-go"
 
 	"github.com/voqalize/voqalize/go/brainkit/demotest"
-	"github.com/voqalize/voqalize/go/brainkit/host"
 	"github.com/voqalize/voqalize/go/brainkit/scripted"
 )
 
@@ -25,26 +22,8 @@ var demo = demotest.Demo{Brain: Brain, Model: scripted.NewGemini, Init: map[stri
 
 func TestConformance(t *testing.T) { demo.Conformance(t) }
 
-func TestTheBrainAddsNothingWhenTheModelSpoke(t *testing.T) {
-	moved := demotest.Calls("advance_to_next_section", nil)
-	moved.Text = "Next, Beta."
-	c := demo.Dial(t, moved)
-	if got := c.Says("That's all."); !slices.Equal(got.Spoken, []string{moved.Text}) || len(got.Shown) != 1 {
-		t.Errorf("the turn was %+v", got)
-	}
-}
-
-// A model that reads its own turn say the brain's line learns to leave it the saying.
-func TestTheBrainsLineIsNotTheModels(t *testing.T) {
-	c := demo.Dial(t, demotest.Calls("advance_to_next_section", nil), demotest.Reply("Go on."))
-	said := c.Says("That's all.").Spoken
-	if !slices.Equal(said, []string{"Let's move on to Beta."}) {
-		t.Fatalf("the brain said %q", said)
-	}
-	c.Says("Well.")
-	if strings.Contains(demotest.Conversation(c.Requests()[1]), said[0]) {
-		t.Errorf("the model reads %q", said[0])
-	}
+func TestASilentTurnGetsOneLine(t *testing.T) {
+	demo.FallbackLine(t, demotest.Calls("advance_to_next_section", nil), "Let's move on to Beta.")
 }
 
 // The candidate talks over the reply before the model has called: the interview stays
@@ -75,33 +54,20 @@ func TestARedialStartsTheInterviewOver(t *testing.T) {
 	}
 }
 
-// rushed is a brain whose turn moves on many times at once, as turns that overlap may.
-type rushed struct{ *brain }
-
-func (r rushed) OnUserMessage(ctx context.Context, s *voqalize.Session, _ voqalize.UserMessage, _ voqalize.Speaker) error {
-	var moves sync.WaitGroup
-	for range len(r.sections) + 5 {
-		moves.Go(func() { _, _ = r.advance(ctx, s, SectionNotes{}) })
-	}
-	moves.Wait()
-	return nil
-}
-
-// The page draws the last move it gets, so the moves have to reach it in order.
+// Turns that overlap may move on at once. The page draws the last move it gets, so the moves
+// have to reach it in order.
 func TestMovesAtOnceReachThePageInOrder(t *testing.T) {
 	sections := map[string]any{}
 	for i := range 40 {
 		sections[fmt.Sprint(i)] = map[string]any{}
 	}
-	d := demotest.Demo{Model: scripted.NewGemini, Init: map[string]any{"plan": map[string]any{"sections": sections}}}
-	d.Brain = host.Brain{Name: "rushed", New: func(ctx context.Context, deps *host.Deps, id voqalize.Identity) (voqalize.Brain, error) {
-		b, err := newBrain(ctx, deps, id)
-		if err != nil {
-			return nil, err
-		}
-		return rushed{b.(*brain)}, nil
-	}}
-	shown := d.Dial(t).Says("Go.").Shown
+	d := demo
+	d.Init = map[string]any{"plan": map[string]any{"sections": sections}}
+	c, _ := demotest.AtOnce(t, d, func(ctx context.Context, b *brain, s *voqalize.Session) []func() {
+		move := func() { _, _ = b.advance(ctx, s, SectionNotes{}) }
+		return slices.Repeat([]func(){move}, len(sections)+5)
+	})
+	shown := c.Says("Go.").Shown
 	if len(shown) != len(sections)-1 {
 		t.Fatalf("%d moves, want %d", len(shown), len(sections)-1)
 	}
@@ -109,11 +75,5 @@ func TestMovesAtOnceReachThePageInOrder(t *testing.T) {
 		if move.Payload["index"] != float64(i+1) {
 			t.Fatalf("move %d goes to section %v", i+1, move.Payload["index"])
 		}
-	}
-}
-
-func TestACallWithoutAKeyFails(t *testing.T) {
-	if _, err := Brain.New(t.Context(), host.NewDeps(host.Config{}), voqalize.Identity{}); err == nil {
-		t.Error("no error without a Gemini key")
 	}
 }

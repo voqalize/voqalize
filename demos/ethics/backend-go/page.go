@@ -16,6 +16,8 @@ import (
 	"github.com/voqalize/voqalize-go/wire"
 
 	"github.com/voqalize/voqalize/go/brainkit/kit"
+
+	"github.com/voqalize/voqalize/demos/ethics/backend-go/scene"
 )
 
 // OnRTVI is what the page says, beside whatever turn is under way: the caller changed
@@ -28,6 +30,12 @@ func (c *call) OnRTVI(ctx context.Context, s *voqalize.Session, msg voqalize.RTV
 	switch event := event.(type) {
 	case LanguageRequested:
 		return c.toggled(ctx, s, event.Language)
+	case stage.StageEvent:
+		// The Stage's mirror passes over one the scene does not have, and logs its name,
+		// which may be anything.
+		if !slices.ContainsFunc(scene.Spec.Events, func(e stage.EventSpec) bool { return e.ID == event.Name }) {
+			return nil
+		}
 	case stage.StageResult:
 		// Not Detail nor the move, which may quote what the caller said.
 		slog.InfoContext(ctx, "ethics: move answered", "outcome", event.Outcome, "moved", event.Moved)
@@ -54,7 +62,7 @@ func (c *call) OnRTVI(ctx context.Context, s *voqalize.Session, msg voqalize.RTV
 // changed folds a change of the page into the report, and returns the line the model reads
 // of it: "" for a change the agent made. Call it in a step.
 func (c *call) changed(ctx context.Context, s *voqalize.Session, event stage.StageEvent) (note string, err error) {
-	folded, known := c.stage.Handle(event).(stage.Folded)
+	folded, _ := c.stage.Handle(event).(stage.Folded)
 	r := &c.report
 	field := func(name string) any { return sent(event.Data, name) }
 	switch event.Name {
@@ -93,7 +101,7 @@ func (c *call) changed(ctx context.Context, s *voqalize.Session, event stage.Sta
 		r.filed, r.ref = true, text(field("ref"))
 		return "[Filed for the team as " + r.ref + ".]", nil
 	}
-	if !known || event.By == stage.ByAgent {
+	if event.By == stage.ByAgent {
 		return "", nil
 	}
 	return folded.Note, nil

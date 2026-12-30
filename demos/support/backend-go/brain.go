@@ -10,6 +10,7 @@
 package support
 
 import (
+	"cmp"
 	"context"
 	"log/slog"
 	"sync"
@@ -39,7 +40,10 @@ type brain struct {
 	*gemini.GeminiBrain
 	fallback kit.FallbackLine
 
-	mu sync.Mutex // the page's messages, and a turn talked over, run beside a turn
+	// mu is held over a change of what is below and what goes with it, an action or an
+	// addition to the context: the page's messages, and a turn talked over, run beside a
+	// turn.
+	mu sync.Mutex
 	// returning is the id of the item the return is for, "" before there is one. A photo
 	// need not say what it is of.
 	returning string
@@ -78,8 +82,9 @@ func (b *brain) Greet(context.Context, *voqalize.Session) (string, error) {
 
 // OnUserMessage answers the shopper, and with that whatever they last did on the page.
 func (b *brain) OnUserMessage(ctx context.Context, s *voqalize.Session, msg voqalize.UserMessage, out voqalize.Speaker) error {
-	b.settle()
-	b.AppendNote(msg.Text)
+	if err := b.tell(false, b.note(msg.Text)); err != nil {
+		return err
+	}
 	return b.respond(ctx, s, out)
 }
 
@@ -102,6 +107,14 @@ func (b *brain) respond(ctx context.Context, s *voqalize.Session, out voqalize.S
 	return b.fallback.SpeakIfSilent(ctx, b, out, turn, nil)
 }
 
+// note appends a sentence, for tell.
+func (b *brain) note(text string) func(string) error {
+	return func(string) error {
+		b.AppendNote(text)
+		return nil
+	}
+}
+
 // settle reports whether the shopper was owed a word. They no longer are: the turn that
 // asked gives it.
 func (b *brain) settle() bool {
@@ -112,12 +125,22 @@ func (b *brain) settle() bool {
 	return owed
 }
 
-// owe has the next silence answered. Call it when the context already holds what the
-// answer is about: a silence in between would be answered without it.
-func (b *brain) owe() {
+// tell has add put something in the context, and sets whether the shopper is owed a word
+// after it: yes for what they did on the page, which the next silence answers, and no for
+// their words, since the reply reads those and all before them. add is given the id of the
+// item being returned, and does no more than append.
+//
+// It is one step under the lock, which the SDK allows (demos/GO.md). Were the lock let go
+// in between, the shopper's next words could be answered in the gap, a photo included, and
+// the silence after them would answer the photo again.
+func (b *brain) tell(owed bool, add func(returning string) error) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	b.owed = true
+	if err := add(b.returning); err != nil {
+		return err
+	}
+	b.owed = owed
+	return nil
 }
 
 // events are what the page tells the brain.
@@ -142,8 +165,7 @@ func (b *brain) OnRTVI(ctx context.Context, _ *voqalize.Session, msg voqalize.RT
 		return b.photoUploaded(ctx, event)
 	case ReturnSubmitted:
 		slog.InfoContext(ctx, "support: return submitted")
-		b.AppendNote(returnSubmitted(event.RMA))
-		b.owe()
+		return b.tell(true, b.note(returnSubmitted(event.RMA)))
 	}
 	return nil
 }
@@ -156,25 +178,15 @@ func (b *brain) photoUploaded(ctx context.Context, photo PhotoUploaded) error {
 		slog.WarnContext(ctx, "support: photo not read", "err", err, "chars", len(photo.Image))
 		return nil
 	}
-	id := photo.ItemID
-	if id == "" {
-		b.mu.Lock()
-		id = b.returning
-		b.mu.Unlock()
-	}
-	name := "the item being returned"
-	it := findItem(id)
-	if it != nil {
-		name = it.Name
-	}
-	slog.InfoContext(ctx, "support: photo received", "bytes", len(image), "known_item", it != nil)
-	err = b.AppendToContext(genai.NewContentFromParts([]*genai.Part{
-		genai.NewPartFromBytes(image, mimeType),
-		genai.NewPartFromText(verifyPhoto(name)),
-	}, genai.RoleUser))
-	if err != nil {
-		return err
-	}
-	b.owe()
-	return nil
+	slog.InfoContext(ctx, "support: photo received", "bytes", len(image))
+	return b.tell(true, func(returning string) error {
+		name := "the item being returned"
+		if it := findItem(cmp.Or(photo.ItemID, returning)); it != nil {
+			name = it.Name
+		}
+		return b.AppendToContext(genai.NewContentFromParts([]*genai.Part{
+			genai.NewPartFromBytes(image, mimeType),
+			genai.NewPartFromText(verifyPhoto(name)),
+		}, genai.RoleUser))
+	})
 }

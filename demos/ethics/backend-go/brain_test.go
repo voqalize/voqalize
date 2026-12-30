@@ -1,7 +1,6 @@
 package ethics
 
 import (
-	"context"
 	"slices"
 	"strings"
 	"testing"
@@ -11,7 +10,6 @@ import (
 	"github.com/voqalize/voqalize-go/wire"
 
 	"github.com/voqalize/voqalize/go/brainkit/demotest"
-	"github.com/voqalize/voqalize/go/brainkit/host"
 	"github.com/voqalize/voqalize/go/brainkit/scripted"
 )
 
@@ -51,18 +49,6 @@ func moves(shown []demotest.Command) (ids []string) {
 		}
 	}
 	return ids
-}
-
-// inside is a demo whose brain the test can reach: edit gets it before the call.
-func inside(d demotest.Demo, edit func(*brain) voqalize.Brain) demotest.Demo {
-	d.Brain = host.Brain{Name: "ethics", New: func(ctx context.Context, deps *host.Deps, id voqalize.Identity) (voqalize.Brain, error) {
-		b, err := newBrain(ctx, deps, id)
-		if err != nil {
-			return nil, err
-		}
-		return edit(b.(*brain)), nil
-	}}
-	return d
 }
 
 // The caller talks over the model: of its words the next request has what was heard, and
@@ -136,7 +122,7 @@ func TestSubmittedDuringATurn(t *testing.T) {
 // A move the page never answers is told to the model, once its time is up.
 func TestAMoveNobodyAnswered(t *testing.T) {
 	now := time.Now()
-	d := inside(demo, func(b *brain) voqalize.Brain {
+	d := demotest.Inside(demo, func(b *brain) voqalize.Brain {
 		b.stage = b.newStage(func() time.Time { return now })
 		return b
 	})
@@ -153,11 +139,14 @@ func TestAMoveNobodyAnswered(t *testing.T) {
 		t.Errorf("before its time the model reads of it: %v; after: %v", reads(1), reads(2))
 	}
 	c.Says("Then HR.")
+	pageSays(c, "language_requested", map[string]any{"language": "hi"})
+	c.Settle()
 	now = now.Add(time.Minute)
-	c.Idle(1) // gives it up too
+	c.Idle(1) // gives it up too, before the brain speaks
 	c.Says("Well?")
-	if n := strings.Count(demotest.Conversation(c.Requests()[4]), told); n != 2 {
-		t.Errorf("the model reads of %d moves, want 2", n)
+	read := demotest.Conversation(c.Requests()[4])
+	if n := strings.Count(read, told); n != 2 || strings.LastIndex(read, told) > strings.Index(read, toggledLine["hi"]) {
+		t.Errorf("the model reads %q", read)
 	}
 }
 
@@ -186,18 +175,12 @@ func TestTheModelReadsTheBrainsLine(t *testing.T) {
 // A count that no page of ours sends does not fill the server's memory.
 func TestAnAbsurdCountOfPeople(t *testing.T) {
 	var b *brain
-	c := inside(demo, func(made *brain) voqalize.Brain { b = made; return b }).Dial(t)
+	c := demotest.Inside(demo, func(made *brain) voqalize.Brain { b = made; return b }).Dial(t)
 	for _, count := range []any{2, 1_000_000_000, -1} {
 		changes(c, "person.changed", map[string]any{"count": count, "label": "?"})
 	}
 	c.Settle()
 	if n := len(b.report.answers.people()); n != 2 {
 		t.Errorf("%d people, want 2", n)
-	}
-}
-
-func TestACallWithoutAKeyFails(t *testing.T) {
-	if _, err := Brain.New(t.Context(), host.NewDeps(host.Config{}), voqalize.Identity{}); err == nil {
-		t.Error("no error without an OpenAI key")
 	}
 }

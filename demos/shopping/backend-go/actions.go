@@ -10,7 +10,7 @@ import "slices"
 // An action's wire name is its type name in snake_case. Every field is always
 // sent, null included, so none is omitempty.
 //
-// OpenProduct, Highlight and Sort are also the arguments of the tools that send
+// OpenProduct, Highlight, Sort and OpenFaq are also the arguments of the tools that send
 // them. The model reads a field's description from its jsonschema tag, and the page's
 // file takes it from the comment: keep the two the same. Their ActionName method
 // tells the SDK they are actions, whose schema refuses unknown fields.
@@ -139,8 +139,10 @@ type AddToWishlist struct {
 
 type OpenFaq struct {
 	// Which policy topic to scroll to.
-	Topic *FaqTopic `json:"topic"`
+	Topic *FaqTopic `json:"topic" default:"null" jsonschema:"Which policy topic to scroll to."`
 }
+
+func (OpenFaq) ActionName() string { return "open_faq" }
 
 // known is what the model said when it is one of the values the page can draw, and
 // nil when it is not.

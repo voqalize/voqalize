@@ -209,9 +209,7 @@ var devanagari = regexp.MustCompile(`[\x{0900}-\x{097F}]`)
 func (c *call) OnUserMessage(ctx context.Context, s *voqalize.Session, msg voqalize.UserMessage, out voqalize.Speaker) error {
 	var inHindi bool
 	err := c.step(s, func() error {
-		c.turns++
 		c.heard = append(c.heard[max(0, len(c.heard)-2):len(c.heard):len(c.heard)], msg.Text)
-		c.stage.VisitorSpoke()
 		c.settleExpired()
 		inHindi = c.lang != "hi" && persona.speaks("hi") && devanagari.MatchString(msg.Text)
 		return nil
@@ -234,7 +232,7 @@ func (c *call) OnUserMessage(ctx context.Context, s *voqalize.Session, msg voqal
 			c.AppendNote(note)
 		}
 		r := &c.report
-		if (r.track == Service || r.track == HR) && !r.noted && c.turns > c.openedAt {
+		if (r.track == Service || r.track == HR) && !r.noted {
 			c.AppendNote("[This is a service or HR matter: close it now with close_noted in this " +
 				"response (with the order number if they gave one).]")
 		}
@@ -272,7 +270,7 @@ func (c *call) respond(ctx context.Context, s *voqalize.Session, out voqalize.Sp
 		}
 	}
 	return c.step(s, func() error {
-		c.stage.EndTurn()
+		c.stage.EndTurn() // or it keeps every sentence of the call
 		return nil
 	})
 }

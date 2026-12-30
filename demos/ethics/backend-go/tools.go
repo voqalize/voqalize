@@ -126,7 +126,7 @@ func (c *call) begin(ctx context.Context, s *voqalize.Session, q BeginRequest) (
 	if r.track != "" && r.track != q.Track {
 		head = "Switched to"
 	}
-	r.track, c.openedAt = q.Track, c.turns
+	r.track = q.Track
 	if err := c.send(scene.Begin, arg("track", string(q.Track))); err != nil {
 		return "", err
 	}

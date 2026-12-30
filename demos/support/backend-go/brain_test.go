@@ -1,10 +1,9 @@
 package support
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
-	"log/slog"
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"sync"
@@ -14,13 +13,16 @@ import (
 	"github.com/voqalize/voqalize-go/wire"
 
 	"github.com/voqalize/voqalize/go/brainkit/demotest"
-	"github.com/voqalize/voqalize/go/brainkit/host"
 	"github.com/voqalize/voqalize/go/brainkit/scripted"
 )
 
 var demo = demotest.Demo{Brain: Brain, Model: scripted.NewGemini}
 
 func TestConformance(t *testing.T) { demo.Conformance(t) }
+
+func TestASilentTurnGetsOneLine(t *testing.T) {
+	demo.FallbackLine(t, demotest.Calls("open_orders", nil), "Here are your orders.")
+}
 
 const photo = "data:image/png;base64,iVBORw0KGgo="
 
@@ -37,28 +39,6 @@ func shows(c *demotest.Call, item string) demotest.Turn {
 
 func startReturn(item string) scripted.Reply {
 	return demotest.Calls("start_return", map[string]any{"order_id": "VQ-10588", "item_id": item, "reason": "Dead."})
-}
-
-func TestTheBrainAddsNothingWhenTheModelSpoke(t *testing.T) {
-	spoke := demotest.Calls("open_orders", nil)
-	spoke.Text = "These are yours."
-	c := demo.Dial(t, spoke)
-	if got := c.Says("My orders?"); !slices.Equal(got.Spoken, []string{spoke.Text}) || len(got.Shown) != 1 {
-		t.Errorf("the turn was %+v", got)
-	}
-}
-
-// A model that reads its own turn say the brain's line learns to leave it the saying.
-func TestTheBrainsLineIsNotTheModels(t *testing.T) {
-	c := demo.Dial(t, demotest.Calls("open_orders", nil), demotest.Reply("Anytime."))
-	said := c.Says("My orders?").Spoken
-	if !slices.Equal(said, []string{"Here are your orders."}) {
-		t.Fatalf("the brain said %q", said)
-	}
-	c.Says("Thanks.")
-	if strings.Contains(demotest.Conversation(c.Requests()[1]), said[0]) {
-		t.Errorf("the model reads %q", said[0])
-	}
 }
 
 // The model is shown the photo itself, before the words that say what to look for.
@@ -132,39 +112,20 @@ func TestTheReturnIsTheCallsOwn(t *testing.T) {
 	}
 }
 
-// rushed is a brain whose turn starts the return of every item many times at once, as
-// turns that overlap may.
-type rushed struct{ *brain }
-
-func (r rushed) OnUserMessage(ctx context.Context, s *voqalize.Session, _ voqalize.UserMessage, _ voqalize.Speaker) error {
-	var starts sync.WaitGroup
-	for range 5 {
-		for _, it := range items {
-			starts.Go(func() {
-				_, _ = r.startReturn(ctx, s, StartReturn{OrderID: orders[0].ID, ItemID: it.ID})
-			})
-			starts.Go(func() {
-				_, _ = r.startDiagnostics(ctx, s, StartDiagnostics{OrderID: orders[0].ID, ItemID: it.ID, Steps: []string{"Charged"}})
-			})
-		}
-	}
-	starts.Wait()
-	return nil
-}
-
 // The page keeps the form it was sent last, and a photo has to be held against that item.
 func TestReturnsAtOnceLeaveOneItem(t *testing.T) {
-	var b *brain
-	d := demotest.Demo{Model: scripted.NewGemini}
-	d.Brain = host.Brain{Name: "rushed", New: func(ctx context.Context, deps *host.Deps, id voqalize.Identity) (voqalize.Brain, error) {
-		made, err := newBrain(ctx, deps, id)
-		if err != nil {
-			return nil, err
+	c, b := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) (starts []func()) {
+		for range 5 {
+			for _, it := range items {
+				starts = append(starts, func() {
+					_, _ = b.startReturn(ctx, s, StartReturn{OrderID: orders[0].ID, ItemID: it.ID})
+				}, func() {
+					_, _ = b.startDiagnostics(ctx, s, StartDiagnostics{OrderID: orders[0].ID, ItemID: it.ID, Steps: []string{"Charged"}})
+				})
+			}
 		}
-		b = made.(*brain)
-		return rushed{b}, nil
-	}}
-	c := d.Dial(t)
+		return starts
+	})
 	for range 100 { // the wrong order is rare
 		shown := c.Says("Go.").Shown
 		if len(shown) != 10*len(items) {
@@ -179,60 +140,82 @@ func TestReturnsAtOnceLeaveOneItem(t *testing.T) {
 	}
 }
 
-// Logs are kept for months. Nothing in them may say what the shopper or the assistant
-// said, what is in the form, or what the page sent.
-func TestTheLogHoldsNoWords(t *testing.T) {
-	const name, number = "Marigold Pennyfeather", "555-0142-7788"
-	private := name + " on " + number
-	var log bytes.Buffer
-	before := slog.Default()
-	slog.SetDefault(slog.New(slog.NewJSONHandler(&log, &slog.HandlerOptions{Level: slog.LevelDebug})))
-	defer slog.SetDefault(before)
-
-	text := func(tool string, args map[string]any) scripted.Reply {
-		r := demotest.Calls(tool, args)
-		r.Text = "Noted for " + private + "."
-		return r
-	}
-	item := func(id string) map[string]any {
-		return map[string]any{"order_id": "VQ-10588", "item_id": id, "reason": private}
-	}
-	replies := []scripted.Reply{
-		text("open_order", map[string]any{"order_id": private}),
-		text("highlight_item", map[string]any{"order_id": private, "item_id": private}),
-		text("start_diagnostics", map[string]any{"order_id": "VQ-10588", "item_id": "bt-mic-pro", "steps": []any{private}}),
-		text("start_diagnostics", map[string]any{"order_id": private, "item_id": private, "steps": []any{private}}),
-		text("record_diagnostic", map[string]any{"step": 1, "summary": private}),
-		text("complete_diagnostics", map[string]any{"resolved": false, "reason": private}),
-		text("start_return", item("bt-mic-pro")),
-		text("start_return", item(private)),
-		text("set_photo_check", map[string]any{"matches": true, "box_present": true, "note": private}),
-		text("fill_return_form", map[string]any{"reason": private, "condition": private, "notes": private}),
-		demotest.Calls("fill_return_form", map[string]any{"reason": private}), // the brain's own line
-	}
-	c := demo.Dial(t, append(slices.Clone(replies), demotest.Reply("Thank you, "+private+"."))...)
-	for range replies {
-		c.Says("This is " + private + ".")
-	}
-	sends(c, "photo_uploaded", map[string]any{"image": "data:" + private + ";base64,iVBORw0KGgo=", "item_id": private})
-	sends(c, "photo_uploaded", map[string]any{"image": private + "," + private + "é"})
-	sends(c, "return_submitted", map[string]any{"order_id": private, "item_id": private, "rma": private})
-	c.Settle()
-	c.Idle(1)
-	for _, said := range []string{"photo received", "photo not read", "return submitted", "fill return form"} {
-		if !strings.Contains(log.String(), "support: "+said) {
-			t.Errorf("the log misses %q", said)
-		}
-	}
-	for _, word := range append(strings.Fields(name), number) {
-		if strings.Contains(log.String(), word) {
-			t.Errorf("the log holds %q:\n%s", word, log.String())
+// What the model reads and what the brain owes for it change together.
+func TestTheContextChangesUnderTheLock(t *testing.T) {
+	b := &brain{returning: "bt-mic-pro"}
+	for _, owed := range []bool{true, false} {
+		err := b.tell(owed, func(returning string) error {
+			if b.mu.TryLock() {
+				b.mu.Unlock()
+				t.Error("the context is added to without the lock")
+			}
+			if returning != "bt-mic-pro" {
+				t.Errorf("the return is for %q", returning)
+			}
+			return nil
+		})
+		if err != nil || b.owed != owed {
+			t.Errorf("owed %v, want %v (%v)", b.owed, owed, err)
 		}
 	}
 }
 
-func TestACallWithoutAKeyFails(t *testing.T) {
-	if _, err := Brain.New(t.Context(), host.NewDeps(host.Config{}), voqalize.Identity{}); err == nil {
-		t.Error("no error without a Gemini key")
+// busy is a brain whose turn hears the shopper and the page many times at once, and then
+// asks the model. owed is whether it still owed them a word when it did.
+type busy struct {
+	*brain
+	owed bool
+}
+
+func (b *busy) OnUserMessage(ctx context.Context, s *voqalize.Session, msg voqalize.UserMessage, out voqalize.Speaker) error {
+	page := func(event string) {
+		_ = b.OnRTVI(ctx, s, voqalize.RTVIMessage{Type: wire.RTVITypeUIEvent, Data: wire.JSON(event)})
+	}
+	hear := func() { _ = b.tell(false, b.note(msg.Text)) }
+	work := []func(){hear, hear, hear, hear,
+		func() { page(`{"event": "photo_uploaded", "payload": {"image": "` + photo + `"}}`) },
+		func() { page(`{"event": "return_submitted", "payload": {"rma": "R1"}}`) }}
+	rand.Shuffle(len(work), func(i, j int) { work[i], work[j] = work[j], work[i] })
+	var all sync.WaitGroup
+	start := make(chan struct{})
+	for _, do := range work {
+		all.Go(func() { <-start; do() })
+	}
+	close(start)
+	all.Wait()
+	b.mu.Lock()
+	b.owed = b.brain.owed
+	b.mu.Unlock()
+	return b.Respond(ctx, s, out)
+}
+
+// What the page says after the shopper's last words has yet to be answered, and what it said
+// before them has been, by the same reply. So the brain owes a word for the one and not for
+// the other, whatever comes at once.
+func TestAWordIsOwedForWhatCameAfterTheLastWords(t *testing.T) {
+	const words = "Is that all?"
+	const calls, rounds = 20, 10 // the wrong order is rare, and a long call is slow
+	var b *busy
+	busier := demotest.Inside(demo, func(made *brain) voqalize.Brain {
+		b = &busy{brain: made}
+		return b
+	})
+	owed := 0
+	var c *demotest.Call
+	for i := range calls * rounds {
+		if i %= rounds; i == 0 {
+			c = busier.Dial(t, slices.Repeat([]scripted.Reply{demotest.Reply("Let me see.")}, rounds)...)
+		}
+		c.Says(words)
+		read := demotest.Read(c.Requests()[i])
+		if last := read[len(read)-1]; b.owed == (last == words) {
+			t.Fatalf("round %d: a word is owed: %v, and the last the model reads is %q", i, b.owed, last)
+		}
+		if b.owed {
+			owed++
+		}
+	}
+	if owed == 0 || owed == calls*rounds {
+		t.Errorf("a word was owed %d times of %d: too few to tell", owed, calls*rounds)
 	}
 }

@@ -1,6 +1,9 @@
 package demotest
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
+	"fmt"
 	"slices"
 	"strings"
 
@@ -50,7 +53,8 @@ func Results(r scripted.Request) (results []any) {
 }
 
 // Read is what a request says after the model's last word: what the user said, and
-// the notes the brain wrote beside it. Tool results are left out.
+// the notes the brain wrote beside it. A picture reads as its type, size and digest. Tool
+// results are left out.
 func Read(r scripted.Request) (read []string) {
 	for _, m := range slices.Backward(messages(r)) {
 		if m["role"] == "model" || m["role"] == "assistant" || m["type"] == "function_call" {
@@ -78,10 +82,35 @@ func messages(r scripted.Request) (all []map[string]any) {
 
 func texts(parts any) (text string) {
 	for _, p := range list(parts) {
-		t, _ := object(p)["text"].(string)
-		text += t
+		part := object(p)
+		t, _ := part["text"].(string)
+		text += t + picture(part)
 	}
 	return text
+}
+
+// picture is a part's bytes as pytable.py writes them, so that two pictures read alike only
+// when they are the same: "[image/png, 8 bytes, sha256 4c4b6a3be1314ab8]".
+func picture(part map[string]any) string {
+	inline := object(part["inlineData"]) // Gemini
+	mimeType, _ := inline["mimeType"].(string)
+	encoded, _ := inline["data"].(string)
+	if url, ok := part["image_url"].(string); ok { // OpenAI
+		var header string
+		header, encoded, ok = strings.Cut(url, ";base64,")
+		if !ok {
+			return "[" + url + "]"
+		}
+		mimeType = strings.TrimPrefix(header, "data:")
+	} else if inline == nil {
+		return ""
+	}
+	data, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		return "[" + mimeType + ", not base64]"
+	}
+	digest := sha256.Sum256(data)
+	return fmt.Sprintf("[%s, %d bytes, sha256 %x]", mimeType, len(data), digest[:8])
 }
 
 func object(v any) map[string]any { m, _ := v.(map[string]any); return m }

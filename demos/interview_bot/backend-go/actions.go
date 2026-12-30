@@ -21,7 +21,14 @@ func (SectionChanged) ActionName() string { return "section_changed" }
 // parameter — the model's own performance summary is what the app renders.
 type InterviewCompleted struct {
 	// A brief overall summary of the candidate's performance.
-	Summary string `json:"summary"`
+	Summary string `json:"summary" default:"" jsonschema:"A brief overall summary of the candidate's performance."`
 }
 
 func (InterviewCompleted) ActionName() string { return "interview_completed" }
+
+// JSONSchemaDescription is what the model reads of the type: it is also the arguments of
+// mark_interview_completed.
+func (InterviewCompleted) JSONSchemaDescription() string {
+	return "Rendered when the interview ends. ``summary`` is also this tool's whole\n" +
+		"parameter — the model's own performance summary is what the app renders."
+}

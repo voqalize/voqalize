@@ -23,35 +23,38 @@ import (
 // the model said nothing (see brain.OnUserMessage).
 func (b *brain) tools() []voice.Tool {
 	return []voice.Tool{
-		voice.NeedsResultNow(voice.NewTool("search_products", `Search the store and show the results on the shopper's screen. Use
+		kit.Takes("query", voice.NeedsResultNow(voice.NewTool("search_products", `Search the store and show the results on the shopper's screen. Use
 whenever the shopper wants to browse or find phones by need, brand, or
 budget. Opens the search results page and returns the matching phones;
 you get them straight away, so say a short line with the call and talk
-about the results after it.`, b.searchProducts)),
-		voice.NewTool("open_product", `Open one phone's detail page on the shopper's screen. Use when the
+about the results after it.`, b.searchProducts))),
+		kit.Takes("action", voice.NewTool("open_product", `Open one phone's detail page on the shopper's screen. Use when the
 shopper wants to look at or hear about a specific phone, and answer
-from the catalog in the same reply.`, b.openProduct),
-		voice.NewTool("apply_filters", `Filter the search results by brand, price, or tier and show them. Use
+from the catalog in the same reply.`, b.openProduct)),
+		kit.Takes("query", voice.NewTool("apply_filters", `Filter the search results by brand, price, or tier and show them. Use
 when the shopper narrows down what they want. Opens the results page;
-name what fits from the catalog in the same reply.`, b.applyFilters),
+name what fits from the catalog in the same reply.`, b.applyFilters)),
 		voice.NewTool("clear_filters", `Clear all active filters and show the full catalog again.`, b.clearFilters),
 		voice.NewTool("go_home", `Return the shopper to the store home page.`, b.goHome),
-		voice.NewTool("highlight_feature", `Highlight and scroll to one spec section on the currently open
+		kit.Takes("action", voice.NewTool("highlight_feature", `Highlight and scroll to one spec section on the currently open
 product page, so the shopper's eye follows what you are describing
 from the catalog in the same reply. Open the product first with
-open_product if it is not already showing.`, b.highlightFeature),
-		voice.NewTool("compare_products", `Show a side-by-side comparison of two or three phones on screen. Use
+open_product if it is not already showing.`, b.highlightFeature)),
+		kit.Takes("request", voice.NewTool("compare_products", `Show a side-by-side comparison of two or three phones on screen. Use
 when the shopper is deciding between options, and give the difference
-that matters from the catalog in the same reply.`, b.compareProducts),
-		voice.NewTool("add_to_cart", `Add a phone to the shopper's cart. Confirm the choice first, then say
-it is in the cart with the call.`, b.addToCart),
-		voice.NewTool("sort_results", `Re-order the phones currently shown on the search results page. Use
+that matters from the catalog in the same reply.`, b.compareProducts)),
+		kit.Takes("request", voice.NewTool("add_to_cart", `Add a phone to the shopper's cart. Confirm the choice first, then say
+it is in the cart with the call.`, b.addToCart)),
+		kit.Takes("action", voice.NewTool("sort_results", `Re-order the phones currently shown on the search results page. Use
 when the shopper wants them sorted, e.g. 'cheapest first', 'show the
-best rated', or 'newest'. Opens the results page if needed.`, b.sortResults),
-		voice.NewTool("add_to_wishlist", `Save a phone to the shopper's wishlist (a shortlist of phones they
+best rated', or 'newest'. Opens the results page if needed.`, b.sortResults)),
+		kit.Takes("request", voice.NewTool("add_to_wishlist", `Save a phone to the shopper's wishlist (a shortlist of phones they
 like but are not buying yet). Use when the shopper wants to remember
-or compare a phone later rather than add it to the cart.`, b.addToWishlist),
-		b.openFaqTool(),
+or compare a phone later rather than add it to the cart.`, b.addToWishlist)),
+		kit.Takes("action", voice.NewTool("open_faq", `Open the store's FAQ / help page and scroll to a topic, and answer
+the shopper's policy question from the store facts in the same reply.
+Use for shipping, returns, warranty, payment, trade-in, price match, or
+activation questions.`, b.openFaq)),
 	}
 }
 
@@ -155,7 +158,8 @@ func (b *brain) goHome(ctx context.Context, s *voqalize.Session, _ struct{}) (st
 }
 
 func (b *brain) highlightFeature(ctx context.Context, s *voqalize.Session, h Highlight) (string, error) {
-	slog.InfoContext(ctx, "shopping: highlight", "product", h.ProductID, "feature", h.Feature)
+	p, known := findPhone(h.ProductID)
+	slog.InfoContext(ctx, "shopping: highlight", "known", known, "feature", h.Feature)
 	if err := s.Dispatch(h); err != nil {
 		return "", err
 	}
@@ -163,7 +167,7 @@ func (b *brain) highlightFeature(ctx context.Context, s *voqalize.Session, h Hig
 	// An id the store does not have is not refused, as in Python: the model reads that
 	// there is no detail.
 	var detail any
-	if p, ok := findPhone(h.ProductID); ok {
+	if known {
 		detail = p.section(h.Feature)
 	}
 	return kit.PyRepr(kit.Dict{{"status", "highlighted"}, {"feature", h.Feature}, {"detail", detail}}), nil
@@ -210,7 +214,7 @@ func (b *brain) compareProducts(ctx context.Context, s *voqalize.Session, r Comp
 			products = append(products, p.details())
 		}
 	}
-	slog.InfoContext(ctx, "shopping: compare", "products", r.ProductIDs)
+	slog.InfoContext(ctx, "shopping: compare", "asked", len(r.ProductIDs), "found", len(phones))
 	if err := s.Dispatch(Compare{ProductIDs: ids(phones)}); err != nil {
 		return "", err
 	}
@@ -284,38 +288,13 @@ func (b *brain) addToWishlist(ctx context.Context, s *voqalize.Session, r AddToW
 	return kit.PyRepr(kit.Dict{{"status", "saved"}, {"name", p.Name}, {"wishlist_count", count}}), nil
 }
 
-// openFaqTool is open_faq. The model may leave the topic out, but the page is always
-// sent one, null included: one field, optional in the tool and not in the action,
-// which one struct cannot say. So the arguments are a second type. It is also named
-// OpenFaq, inside this function, because a type's name is the title in its schema.
-//
-// Do not copy this into another demo. It goes when the SDK reads `default:"null"` in a
-// tag, which lets the one OpenFaq in actions.go say both (demos/GO.md).
-func (b *brain) openFaqTool() voice.Tool {
-	type OpenFaq struct {
-		action
-		Topic *FaqTopic `json:"topic,omitempty" jsonschema:"Which policy topic to scroll to."`
-	}
-	return voice.NewTool("open_faq", `Open the store's FAQ / help page and scroll to a topic, and answer
-the shopper's policy question from the store facts in the same reply.
-Use for shipping, returns, warranty, payment, trade-in, price match, or
-activation questions.`, func(ctx context.Context, s *voqalize.Session, faq OpenFaq) (string, error) {
-		return b.openFaq(ctx, s, faq.Topic)
-	})
-}
-
-// action marks a struct as an action, for the SDK to refuse unknown fields in it, as
-// an ActionName method of its own would: a type inside a function can have none. The
-// method is never called.
-type action interface{ ActionName() string }
-
-func (b *brain) openFaq(ctx context.Context, s *voqalize.Session, topic *FaqTopic) (string, error) {
-	slog.InfoContext(ctx, "shopping: open faq", "topic", topic)
-	if err := s.Dispatch(OpenFaq{Topic: topic}); err != nil {
+func (b *brain) openFaq(ctx context.Context, s *voqalize.Session, faq OpenFaq) (string, error) {
+	slog.InfoContext(ctx, "shopping: open faq", "topic", faq.Topic)
+	if err := s.Dispatch(faq); err != nil {
 		return "", err
 	}
 	kit.Landed(ctx, "It's on the help page.", "Here's the policy.")
-	return kit.PyRepr(kit.Dict{{"status", "opened"}, {"topic", topic}}), nil
+	return kit.PyRepr(kit.Dict{{"status", "opened"}, {"topic", faq.Topic}}), nil
 }
 
 // unknownProduct refuses an id the store does not have. Nothing moved, so nothing

@@ -26805,18 +26805,6 @@
     {
      "say": "Really.",
      "replies": [
-      {}
-     ],
-     "read": [
-      "[Report: track ethics (Ethics concern). filled: category bribery; brib_amount 15000. next to ask, in order: description (Tell me in your own words what happened.); relationship (How are you connected to Sutrava? For example an employee, a contract worker, a vendor or a customer.); anonymity (You can share your name, keep it confidential to the Ethics Office only, or stay fully anonymous. Which would you prefer?). still required before review: description, relationship, anonymity, brib_direction, brib_official, brib_form, when, where, people, how_known, reported_before. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair.] [Language: English]",
-      "Yes.",
-      "[Report: track ethics (Ethics concern). filled: category bribery; brib_amount 15000. next to ask, in order: description (Tell me in your own words what happened.); relationship (How are you connected to Sutrava? For example an employee, a contract worker, a vendor or a customer.); anonymity (You can share your name, keep it confidential to the Ethics Office only, or stay fully anonymous. Which would you prefer?). still required before review: description, relationship, anonymity, brib_direction, brib_official, brib_form, when, where, people, how_known, reported_before. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair.] [Language: English]",
-      "Really."
-     ]
-    },
-    {
-     "say": "I think so.",
-     "replies": [
       {
        "calls": [
         {
@@ -26840,6 +26828,50 @@
         "move": "intake.number",
         "args": {
          "field": "brib_amount",
+         "value": 15000,
+         "approx": true
+        },
+        "when": "now"
+       },
+       "turn": 6
+      }
+     ],
+     "read": [
+      "[Report: track ethics (Ethics concern). filled: category bribery; brib_amount 15000. next to ask, in order: description (Tell me in your own words what happened.); relationship (How are you connected to Sutrava? For example an employee, a contract worker, a vendor or a customer.); anonymity (You can share your name, keep it confidential to the Ethics Office only, or stay fully anonymous. Which would you prefer?). still required before review: description, relationship, anonymity, brib_direction, brib_official, brib_form, when, where, people, how_known, reported_before. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair.] [Language: English]",
+      "Yes.",
+      "[Report: track ethics (Ethics concern). filled: category bribery; brib_amount 15000. next to ask, in order: description (Tell me in your own words what happened.); relationship (How are you connected to Sutrava? For example an employee, a contract worker, a vendor or a customer.); anonymity (You can share your name, keep it confidential to the Ethics Office only, or stay fully anonymous. Which would you prefer?). still required before review: description, relationship, anonymity, brib_direction, brib_official, brib_form, when, where, people, how_known, reported_before. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair.] [Language: English]",
+      "Really."
+     ],
+     "results": [
+      "{\"result\":\"brib_amount: about ₹15,000. You passed 2, but they said '15k', which is ₹15,000; recorded ₹15,000. Next: description — ask: 'Tell me in your own words what happened.'.\"}"
+     ]
+    },
+    {
+     "say": "I think so.",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_number",
+         "args": {
+          "field": "brib_amount",
+          "value": 2
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Noted. Tell me in your own words what happened."
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c6",
+        "move": "intake.number",
+        "args": {
+         "field": "brib_amount",
          "value": 2,
          "approx": true
         },
@@ -26849,10 +26881,6 @@
       }
      ],
      "read": [
-      "[Report: track ethics (Ethics concern). filled: category bribery; brib_amount 15000. next to ask, in order: description (Tell me in your own words what happened.); relationship (How are you connected to Sutrava? For example an employee, a contract worker, a vendor or a customer.); anonymity (You can share your name, keep it confidential to the Ethics Office only, or stay fully anonymous. Which would you prefer?). still required before review: description, relationship, anonymity, brib_direction, brib_official, brib_form, when, where, people, how_known, reported_before. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair.] [Language: English]",
-      "Yes.",
-      "[Report: track ethics (Ethics concern). filled: category bribery; brib_amount 15000. next to ask, in order: description (Tell me in your own words what happened.); relationship (How are you connected to Sutrava? For example an employee, a contract worker, a vendor or a customer.); anonymity (You can share your name, keep it confidential to the Ethics Office only, or stay fully anonymous. Which would you prefer?). still required before review: description, relationship, anonymity, brib_direction, brib_official, brib_form, when, where, people, how_known, reported_before. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair.] [Language: English]",
-      "Really.",
       "[Report: track ethics (Ethics concern). filled: category bribery; brib_amount 15000. next to ask, in order: description (Tell me in your own words what happened.); relationship (How are you connected to Sutrava? For example an employee, a contract worker, a vendor or a customer.); anonymity (You can share your name, keep it confidential to the Ethics Office only, or stay fully anonymous. Which would you prefer?). still required before review: description, relationship, anonymity, brib_direction, brib_official, brib_form, when, where, people, how_known, reported_before. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair.] [Language: English]",
       "I think so."
      ],
@@ -26876,13 +26904,13 @@
       }
      ],
      "spoken": [
-      "Noted. Tell me in your own words what happened."
+      "I've noted that. Tell me in your own words what happened."
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c6",
+        "call_ref": "c7",
         "move": "intake.number",
         "args": {
          "field": "brib_amount",
@@ -26919,7 +26947,7 @@
       }
      ],
      "spoken": [
-      "ठीक है, नोट कर लिया है। अपने शब्दों में बताइए, क्या हुआ?"
+      "नोट कर लिया। अपने शब्दों में बताइए, क्या हुआ?"
      ],
      "shown": [
       {
@@ -26932,7 +26960,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c7",
+        "call_ref": "c8",
         "move": "intake.number",
         "args": {
          "field": "brib_amount",
@@ -26984,13 +27012,13 @@
       }
      ],
      "spoken": [
-      "नोट कर लिया। अपने शब्दों में बताइए, क्या हुआ?"
+      "ठीक है, नोट कर लिया है। अपने शब्दों में बताइए, क्या हुआ?"
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c8",
+        "call_ref": "c9",
         "move": "intake.number",
         "args": {
          "field": "brib_amount",
@@ -31517,6 +31545,84 @@
      ]
     },
     {
+     "say": "go_to_step",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "go_to_step",
+         "args": {
+          "step": "evidence"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists."
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c3",
+        "move": "intake.step",
+        "args": {
+         "step": "evidence"
+        },
+        "when": "now"
+       },
+       "turn": 8
+      }
+     ],
+     "read": [
+      "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity anonymous; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: evidence (Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.); retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, outcome.] [They chose to stay anonymous: never ask for or repeat their name or contact.] [Language: English]",
+      "go_to_step"
+     ],
+     "results": [
+      "{\"result\":\"Opened evidence. Its question: \\\"Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.\\\".\"}"
+     ]
+    },
+    {
+     "say": "go_to_step",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "go_to_step",
+         "args": {
+          "step": "when"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's on your screen. Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists."
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c4",
+        "move": "intake.step",
+        "args": {
+         "step": "when"
+        },
+        "when": "now"
+       },
+       "turn": 9
+      }
+     ],
+     "read": [
+      "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity anonymous; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: evidence (Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.); retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, outcome.] [They chose to stay anonymous: never ask for or repeat their name or contact.] [Language: English]",
+      "go_to_step"
+     ],
+     "results": [
+      "{\"result\":\"Opened when. Its question: 'When did this happen? A date, a period, or roughly is fine.'.\"}"
+     ]
+    },
+    {
      "say": "skip",
      "replies": [
       {
@@ -31531,7 +31637,7 @@
       }
      ],
      "spoken": [
-      "Noted. Are you worried about anyone finding out or acting against you because of this report?"
+      "I've noted that. Are you worried about anyone finding out or acting against you because of this report?"
      ],
      "read": [
       "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity anonymous; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: evidence (Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.); retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, outcome.] [They chose to stay anonymous: never ask for or repeat their name or contact.] [Language: English]",
@@ -31556,7 +31662,7 @@
       }
      ],
      "spoken": [
-      "I've noted that."
+      "Noted."
      ],
      "read": [
       "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity anonymous; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, evidence, outcome.] [They chose to stay anonymous: never ask for or repeat their name or contact.] [Language: English]",
@@ -31599,7 +31705,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c3",
+        "call_ref": "c5",
         "move": "intake.text",
         "args": {
          "field": "description",
@@ -31608,7 +31714,7 @@
         },
         "when": "now"
        },
-       "turn": 11
+       "turn": 13
       }
      ],
      "read": [
@@ -31644,7 +31750,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c4",
+        "call_ref": "c6",
         "move": "intake.text",
         "args": {
          "field": "description",
@@ -31653,7 +31759,7 @@
         },
         "when": "now"
        },
-       "turn": 12
+       "turn": 14
       }
      ],
      "read": [
@@ -31680,13 +31786,13 @@
       }
      ],
      "spoken": [
-      "Noted."
+      "I've noted that."
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c5",
+        "call_ref": "c7",
         "move": "intake.text",
         "args": {
          "field": "description",
@@ -31695,7 +31801,7 @@
         },
         "when": "now"
        },
-       "turn": 13
+       "turn": 15
       }
      ],
      "read": [
@@ -31721,13 +31827,13 @@
       }
      ],
      "spoken": [
-      "I've noted that."
+      "Noted."
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c6",
+        "call_ref": "c8",
         "move": "intake.text",
         "args": {
          "field": "evidence_note",
@@ -31736,7 +31842,7 @@
         },
         "when": "now"
        },
-       "turn": 14
+       "turn": 16
       }
      ],
      "read": [
@@ -31782,7 +31888,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c7",
+        "call_ref": "c9",
         "move": "intake.review",
         "args": {
          "title": "Money taken by a buyer",
@@ -31803,12 +31909,12 @@
         },
         "when": "now"
        },
-       "turn": 15
+       "turn": 17
       },
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c8",
+        "call_ref": "c10",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -31818,7 +31924,7 @@
         "before": 110,
         "unit": 0
        },
-       "turn": 15
+       "turn": 17
       }
      ],
      "read": [
@@ -31873,7 +31979,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c9",
+        "call_ref": "c11",
         "move": "intake.text",
         "args": {
          "field": "brib_linked",
@@ -31882,7 +31988,7 @@
         },
         "when": "now"
        },
-       "turn": 17
+       "turn": 19
       }
      ],
      "read": [
@@ -31909,13 +32015,13 @@
       }
      ],
      "spoken": [
-      "Noted."
+      "I've noted that."
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c10",
+        "call_ref": "c12",
         "move": "intake.text",
         "args": {
          "field": "brib_linked",
@@ -31924,7 +32030,7 @@
         },
         "when": "now"
        },
-       "turn": 18
+       "turn": 20
       }
      ],
      "read": [
@@ -31973,7 +32079,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c11",
+        "call_ref": "c13",
         "move": "intake.review",
         "args": {
          "title": "Money taken by a buyer",
@@ -31996,12 +32102,12 @@
         },
         "when": "now"
        },
-       "turn": 19
+       "turn": 21
       },
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c12",
+        "call_ref": "c14",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -32011,7 +32117,7 @@
         "before": 110,
         "unit": 0
        },
-       "turn": 19
+       "turn": 21
       }
      ],
      "read": [
@@ -32056,7 +32162,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c13",
+        "call_ref": "c15",
         "move": "intake.review",
         "args": {
          "title": "Money taken by a buyer",
@@ -32077,7 +32183,7 @@
         },
         "when": "now"
        },
-       "turn": 20
+       "turn": 22
       }
      ],
      "read": [
@@ -32526,6 +32632,84 @@
      ]
     },
     {
+     "say": "go_to_step",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "go_to_step",
+         "args": {
+          "step": "evidence"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists."
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c3",
+        "move": "intake.step",
+        "args": {
+         "step": "evidence"
+        },
+        "when": "now"
+       },
+       "turn": 8
+      }
+     ],
+     "read": [
+      "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity named; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: evidence (Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.); retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, outcome.] [Anonymity named: they type their own name and contact; they have not typed their contact yet.] [Language: English]",
+      "go_to_step"
+     ],
+     "results": [
+      "{\"result\":\"Opened evidence. Its question: \\\"Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.\\\".\"}"
+     ]
+    },
+    {
+     "say": "go_to_step",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "go_to_step",
+         "args": {
+          "step": "when"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's on your screen. Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists."
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c4",
+        "move": "intake.step",
+        "args": {
+         "step": "when"
+        },
+        "when": "now"
+       },
+       "turn": 9
+      }
+     ],
+     "read": [
+      "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity named; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: evidence (Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.); retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, outcome.] [Anonymity named: they type their own name and contact; they have not typed their contact yet.] [Language: English]",
+      "go_to_step"
+     ],
+     "results": [
+      "{\"result\":\"Opened when. Its question: 'When did this happen? A date, a period, or roughly is fine.'.\"}"
+     ]
+    },
+    {
      "say": "skip",
      "replies": [
       {
@@ -32540,7 +32724,7 @@
       }
      ],
      "spoken": [
-      "Noted. Are you worried about anyone finding out or acting against you because of this report?"
+      "I've noted that. Are you worried about anyone finding out or acting against you because of this report?"
      ],
      "read": [
       "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity named; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: evidence (Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.); retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, outcome.] [Anonymity named: they type their own name and contact; they have not typed their contact yet.] [Language: English]",
@@ -32565,7 +32749,7 @@
       }
      ],
      "spoken": [
-      "I've noted that."
+      "Noted."
      ],
      "read": [
       "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity named; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, evidence, outcome.] [Anonymity named: they type their own name and contact; they have not typed their contact yet.] [Language: English]",
@@ -32608,7 +32792,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c3",
+        "call_ref": "c5",
         "move": "intake.text",
         "args": {
          "field": "description",
@@ -32617,7 +32801,7 @@
         },
         "when": "now"
        },
-       "turn": 11
+       "turn": 13
       }
      ],
      "read": [
@@ -32653,7 +32837,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c4",
+        "call_ref": "c6",
         "move": "intake.text",
         "args": {
          "field": "description",
@@ -32662,7 +32846,7 @@
         },
         "when": "now"
        },
-       "turn": 12
+       "turn": 14
       }
      ],
      "read": [
@@ -32689,13 +32873,13 @@
       }
      ],
      "spoken": [
-      "Noted."
+      "I've noted that."
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c5",
+        "call_ref": "c7",
         "move": "intake.text",
         "args": {
          "field": "description",
@@ -32704,7 +32888,7 @@
         },
         "when": "now"
        },
-       "turn": 13
+       "turn": 15
       }
      ],
      "read": [
@@ -32730,13 +32914,13 @@
       }
      ],
      "spoken": [
-      "I've noted that."
+      "Noted."
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c6",
+        "call_ref": "c8",
         "move": "intake.text",
         "args": {
          "field": "evidence_note",
@@ -32745,7 +32929,7 @@
         },
         "when": "now"
        },
-       "turn": 14
+       "turn": 16
       }
      ],
      "read": [
@@ -32791,7 +32975,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c7",
+        "call_ref": "c9",
         "move": "intake.review",
         "args": {
          "title": "Money taken by a buyer",
@@ -32812,12 +32996,12 @@
         },
         "when": "now"
        },
-       "turn": 15
+       "turn": 17
       },
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c8",
+        "call_ref": "c10",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -32827,7 +33011,7 @@
         "before": 110,
         "unit": 0
        },
-       "turn": 15
+       "turn": 17
       }
      ],
      "read": [
@@ -32882,7 +33066,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c9",
+        "call_ref": "c11",
         "move": "intake.text",
         "args": {
          "field": "brib_linked",
@@ -32891,7 +33075,7 @@
         },
         "when": "now"
        },
-       "turn": 17
+       "turn": 19
       }
      ],
      "read": [
@@ -32918,13 +33102,13 @@
       }
      ],
      "spoken": [
-      "Noted."
+      "I've noted that."
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c10",
+        "call_ref": "c12",
         "move": "intake.text",
         "args": {
          "field": "brib_linked",
@@ -32933,7 +33117,7 @@
         },
         "when": "now"
        },
-       "turn": 18
+       "turn": 20
       }
      ],
      "read": [
@@ -32982,7 +33166,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c11",
+        "call_ref": "c13",
         "move": "intake.review",
         "args": {
          "title": "Money taken by a buyer",
@@ -33005,12 +33189,12 @@
         },
         "when": "now"
        },
-       "turn": 19
+       "turn": 21
       },
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c12",
+        "call_ref": "c14",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -33020,7 +33204,7 @@
         "before": 110,
         "unit": 0
        },
-       "turn": 19
+       "turn": 21
       }
      ],
      "read": [
@@ -33065,7 +33249,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c13",
+        "call_ref": "c15",
         "move": "intake.review",
         "args": {
          "title": "Money taken by a buyer",
@@ -33086,7 +33270,7 @@
         },
         "when": "now"
        },
-       "turn": 20
+       "turn": 22
       }
      ],
      "read": [
@@ -33536,6 +33720,84 @@
      ]
     },
     {
+     "say": "go_to_step",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "go_to_step",
+         "args": {
+          "step": "evidence"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "क्या आपके पास कुछ है जो ये दिखाए, जैसे photos, screenshots, messages या documents? आप उन्हें यहाँ डाल सकते हैं, वो आपकी report के साथ रहेंगे। अगर share नहीं कर सकते, तो बस बता दीजिए कि क्या है।"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c3",
+        "move": "intake.step",
+        "args": {
+         "step": "evidence"
+        },
+        "when": "now"
+       },
+       "turn": 8
+      }
+     ],
+     "read": [
+      "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity anonymous; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: evidence (Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.); retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, outcome.] [They chose to stay anonymous: never ask for or repeat their name or contact.] [Language: Hindi]",
+      "go_to_step"
+     ],
+     "results": [
+      "{\"result\":\"Opened evidence. Its question: \\\"Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.\\\".\"}"
+     ]
+    },
+    {
+     "say": "go_to_step",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "go_to_step",
+         "args": {
+          "step": "when"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "ये आपकी स्क्रीन पर है। क्या आपके पास कुछ है जो ये दिखाए, जैसे photos, screenshots, messages या documents? आप उन्हें यहाँ डाल सकते हैं, वो आपकी report के साथ रहेंगे। अगर share नहीं कर सकते, तो बस बता दीजिए कि क्या है।"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c4",
+        "move": "intake.step",
+        "args": {
+         "step": "when"
+        },
+        "when": "now"
+       },
+       "turn": 9
+      }
+     ],
+     "read": [
+      "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity anonymous; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: evidence (Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.); retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, outcome.] [They chose to stay anonymous: never ask for or repeat their name or contact.] [Language: Hindi]",
+      "go_to_step"
+     ],
+     "results": [
+      "{\"result\":\"Opened when. Its question: 'When did this happen? A date, a period, or roughly is fine.'.\"}"
+     ]
+    },
+    {
      "say": "skip",
      "replies": [
       {
@@ -33550,7 +33812,7 @@
       }
      ],
      "spoken": [
-      "नोट कर लिया। क्या आपको डर है कि किसी को पता चलेगा या इस report की वजह से कोई आपके ख़िलाफ़ कुछ करेगा?"
+      "ठीक है, नोट कर लिया है। क्या आपको डर है कि किसी को पता चलेगा या इस report की वजह से कोई आपके ख़िलाफ़ कुछ करेगा?"
      ],
      "read": [
       "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity anonymous; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: evidence (Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.); retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, outcome.] [They chose to stay anonymous: never ask for or repeat their name or contact.] [Language: Hindi]",
@@ -33575,7 +33837,7 @@
       }
      ],
      "spoken": [
-      "ठीक है, नोट कर लिया है।"
+      "नोट कर लिया।"
      ],
      "read": [
       "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity anonymous; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, evidence, outcome.] [They chose to stay anonymous: never ask for or repeat their name or contact.] [Language: Hindi]",
@@ -33618,7 +33880,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c3",
+        "call_ref": "c5",
         "move": "intake.text",
         "args": {
          "field": "description",
@@ -33627,7 +33889,7 @@
         },
         "when": "now"
        },
-       "turn": 11
+       "turn": 13
       }
      ],
      "read": [
@@ -33663,7 +33925,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c4",
+        "call_ref": "c6",
         "move": "intake.text",
         "args": {
          "field": "description",
@@ -33672,7 +33934,7 @@
         },
         "when": "now"
        },
-       "turn": 12
+       "turn": 14
       }
      ],
      "read": [
@@ -33699,13 +33961,13 @@
       }
      ],
      "spoken": [
-      "नोट कर लिया।"
+      "ठीक है, नोट कर लिया है।"
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c5",
+        "call_ref": "c7",
         "move": "intake.text",
         "args": {
          "field": "description",
@@ -33714,7 +33976,7 @@
         },
         "when": "now"
        },
-       "turn": 13
+       "turn": 15
       }
      ],
      "read": [
@@ -33740,13 +34002,13 @@
       }
      ],
      "spoken": [
-      "ठीक है, नोट कर लिया है।"
+      "नोट कर लिया।"
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c6",
+        "call_ref": "c8",
         "move": "intake.text",
         "args": {
          "field": "evidence_note",
@@ -33755,7 +34017,7 @@
         },
         "when": "now"
        },
-       "turn": 14
+       "turn": 16
       }
      ],
      "read": [
@@ -33801,7 +34063,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c7",
+        "call_ref": "c9",
         "move": "intake.review",
         "args": {
          "title": "Money taken by a buyer",
@@ -33822,12 +34084,12 @@
         },
         "when": "now"
        },
-       "turn": 15
+       "turn": 17
       },
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c8",
+        "call_ref": "c10",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -33837,7 +34099,7 @@
         "before": 115,
         "unit": 0
        },
-       "turn": 15
+       "turn": 17
       }
      ],
      "read": [
@@ -33892,7 +34154,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c9",
+        "call_ref": "c11",
         "move": "intake.text",
         "args": {
          "field": "brib_linked",
@@ -33901,7 +34163,7 @@
         },
         "when": "now"
        },
-       "turn": 17
+       "turn": 19
       }
      ],
      "read": [
@@ -33928,13 +34190,13 @@
       }
      ],
      "spoken": [
-      "नोट कर लिया।"
+      "ठीक है, नोट कर लिया है।"
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c10",
+        "call_ref": "c12",
         "move": "intake.text",
         "args": {
          "field": "brib_linked",
@@ -33943,7 +34205,7 @@
         },
         "when": "now"
        },
-       "turn": 18
+       "turn": 20
       }
      ],
      "read": [
@@ -33992,7 +34254,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c11",
+        "call_ref": "c13",
         "move": "intake.review",
         "args": {
          "title": "Money taken by a buyer",
@@ -34015,12 +34277,12 @@
         },
         "when": "now"
        },
-       "turn": 19
+       "turn": 21
       },
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c12",
+        "call_ref": "c14",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -34030,7 +34292,7 @@
         "before": 115,
         "unit": 0
        },
-       "turn": 19
+       "turn": 21
       }
      ],
      "read": [
@@ -34075,7 +34337,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c13",
+        "call_ref": "c15",
         "move": "intake.review",
         "args": {
          "title": "Money taken by a buyer",
@@ -34096,7 +34358,7 @@
         },
         "when": "now"
        },
-       "turn": 20
+       "turn": 22
       }
      ],
      "read": [
@@ -34546,6 +34808,84 @@
      ]
     },
     {
+     "say": "go_to_step",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "go_to_step",
+         "args": {
+          "step": "evidence"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "क्या आपके पास कुछ है जो ये दिखाए, जैसे photos, screenshots, messages या documents? आप उन्हें यहाँ डाल सकते हैं, वो आपकी report के साथ रहेंगे। अगर share नहीं कर सकते, तो बस बता दीजिए कि क्या है।"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c3",
+        "move": "intake.step",
+        "args": {
+         "step": "evidence"
+        },
+        "when": "now"
+       },
+       "turn": 8
+      }
+     ],
+     "read": [
+      "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity named; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: evidence (Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.); retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, outcome.] [Anonymity named: they type their own name and contact; they have not typed their contact yet.] [Language: Hindi]",
+      "go_to_step"
+     ],
+     "results": [
+      "{\"result\":\"Opened evidence. Its question: \\\"Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.\\\".\"}"
+     ]
+    },
+    {
+     "say": "go_to_step",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "go_to_step",
+         "args": {
+          "step": "when"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "ये आपकी स्क्रीन पर है। क्या आपके पास कुछ है जो ये दिखाए, जैसे photos, screenshots, messages या documents? आप उन्हें यहाँ डाल सकते हैं, वो आपकी report के साथ रहेंगे। अगर share नहीं कर सकते, तो बस बता दीजिए कि क्या है।"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c4",
+        "move": "intake.step",
+        "args": {
+         "step": "when"
+        },
+        "when": "now"
+       },
+       "turn": 9
+      }
+     ],
+     "read": [
+      "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity named; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: evidence (Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.); retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, outcome.] [Anonymity named: they type their own name and contact; they have not typed their contact yet.] [Language: Hindi]",
+      "go_to_step"
+     ],
+     "results": [
+      "{\"result\":\"Opened when. Its question: 'When did this happen? A date, a period, or roughly is fine.'.\"}"
+     ]
+    },
+    {
      "say": "skip",
      "replies": [
       {
@@ -34560,7 +34900,7 @@
       }
      ],
      "spoken": [
-      "नोट कर लिया। क्या आपको डर है कि किसी को पता चलेगा या इस report की वजह से कोई आपके ख़िलाफ़ कुछ करेगा?"
+      "ठीक है, नोट कर लिया है। क्या आपको डर है कि किसी को पता चलेगा या इस report की वजह से कोई आपके ख़िलाफ़ कुछ करेगा?"
      ],
      "read": [
       "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity named; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: evidence (Do you have anything that shows this, like photos, screenshots, messages or documents? You can drop them here; they stay with your report. If you can't share them, just tell me what exists.); retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, outcome.] [Anonymity named: they type their own name and contact; they have not typed their contact yet.] [Language: Hindi]",
@@ -34585,7 +34925,7 @@
       }
      ],
      "spoken": [
-      "ठीक है, नोट कर लिया है।"
+      "नोट कर लिया।"
      ],
      "read": [
       "[Report: track ethics (Ethics concern). filled: description The buyer takes money.; category bribery; relationship vendor; anonymity named; brib_direction employee_received; brib_official no; brib_form [cash]; when {kind period, start 2026-09}; where {unit_code FAC-PNY}; people [{kind subject, role buyer}]; how_known saw; reported_before no. next to ask, in order: retaliation_fear (Are you worried about anyone finding out or acting against you because of this report?). ready for review once the optional questions are asked. priority medium (Bribery concerns are medium by default), routing Internal Audit, Audit Committee Chair, Supplier Compliance. the review is on screen; they press Submit. skipped: brib_amount, brib_frequency, brib_linked, evidence, outcome.] [Anonymity named: they type their own name and contact; they have not typed their contact yet.] [Language: Hindi]",
@@ -34628,7 +34968,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c3",
+        "call_ref": "c5",
         "move": "intake.text",
         "args": {
          "field": "description",
@@ -34637,7 +34977,7 @@
         },
         "when": "now"
        },
-       "turn": 11
+       "turn": 13
       }
      ],
      "read": [
@@ -34673,7 +35013,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c4",
+        "call_ref": "c6",
         "move": "intake.text",
         "args": {
          "field": "description",
@@ -34682,7 +35022,7 @@
         },
         "when": "now"
        },
-       "turn": 12
+       "turn": 14
       }
      ],
      "read": [
@@ -34709,13 +35049,13 @@
       }
      ],
      "spoken": [
-      "नोट कर लिया।"
+      "ठीक है, नोट कर लिया है।"
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c5",
+        "call_ref": "c7",
         "move": "intake.text",
         "args": {
          "field": "description",
@@ -34724,7 +35064,7 @@
         },
         "when": "now"
        },
-       "turn": 13
+       "turn": 15
       }
      ],
      "read": [
@@ -34750,13 +35090,13 @@
       }
      ],
      "spoken": [
-      "ठीक है, नोट कर लिया है।"
+      "नोट कर लिया।"
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c6",
+        "call_ref": "c8",
         "move": "intake.text",
         "args": {
          "field": "evidence_note",
@@ -34765,7 +35105,7 @@
         },
         "when": "now"
        },
-       "turn": 14
+       "turn": 16
       }
      ],
      "read": [
@@ -34811,7 +35151,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c7",
+        "call_ref": "c9",
         "move": "intake.review",
         "args": {
          "title": "Money taken by a buyer",
@@ -34832,12 +35172,12 @@
         },
         "when": "now"
        },
-       "turn": 15
+       "turn": 17
       },
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c8",
+        "call_ref": "c10",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -34847,7 +35187,7 @@
         "before": 115,
         "unit": 0
        },
-       "turn": 15
+       "turn": 17
       }
      ],
      "read": [
@@ -34902,7 +35242,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c9",
+        "call_ref": "c11",
         "move": "intake.text",
         "args": {
          "field": "brib_linked",
@@ -34911,7 +35251,7 @@
         },
         "when": "now"
        },
-       "turn": 17
+       "turn": 19
       }
      ],
      "read": [
@@ -34938,13 +35278,13 @@
       }
      ],
      "spoken": [
-      "नोट कर लिया।"
+      "ठीक है, नोट कर लिया है।"
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c10",
+        "call_ref": "c12",
         "move": "intake.text",
         "args": {
          "field": "brib_linked",
@@ -34953,7 +35293,7 @@
         },
         "when": "now"
        },
-       "turn": 18
+       "turn": 20
       }
      ],
      "read": [
@@ -35002,7 +35342,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c11",
+        "call_ref": "c13",
         "move": "intake.review",
         "args": {
          "title": "Money taken by a buyer",
@@ -35025,12 +35365,12 @@
         },
         "when": "now"
        },
-       "turn": 19
+       "turn": 21
       },
       {
        "command": "stage_cue",
        "payload": {
-        "call_ref": "c12",
+        "call_ref": "c14",
         "move": "intake.show",
         "verb": "show",
         "args": [
@@ -35040,7 +35380,7 @@
         "before": 115,
         "unit": 0
        },
-       "turn": 19
+       "turn": 21
       }
      ],
      "read": [
@@ -35085,7 +35425,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c13",
+        "call_ref": "c15",
         "move": "intake.review",
         "args": {
          "title": "Money taken by a buyer",
@@ -35106,7 +35446,7 @@
         },
         "when": "now"
        },
-       "turn": 20
+       "turn": 22
       }
      ],
      "read": [

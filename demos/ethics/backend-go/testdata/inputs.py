@@ -65,7 +65,6 @@ BRIBERY: dict[str, Any] = {
     "how_known": "saw",
     "reported_before": "no",
 }
-OPTIONAL = ("brib_amount", "brib_frequency", "brib_linked", "evidence", "retaliation_fear")
 
 
 def tab(track: str, answers: Any, **more: Any) -> dict[str, Any]:
@@ -286,7 +285,7 @@ CALLS: list[Call] = [
         heard("It was dedh lakh.", "set_number", field="brib_amount", value=15),
         heard("Around 15k.", "set_number", field="brib_amount", value=15, approx=False),
         say("Yes."),
-        say("Really."),
+        heard("Really.", "set_number", field="brib_amount", value=2),
         heard("I think so.", "set_number", field="brib_amount", value=2),
         heard("₹8 to 12 lakh", "set_number", field="brib_amount", value=1200000),
         heard("दो करोड़ रुपये", "set_number", field="brib_amount", value=2),
@@ -301,14 +300,14 @@ CALLS: list[Call] = [
         *(
             step
             for text in (
-            "Call me on 98765 43210.",
-            "It's 98-76-54-32-10, dedh lakh.",
-            "98765 4321 and dedh lakh",
-            "asha@inkwell.example",
-            "asha at the rate something",
-            "asha at Gmail dot com",
-            "gmail dotted and dot common",
-            "९८७६५४३२१०",
+                "Call me on 98765 43210.",
+                "It's 98-76-54-32-10, dedh lakh.",
+                "98765 4321 and dedh lakh",
+                "asha@inkwell.example",
+                "asha at the rate something",
+                "asha at Gmail dot com",
+                "gmail dotted and dot common",
+                "९८७६५४३२१०",
             )
             for step in (say(text), HM)
         ),
@@ -357,7 +356,10 @@ CALLS: list[Call] = [
             say("Hm."),
             tool("review", **REVIEW),
             tool("skip", step="outcome"),
-            *(tool("skip", step=f) for f in OPTIONAL),
+            *(tool("skip", step=f) for f in ("brib_amount", "brib_frequency", "brib_linked")),
+            tool("go_to_step", step="evidence"),
+            tool("go_to_step", step="when"),
+            *(tool("skip", step=f) for f in ("evidence", "retaliation_fear")),
             HM,
             spoken("Noted.", ("write", {"field": "description", "text": "He asked for cash."})),
             spoken("Shall I? ", ("write", {"field": "description", "text": "He asked."})),
@@ -367,7 +369,9 @@ CALLS: list[Call] = [
             READ,
             spoken("Fixed.", ("write", {"field": "brib_linked", "text": "PO 4"})),
             tool("write", field="brib_linked", text="PO 5"),
-            tool("review", **REVIEW | {"triage": ["There is Evidence."], "statements": ["He asked."]}),
+            tool(
+                "review", **REVIEW | {"triage": ["There is Evidence."], "statements": ["He asked."]}
+            ),
             tool("review", **REVIEW | {"triage": [], "statements": [], "short_version": "{ask}"}),
             idle(1),
             idle(2),
@@ -674,7 +678,14 @@ def places() -> list[str]:
     said = ["", " ", "the", "it's", "Peenya's factory", "\u0130ndiranagar store", "Peenya\u00b2"]
     for u in intake.UNITS:
         code, name, city = u["code"], u["name"], str(u.get("city") or "")
-        said += [code, code.lower().replace("-", " "), code.replace("-", ""), name, city, f"{code}x"]
+        said += [
+            code,
+            code.lower().replace("-", " "),
+            code.replace("-", ""),
+            name,
+            city,
+            f"{code}x",
+        ]
         said += [name.upper(), f"the {name} in {city}", f"{city} {u['kind']}", name.split()[0]]
         said += [f"our {k} in {city}" for k in kinds[::5]]
     said += [f"{k} {city}" for k in kinds for city in ("", "Pune", *intake._CITY_ALIASES)]
