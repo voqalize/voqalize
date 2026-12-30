@@ -3,6 +3,8 @@ package insurance
 import (
 	"context"
 	"fmt"
+	"log/slog"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -53,6 +55,9 @@ func TestTheFormAndTheBrainAgree(t *testing.T) {
 // Of switches made at once, in tools that do not wait, turns that do, and by the page's
 // toggle, the last holds for the voice and the brain alike.
 func TestSwitchesAtOnceLeaveOneLanguage(t *testing.T) {
+	before := slog.Default()
+	slog.SetDefault(slog.New(yielding{slog.DiscardHandler}))
+	defer slog.SetDefault(before)
 	c, b := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) (work []func()) {
 		for range 4 {
 			for _, lang := range languageCodes {
@@ -80,6 +85,19 @@ func TestSwitchesAtOnceLeaveOneLanguage(t *testing.T) {
 			t.Fatalf("the voice speaks %s, and the brain believes %s", voice, b.lang)
 		}
 	}
+}
+
+// yielding is a log that lets every other goroutine run at each line. A switch logs one
+// between what the brain believes and what the voice is told, where another must not come.
+type yielding struct{ slog.Handler }
+
+func (yielding) Enabled(context.Context, slog.Level) bool { return true }
+
+func (yielding) Handle(context.Context, slog.Record) error {
+	for range 100 {
+		runtime.Gosched()
+	}
+	return nil
 }
 
 // The customer's changes on the page come beside a turn that reads and writes the same

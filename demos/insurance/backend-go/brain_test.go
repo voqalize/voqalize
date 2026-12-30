@@ -154,8 +154,9 @@ func TestARefusalDuringATurn(t *testing.T) {
 	}
 }
 
-// A move the page never answers is given up in its time, and nothing is said of it. From
-// then on it no longer keeps a promise that the agent makes.
+// A move the page never answers is given up in its time, at the next turn or the next quiet
+// spell, and nothing is said of it. From then on it no longer keeps a promise that the
+// agent makes.
 func TestAMoveNobodyAnswered(t *testing.T) {
 	for _, quiet := range []bool{false, true} {
 		now := time.Now()
@@ -167,20 +168,23 @@ func TestAMoveNobodyAnswered(t *testing.T) {
 		c := dial(t, d, demotest.Calls("go_to", map[string]any{"page": "quote"}), demotest.Reply("Here."), promise, promise, demotest.Reply("Oh."))
 		c.Says("Quotes.")
 		c.Says("Well?")
+		if quiet {
+			changed(c, "claim.submitted", map[string]any{"reference": "CLM-M-7"})
+			c.Settle()
+		}
 		now = now.Add(time.Minute) // between two steps: no hook runs
 		if quiet {
-			if got := c.Idle(1); got.Spoken != nil {
-				t.Errorf("the quiet spell said %q", got.Spoken)
-			}
+			c.Idle(1)
+		} else {
+			c.Says("Still nothing.")
 		}
-		c.Says("Still nothing.")
 		const told = "but made no matching tool call"
 		if read := lastRead(c); strings.Contains(read, told) || strings.Contains(read, "did not do") {
 			t.Errorf("the model reads %q", read)
 		}
 		c.Says("Hm.")
 		if read := lastRead(c); !strings.Contains(read, told) {
-			t.Errorf("after its time the model reads %q", read)
+			t.Errorf("quiet %v: after its time the model reads %q", quiet, read)
 		}
 	}
 }

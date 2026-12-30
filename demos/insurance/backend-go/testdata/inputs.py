@@ -331,6 +331,7 @@ CALLS: list[Call] = [
     call(
         start("motor", "car-2026", **MOTOR),
         section("bank"),
+        fill(account_holder="Rohan Kulkarni"),
         fill(bank_name="Meridian Bank"),
         fill(**BANK),
         fill(incident_kind="glass"),
@@ -382,6 +383,28 @@ CALLS: list[Call] = [
             init=CLAIM | init,
         )
         for init in ({}, HINDI)
+    ),
+    # Another kind of claim, and back: the first one's answers and uploads are gone.
+    call(
+        start("motor", "car-2026"),
+        uploaded("rc_copy"),
+        section("documents"),
+        start("health"),
+        changed("claim.submitted", reference="CLM-H-2"),
+        idle(1, Reply("Thank you.")),
+        HM,
+        start("motor", "car-2026"),
+        section("documents"),
+        init=CLAIM,
+    ),
+    # The review opened with no claim, and is refused when there is one.
+    call(
+        section("documents"),
+        start("motor", "car-2026"),
+        answered(2, "claim.review", "refused"),
+        idle(1, Reply("It needs more.")),
+        HM,
+        init=CLAIM,
     ),
     # What the customer does by hand.
     call(

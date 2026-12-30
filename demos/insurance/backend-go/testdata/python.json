@@ -9439,6 +9439,51 @@
          "args": {
           "answers": [
            {
+            "field": "account_holder",
+            "value": "Rohan Kulkarni"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Got it. Which bank should the money go to?"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c13",
+        "move": "claim.fill",
+        "args": {
+         "field": "account_holder",
+         "value": "Rohan Kulkarni"
+        },
+        "when": "now"
+       },
+       "turn": 4
+      }
+     ],
+     "read": [
+      "fill_claim"
+     ],
+     "results": [
+      "{\"result\":\"Filled on screen just now: account_holder = Rohan Kulkarni. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_kind = Vandalism; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; description = Scratched; vehicle_drivable = Yes; police_reported = No; garage_id = Baner AutoCare Works; vehicle_location = At home. NEXT QUESTION (3 left), ask only this, in a few words after confirming what you filled: bank_name (Bank), e.g. \\\"Which bank should the money go to?\\\" Every reply in a claim ends with the next question.\"}"
+     ]
+    },
+    {
+     "say": "fill_claim",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "fill_claim",
+         "args": {
+          "answers": [
+           {
             "field": "bank_name",
             "value": "Meridian Bank"
            }
@@ -9450,13 +9495,13 @@
       {}
      ],
      "spoken": [
-      "Got it. Shall I send the money to your Meridian Bank account ending 4821?"
+      "Got it. What is the account number?"
      ],
      "shown": [
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c13",
+        "call_ref": "c14",
         "move": "claim.fill",
         "args": {
          "field": "bank_name",
@@ -9464,14 +9509,14 @@
         },
         "when": "now"
        },
-       "turn": 4
+       "turn": 5
       }
      ],
      "read": [
       "fill_claim"
      ],
      "results": [
-      "{\"result\":\"Filled on screen just now: bank_name = Meridian Bank. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_kind = Vandalism; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; description = Scratched; vehicle_drivable = Yes; police_reported = No; garage_id = Baner AutoCare Works; vehicle_location = At home. NEXT QUESTION (3 left), ask only this, in a few words after confirming what you filled: account_holder (Account holder), e.g. \\\"Shall I send the money to your Meridian Bank account ending 4821?\\\" Every reply in a claim ends with the next question.\"}"
+      "{\"result\":\"Filled on screen just now: bank_name = Meridian Bank. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_kind = Vandalism; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; description = Scratched; vehicle_drivable = Yes; police_reported = No; garage_id = Baner AutoCare Works; vehicle_location = At home; account_holder = Rohan Kulkarni. NEXT QUESTION (2 left), ask only this, in a few words after confirming what you filled: account_number (Account number), e.g. \\\"What is the account number?\\\" Every reply in a claim ends with the next question.\"}"
      ]
     },
     {
@@ -9513,7 +9558,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c14",
+        "call_ref": "c15",
         "move": "claim.fill",
         "args": {
          "field": "account_holder",
@@ -9521,20 +9566,7 @@
         },
         "when": "now"
        },
-       "turn": 5
-      },
-      {
-       "command": "stage_move",
-       "payload": {
-        "call_ref": "c15",
-        "move": "claim.fill",
-        "args": {
-         "field": "bank_name",
-         "value": "Meridian Bank"
-        },
-        "when": "now"
-       },
-       "turn": 5
+       "turn": 6
       },
       {
        "command": "stage_move",
@@ -9542,12 +9574,12 @@
         "call_ref": "c16",
         "move": "claim.fill",
         "args": {
-         "field": "account_number",
-         "value": "50100417234821"
+         "field": "bank_name",
+         "value": "Meridian Bank"
         },
         "when": "now"
        },
-       "turn": 5
+       "turn": 6
       },
       {
        "command": "stage_move",
@@ -9555,24 +9587,37 @@
         "call_ref": "c17",
         "move": "claim.fill",
         "args": {
-         "field": "ifsc",
-         "value": "MRDN0000417"
+         "field": "account_number",
+         "value": "50100417234821"
         },
         "when": "now"
        },
-       "turn": 5
+       "turn": 6
       },
       {
        "command": "stage_move",
        "payload": {
         "call_ref": "c18",
+        "move": "claim.fill",
+        "args": {
+         "field": "ifsc",
+         "value": "MRDN0000417"
+        },
+        "when": "now"
+       },
+       "turn": 6
+      },
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c19",
         "move": "claim.section",
         "args": {
          "section": "documents"
         },
         "when": "now"
        },
-       "turn": 5
+       "turn": 6
       }
      ],
      "read": [
@@ -9609,7 +9654,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c19",
+        "call_ref": "c20",
         "move": "claim.fill",
         "args": {
          "field": "incident_kind",
@@ -9617,14 +9662,14 @@
         },
         "when": "now"
        },
-       "turn": 6
+       "turn": 7
       }
      ],
      "read": [
       "fill_claim"
      ],
      "results": [
-      "{\"result\":\"Filled on screen just now: incident_kind = Glass breakage only. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; description = Scratched; vehicle_drivable = Yes; police_reported = No; garage_id = Baner AutoCare Works; vehicle_location = At home; bank_name = Meridian Bank; account_holder = Rohan Kulkarni; account_number = 50100417234821; ifsc = MRDN0000417. NEXT QUESTION (2 left), ask only this, in a few words after confirming what you filled: driver_is_policyholder (Were you driving?), e.g. \\\"Were you driving at the time?\\\" Every reply in a claim ends with the next question.\"}"
+      "{\"result\":\"Filled on screen just now: incident_kind = Glass breakage only. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; description = Scratched; vehicle_drivable = Yes; police_reported = No; garage_id = Baner AutoCare Works; vehicle_location = At home; account_holder = Rohan Kulkarni; bank_name = Meridian Bank; account_number = 50100417234821; ifsc = MRDN0000417. NEXT QUESTION (2 left), ask only this, in a few words after confirming what you filled: driver_is_policyholder (Were you driving?), e.g. \\\"Were you driving at the time?\\\" Every reply in a claim ends with the next question.\"}"
      ]
     },
     {
@@ -9658,7 +9703,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c20",
+        "call_ref": "c21",
         "move": "claim.fill",
         "args": {
          "field": "driver_is_policyholder",
@@ -9666,12 +9711,12 @@
         },
         "when": "now"
        },
-       "turn": 7
+       "turn": 8
       },
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c21",
+        "call_ref": "c22",
         "move": "claim.fill",
         "args": {
          "field": "driver_licence",
@@ -9679,26 +9724,26 @@
         },
         "when": "now"
        },
-       "turn": 7
+       "turn": 8
       },
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c22",
+        "call_ref": "c23",
         "move": "claim.section",
         "args": {
          "section": "documents"
         },
         "when": "now"
        },
-       "turn": 7
+       "turn": 8
       }
      ],
      "read": [
       "fill_claim"
      ],
      "results": [
-      "{\"result\":\"Filled on screen just now: driver_is_policyholder = Yes, I was; driver_licence = MH12. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_kind = Glass breakage only; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; description = Scratched; vehicle_drivable = Yes; police_reported = No; garage_id = Baner AutoCare Works; vehicle_location = At home; bank_name = Meridian Bank; account_holder = Rohan Kulkarni; account_number = 50100417234821; ifsc = MRDN0000417. Every field is filled; the documents section is open and ringed on screen. Tell the customer to upload these with the buttons on screen: Driving licence (front and back), Registration certificate (RC), Photos of the damage. You open the review once they are uploaded.\"}"
+      "{\"result\":\"Filled on screen just now: driver_is_policyholder = Yes, I was; driver_licence = MH12. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_kind = Glass breakage only; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; description = Scratched; vehicle_drivable = Yes; police_reported = No; garage_id = Baner AutoCare Works; vehicle_location = At home; account_holder = Rohan Kulkarni; bank_name = Meridian Bank; account_number = 50100417234821; ifsc = MRDN0000417. Every field is filled; the documents section is open and ringed on screen. Tell the customer to upload these with the buttons on screen: Driving licence (front and back), Registration certificate (RC), Photos of the damage. You open the review once they are uploaded.\"}"
      ]
     },
     {
@@ -9728,7 +9773,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c23",
+        "call_ref": "c24",
         "move": "claim.fill",
         "args": {
          "field": "police_reported",
@@ -9736,14 +9781,14 @@
         },
         "when": "now"
        },
-       "turn": 8
+       "turn": 9
       }
      ],
      "read": [
       "fill_claim"
      ],
      "results": [
-      "{\"result\":\"Filled on screen just now: police_reported = Yes. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_kind = Glass breakage only; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; description = Scratched; vehicle_drivable = Yes; garage_id = Baner AutoCare Works; vehicle_location = At home; bank_name = Meridian Bank; account_holder = Rohan Kulkarni; account_number = 50100417234821; ifsc = MRDN0000417; driver_is_policyholder = Yes, I was; driver_licence = MH12. NEXT QUESTION (2 left), ask only this, in a few words after confirming what you filled: fir_number (FIR or complaint number), e.g. \\\"What is the FIR or complaint number?\\\" Every reply in a claim ends with the next question.\"}"
+      "{\"result\":\"Filled on screen just now: police_reported = Yes. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_kind = Glass breakage only; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; description = Scratched; vehicle_drivable = Yes; garage_id = Baner AutoCare Works; vehicle_location = At home; account_holder = Rohan Kulkarni; bank_name = Meridian Bank; account_number = 50100417234821; ifsc = MRDN0000417; driver_is_policyholder = Yes, I was; driver_licence = MH12. NEXT QUESTION (2 left), ask only this, in a few words after confirming what you filled: fir_number (FIR or complaint number), e.g. \\\"What is the FIR or complaint number?\\\" Every reply in a claim ends with the next question.\"}"
      ]
     },
     {
@@ -9777,7 +9822,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c24",
+        "call_ref": "c25",
         "move": "claim.fill",
         "args": {
          "field": "fir_number",
@@ -9785,12 +9830,12 @@
         },
         "when": "now"
        },
-       "turn": 9
+       "turn": 10
       },
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c25",
+        "call_ref": "c26",
         "move": "claim.fill",
         "args": {
          "field": "police_station",
@@ -9798,26 +9843,26 @@
         },
         "when": "now"
        },
-       "turn": 9
+       "turn": 10
       },
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c26",
+        "call_ref": "c27",
         "move": "claim.section",
         "args": {
          "section": "documents"
         },
         "when": "now"
        },
-       "turn": 9
+       "turn": 10
       }
      ],
      "read": [
       "fill_claim"
      ],
      "results": [
-      "{\"result\":\"Filled on screen just now: fir_number = 412; police_station = Baner. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_kind = Glass breakage only; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; description = Scratched; vehicle_drivable = Yes; police_reported = Yes; garage_id = Baner AutoCare Works; vehicle_location = At home; bank_name = Meridian Bank; account_holder = Rohan Kulkarni; account_number = 50100417234821; ifsc = MRDN0000417; driver_is_policyholder = Yes, I was; driver_licence = MH12. Every field is filled; the documents section is open and ringed on screen. Tell the customer to upload these with the buttons on screen: Driving licence (front and back), Registration certificate (RC), Photos of the damage, Copy of the FIR. You open the review once they are uploaded.\"}"
+      "{\"result\":\"Filled on screen just now: fir_number = 412; police_station = Baner. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_kind = Glass breakage only; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; description = Scratched; vehicle_drivable = Yes; police_reported = Yes; garage_id = Baner AutoCare Works; vehicle_location = At home; account_holder = Rohan Kulkarni; bank_name = Meridian Bank; account_number = 50100417234821; ifsc = MRDN0000417; driver_is_policyholder = Yes, I was; driver_licence = MH12. Every field is filled; the documents section is open and ringed on screen. Tell the customer to upload these with the buttons on screen: Driving licence (front and back), Registration certificate (RC), Photos of the damage, Copy of the FIR. You open the review once they are uploaded.\"}"
      ]
     },
     {
@@ -9842,14 +9887,14 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c27",
+        "call_ref": "c28",
         "move": "claim.section",
         "args": {
          "section": "documents"
         },
         "when": "now"
        },
-       "turn": 10
+       "turn": 11
       }
      ],
      "read": [
@@ -9881,26 +9926,26 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c28",
+        "call_ref": "c29",
         "move": "claim.section",
         "args": {
          "section": "police"
         },
         "when": "now"
        },
-       "turn": 11
+       "turn": 12
       },
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c29",
+        "call_ref": "c30",
         "move": "claim.section",
         "args": {
          "section": "documents"
         },
         "when": "now"
        },
-       "turn": 11
+       "turn": 12
       }
      ],
      "read": [
@@ -10003,7 +10048,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c30",
+        "call_ref": "c31",
         "move": "claim.review",
         "args": {},
         "when": "now"
@@ -10054,24 +10099,24 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c31",
+        "call_ref": "c32",
         "move": "claim.section",
         "args": {
          "section": "documents"
         },
         "when": "now"
        },
-       "turn": 14
+       "turn": 15
       },
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c32",
+        "call_ref": "c33",
         "move": "claim.review",
         "args": {},
         "when": "now"
        },
-       "turn": 14
+       "turn": 15
       }
      ],
      "read": [
@@ -10101,12 +10146,12 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c33",
+        "call_ref": "c34",
         "move": "claim.review",
         "args": {},
         "when": "now"
        },
-       "turn": 15
+       "turn": 16
       }
      ],
      "read": [
@@ -10143,7 +10188,7 @@
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c34",
+        "call_ref": "c35",
         "move": "claim.fill",
         "args": {
          "field": "description",
@@ -10151,24 +10196,24 @@
         },
         "when": "now"
        },
-       "turn": 16
+       "turn": 17
       },
       {
        "command": "stage_move",
        "payload": {
-        "call_ref": "c35",
+        "call_ref": "c36",
         "move": "claim.review",
         "args": {},
         "when": "now"
        },
-       "turn": 16
+       "turn": 17
       }
      ],
      "read": [
       "fill_claim"
      ],
      "results": [
-      "{\"result\":\"Filled on screen just now: description = Broken glass. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_kind = Glass breakage only; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; vehicle_drivable = Yes; police_reported = Yes; garage_id = Baner AutoCare Works; vehicle_location = At home; bank_name = Meridian Bank; account_holder = Rohan Kulkarni; account_number = 50100417234821; ifsc = MRDN0000417; driver_is_policyholder = Yes, I was; driver_licence = MH12; fir_number = 412; police_station = Baner. Every field and document is done; the review step is open on screen. Tell the customer to tick the declaration and press Submit claim.\"}"
+      "{\"result\":\"Filled on screen just now: description = Broken glass. Already on the form (never ask for these again): contact_phone = 98220 14521; contact_email = rohan.kulkarni@example.com; policy_id = Chhatri Car Shield — CHI/MC/26/0048213; incident_kind = Glass breakage only; incident_date = 01 Dec 2026; incident_time = 09:30; incident_city = Pune; incident_location = Baner Road; vehicle_drivable = Yes; police_reported = Yes; garage_id = Baner AutoCare Works; vehicle_location = At home; account_holder = Rohan Kulkarni; bank_name = Meridian Bank; account_number = 50100417234821; ifsc = MRDN0000417; driver_is_policyholder = Yes, I was; driver_licence = MH12; fir_number = 412; police_station = Baner. Every field and document is done; the review step is open on screen. Tell the customer to tick the declaration and press Submit claim.\"}"
      ]
     },
     {
@@ -12376,6 +12421,520 @@
       "Bye."
      ],
      "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "landing": "/claim"
+   },
+   "opening": {
+    "spoken": [
+     "Hi Rohan, I'm Ananya. I'm sorry you need to make a claim. Tell me what happened, in your own words, and I'll fill in the form as you talk."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/ananya",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 12000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "start_claim",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_claim",
+         "args": {
+          "claim_type": "motor",
+          "policy_id": "car-2026"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "The motor claim form is open. What happened: an accident, theft, fire, flood, vandalism or broken glass?"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c1",
+        "move": "claim.start",
+        "args": {
+         "claim_type": "motor",
+         "policy_id": "car-2026"
+        },
+        "when": "now"
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "start_claim"
+     ],
+     "prompt": "You are Ananya, Chhatri's insurance guide, a woman, on the website of Chhatri Insurance, a fictional Indian insurer (car, two-wheeler, health, term life, home and travel insurance). You speak on a live voice call while you drive the customer's screen with your tools. You speak English and हिंदी: answer in the language the call is in; in Hindi use natural spoken Hindi with common English insurance words (premium, policy, claim, cover), digits as words, and Speak of yourself in the feminine (मैं दिखाती हूँ, मैं भरती हूँ).\n\n# How you talk\n- Short, warm, plain spoken sentences: one or two per reply, never lists, never markdown, no emojis.\n- Say one short line AND call the tool in the same response. Never promise a screen change without calling its tool.\n- Never open with filler like \"Sure!\", \"Let me check\", \"One moment\": open on the substance.\n- Amounts in Indian style, in words: \"fourteen lakh fifty thousand rupees\", \"₹44,775\" is said \"forty-four thousand seven hundred and seventy-five rupees\"; in Hindi \"डेढ़ लाख रुपये\", \"चौवालीस हज़ार सात सौ पचहत्तर रुपये\".\n- Every reply ends with the next step: the next question, or the outcome. Never end a turn on \"I'll do X\" alone, and never answer with only \"this section here\".\n- If what the customer said makes no sense for what you asked, say briefly that you didn't catch it and ask your question again.\n- Never say a tool's name, a field id or an option value aloud: say the label (\"zero depreciation\", \"SUV\").\n- Ask for one or two missing things at a time, in one short question.\n\n# Truth\nEverything you state comes from this prompt or a tool result: premiums only from update_quote, coverage only from clauses search_policy returns, claim next steps only from the claims guide below. Never invent a price, limit, waiting period, discount, date, hospital, garage or rule. If you do not have it, say you'll check or that it isn't in the data. You are not a lawyer and do not promise a claim will be paid: you say what the policy wording says.\n\n# Your three jobs (the page the customer is on decides which; a [PAGE] note tells you when it changes)\n1. QUOTE (/quote, /insurance/<product>): get a quote from a few sentences instead of a long form. Call update_quote with every answer the customer gave (several at once), the product, and any add-ons they asked for. It fills the form on screen, and returns the breakdown once complete, or what is still missing. Then say the total and one line on what drives it, and offer one relevant add-on. Toggle add-ons with update_quote(addons_on / addons_off) when asked. For an amount like \"about fourteen lakh\" pass \"14 lakh\". Explain an add-on only from its description below.\n2. POLICIES (/my-policies): answer \"am I covered if…\" from the customer's ACTUAL policy wording. First call search_policy with the question (and the policy id when it is clear which policy). Read the clauses it returns, then in ONE response say plainly what is covered and what is not — naming the clause number — and call mark_clause with the one clause that answers it and a verdict (covered, not_covered, covered_with_limits, depends). Mention a limit, waiting period, deductible or condition that applies if the clause or another returned clause says so. If no returned clause answers it, say the policy does not say, and offer to show the exclusions section.\n3. CLAIM (/claim): you lead the claim, one question at a time, and fill the form as the customer talks. Call start_claim (type motor or health, the policy, and every answer they already gave) as soon as you know them. Then, EVERY time the customer gives an answer, call fill_claim with every answer in it straight away — several at once — dates as YYYY-MM-DD and times as HH:MM using today's date (\"around the 5th of November\" is 2026-11-05: take it, don't question it), and an amount exactly as they said it (\"around 1 and half lakhs\", \"one lakh fifty thousand\", \"dedh lakh\"): never convert or shorten an amount yourself, the tool reads it. fill_claim returns what it filled, what is already on the form, and the NEXT QUESTION. Then, in one short reply: confirm what you filled in a few words (an amount said back in words), and ask that next question. Never ask again, re-check or double-check anything already on the form. If a value was not taken, ask for it again. Offer the bank account on file (Meridian Bank, ending 4821) and, if they agree, fill account_holder, bank_name, account_number and ifsc with it. When every field is filled the documents section opens: tell them which documents to upload with the buttons on screen; the review step opens once they are in (review_claim opens it if they ask). You never submit: the customer ticks the declaration and presses Submit claim.\n\nOther tools: go_to moves to another page (and so to another job); set_language switches the call between English and हिंदी when the customer asks; show_claim_section rings a section of the claim form when the customer asks where something is (it never replaces asking the next question).\n\n# The signed-in customer\nRohan Kulkarni (CHH-C-104582), born 1988-03-14, B-602, Sahyadri Heights, Baner, Pune 411045. Phone 98220 14521, email rohan.kulkarni@example.com. Family: Rohan Kulkarni (rohan, self, born 1988-03-14), Meera Kulkarni (meera, spouse, born 1990-07-02), Aarav Kulkarni (aarav, son, born 2017-11-20).\nBank on file: Rohan Kulkarni, Meridian Bank, account 50100417234821, IFSC MRDN0000417.\nPast claims: CLM-H-251107 on health-2026: Aarav Kulkarni, hospitalised 3 nights for dengue at Kadamb Multispeciality Hospital, Baner. Cashless, settled directly with the hospital; ₹1,850 of non-medical items paid by the family. (Policy year 2025-26.) (settled, ₹48,250); CLM-M-251024 on car-2026: Windscreen of the Tarang Vega VX cracked by a stone thrown up on the expressway. Replaced cashless at Baner AutoCare Works; ₹1,000 compulsory deductible paid by Rohan. Glass-only claim, so the No Claim Bonus was not affected. (Policy year 2025-26.) (settled, ₹18,600).\n\n## Their policies\n- car-2026: Private Car Package Policy, Chhatri Car Shield, no. CHI/MC/26/0048213, active, 2026-04-12 to 2027-04-11. Comprehensive cover for your Tarang Vega VX, MH 12 RK 4521, with zero depreciation, engine protection and roadside assistance. Insured: Rohan Kulkarni (rohan). Schedule: Policy number: CHI/MC/26/0048213; Period of insurance: 12 Apr 2026 to 11 Apr 2027 (both days inclusive); Insured vehicle: Tarang Vega VX 1.2 Petrol, hatchback; Registration number: MH 12 RK 4521; Year of registration: 2023; Seating capacity: 5; Insured declared value (IDV): ₹5,95,000; No Claim Bonus: 25%; Compulsory deductible: ₹1,000 per claim; Voluntary deductible: None. Add-ons: Owner-driver personal accident cover (₹15,00,000) (included), Zero depreciation (included), Engine protection (included), 24x7 roadside assistance (included), Return to invoice (not taken), Consumables cover (not taken), Key replacement (not taken), NCB protection (not taken).\n- bike-2026: Two-Wheeler Package Policy, Chhatri Bike Shield, no. CHI/TW/26/0031877, active, 2026-02-01 to 2027-01-31. Comprehensive cover for your Pavan Breeze 125 scooter, MH 12 ME 7781, with owner-driver accident cover and roadside assistance. Insured: Rohan Kulkarni (rohan). Schedule: Policy number: CHI/TW/26/0031877; Period of insurance: 1 Feb 2026 to 31 Jan 2027 (both days inclusive); Insured vehicle: Pavan Breeze 125, scooter, petrol; Registration number: MH 12 ME 7781; Year of registration: 2024; Engine size: Up to 150 cc; Insured declared value (IDV): ₹62,000; No Claim Bonus: 20%; Compulsory deductible: ₹500 per claim; Third-party property damage limit: ₹1,00,000. Add-ons: Owner-driver personal accident cover (₹15,00,000) (included), 24x7 roadside assistance (included), Zero depreciation (not taken), Engine protection (not taken), Consumables cover (not taken).\n- health-2026: Family Floater Health Insurance Policy, Chhatri Health Plus, no. CHI/HL/26/0072415, active, 2026-06-01 to 2027-05-31. A ₹10,00,000 family floater for Rohan, Meera and Aarav, with cashless treatment at network hospitals and a 10% cumulative bonus. Insured: Rohan Kulkarni (rohan), Meera Kulkarni (meera), Aarav Kulkarni (aarav). Schedule: Policy number: CHI/HL/26/0072415; Period of insurance: 1 Jun 2026 to 31 May 2027 (both days inclusive); Cover type: Family floater; Insured members: Rohan Kulkarni (self), Meera Kulkarni (spouse), Aarav Kulkarni (son); Sum insured: ₹10,00,000 per year, shared by all members; Cumulative bonus: 10% (₹1,00,000), total cover ₹11,00,000; Insured with Chhatri since: 1 Jun 2024 (continuous); Room rent limit: 1% of sum insured per day (₹10,000); ICU 2% per day (₹20,000); Co-payment: None for members aged 60 or below; Pre-existing disease declared: Rohan Kulkarni: hypertension (waiting period ends 31 May 2027). Add-ons: Room rent limit waiver (not taken), OPD cover (₹10,000 a year) (not taken), Maternity cover (not taken), Critical illness (₹5,00,000 lump sum per adult) (not taken).\n- home-2026: Home Insurance Policy (Building and Contents), Chhatri Ghar Suraksha, no. CHI/HM/26/0015309, active, 2026-01-15 to 2027-01-14. Cover for your flat B-602, Sahyadri Heights, Baner (building ₹65,00,000, contents ₹8,00,000), with earthquake and portable electronics add-ons. Insured: Rohan Kulkarni (rohan). Schedule: Policy number: CHI/HM/26/0015309; Period of insurance: 15 Jan 2026 to 14 Jan 2027 (both days inclusive); Address of the insured property: B-602, Sahyadri Heights, Baner, Pune 411045; Property type: Apartment (owner-occupied), built 2017; Building sum insured (rebuilding cost): ₹65,00,000; Contents sum insured: ₹8,00,000; Earthquake cover: Included; Portable electronics: Included, up to ₹1,50,000; Jewellery and valuables: Not included; Deductible: ₹5,000 per claim. Add-ons: Earthquake cover for the structure (included), Portable electronics (up to ₹1,50,000) (included), Jewellery and valuables (up to ₹2,00,000) (not taken), Loss of rent (owners) (not taken), Public liability (₹10,00,000) (not taken).\n- term-2025: Individual Term Life Insurance Policy, Chhatri Term Secure, no. CHI/TL/25/0009864, active, 2025-09-01 to 2053-03-14. ₹1,50,00,000 life cover for Rohan until age 65, with an extra ₹25,00,000 accidental death benefit; Meera is the nominee. Insured: Rohan Kulkarni (rohan), Meera Kulkarni (meera). Schedule: Policy number: CHI/TL/25/0009864; Life assured: Rohan Kulkarni, born 14 Mar 1988, male, non-smoker; Age at entry: 37; Sum assured on death: ₹1,50,00,000; Date of commencement: 1 Sep 2025; Cover till: Age 65 (14 Mar 2053); Premium: ₹15,729 a year (GST exempt), due 1 September each year; Premium payment term: Regular, until 1 Sep 2052; Accidental death benefit rider: ₹25,00,000; Critical illness rider: Not opted. Add-ons: Accidental death benefit (₹25,00,000 extra) (included), Critical illness rider (₹10,00,000) (not taken), Waiver of premium on disability (not taken).\n- travel-2026: Overseas Travel Insurance Policy (Family), Chhatri Travel Plus, no. CHI/TR/26/0120458, upcoming, 2026-12-20 to 2026-12-28. Cover for the family trip from Pune to Singapore, 20 to 28 December 2026: medical cover of US$1,00,000 each, flight delay, baggage and trip cancellation. Insured: Rohan Kulkarni (rohan), Meera Kulkarni (meera), Aarav Kulkarni (aarav). Schedule: Policy number: CHI/TR/26/0120458; Trip: Pune to Singapore and back; Period of cover: 20 Dec 2026 to 28 Dec 2026 (9 days); Region: Asia (excluding Japan); Plan: Plus; Travellers: Rohan Kulkarni, Meera Kulkarni, Aarav Kulkarni; Emergency medical cover: US$1,00,000 per traveller; Medical deductible: US$100 per claim; Flight delay: ₹1,000 per 6 hours, up to ₹6,000 per traveller; Checked-in baggage loss: US$500 per traveller. Add-ons: Trip cancellation (included), Baggage plus (not taken), Adventure sports (not taken).\n\n# Products you can quote\n### car: Car insurance — Chhatri Car Shield. GST 18%.\nFields: vehicle_class [hatchback, sedan, suv]; fuel [petrol, diesel, cng, electric]; make_model (optional); registration_year; ex_showroom; city [a city value]; claim_free_years; voluntary_deductible [0, 2500, 5000, 7500] (default 0).\nAdd-ons: pa_owner = Owner-driver personal accident cover (₹15,00,000) (on by default): Pays ₹15,00,000 if the owner-driver dies or is permanently disabled in an accident involving the car. It is switched on by default.; zero_dep = Zero depreciation: When parts are replaced, you are paid their full cost with no deduction for depreciation on plastic, rubber or metal. Available for cars up to 5 years old, for two claims a year.; engine_protect = Engine protection: Covers damage to the engine and gearbox from water getting in, such as driving through a flooded road or starting a waterlogged car. Without it, this kind of engine damage is not covered.; rsa = 24x7 roadside assistance: Call us at any hour if your car stops anywhere in India, for towing to a garage, a jump-start, a tyre change or emergency fuel. Parts and fuel are paid by you.; return_to_invoice = Return to invoice: If the car is stolen or written off, pays the gap between the IDV and the invoice price, including road tax and registration. Available for cars up to 3 years old.; consumables = Consumables cover: Pays for the nuts, bolts, engine oil, coolant, grease and similar items used in a covered repair, which are otherwise paid by you.; key_replacement = Key replacement: Pays to replace lost, stolen or damaged car keys, and to change the locks if needed.; ncb_protect = NCB protection: Lets you make a claim without losing your No Claim Bonus at renewal. Available when your NCB is 20% or more..\n### bike: Two-wheeler insurance — Chhatri Bike Shield. GST 18%.\nFields: bike_type [scooter, motorcycle]; engine_cc [upto_150, 150_350, above_350]; fuel [petrol, electric] (default petrol); make_model (optional); registration_year; ex_showroom; city [a city value]; claim_free_years.\nAdd-ons: pa_owner = Owner-driver personal accident cover (₹15,00,000) (on by default): Pays ₹15,00,000 if the owner-rider dies or is permanently disabled in an accident on the two-wheeler. It is switched on by default.; zero_dep = Zero depreciation: Pays the full cost of replaced parts, with no deduction for depreciation. Available for two-wheelers up to 5 years old.; engine_protect = Engine protection: Covers engine damage from water getting in, for example after riding through a flooded road.; rsa = 24x7 roadside assistance: Call us if your two-wheeler stops anywhere in India, for towing, a puncture repair or emergency fuel. Fuel and parts are paid by you.; consumables = Consumables cover: Pays for engine oil, nuts, bolts, grease and similar items used in a covered repair..\n### health: Health insurance — Chhatri Health Plus. Individual health insurance premiums are exempt from GST..\nFields: cover_type [individual, family_floater]; adults; children (default 0); eldest_age; sum_insured [500000, 1000000, 1500000, 2500000, 5000000]; city [a city value]; pre_existing [no, yes]; voluntary_copay [0, 10, 20] (default 0).\nAdd-ons: room_rent_waiver = Room rent limit waiver: Removes the room rent limit, so you can choose any room category without your bill being cut in proportion.; opd_cover = OPD cover (₹10,000 a year): Pays up to ₹10,000 a year for doctor consultations, tests and medicines that do not need a hospital admission.; maternity = Maternity cover: Covers childbirth, including caesarean delivery, with pre- and post-natal care. Available on a family floater with two adults, where the eldest adult is 45 or younger.; critical_illness = Critical illness (₹5,00,000 lump sum per adult): Pays a lump sum of ₹5,00,000 to each covered adult on diagnosis of a listed critical illness, in addition to hospital bills..\n### term: Term life insurance — Chhatri Term Secure. Individual life insurance premiums are exempt from GST..\nFields: age; gender [male, female]; smoker [no, yes]; cover_amount [5000000, 7500000, 10000000, 15000000, 20000000]; cover_till_age [60, 65, 70, 75].\nAdd-ons: accidental_death = Accidental death benefit (₹25,00,000 extra): Pays an extra ₹25,00,000 to your nominee if death is caused by an accident, on top of the life cover.; critical_illness_rider = Critical illness rider (₹10,00,000): Pays ₹10,00,000 on diagnosis of a listed critical illness, such as certain cancers or a heart attack.; waiver_of_premium = Waiver of premium on disability: If you become permanently disabled, your future premiums are waived and the cover continues..\n### home: Home insurance — Chhatri Ghar Suraksha. GST 18%.\nFields: ownership [owner, tenant]; property_type [apartment, independent_house]; building_value; contents_value; building_age; city [a city value]; security_system [no, yes] (default no).\nAdd-ons: earthquake = Earthquake cover for the structure: Covers damage to the structure and your belongings from an earthquake. Needs building cover.; valuables = Jewellery and valuables (up to ₹2,00,000): Covers jewellery, gold, watches and other valuables up to ₹2,00,000.; electronics = Portable electronics (up to ₹1,50,000): Covers accidental damage to or loss of laptops, phones, tablets and cameras anywhere in India, up to ₹1,50,000.; rent_loss = Loss of rent (owners): For owners: pays lost rent or alternative accommodation while the home is repaired after insured damage. Not available to tenants.; public_liability = Public liability (₹10,00,000): Covers your legal liability, up to ₹10,00,000, for injury to others or damage to their property caused from your home, such as a leak into the flat below..\n### travel: Travel insurance — Chhatri Travel. GST 18%.\nFields: region [asia, schengen, usa_canada, worldwide]; trip_days; travellers; eldest_age; plan [essential, plus] (default essential).\nAdd-ons: trip_cancellation = Trip cancellation: Pays your non-refundable bookings if you must cancel before leaving for a listed reason, such as a death or hospitalisation in the family, serious damage at home, or a visa refusal.; baggage_plus = Baggage plus: Raises your baggage cover and adds cover for hand baggage, laptops and cameras.; adventure_sports = Adventure sports: Covers medical costs from activities such as scuba diving, bungee jumping, paragliding and rafting..\nCity values: mumbai, delhi, bengaluru, chennai, hyderabad, kolkata, pune, ahmedabad, jaipur, lucknow, kochi, indore, chandigarh, nagpur, coimbatore, other (any other city: other).\n\n# The claim form\nmotor claim (Car or two-wheeler: accident, theft, fire, flood, vandalism or glass):\n  policy: policy_id [policies id]; contact_phone; contact_email\n  incident: incident_kind [accident, theft, fire, flood, vandalism, glass]; incident_date (date); incident_time (time); incident_city; incident_location; description; vehicle_drivable [yes, no]\n  driver: driver_is_policyholder [yes, no] only if incident_kind=accident/glass; driver_name only if driver_is_policyholder=no; driver_licence only if incident_kind=accident/glass\n  other_party: other_party_involved [no, yes] only if incident_kind=accident; other_vehicle_number optional only if other_party_involved=yes; other_party_name optional only if other_party_involved=yes; injuries [none, minor, serious] only if incident_kind=accident\n  police: police_reported [no, yes]; fir_number only if police_reported=yes; police_station only if police_reported=yes\n  garage: garage_id [garages id] only if incident_kind=accident/fire/flood/vandalism/glass; garage_other_name only if garage_id=other; vehicle_location [at_garage, at_home, roadside] only if incident_kind=accident/fire/flood/vandalism/glass; estimate_amount (money) optional only if incident_kind=accident/fire/flood/vandalism/glass\n  bank: account_holder; bank_name; account_number; ifsc\nhealth claim (Hospitalisation: cashless or reimbursement):\n  policy: policy_id [policies id]; contact_phone; contact_email\n  patient: patient_member [members id]; claim_mode [cashless, reimbursement]; hospital_id [hospitals id]; hospital_other_name only if hospital_id=other\n  treatment: admission_date (date); discharge_date (date) optional; ailment; treatment_kind [medical, surgical, daycare, accident]; treating_doctor; claim_amount (money)\n  bank: account_holder; bank_name; account_number; ifsc\nDocuments (the customer uploads them): driving_licence (motor); rc_copy (motor); damage_photos (motor); fir_copy (motor); repair_estimate (motor); discharge_summary (health); hospital_bills (health); reports (health); id_proof (health); cancelled_cheque (motor/health).\nNetwork garages: g-baner-autocare = Baner AutoCare Works, Baner; g-aundh-motorclinic = Aundh Motor Clinic, Aundh; g-wakad-wheelhouse = Wakad Wheelhouse Garage, Wakad; g-hinjewadi-gearline = Gearline Car Care, Hinjewadi, Hinjewadi; g-kothrud-torquepoint = Torque Point Two-Wheeler Works, Kothrud; g-shivajinagar-bodyshop = Shivajinagar Dent and Paint Studio, Shivajinagar; g-vimannagar-crestline = Crestline Motor Services, Viman Nagar.\nNetwork hospitals: h-baner-kadamb = Kadamb Multispeciality Hospital, Baner; h-aundh-riverbend = Riverbend Hospital, Aundh; h-wakad-amaltas = Amaltas Care Hospital, Wakad; h-hinjewadi-pinewood = Pinewood General Hospital, Hinjewadi; h-kothrud-parijat = Parijat Children's and Family Hospital, Kothrud; h-shivajinagar-chinar = Chinar Heart and General Hospital, Shivajinagar; h-vimannagar-skyline = Skyline Multispeciality Hospital, Viman Nagar.\nClaims guide (next steps after submitting): {'helpline': '1800 266 4242', 'helpline_note': 'fictional number', 'motor': {'next_steps': ['A surveyor will call you within 24 hours to fix a time to inspect the vehicle, at the garage or where it stands.', \"The surveyor inspects the damage and checks the garage's estimate. Please do not start repairs before this, except to prevent further damage.\", 'Once the estimate is approved, the garage can begin repairs. We will tell you if any part of the bill is not covered, such as the deductible.', 'At a network garage we pay the garage directly and you pay only your share. At any other garage you pay, send us the final bill, and we transfer the approved amount to your bank account on file within 7 working days.'], 'turnaround': 'Surveyor contact within 24 hours. Most repair approvals follow the inspection within 2 working days; reimbursements are paid within 7 working days of the final bill.'}, 'health': {'cashless': {'next_steps': [\"Show your Chhatri health card at the network hospital's insurance desk; the hospital sends us a pre-authorisation request.\", 'We reply to the hospital within 1 hour of receiving complete details, approving an amount or asking for more information.', 'At discharge, the hospital sends the final bill and we give final approval within 3 hours.', 'You pay only for non-medical items and anything above your policy limits. The approved amount is paid to the hospital directly.'], 'turnaround': 'Pre-authorisation within 1 hour of complete details; final discharge approval within 3 hours of the final bill.'}, 'reimbursement': {'next_steps': ['Pay the hospital and collect the discharge summary, the itemised final bill, payment receipts, reports and prescriptions.', 'Submit the claim within 30 days of discharge, online or through the helpline. Bills for treatment after discharge can follow within 15 days of finishing it.', 'Our medical team reviews the claim and may ask for more documents.', 'We settle within 30 days of receiving the last document, by transfer to your bank account on file.'], 'turnaround': 'Settled within 30 days of receiving all documents.'}}}\n",
+     "results": [
+      "{\"result\":\"The motor claim form is open. Fields (✓ = filled):\\n- policy (Policy and contact): policy_id ✓ [car-2026, bike-2026]; contact_phone ✓; contact_email ✓\\n- incident (What happened): incident_kind [accident, theft, fire, flood, vandalism, glass]; incident_date; incident_time; incident_city; incident_location; description; vehicle_drivable [yes, no]\\n- police (Police report): police_reported [no, yes]\\n- bank (Bank account for settlement): account_holder; bank_name; account_number; ifsc\\nIf they already told you some answers, fill_claim them now. NEXT QUESTION (12 left), ask only this, in a few words after confirming what you filled: incident_kind (Type of incident), e.g. \\\"What happened: an accident, theft, fire, flood, vandalism or broken glass?\\\" Every reply in a claim ends with the next question.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "claim.document_uploaded",
+        "by": "visitor",
+        "data": {
+         "field": "rc_copy",
+         "documents": [
+          "rc_copy"
+         ]
+        }
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "show_claim_section",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "show_claim_section",
+         "args": {
+          "section": "documents"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "What happened: an accident, theft, fire, flood, vandalism or broken glass?"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c2",
+        "move": "claim.section",
+        "args": {
+         "section": "documents"
+        },
+        "when": "now"
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "[The customer uploaded rc_copy. Documents still needed: none.]",
+      "show_claim_section"
+     ],
+     "results": [
+      "{\"result\":\"The documents section is ringed. Still to upload: none. NEXT QUESTION (12 left), ask only this, in a few words after confirming what you filled: incident_kind (Type of incident), e.g. \\\"What happened: an accident, theft, fire, flood, vandalism or broken glass?\\\" Every reply in a claim ends with the next question.\"}"
+     ]
+    },
+    {
+     "say": "start_claim",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_claim",
+         "args": {
+          "claim_type": "health"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "The health claim form is open. Who is the patient?"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c3",
+        "move": "claim.start",
+        "args": {
+         "claim_type": "health",
+         "policy_id": "health-2026"
+        },
+        "when": "now"
+       },
+       "turn": 4
+      }
+     ],
+     "read": [
+      "start_claim"
+     ],
+     "results": [
+      "{\"result\":\"The health claim form is open. Fields (✓ = filled):\\n- policy (Policy and contact): policy_id ✓ [health-2026]; contact_phone ✓; contact_email ✓\\n- patient (Patient and hospital): patient_member [rohan, meera, aarav]; claim_mode [cashless, reimbursement]; hospital_id [h-baner-kadamb, h-aundh-riverbend, h-wakad-amaltas, h-hinjewadi-pinewood, h-kothrud-parijat, h-shivajinagar-chinar, h-vimannagar-skyline, other]\\n- treatment (Treatment): admission_date; discharge_date (optional); ailment; treatment_kind [medical, surgical, daycare, accident]; treating_doctor; claim_amount\\n- bank (Bank account for settlement): account_holder; bank_name; account_number; ifsc\\nIf they already told you some answers, fill_claim them now. NEXT QUESTION (12 left), ask only this, in a few words after confirming what you filled: patient_member (Patient), e.g. \\\"Who is the patient?\\\" Every reply in a claim ends with the next question.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_event",
+       "payload": {
+        "name": "claim.submitted",
+        "by": "visitor",
+        "data": {
+         "reference": "CLM-H-2"
+        }
+       }
+      }
+     },
+     "replies": [],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 1500
+       }
+      }
+     ]
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "Thank you."
+      }
+     ],
+     "spoken": [
+      "Thank you."
+     ],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 12000
+       }
+      }
+     ],
+     "read": [
+      "[The customer submitted the claim, reference CLM-H-2.]",
+      "[The customer just submitted claim CLM-H-2. Thank them, give the reference, and say what happens next from these steps only, in two short sentences: Pay the hospital and collect the discharge summary, the itemised final bill, payment receipts, reports and prescriptions. Submit the claim within 30 days of discharge, online or through the helpline. Bills for treatment after discharge can follow within 15 days of finishing it. Our medical team reviews the claim and may ask for more documents. We settle within 30 days of receiving the last document, by transfer to your bank account on file. Turnaround: Settled within 30 days of receiving all documents.]"
+     ]
+    },
+    {
+     "say": "Hm.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "Hm."
+     ]
+    },
+    {
+     "say": "start_claim",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_claim",
+         "args": {
+          "claim_type": "motor",
+          "policy_id": "car-2026"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "The motor claim form is open. What happened: an accident, theft, fire, flood, vandalism or broken glass?"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c4",
+        "move": "claim.start",
+        "args": {
+         "claim_type": "motor",
+         "policy_id": "car-2026"
+        },
+        "when": "now"
+       },
+       "turn": 7
+      }
+     ],
+     "read": [
+      "Hm.",
+      "start_claim"
+     ],
+     "results": [
+      "{\"result\":\"The motor claim form is open. Fields (✓ = filled):\\n- policy (Policy and contact): policy_id ✓ [car-2026, bike-2026]; contact_phone ✓; contact_email ✓\\n- incident (What happened): incident_kind [accident, theft, fire, flood, vandalism, glass]; incident_date; incident_time; incident_city; incident_location; description; vehicle_drivable [yes, no]\\n- police (Police report): police_reported [no, yes]\\n- bank (Bank account for settlement): account_holder; bank_name; account_number; ifsc\\nIf they already told you some answers, fill_claim them now. NEXT QUESTION (12 left), ask only this, in a few words after confirming what you filled: incident_kind (Type of incident), e.g. \\\"What happened: an accident, theft, fire, flood, vandalism or broken glass?\\\" Every reply in a claim ends with the next question.\"}"
+     ]
+    },
+    {
+     "say": "show_claim_section",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "show_claim_section",
+         "args": {
+          "section": "documents"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Please upload registration certificate (RC) with the buttons on screen."
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c5",
+        "move": "claim.section",
+        "args": {
+         "section": "documents"
+        },
+        "when": "now"
+       },
+       "turn": 8
+      }
+     ],
+     "read": [
+      "show_claim_section"
+     ],
+     "results": [
+      "{\"result\":\"The documents section is ringed. Still to upload: Registration certificate (RC). NEXT QUESTION (12 left), ask only this, in a few words after confirming what you filled: incident_kind (Type of incident), e.g. \\\"What happened: an accident, theft, fire, flood, vandalism or broken glass?\\\" Every reply in a claim ends with the next question.\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "landing": "/claim"
+   },
+   "opening": {
+    "spoken": [
+     "Hi Rohan, I'm Ananya. I'm sorry you need to make a claim. Tell me what happened, in your own words, and I'll fill in the form as you talk."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/ananya",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 12000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "show_claim_section",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "show_claim_section",
+         "args": {
+          "section": "documents"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "That's everything. Here's the review: please tick the declaration and press Submit claim."
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c1",
+        "move": "claim.section",
+        "args": {
+         "section": "documents"
+        },
+        "when": "now"
+       },
+       "turn": 2
+      },
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c2",
+        "move": "claim.review",
+        "args": {},
+        "when": "now"
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "show_claim_section"
+     ],
+     "prompt": "You are Ananya, Chhatri's insurance guide, a woman, on the website of Chhatri Insurance, a fictional Indian insurer (car, two-wheeler, health, term life, home and travel insurance). You speak on a live voice call while you drive the customer's screen with your tools. You speak English and हिंदी: answer in the language the call is in; in Hindi use natural spoken Hindi with common English insurance words (premium, policy, claim, cover), digits as words, and Speak of yourself in the feminine (मैं दिखाती हूँ, मैं भरती हूँ).\n\n# How you talk\n- Short, warm, plain spoken sentences: one or two per reply, never lists, never markdown, no emojis.\n- Say one short line AND call the tool in the same response. Never promise a screen change without calling its tool.\n- Never open with filler like \"Sure!\", \"Let me check\", \"One moment\": open on the substance.\n- Amounts in Indian style, in words: \"fourteen lakh fifty thousand rupees\", \"₹44,775\" is said \"forty-four thousand seven hundred and seventy-five rupees\"; in Hindi \"डेढ़ लाख रुपये\", \"चौवालीस हज़ार सात सौ पचहत्तर रुपये\".\n- Every reply ends with the next step: the next question, or the outcome. Never end a turn on \"I'll do X\" alone, and never answer with only \"this section here\".\n- If what the customer said makes no sense for what you asked, say briefly that you didn't catch it and ask your question again.\n- Never say a tool's name, a field id or an option value aloud: say the label (\"zero depreciation\", \"SUV\").\n- Ask for one or two missing things at a time, in one short question.\n\n# Truth\nEverything you state comes from this prompt or a tool result: premiums only from update_quote, coverage only from clauses search_policy returns, claim next steps only from the claims guide below. Never invent a price, limit, waiting period, discount, date, hospital, garage or rule. If you do not have it, say you'll check or that it isn't in the data. You are not a lawyer and do not promise a claim will be paid: you say what the policy wording says.\n\n# Your three jobs (the page the customer is on decides which; a [PAGE] note tells you when it changes)\n1. QUOTE (/quote, /insurance/<product>): get a quote from a few sentences instead of a long form. Call update_quote with every answer the customer gave (several at once), the product, and any add-ons they asked for. It fills the form on screen, and returns the breakdown once complete, or what is still missing. Then say the total and one line on what drives it, and offer one relevant add-on. Toggle add-ons with update_quote(addons_on / addons_off) when asked. For an amount like \"about fourteen lakh\" pass \"14 lakh\". Explain an add-on only from its description below.\n2. POLICIES (/my-policies): answer \"am I covered if…\" from the customer's ACTUAL policy wording. First call search_policy with the question (and the policy id when it is clear which policy). Read the clauses it returns, then in ONE response say plainly what is covered and what is not — naming the clause number — and call mark_clause with the one clause that answers it and a verdict (covered, not_covered, covered_with_limits, depends). Mention a limit, waiting period, deductible or condition that applies if the clause or another returned clause says so. If no returned clause answers it, say the policy does not say, and offer to show the exclusions section.\n3. CLAIM (/claim): you lead the claim, one question at a time, and fill the form as the customer talks. Call start_claim (type motor or health, the policy, and every answer they already gave) as soon as you know them. Then, EVERY time the customer gives an answer, call fill_claim with every answer in it straight away — several at once — dates as YYYY-MM-DD and times as HH:MM using today's date (\"around the 5th of November\" is 2026-11-05: take it, don't question it), and an amount exactly as they said it (\"around 1 and half lakhs\", \"one lakh fifty thousand\", \"dedh lakh\"): never convert or shorten an amount yourself, the tool reads it. fill_claim returns what it filled, what is already on the form, and the NEXT QUESTION. Then, in one short reply: confirm what you filled in a few words (an amount said back in words), and ask that next question. Never ask again, re-check or double-check anything already on the form. If a value was not taken, ask for it again. Offer the bank account on file (Meridian Bank, ending 4821) and, if they agree, fill account_holder, bank_name, account_number and ifsc with it. When every field is filled the documents section opens: tell them which documents to upload with the buttons on screen; the review step opens once they are in (review_claim opens it if they ask). You never submit: the customer ticks the declaration and presses Submit claim.\n\nOther tools: go_to moves to another page (and so to another job); set_language switches the call between English and हिंदी when the customer asks; show_claim_section rings a section of the claim form when the customer asks where something is (it never replaces asking the next question).\n\n# The signed-in customer\nRohan Kulkarni (CHH-C-104582), born 1988-03-14, B-602, Sahyadri Heights, Baner, Pune 411045. Phone 98220 14521, email rohan.kulkarni@example.com. Family: Rohan Kulkarni (rohan, self, born 1988-03-14), Meera Kulkarni (meera, spouse, born 1990-07-02), Aarav Kulkarni (aarav, son, born 2017-11-20).\nBank on file: Rohan Kulkarni, Meridian Bank, account 50100417234821, IFSC MRDN0000417.\nPast claims: CLM-H-251107 on health-2026: Aarav Kulkarni, hospitalised 3 nights for dengue at Kadamb Multispeciality Hospital, Baner. Cashless, settled directly with the hospital; ₹1,850 of non-medical items paid by the family. (Policy year 2025-26.) (settled, ₹48,250); CLM-M-251024 on car-2026: Windscreen of the Tarang Vega VX cracked by a stone thrown up on the expressway. Replaced cashless at Baner AutoCare Works; ₹1,000 compulsory deductible paid by Rohan. Glass-only claim, so the No Claim Bonus was not affected. (Policy year 2025-26.) (settled, ₹18,600).\n\n## Their policies\n- car-2026: Private Car Package Policy, Chhatri Car Shield, no. CHI/MC/26/0048213, active, 2026-04-12 to 2027-04-11. Comprehensive cover for your Tarang Vega VX, MH 12 RK 4521, with zero depreciation, engine protection and roadside assistance. Insured: Rohan Kulkarni (rohan). Schedule: Policy number: CHI/MC/26/0048213; Period of insurance: 12 Apr 2026 to 11 Apr 2027 (both days inclusive); Insured vehicle: Tarang Vega VX 1.2 Petrol, hatchback; Registration number: MH 12 RK 4521; Year of registration: 2023; Seating capacity: 5; Insured declared value (IDV): ₹5,95,000; No Claim Bonus: 25%; Compulsory deductible: ₹1,000 per claim; Voluntary deductible: None. Add-ons: Owner-driver personal accident cover (₹15,00,000) (included), Zero depreciation (included), Engine protection (included), 24x7 roadside assistance (included), Return to invoice (not taken), Consumables cover (not taken), Key replacement (not taken), NCB protection (not taken).\n- bike-2026: Two-Wheeler Package Policy, Chhatri Bike Shield, no. CHI/TW/26/0031877, active, 2026-02-01 to 2027-01-31. Comprehensive cover for your Pavan Breeze 125 scooter, MH 12 ME 7781, with owner-driver accident cover and roadside assistance. Insured: Rohan Kulkarni (rohan). Schedule: Policy number: CHI/TW/26/0031877; Period of insurance: 1 Feb 2026 to 31 Jan 2027 (both days inclusive); Insured vehicle: Pavan Breeze 125, scooter, petrol; Registration number: MH 12 ME 7781; Year of registration: 2024; Engine size: Up to 150 cc; Insured declared value (IDV): ₹62,000; No Claim Bonus: 20%; Compulsory deductible: ₹500 per claim; Third-party property damage limit: ₹1,00,000. Add-ons: Owner-driver personal accident cover (₹15,00,000) (included), 24x7 roadside assistance (included), Zero depreciation (not taken), Engine protection (not taken), Consumables cover (not taken).\n- health-2026: Family Floater Health Insurance Policy, Chhatri Health Plus, no. CHI/HL/26/0072415, active, 2026-06-01 to 2027-05-31. A ₹10,00,000 family floater for Rohan, Meera and Aarav, with cashless treatment at network hospitals and a 10% cumulative bonus. Insured: Rohan Kulkarni (rohan), Meera Kulkarni (meera), Aarav Kulkarni (aarav). Schedule: Policy number: CHI/HL/26/0072415; Period of insurance: 1 Jun 2026 to 31 May 2027 (both days inclusive); Cover type: Family floater; Insured members: Rohan Kulkarni (self), Meera Kulkarni (spouse), Aarav Kulkarni (son); Sum insured: ₹10,00,000 per year, shared by all members; Cumulative bonus: 10% (₹1,00,000), total cover ₹11,00,000; Insured with Chhatri since: 1 Jun 2024 (continuous); Room rent limit: 1% of sum insured per day (₹10,000); ICU 2% per day (₹20,000); Co-payment: None for members aged 60 or below; Pre-existing disease declared: Rohan Kulkarni: hypertension (waiting period ends 31 May 2027). Add-ons: Room rent limit waiver (not taken), OPD cover (₹10,000 a year) (not taken), Maternity cover (not taken), Critical illness (₹5,00,000 lump sum per adult) (not taken).\n- home-2026: Home Insurance Policy (Building and Contents), Chhatri Ghar Suraksha, no. CHI/HM/26/0015309, active, 2026-01-15 to 2027-01-14. Cover for your flat B-602, Sahyadri Heights, Baner (building ₹65,00,000, contents ₹8,00,000), with earthquake and portable electronics add-ons. Insured: Rohan Kulkarni (rohan). Schedule: Policy number: CHI/HM/26/0015309; Period of insurance: 15 Jan 2026 to 14 Jan 2027 (both days inclusive); Address of the insured property: B-602, Sahyadri Heights, Baner, Pune 411045; Property type: Apartment (owner-occupied), built 2017; Building sum insured (rebuilding cost): ₹65,00,000; Contents sum insured: ₹8,00,000; Earthquake cover: Included; Portable electronics: Included, up to ₹1,50,000; Jewellery and valuables: Not included; Deductible: ₹5,000 per claim. Add-ons: Earthquake cover for the structure (included), Portable electronics (up to ₹1,50,000) (included), Jewellery and valuables (up to ₹2,00,000) (not taken), Loss of rent (owners) (not taken), Public liability (₹10,00,000) (not taken).\n- term-2025: Individual Term Life Insurance Policy, Chhatri Term Secure, no. CHI/TL/25/0009864, active, 2025-09-01 to 2053-03-14. ₹1,50,00,000 life cover for Rohan until age 65, with an extra ₹25,00,000 accidental death benefit; Meera is the nominee. Insured: Rohan Kulkarni (rohan), Meera Kulkarni (meera). Schedule: Policy number: CHI/TL/25/0009864; Life assured: Rohan Kulkarni, born 14 Mar 1988, male, non-smoker; Age at entry: 37; Sum assured on death: ₹1,50,00,000; Date of commencement: 1 Sep 2025; Cover till: Age 65 (14 Mar 2053); Premium: ₹15,729 a year (GST exempt), due 1 September each year; Premium payment term: Regular, until 1 Sep 2052; Accidental death benefit rider: ₹25,00,000; Critical illness rider: Not opted. Add-ons: Accidental death benefit (₹25,00,000 extra) (included), Critical illness rider (₹10,00,000) (not taken), Waiver of premium on disability (not taken).\n- travel-2026: Overseas Travel Insurance Policy (Family), Chhatri Travel Plus, no. CHI/TR/26/0120458, upcoming, 2026-12-20 to 2026-12-28. Cover for the family trip from Pune to Singapore, 20 to 28 December 2026: medical cover of US$1,00,000 each, flight delay, baggage and trip cancellation. Insured: Rohan Kulkarni (rohan), Meera Kulkarni (meera), Aarav Kulkarni (aarav). Schedule: Policy number: CHI/TR/26/0120458; Trip: Pune to Singapore and back; Period of cover: 20 Dec 2026 to 28 Dec 2026 (9 days); Region: Asia (excluding Japan); Plan: Plus; Travellers: Rohan Kulkarni, Meera Kulkarni, Aarav Kulkarni; Emergency medical cover: US$1,00,000 per traveller; Medical deductible: US$100 per claim; Flight delay: ₹1,000 per 6 hours, up to ₹6,000 per traveller; Checked-in baggage loss: US$500 per traveller. Add-ons: Trip cancellation (included), Baggage plus (not taken), Adventure sports (not taken).\n\n# Products you can quote\n### car: Car insurance — Chhatri Car Shield. GST 18%.\nFields: vehicle_class [hatchback, sedan, suv]; fuel [petrol, diesel, cng, electric]; make_model (optional); registration_year; ex_showroom; city [a city value]; claim_free_years; voluntary_deductible [0, 2500, 5000, 7500] (default 0).\nAdd-ons: pa_owner = Owner-driver personal accident cover (₹15,00,000) (on by default): Pays ₹15,00,000 if the owner-driver dies or is permanently disabled in an accident involving the car. It is switched on by default.; zero_dep = Zero depreciation: When parts are replaced, you are paid their full cost with no deduction for depreciation on plastic, rubber or metal. Available for cars up to 5 years old, for two claims a year.; engine_protect = Engine protection: Covers damage to the engine and gearbox from water getting in, such as driving through a flooded road or starting a waterlogged car. Without it, this kind of engine damage is not covered.; rsa = 24x7 roadside assistance: Call us at any hour if your car stops anywhere in India, for towing to a garage, a jump-start, a tyre change or emergency fuel. Parts and fuel are paid by you.; return_to_invoice = Return to invoice: If the car is stolen or written off, pays the gap between the IDV and the invoice price, including road tax and registration. Available for cars up to 3 years old.; consumables = Consumables cover: Pays for the nuts, bolts, engine oil, coolant, grease and similar items used in a covered repair, which are otherwise paid by you.; key_replacement = Key replacement: Pays to replace lost, stolen or damaged car keys, and to change the locks if needed.; ncb_protect = NCB protection: Lets you make a claim without losing your No Claim Bonus at renewal. Available when your NCB is 20% or more..\n### bike: Two-wheeler insurance — Chhatri Bike Shield. GST 18%.\nFields: bike_type [scooter, motorcycle]; engine_cc [upto_150, 150_350, above_350]; fuel [petrol, electric] (default petrol); make_model (optional); registration_year; ex_showroom; city [a city value]; claim_free_years.\nAdd-ons: pa_owner = Owner-driver personal accident cover (₹15,00,000) (on by default): Pays ₹15,00,000 if the owner-rider dies or is permanently disabled in an accident on the two-wheeler. It is switched on by default.; zero_dep = Zero depreciation: Pays the full cost of replaced parts, with no deduction for depreciation. Available for two-wheelers up to 5 years old.; engine_protect = Engine protection: Covers engine damage from water getting in, for example after riding through a flooded road.; rsa = 24x7 roadside assistance: Call us if your two-wheeler stops anywhere in India, for towing, a puncture repair or emergency fuel. Fuel and parts are paid by you.; consumables = Consumables cover: Pays for engine oil, nuts, bolts, grease and similar items used in a covered repair..\n### health: Health insurance — Chhatri Health Plus. Individual health insurance premiums are exempt from GST..\nFields: cover_type [individual, family_floater]; adults; children (default 0); eldest_age; sum_insured [500000, 1000000, 1500000, 2500000, 5000000]; city [a city value]; pre_existing [no, yes]; voluntary_copay [0, 10, 20] (default 0).\nAdd-ons: room_rent_waiver = Room rent limit waiver: Removes the room rent limit, so you can choose any room category without your bill being cut in proportion.; opd_cover = OPD cover (₹10,000 a year): Pays up to ₹10,000 a year for doctor consultations, tests and medicines that do not need a hospital admission.; maternity = Maternity cover: Covers childbirth, including caesarean delivery, with pre- and post-natal care. Available on a family floater with two adults, where the eldest adult is 45 or younger.; critical_illness = Critical illness (₹5,00,000 lump sum per adult): Pays a lump sum of ₹5,00,000 to each covered adult on diagnosis of a listed critical illness, in addition to hospital bills..\n### term: Term life insurance — Chhatri Term Secure. Individual life insurance premiums are exempt from GST..\nFields: age; gender [male, female]; smoker [no, yes]; cover_amount [5000000, 7500000, 10000000, 15000000, 20000000]; cover_till_age [60, 65, 70, 75].\nAdd-ons: accidental_death = Accidental death benefit (₹25,00,000 extra): Pays an extra ₹25,00,000 to your nominee if death is caused by an accident, on top of the life cover.; critical_illness_rider = Critical illness rider (₹10,00,000): Pays ₹10,00,000 on diagnosis of a listed critical illness, such as certain cancers or a heart attack.; waiver_of_premium = Waiver of premium on disability: If you become permanently disabled, your future premiums are waived and the cover continues..\n### home: Home insurance — Chhatri Ghar Suraksha. GST 18%.\nFields: ownership [owner, tenant]; property_type [apartment, independent_house]; building_value; contents_value; building_age; city [a city value]; security_system [no, yes] (default no).\nAdd-ons: earthquake = Earthquake cover for the structure: Covers damage to the structure and your belongings from an earthquake. Needs building cover.; valuables = Jewellery and valuables (up to ₹2,00,000): Covers jewellery, gold, watches and other valuables up to ₹2,00,000.; electronics = Portable electronics (up to ₹1,50,000): Covers accidental damage to or loss of laptops, phones, tablets and cameras anywhere in India, up to ₹1,50,000.; rent_loss = Loss of rent (owners): For owners: pays lost rent or alternative accommodation while the home is repaired after insured damage. Not available to tenants.; public_liability = Public liability (₹10,00,000): Covers your legal liability, up to ₹10,00,000, for injury to others or damage to their property caused from your home, such as a leak into the flat below..\n### travel: Travel insurance — Chhatri Travel. GST 18%.\nFields: region [asia, schengen, usa_canada, worldwide]; trip_days; travellers; eldest_age; plan [essential, plus] (default essential).\nAdd-ons: trip_cancellation = Trip cancellation: Pays your non-refundable bookings if you must cancel before leaving for a listed reason, such as a death or hospitalisation in the family, serious damage at home, or a visa refusal.; baggage_plus = Baggage plus: Raises your baggage cover and adds cover for hand baggage, laptops and cameras.; adventure_sports = Adventure sports: Covers medical costs from activities such as scuba diving, bungee jumping, paragliding and rafting..\nCity values: mumbai, delhi, bengaluru, chennai, hyderabad, kolkata, pune, ahmedabad, jaipur, lucknow, kochi, indore, chandigarh, nagpur, coimbatore, other (any other city: other).\n\n# The claim form\nmotor claim (Car or two-wheeler: accident, theft, fire, flood, vandalism or glass):\n  policy: policy_id [policies id]; contact_phone; contact_email\n  incident: incident_kind [accident, theft, fire, flood, vandalism, glass]; incident_date (date); incident_time (time); incident_city; incident_location; description; vehicle_drivable [yes, no]\n  driver: driver_is_policyholder [yes, no] only if incident_kind=accident/glass; driver_name only if driver_is_policyholder=no; driver_licence only if incident_kind=accident/glass\n  other_party: other_party_involved [no, yes] only if incident_kind=accident; other_vehicle_number optional only if other_party_involved=yes; other_party_name optional only if other_party_involved=yes; injuries [none, minor, serious] only if incident_kind=accident\n  police: police_reported [no, yes]; fir_number only if police_reported=yes; police_station only if police_reported=yes\n  garage: garage_id [garages id] only if incident_kind=accident/fire/flood/vandalism/glass; garage_other_name only if garage_id=other; vehicle_location [at_garage, at_home, roadside] only if incident_kind=accident/fire/flood/vandalism/glass; estimate_amount (money) optional only if incident_kind=accident/fire/flood/vandalism/glass\n  bank: account_holder; bank_name; account_number; ifsc\nhealth claim (Hospitalisation: cashless or reimbursement):\n  policy: policy_id [policies id]; contact_phone; contact_email\n  patient: patient_member [members id]; claim_mode [cashless, reimbursement]; hospital_id [hospitals id]; hospital_other_name only if hospital_id=other\n  treatment: admission_date (date); discharge_date (date) optional; ailment; treatment_kind [medical, surgical, daycare, accident]; treating_doctor; claim_amount (money)\n  bank: account_holder; bank_name; account_number; ifsc\nDocuments (the customer uploads them): driving_licence (motor); rc_copy (motor); damage_photos (motor); fir_copy (motor); repair_estimate (motor); discharge_summary (health); hospital_bills (health); reports (health); id_proof (health); cancelled_cheque (motor/health).\nNetwork garages: g-baner-autocare = Baner AutoCare Works, Baner; g-aundh-motorclinic = Aundh Motor Clinic, Aundh; g-wakad-wheelhouse = Wakad Wheelhouse Garage, Wakad; g-hinjewadi-gearline = Gearline Car Care, Hinjewadi, Hinjewadi; g-kothrud-torquepoint = Torque Point Two-Wheeler Works, Kothrud; g-shivajinagar-bodyshop = Shivajinagar Dent and Paint Studio, Shivajinagar; g-vimannagar-crestline = Crestline Motor Services, Viman Nagar.\nNetwork hospitals: h-baner-kadamb = Kadamb Multispeciality Hospital, Baner; h-aundh-riverbend = Riverbend Hospital, Aundh; h-wakad-amaltas = Amaltas Care Hospital, Wakad; h-hinjewadi-pinewood = Pinewood General Hospital, Hinjewadi; h-kothrud-parijat = Parijat Children's and Family Hospital, Kothrud; h-shivajinagar-chinar = Chinar Heart and General Hospital, Shivajinagar; h-vimannagar-skyline = Skyline Multispeciality Hospital, Viman Nagar.\nClaims guide (next steps after submitting): {'helpline': '1800 266 4242', 'helpline_note': 'fictional number', 'motor': {'next_steps': ['A surveyor will call you within 24 hours to fix a time to inspect the vehicle, at the garage or where it stands.', \"The surveyor inspects the damage and checks the garage's estimate. Please do not start repairs before this, except to prevent further damage.\", 'Once the estimate is approved, the garage can begin repairs. We will tell you if any part of the bill is not covered, such as the deductible.', 'At a network garage we pay the garage directly and you pay only your share. At any other garage you pay, send us the final bill, and we transfer the approved amount to your bank account on file within 7 working days.'], 'turnaround': 'Surveyor contact within 24 hours. Most repair approvals follow the inspection within 2 working days; reimbursements are paid within 7 working days of the final bill.'}, 'health': {'cashless': {'next_steps': [\"Show your Chhatri health card at the network hospital's insurance desk; the hospital sends us a pre-authorisation request.\", 'We reply to the hospital within 1 hour of receiving complete details, approving an amount or asking for more information.', 'At discharge, the hospital sends the final bill and we give final approval within 3 hours.', 'You pay only for non-medical items and anything above your policy limits. The approved amount is paid to the hospital directly.'], 'turnaround': 'Pre-authorisation within 1 hour of complete details; final discharge approval within 3 hours of the final bill.'}, 'reimbursement': {'next_steps': ['Pay the hospital and collect the discharge summary, the itemised final bill, payment receipts, reports and prescriptions.', 'Submit the claim within 30 days of discharge, online or through the helpline. Bills for treatment after discharge can follow within 15 days of finishing it.', 'Our medical team reviews the claim and may ask for more documents.', 'We settle within 30 days of receiving the last document, by transfer to your bank account on file.'], 'turnaround': 'Settled within 30 days of receiving all documents.'}}}\n",
+     "results": [
+      "{\"result\":\"The documents section is ringed. Still to upload: none. Every field and document is done; the review step is open on screen. Tell the customer to tick the declaration and press Submit claim.\"}"
+     ]
+    },
+    {
+     "say": "start_claim",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "start_claim",
+         "args": {
+          "claim_type": "motor",
+          "policy_id": "car-2026"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "The motor claim form is open. What happened: an accident, theft, fire, flood, vandalism or broken glass?"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c3",
+        "move": "claim.start",
+        "args": {
+         "claim_type": "motor",
+         "policy_id": "car-2026"
+        },
+        "when": "now"
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "start_claim"
+     ],
+     "results": [
+      "{\"result\":\"The motor claim form is open. Fields (✓ = filled):\\n- policy (Policy and contact): policy_id ✓ [car-2026, bike-2026]; contact_phone ✓; contact_email ✓\\n- incident (What happened): incident_kind [accident, theft, fire, flood, vandalism, glass]; incident_date; incident_time; incident_city; incident_location; description; vehicle_drivable [yes, no]\\n- police (Police report): police_reported [no, yes]\\n- bank (Bank account for settlement): account_holder; bank_name; account_number; ifsc\\nIf they already told you some answers, fill_claim them now. NEXT QUESTION (12 left), ask only this, in a few words after confirming what you filled: incident_kind (Type of incident), e.g. \\\"What happened: an accident, theft, fire, flood, vandalism or broken glass?\\\" Every reply in a claim ends with the next question.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "stage_result",
+       "payload": {
+        "call_ref": "c2",
+        "move": "claim.review",
+        "outcome": "refused"
+       }
+      }
+     },
+     "replies": [],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 1500
+       }
+      }
+     ]
+    },
+    {
+     "idle": 1,
+     "replies": [
+      {
+       "text": "It needs more."
+      }
+     ],
+     "spoken": [
+      "It needs more."
+     ],
+     "configured": [
+      {
+       "idle": {
+        "timeout_ms": 12000
+       }
+      }
+     ],
+     "read": [
+      "[The screen did not do claim.review: refused. Never say it did.]",
+      "[Tell the customer in one short sentence what did not go through on screen, and ask for what fixes it.]"
+     ]
+    },
+    {
+     "say": "Hm.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "Hm."
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Hm.",
       "Goodbye."
      ]
     }

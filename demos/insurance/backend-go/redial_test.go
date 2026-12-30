@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/voqalize/voqalize-go"
 	"github.com/voqalize/voqalize-go/wire"
@@ -138,4 +140,35 @@ func TestRedialIsAskedOnlyWhereItIsOffered(t *testing.T) {
 	}
 	hangUp()
 	<-over
+}
+
+// A call whose socket dropped is let go when Voqalize has stopped dialling: what is in a
+// claim is not kept for longer than it is needed.
+func TestADroppedCallIsLetGo(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		for _, wait := range []time.Duration{time.Minute, 3 * time.Minute} {
+			ctx, hangUp := context.WithCancel(t.Context())
+			start, err := wire.WireSerializer{}.Serialize(&wire.SessionStartFrame{SessionID: "dropped", TurnID: 1,
+				WireVersion: wire.WireVersion, Capabilities: []wire.Capability{wire.CapabilityStringConfig}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			line := &old{start: start, first: make(chan wire.Frame, 1), closed: ctx}
+			deps := host.NewDeps(host.Config{OpenAIAPIKey: "test"})
+			over := make(chan struct{})
+			go func() {
+				defer close(over)
+				_ = voqalize.RunSession(ctx, line, func(ctx context.Context, id voqalize.Identity) (voqalize.Brain, error) {
+					return Brain.New(ctx, deps, id)
+				}, voqalize.RunOptions{SessionID: "dropped", AllowUnverified: true})
+			}()
+			<-line.first
+			hangUp()
+			<-over
+			time.Sleep(wait) // the bubble's clock
+			if _, held := calls.Take("dropped"); held != (wait < 2*time.Minute) {
+				t.Errorf("%v after the drop the call is held: %v", wait, held)
+			}
+		}
+	})
 }

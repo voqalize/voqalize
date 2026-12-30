@@ -203,20 +203,14 @@ func (c *call) askAmountAgain(refused []string) (string, error) {
 	return c.line("amount_small", "amount", amount), nil
 }
 
-// bankFields are filled in together from the account on file, which is offered as one
-// question.
-var bankFields = []string{"account_holder", "bank_name", "account_number", "ifsc"}
-
 // nextQuestion is the next field to ask for and its question, "" when every field is filled.
+// The question for the first field of the bank account offers the one on file.
 func (c *call) nextQuestion() (field, question string) {
 	missing := c.claim.missing()
 	if len(missing) == 0 {
 		return "", ""
 	}
 	field = missing[0]
-	if slices.Contains(bankFields, field) && !slices.ContainsFunc(bankFields, c.claim.filled) {
-		field = "account_holder"
-	}
 	return field, fill(fieldAsk[field][c.lang], "bank", customer.Bank.Name, "last4", customer.Bank.LastDigits())
 }
 
