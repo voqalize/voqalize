@@ -147,8 +147,7 @@ func (c *console) part(ref, name string) *kit.Dict {
 }
 
 // without is a row's titles but for one. What is not a list is gone through as Python goes
-// through it, which is a bug of its: a text by its characters, and a dict by
-// its keys.
+// through it, a bug kept from there: a text by its characters, and a dict by its keys.
 func without(titles any, title string) ([]any, error) {
 	left := []any{}
 	if !kit.Truthy(titles) {

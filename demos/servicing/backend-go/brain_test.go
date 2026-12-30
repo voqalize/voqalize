@@ -184,28 +184,38 @@ func TestTheBoardIsTheCallsOwn(t *testing.T) {
 }
 
 // Turns that overlap may move the console at once. It stays as it was moved last, and the
-// brain has to take it for that.
+// brain has to take it for that. Between the turns others look: each has the page say what the
+// brain believes.
 func TestMovesAtOnceLeaveOneConsole(t *testing.T) {
-	stages := Stage("").JSONSchemaEnum()
-	c, b := demotest.AtOnce(t, board(nil), func(ctx context.Context, b *brain, s *voqalize.Session) (moves []func()) {
-		for range 5 {
-			for _, stage := range stages {
-				moves = append(moves, func() { _, _ = b.moveCase(ctx, s, MoveCase{cho, stage.(Stage)}) })
-			}
+	const believed = "believed"
+	c, _ := demotest.AtOnce(t, board(nil), func(ctx context.Context, b *brain, s *voqalize.Session) []func() {
+		look := func() {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			stage, _ := b.console.find(cho).Get("stage")
+			_ = s.Dispatch(MoveCase{Ref: believed, Stage: Stage(stage.(string))})
 		}
-		return moves
+		work := []func(){demotest.Contend(&b.mu)}
+		for _, stage := range Stage("").JSONSchemaEnum() {
+			work = append(work, look, func() { _, _ = b.moveCase(ctx, s, MoveCase{cho, stage.(Stage)}) }, look)
+		}
+		return work
 	})
-	for range 100 { // the wrong order is rare
-		shown := c.Says("Go.").Shown
-		if len(shown) != 5*len(stages) {
-			t.Fatalf("%d actions, want %d", len(shown), 5*len(stages))
+	var last any = "new"
+	moved := 0
+	for range 20 {
+		for _, action := range c.Says("Go.").Shown {
+			stage := action.Payload["stage"]
+			if action.Payload["ref"] != believed {
+				moved++
+			} else if stage != last {
+				t.Fatalf("the console shows %v, and the brain believes %v", last, stage)
+			}
+			last = stage
 		}
-		b.mu.Lock()
-		believed, _ := b.console.find(cho).Get("stage")
-		b.mu.Unlock()
-		if last := shown[len(shown)-1].Payload["stage"]; last != believed {
-			t.Fatalf("the console shows %v, and the brain believes %v", last, believed)
-		}
+	}
+	if want := 20 * len(Stage("").JSONSchemaEnum()); moved != want {
+		t.Errorf("%d moves, want %d", moved, want)
 	}
 }
 

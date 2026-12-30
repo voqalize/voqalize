@@ -355,7 +355,7 @@ ROW: dict[str, list[Any]] = {
     "stage": [MISSING, None, "new", "done", "Done", "with_dept", ["done"]],
     "notes": [MISSING, None, "none", [], [{"author": "A", "text": "b"}], {}, 0],
     "pending_approvals": [
-        MISSING, None, "", 0, 0.0, False, [], {}, ["Letter"], ["Letter", "Letter", "Waiver", 5, None],
+        MISSING, None, "", 0, 0.0, False, [], {}, ["Letter"], ["Letter", "Letter", "Waiver", 5, None], ["letter", "Letter ", "Letter"],
         [["Letter"], {"Letter": 1}], "Letter", "a\u0301b😀", {"Letter": 1, "Waiver": 2, "3": 3}, 5, 2.5, True,
     ],
     "signed off": [MISSING, MISSING, MISSING, [], ["approved: Letter"], None, "x"],
