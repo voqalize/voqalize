@@ -165,8 +165,17 @@ CALLS = [
         LOOK,
         tool("find_leads", follow_up_by="2026-12-04"),
         tool("find_leads", follow_up_by="2026-12-08", status="new", source="99acres", deal="rent"),
+    ),
+    call(
+        LOADED,
         *(tool("find_leads", **q) for q in SEARCHES),
+    ),
+    call(
+        LOADED,
         *(tool("find_properties", **q) for q in PROPERTY_SEARCHES),
+    ),
+    call(
+        LOADED,
         tool("find_properties", listing="rent"),
         tool("find_properties", listing="sale", max_amount=9500000),
         LOOK,
@@ -179,6 +188,9 @@ CALLS = [
         tool("find_properties", text="bner"),
         tool("find_properties", listing="sale", city="kolkata"),
         LOOK,
+    ),
+    call(
+        LOADED,
         tool("match_properties"),
         tool("match_properties", lead_id="L-99"),
         tool("match_properties", lead_id=""),
@@ -187,6 +199,9 @@ CALLS = [
         LOOK,
         tool("go_to", screen="properties"),
         LOOK,
+    ),
+    call(
+        LOADED,
         # A place is spelled as the first record that names it does.
         event("records_loaded", leads=[], properties=[{"id": "P-11", "locality": "WHITEFIELD"}]),
         tool("new_property", locality="whitefield"),
@@ -243,6 +258,9 @@ CALLS = [
         tool("new_lead", **EVERY_LEAD_FIELD),
         tool("match_properties"),
         LOOK,
+    ),
+    call(
+        LOADED,
         tool("new_lead", localities=" , ", name="  "),
         tool("save"),
         tool("fill_property"),
@@ -377,6 +395,10 @@ CALLS = [
         tool("recent_calls", missed_only=True),
         tool("briefing"),
         LOOK,
+    ),
+    call(
+        LOADED,
+        PHONE,
         tool("add_caller"),
         LOOK,
         tool("fill_lead", bhk="2bhk"),

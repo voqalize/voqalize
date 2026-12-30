@@ -71,6 +71,12 @@ func asWritten(p demotest.Python) demotest.Python {
 // the prompt in both languages and the tools' declarations.
 func TestAnswersAsPythonDoes(t *testing.T) { python.Replay(t, demo) }
 
+// Logs are kept for months. The names and numbers of a brokerage's leads must not be in
+// them, nor what the agent said or typed.
+func TestTheLogHoldsNoWords(t *testing.T) {
+	python.LogsNoWords(t, demo, demotest.SDKNumberTooBig, demotest.SDKUnknownEvent, demotest.SDKRefusedEvent)
+}
+
 func TestTheClosestWordIsDifflibs(t *testing.T) {
 	known := strings.Fields(tables.Closest.Known)
 	check := func(line, word, want string, words []string) {

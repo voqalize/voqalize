@@ -61,7 +61,7 @@ const greeting = "Hi, I'm Priya. I can pull up a lead or a property, or take dow
 // brain is one call. The embedded OpenAIBrain keeps the conversation and runs the model.
 //
 // Every tool and every message of the app is one step under mu: it reads the mirror,
-// changes it and tells the app, and nothing comes in between.
+// changes it, and tells the app or the model, and nothing comes in between.
 type brain struct {
 	*openai.OpenAIBrain
 	fallback kit.FallbackLine
@@ -172,7 +172,7 @@ func (b *brain) follow(ctx context.Context, s *voqalize.Session, language string
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.language = language
-	b.SetSystemInstruction(prompt(language)) // stores the text and returns
+	b.SetSystemInstruction(prompt(language))
 	return nil
 }
 
@@ -184,13 +184,10 @@ func (b *brain) OnRTVI(ctx context.Context, _ *voqalize.Session, msg voqalize.RT
 		return nil
 	}
 	b.mu.Lock()
+	defer b.mu.Unlock()
 	note, err := b.apply(event)
-	b.mu.Unlock()
-	if err != nil {
-		return err
-	}
 	if note != "" {
 		b.AppendNote(note)
 	}
-	return nil
+	return err
 }
