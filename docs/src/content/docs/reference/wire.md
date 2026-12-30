@@ -516,7 +516,7 @@ message SttConfig {
   optional Language language     = 1 [deprecated = true];
   optional uint32   patience     = 2;  // 0 to 10
   optional string   language_tag = 3 [deprecated = true];
-  optional string   model        = 4;  // "audira", "audira-multi"; "audira-1", "audira-1-multi" pin version 1
+  optional string   model        = 4;  // "audira", "audira-multi", "likhita"; a "-1" name, such as "audira-1", pins version 1
   reserved 5;
   reserved "other_language_tags";
   repeated string   languages    = 6;  // BCP-47, the primary first: ["hi", "en"]
@@ -538,8 +538,8 @@ agent record carries none of it. See
 
 Name a voice by `voice_id` and the spoken language by `TtsConfig.language_tag`.
 The recognizer's languages are `SttConfig.languages`: every language the caller
-may speak, the primary one first, which is the one a short opening turn is heard
-in and Voqalize's acknowledgements are spoken in. The enum fields
+may speak, the primary one first. Voqalize's own acknowledgements are spoken in
+the `tts` language, not in this one. The enum fields
 `TtsConfig.voice`, `TtsConfig.language` and `SttConfig.language`, and the
 single-language `SttConfig.language_tag`, are deprecated and still parse; a
 deprecated `SttConfig` field is read as a list of one. Set one spelling per
@@ -551,9 +551,10 @@ More than one of `languages` needs a multilingual `model`; see
 [a caller who switches languages](/build/voice-and-language/#a-caller-who-switches-languages).
 A request that sets `languages` replaces the whole list. A model that is not
 served is rejected with `ERROR_CODE_UNSUPPORTED_MODEL`; more than one language
-under a single-language model is `ERROR_CODE_INVALID_REQUEST`, and a list that
-pairs an Indic language with a language other than English is
-`ERROR_CODE_UNSUPPORTED_LANGUAGE`.
+under a single-language model is `ERROR_CODE_INVALID_REQUEST`, and a language the
+model does not hear is `ERROR_CODE_UNSUPPORTED_LANGUAGE`. The multilingual models
+hear English and some of the languages of India, and nothing else:
+[the models and their languages](/reference/catalog/#recognizer-models).
 
 Unset means *leave it alone*: a `Request` carries a delta and the call is
 already running. Explicit presence is what makes that readable. Without it an
@@ -655,8 +656,8 @@ and speaks its own line, after 15 seconds.
 ### Both legs carry a language, and both must be set
 
 A language appears on `TtsConfig` and on `SttConfig`, and that is not
-duplication. The recognizer hears the languages the catalog's `languages` list names; a
-voice speaks the subset it was recorded or trained for, which is smaller and
+duplication. The default recognizer hears the languages the catalog's `languages`
+list names; a voice speaks the subset it was recorded or trained for, which is smaller and
 differs from voice to voice. So the legs genuinely differ
 (a call understood in Assamese is spoken in the voice's Hindi) and one field could
 not say so.
@@ -858,7 +859,7 @@ error is informational, a signal the brain may act on, and the call continues.
 | `ERROR_CODE_OVERLOAD` | Dropped under congestion. The Python SDK raises it to its own `on_error` when its queue sheds frames; it does not cross the wire. |
 | `ERROR_CODE_INTERNAL` | Our side failed: a bug, or a fault in a service or provider we depend on that did not clear. Never the caller's mistake. |
 | `ERROR_CODE_UNSUPPORTED_VOICE` | A `Response` code: no voice by that id is served. |
-| `ERROR_CODE_UNSUPPORTED_LANGUAGE` | A `Response` code: the voice does not speak the language, the recognizer does not transcribe it, or the tag is malformed. |
+| `ERROR_CODE_UNSUPPORTED_LANGUAGE` | A `Response` code: the voice does not speak the language, the chosen recognizer does not hear it, or the tag is malformed. Also a non-fatal `Error`, when the recognizer refuses a language after the `Response` accepted it. |
 | `ERROR_CODE_UNSUPPORTED_MODEL` | A `Response` code: no recognizer model by that name is served. |
 | `ERROR_CODE_UNSUPPORTED_FIELD` | A `Response` code: the request carries a field this Voqalize does not read. |
 | `ERROR_CODE_INVALID_REQUEST` | A `Response` code: any other fault in a request. |

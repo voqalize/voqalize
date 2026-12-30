@@ -183,10 +183,12 @@ turn is heard in the new language.
 
 ## A caller who switches languages
 
-When callers move between languages within a call, or within a sentence (Hindi
-with English for numbers and product names, Tamil with English), name every
-language they may speak and let the recognizer decide, for each turn, which one
-was spoken. Switching with a tool, as above, follows them a turn late.
+When callers move between English and a language of India within a call, or
+within a sentence (Hindi with English for numbers and product names, Tamil with
+English), use a multilingual model, name every language they may speak, and let
+the recognizer work out which one it is hearing. Switching with a tool, as above,
+follows them a turn late. It is still the way for any other languages, such as
+English and Spanish: no model hears both in one call.
 
 ```python
 from voqalize.sdk import Brain
@@ -203,33 +205,38 @@ class MyBrain(Brain):
         )
 
     async def on_user_message(self, session, msg):
-        # msg.language is the tag this turn was heard in: "hi" or "en".
+        # msg.language is the tag most of this turn was heard in, such as "hi" or "en".
         ...
 ```
 
-- **`model`** picks the recognizer. `audira` hears one language and is the
-  default; `audira-multi` hears several. A bare name follows the newest
-  version, and `audira-1` or `audira-1-multi` stays on version 1, the same
-  convention as `aurivox/` and `aurivox-1/` voice ids. The models are in the
-  [recognizer models table](/reference/catalog/#recognizer-models); the public
-  catalog's `languages` list is the languages the recognizer hears.
+- **`model`** picks the recognizer. `audira`, the default, hears one language for
+  the call: any on the public catalog's `languages` list. `audira-multi` and
+  `likhita` hear English and several languages of India in one call. The
+  [recognizer models table](/reference/catalog/#recognizer-models) names the
+  languages. A bare name follows the newest version, and `audira-1`,
+  `audira-1-multi` or `likhita-1` stays on version 1, the same convention as
+  `aurivox/` and `aurivox-1/` voice ids.
 - **`languages`** is every language the caller may speak, the primary one
-  first. A short opening turn ("Hello?") is heard in the primary language, and
-  Voqalize's own acknowledgements are spoken in it. Set `tts.language` as usual.
-  A language the recognizer hears may have no voice that speaks it; the catalog's
-  `voices` list says which voices speak what.
+  first. The order does not decide how a turn is heard: the recognizer judges
+  that from the speech, and hears a very short turn in the language the call is
+  already on unless it is sure of another. A call that lists more than one
+  language opens in English. Set `tts.language` as usual; Voqalize's own
+  acknowledgements are spoken in that one.
+- **A multilingual model hears only the languages in its table.** A list that
+  names any other is refused with `unsupported_language`: `en` with `es`, `hi`
+  with `es`, and `hi` with Odia (`or`) all are. Listen for such a language alone,
+  on `audira`, and [switch mid-session](#switch-mid-session) when the caller does.
 - **A request that names languages replaces the whole list**; send one
-  language to go back to one. More than one language needs `audira-multi`:
-  under `audira` it is refused. The single `language` field is the deprecated
-  spelling of a list of one.
-- **An Indic language pairs with English and with other Indic languages.** A set
-  such as `hi` with `es` is refused with `unsupported_language`. Odia (`or`) is
-  the exception: `audira-multi` cannot hear it, so a list that names it is
-  refused. Listen for Odia alone, on `audira`.
+  language to go back to one. More than one language under `audira` is refused.
+  The single `language` field is the deprecated spelling of a list of one.
 
 `msg.language` tells your brain which language each turn was heard in, so the
 model can answer in the caller's language, or keep to yours. It is empty when
-the recognizer did not say.
+the recognizer did not say. A turn can hold two languages, and then it is the one
+most of the turn was heard in. Hindi with English mixed in can arrive in Latin
+letters and tagged `en`, and a tag can be a language you did not list, so read
+the tag with the words before you
+[switch on it](/rules/language-evidence/).
 
 A Voqalize that does not know a field refuses the request with
 `unsupported_field` rather than skip it, so a call never listens in fewer languages than you asked
@@ -293,8 +300,8 @@ At connect, the same settings are
 
 ## When a configuration is refused
 
-A voice that does not speak the language, or a language the recognizer does not
-hear, is refused. Voqalize never substitutes another.
+A voice that does not speak the language, or a language the chosen recognizer
+does not hear, is refused. Voqalize never substitutes another.
 
 | Where | What you get |
 |---|---|
@@ -302,6 +309,7 @@ hear, is refused. Voqalize never substitutes another.
 | `sessions.connect` | `400 invalid_config`, with `details.code` `unsupported_voice` or `unsupported_language` and a message naming what is served. |
 | `client.connect` in the page | `400 invalid_config` at the offer, with an `info` sentence, for a connect `config` Voqalize cannot run (for example a language on one leg only). |
 | `session.configure` mid-session | `RequestRejected`, with `.code` `ErrorCode.UNSUPPORTED_VOICE`, `ErrorCode.UNSUPPORTED_LANGUAGE` or `ErrorCode.INVALID_REQUEST` and the reason in `.detail`. Nothing in the request applied. |
+| `on_error` in your brain | `ErrorCode.UNSUPPORTED_LANGUAGE`, when the recognizer itself refuses a language after `configure` was accepted. The call goes on listening as it did before; the voice has already changed. |
 
 ```python
 import logging

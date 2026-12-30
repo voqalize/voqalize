@@ -115,6 +115,12 @@ of the agent's languages. Which locales each character can be given is
 `website_locales` on each of `characters` in the [catalog](/reference/catalog/),
 the list to trust where it and this table differ.
 
+Both say what a character can speak, not what the assistant can understand. It
+understands a visitor only in a language on the catalog's
+[`languages` list](/reference/catalog/#languages-sttlanguages), which has fewer
+of the European languages. Check yours is there before you create the agent:
+creating it does not check.
+
 ### What the assistant may do: `assist`
 
 Each switch is on unless turned off.

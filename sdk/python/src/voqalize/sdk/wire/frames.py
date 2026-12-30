@@ -469,8 +469,8 @@ class SttConfig:
         SttConfig(languages=["ta"])                                 # one language
         SttConfig(model="audira-multi", languages=["hi", "en"])    # a caller who switches
 
-    The primary language is the one a short opening turn is heard in, and the
-    one Voqalize's own acknowledgements are spoken in. ``languages`` and
+    The order does not decide how a turn is heard, and Voqalize's own
+    acknowledgements are spoken in the ``tts`` language. ``languages`` and
     ``model`` apply once the open turn commits, never mid-utterance.
     ``patience`` applies immediately, to the pause already in progress.
     """
@@ -480,18 +480,20 @@ class SttConfig:
     #: given with ``languages``, it must be that first one.
     language: Language | str | None = None
 
-    #: Which recognizer model listens. ``"audira"`` hears one language and is
-    #: the default. ``"audira-multi"`` hears every one in ``languages`` and
-    #: decides for each turn which was spoken. A bare name floats to the newest version; ``"audira-1"`` and
-    #: ``"audira-1-multi"`` stay on version 1. The catalog lists the models
-    #: served, and one Voqalize does not serve is refused with
+    #: Which recognizer model listens. ``"audira"`` hears one language for the
+    #: call and is the default. ``"audira-multi"`` and ``"likhita"`` hear a
+    #: caller who moves between English and several of the languages of India,
+    #: and no other language. A bare name floats to the newest version;
+    #: ``"audira-1"``, ``"audira-1-multi"`` and ``"likhita-1"`` stay on version
+    #: 1. The catalog page of the documentation has the models and the languages
+    #: each one hears; one Voqalize does not serve is refused with
     #: :attr:`ErrorCode.UNSUPPORTED_MODEL`.
     model: str | None = None
 
     #: Every language the caller may speak, the primary one first. More than one
-    #: needs a multilingual model. A request that names languages replaces the
-    #: whole list. An Indic language pairs with English and with other Indic
-    #: languages only.
+    #: needs a multilingual model, and one the model does not hear is refused
+    #: with :attr:`ErrorCode.UNSUPPORTED_LANGUAGE`. A request that names
+    #: languages replaces the whole list.
     languages: tuple[Language | str, ...] = ()
 
     #: How long the recognizer waits through a pause it is not sure about before
