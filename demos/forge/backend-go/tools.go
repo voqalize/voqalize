@@ -67,16 +67,33 @@ aloud.`, b.showCode)),
 
 // readScreen gives the model the studio as it is now, and from then on lets it edit it. As in
 // Python, the studio counts as read also when it holds a workflow that cannot be listed.
-//
-// It counts as read last of all, and not in a turn that was cut: the SDK drops the result of
-// one, so the model never gets the screen.
 func (b *brain) readScreen(ctx context.Context, _ *voqalize.Session, _ struct{}) (string, error) {
-	slog.InfoContext(ctx, "forge: read screen", "version", b.screen.Version())
-	prose, err := b.reads(ctx)
+	b.mu.Lock()
+	version, open := b.screen.Version(), b.studio.open != nil
+	prose, err := b.studio.prose()
+	b.mu.Unlock()
+	slog.InfoContext(ctx, "forge: read screen", "version", version, "open", open)
+	if cut := b.gets(ctx, version); cut != nil {
+		return "", cut
+	}
 	if err != nil {
 		return failed(ctx, err)
 	}
 	return prose, nil
+}
+
+// gets counts a version of the studio as read, unless it has moved since. It is the last thing
+// before the model gets it, and a turn that was cut does not count: the SDK drops its result.
+func (b *brain) gets(ctx context.Context, version int) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if b.screen.Version() == version {
+		b.screen.Read()
+	}
+	return nil
 }
 
 // failed tells the model that a call did nothing. It is a result and not an error, since the
@@ -113,17 +130,6 @@ func (b *brain) send(ctx context.Context, s *voqalize.Session, m move, result st
 	}
 	kit.Landed(ctx, m.landed()...)
 	return result, nil
-}
-
-// reads is the part of readScreen under the lock.
-func (b *brain) reads(ctx context.Context) (string, error) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if err := ctx.Err(); err != nil {
-		return "", err
-	}
-	b.screen.Read()
-	return b.studio.prose()
 }
 
 // move is the part of send under the lock: the picture and the page change in one step.
