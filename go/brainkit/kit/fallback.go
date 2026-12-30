@@ -7,6 +7,7 @@ import (
 	"os"
 	"slices"
 	"sync"
+	"unicode/utf8"
 
 	"github.com/voqalize/voqalize-go"
 	"github.com/voqalize/voqalize-go/voice"
@@ -123,7 +124,8 @@ func (f *FallbackLine) SpeakIfSilent(ctx context.Context, b Sayer, out voqalize.
 		}
 	}
 	line := f.pick(record.last())
-	slog.WarnContext(ctx, "turn: acted on screen and said nothing; the brain says "+PyRepr(line))
+	// Its length and not its text: a line may read back what the person said.
+	slog.WarnContext(ctx, "turn: acted on screen and said nothing; the brain says a line", "chars", utf8.RuneCountInString(line))
 	return b.SayLine(out, line, voice.SayLineOptions{})
 }
 

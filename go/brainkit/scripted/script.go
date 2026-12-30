@@ -119,6 +119,8 @@ func (s Script) check() {
 			wrong = "has both Text and Chunks"
 		case r.Hold != nil && r.failsAtOnce():
 			wrong = "has a Hold, but only an Error and no stream to hold"
+		case r.Hold != nil && r.Hold.Calls > 0 && len(r.Calls) == 0:
+			wrong = "has a Hold after a call, and no call"
 		case r.Hold != nil && held[r.Hold]:
 			wrong = "has the Hold of an earlier reply"
 		}
@@ -136,6 +138,10 @@ type Hold struct {
 	// After is how many speech chunks go out before the stream stops: 0 stops
 	// it before the first, and more than the reply has stops it after the last.
 	After int
+	// Calls, when it is not 0, has the stream stop after that many tool calls went out
+	// instead, whatever After is; more than the reply sends stops it after the last one.
+	// The brain may still be running the tool when Reached is closed.
+	Calls int
 	// Reached is closed when the stream has stopped there.
 	Reached chan struct{}
 	// Release is the test's: close it, or send on it, to let the stream go on.
@@ -154,6 +160,15 @@ func NewHold(n int) *Hold {
 		Release:   make(chan struct{}),
 		Abandoned: make(chan struct{}),
 	}
+}
+
+// NewHoldAfterCalls returns a Hold that stops the stream after n tool calls, so with
+// all of the reply's speech and before its end: the model is still replying while the
+// tools it called have run.
+func NewHoldAfterCalls(n int) *Hold {
+	h := NewHold(0)
+	h.Calls = n
+	return h
 }
 
 // Request is one model request as the server received it.

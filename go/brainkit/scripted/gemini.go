@@ -91,9 +91,11 @@ func (gemini) events(r Reply, calls []sentCall, _ string) []event {
 		out = append(out, e)
 	}
 	for _, c := range calls {
-		out = append(out, chunk("", map[string]any{"functionCall": map[string]any{
+		e := chunk("", map[string]any{"functionCall": map[string]any{
 			"id": c.id, "name": c.Name, "args": wrap(c.fields(), c.params),
-		}}))
+		}})
+		e.call = true
+		out = append(out, e)
 	}
 	if r.Error != "" {
 		return append(out, event{data: geminiError(http.StatusInternalServerError, "INTERNAL", r.Error)})

@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -1014,6 +1015,72 @@ func TestHoldBetweenTextAndCalls(t *testing.T) {
 	}
 }
 
+// With a hold after a call, the brain gets the call and not the end of the reply.
+func TestHoldAfterACall(t *testing.T) {
+	two := []scripted.Call{{Name: "f"}, {Name: "g"}}
+	const mayNot = `,"toolConfig":{"functionCallingConfig":{"mode":"NONE"}}`
+	for _, c := range []struct {
+		name, more   string
+		after        int
+		before, then []string
+	}{
+		{"the first", "", 1, []string{"Hi.", `"f"`}, []string{`"g"`, "STOP"}},
+		{"the last", "", 2, []string{"Hi.", `"f"`, `"g"`}, []string{"STOP"}},
+		{"more than there are", "", 5, []string{"Hi.", `"f"`, `"g"`}, []string{"STOP"}},
+		{"a request that may not call", mayNot, 1, []string{"Hi."}, []string{"STOP"}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			hold := scripted.NewHoldAfterCalls(c.after)
+			srv := scripted.NewGemini(scripted.Script{{Text: "Hi.", Calls: two, Hold: hold}})
+			defer srv.Close()
+			resp, err := http.Post(srv.URL()+geminiPath, "application/json",
+				strings.NewReader(`{"tools":[{"functionDeclarations":[{"name":"f"},{"name":"g"}]}]`+c.more+`}`))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer resp.Body.Close()
+			arrived(t, "the hold was reached", hold.Reached)
+			var got []byte
+			for !bytes.Contains(got, []byte(c.before[len(c.before)-1])) {
+				piece := make([]byte, 4096)
+				n, err := resp.Body.Read(piece)
+				if err != nil {
+					t.Fatalf("before the release: %q %v", got, err)
+				}
+				got = append(got, piece[:n]...)
+			}
+			for _, text := range c.then {
+				if bytes.Contains(got, []byte(text)) {
+					t.Errorf("%s was sent before the release: %q", text, got)
+				}
+			}
+			close(hold.Release)
+			rest, err := io.ReadAll(resp.Body)
+			for _, text := range c.then {
+				if err != nil || !bytes.Contains(rest, []byte(text)) {
+					t.Errorf("%s was not sent after the release: %q %v", text, rest, err)
+				}
+			}
+		})
+	}
+}
+
+// A test that cannot count the requests answers those the script has no reply for.
+func TestOtherwiseAnswersWhatTheScriptDoesNot(t *testing.T) {
+	each(t, func(t *testing.T, start func(*shop, scripted.Script) rig) {
+		r := start(&shop{}, scripted.Script{{Match: "phones", Text: "These."}})
+		more := 0
+		r.srv.Otherwise(func(scripted.Request) scripted.Reply {
+			more++
+			return scripted.Reply{Text: fmt.Sprintf("More %d.", more)}
+		})
+		r.heard(r.says("Which phones do you have?"), "These.")
+		r.heard(r.says("Thanks."), "More 1.")
+		r.heard(r.says("Bye."), "More 2.")
+		r.ok(3)
+	})
+}
+
 func TestAScriptReadsFromAScenario(t *testing.T) {
 	var got scripted.Script
 	err := json.Unmarshal([]byte(`[{"match":"a","chunks":["c"],"calls":[{"name":"d","args":{"e":1}}]},{"match":"f","error":"g"}]`), &got)
@@ -1038,10 +1105,11 @@ func TestAScenarioWithAnUnknownKeyIsRefused(t *testing.T) {
 func TestABadScriptPanicsAtOnce(t *testing.T) {
 	hold := scripted.NewHold(0)
 	for name, script := range map[string]scripted.Script{
-		"text and chunks":  {{Text: "a", Chunks: []string{"b"}}},
-		"hold on an error": {{Error: "down", Hold: hold}},
-		"shared hold":      {{Hold: hold}, {Hold: hold}},
-		"not JSON":         {{Calls: []scripted.Call{{Name: "f", Args: map[string]any{"c": make(chan int)}}}}},
+		"text and chunks":                     {{Text: "a", Chunks: []string{"b"}}},
+		"hold on an error":                    {{Error: "down", Hold: hold}},
+		"hold after a call that is not there": {{Text: "a", Hold: scripted.NewHoldAfterCalls(1)}},
+		"shared hold":                         {{Hold: hold}, {Hold: hold}},
+		"not JSON":                            {{Calls: []scripted.Call{{Name: "f", Args: map[string]any{"c": make(chan int)}}}}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			defer func() {

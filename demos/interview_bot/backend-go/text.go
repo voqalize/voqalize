@@ -33,14 +33,12 @@ func asText(v any) string {
 
 var tag = regexp.MustCompile(`<[^>]+>`)
 
-// withoutMarkup is text without its HTML tags, on one line.
+// withoutMarkup is text without its HTML tags, on one line. A job description pasted from
+// a web page has no-break spaces, which kit.Fields splits at as Python's \s does and the
+// regexp package's does not.
 func withoutMarkup(text string) string {
-	return strings.Join(strings.FieldsFunc(tag.ReplaceAllString(text, " "), isSpace), " ")
+	return strings.Join(kit.Fields(tag.ReplaceAllString(text, " ")), " ")
 }
-
-// isSpace is Python's \s. The regexp package's is ASCII only, and a job description
-// pasted from a web page has no-break spaces.
-func isSpace(r rune) bool { return kit.Strip(string(r)) == "" }
 
 // truncate is text of at most limit characters, and a mark where it was cut.
 func truncate(text string, limit int) string {
