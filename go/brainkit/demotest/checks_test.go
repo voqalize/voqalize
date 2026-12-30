@@ -272,7 +272,7 @@ func TestLogsNoWordsFindsThem(t *testing.T) {
 			"the user's words":    {words: log(slog.LevelInfo, as)},
 			"on debug":            {words: log(slog.LevelDebug, as)},
 			"behind a pointer":    {words: log(slog.LevelInfo, pointer)},
-			"in capitals":         {words: log(slog.LevelInfo, func(s string) any { return strings.ToUpper(s) })},
+			"in capitals":         {words: log(slog.LevelInfo, func(s string) any { return strings.ToUpper(strings.ReplaceAll(s, number, "")) })},
 			"the page's data":     {page: log(slog.LevelInfo, as)},
 			"what the brain said": {heard: log(slog.LevelInfo, as)},
 			"a line of the brain's own, with nobody's name": {heard: func(ctx context.Context, text string) {
