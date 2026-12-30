@@ -20,7 +20,9 @@ answer on their screen. This desk is built for speed, and four choices carry it:
 **Language is not a setting.** The recognizer hears every language on the page
 and the model answers in the customer's. The voice follows the text: the script
 of a reply's first words says which language it is in, and both legs move there
-before the first word is spoken (:meth:`AuraBrain._speak_in`).
+before the first word is spoken (:meth:`AuraBrain._speak_in`). They move once
+before the model runs too, to the language the customer just spoke, so that
+Voqalize's own acknowledgement is in it.
 
 **The secure screens** are run by this file, not by the model. The model can ask
 for a balance, a statement or a card's controls (:meth:`AuraBrain.show_account`);
@@ -436,6 +438,10 @@ _BLOCKS: tuple[tuple[int, int, LanguageName], ...] = (
 #: Indian-language reply that opens on a name the model left in Latin ("UPI लिमिट…")
 #: shows its own script within these.
 _LATIN_WORDS = 3
+
+#: Words a customer's turn needs before it moves the voice ahead of the reply.
+#: Shorter ones ("okay", "haan ji") are said inside every language here.
+_MOVING_WORDS = 3
 
 
 def _script_language(text: str) -> LanguageName | None:
@@ -1348,6 +1354,11 @@ class AuraBrain(OpenAIBrain):
         """The customer spoke: this turn's reply also answers whatever they tapped."""
         self._owed = None
         self._note_devanagari(msg)
+        heard = self._heard_in(msg)
+        if heard is not None:
+            # Before the model runs: Voqalize's own "Okay, let me see." comes
+            # ahead of the reply, in whatever language the voice is in by then.
+            await self._speak_in(heard)
         async for event in super().on_user_message(session, msg):
             yield event
 
@@ -1470,6 +1481,17 @@ class AuraBrain(OpenAIBrain):
             heard = msg.language.split("-")[0].lower()
             if heard in ("hi", "mr"):
                 self._devanagari = "Marathi" if heard == "mr" else "Hindi"
+
+    def _heard_in(self, msg: UserMessage) -> LanguageName | None:
+        """The language the customer just spoke, or None for a turn too short to
+        move the voice: "okay" and "yes" are said in every one of them."""
+        if len(msg.text.split()) < _MOVING_WORDS:
+            return None
+        written = _script_language(msg.text)
+        if written is not None:
+            return self._devanagari if written == "Hindi" else written
+        heard = msg.language.split("-")[0].lower()
+        return next((n for n in get_args(LanguageName) if _LANG_BY_NAME[n].value == heard), None)
 
     def _written_in(self, text: str, *, whole: bool = False) -> LanguageName | None:
         """The language ``text``, the opening of a reply, is written in; None while

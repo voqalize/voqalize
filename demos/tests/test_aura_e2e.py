@@ -202,6 +202,19 @@ async def test_the_voice_follows_the_language_of_the_reply_and_back() -> None:
         assert len(set(llm.captured_instructions)) == 1
 
 
+async def test_the_voice_moves_as_the_customer_does_ahead_of_the_model() -> None:
+    """The acknowledgement is spoken before the reply is written, in the language
+    the voice is in by then. A short turn moves nothing: "okay" is every language's."""
+    llm = _llm(**{"என் பேலன்ஸ் எவ்வளவு?": reply("Here it is.")})
+    async with demo("aura", llm) as rig:
+        await rig.driver.start_session()
+        await rig.driver.user_says("ठीक है", language="hi")
+        assert "language_changed" not in rig.actions()
+        await rig.driver.user_says("என் பேலன்ஸ் எவ்வளவு?", language="ta")
+        moves = [c["payload"] for c in rig.driver.ui_commands if c["command"] == "language_changed"]
+        assert moves == [{"language": "Tamil"}, {"language": "English"}]
+
+
 async def test_asking_for_a_language_is_answered_in_it_in_one_request() -> None:
     """ "Can you talk in Tamil?", asked in Hindi. No tool and no second request:
     the model answers in Tamil, and the call follows."""
