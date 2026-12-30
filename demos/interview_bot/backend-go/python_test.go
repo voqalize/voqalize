@@ -70,3 +70,6 @@ func TestPromptsArePythons(t *testing.T) {
 		demotest.Diff(t, name, strings.TrimPrefix(got, systemBase), c.Prompt)
 	}
 }
+
+// Logs are kept for months. Nothing in them may say what the person or the assistant said.
+func TestTheLogHoldsNoWords(t *testing.T) { python.LogsNoWords(t, demo, demotest.SDKRefusedCall) }

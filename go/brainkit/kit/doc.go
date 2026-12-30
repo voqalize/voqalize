@@ -18,6 +18,7 @@
 //     that searches or compares what the user or the model wrote.
 //   - [Rupees]: an amount in Indian grouping.
 //   - [Now]: a clock the parity bench can stop.
+//   - [Takes]: what a tool's parameter is called.
 //   - [Rejoin]: the brains of dropped sockets, for a redial to pick up.
 //   - [StageTurn]: a Stage's moves on the turn that makes them.
 //   - [Go]: background work that logs its panic instead of ending the process.

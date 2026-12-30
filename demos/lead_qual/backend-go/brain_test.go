@@ -3,14 +3,11 @@ package leadqual
 import (
 	"context"
 	"slices"
-	"strings"
-	"sync"
 	"testing"
 
 	"github.com/voqalize/voqalize-go"
 
 	"github.com/voqalize/voqalize/go/brainkit/demotest"
-	"github.com/voqalize/voqalize/go/brainkit/host"
 	"github.com/voqalize/voqalize/go/brainkit/kit"
 	"github.com/voqalize/voqalize/go/brainkit/scripted"
 )
@@ -18,6 +15,10 @@ import (
 var demo = demotest.Demo{Brain: Brain, Model: scripted.NewGemini}
 
 func TestConformance(t *testing.T) { demo.Conformance(t) }
+
+func TestASilentTurnGetsOneLine(t *testing.T) {
+	demo.FallbackLine(t, demotest.Calls("end_call", map[string]any{"outcome": "not_interested"}), kit.Phrase("hi", kit.Thanks)[0])
+}
 
 // A language without a voice, a greeting or a goodbye would only be found on a call.
 func TestEveryLanguageCanBeSpoken(t *testing.T) {
@@ -30,28 +31,6 @@ func TestEveryLanguageCanBeSpoken(t *testing.T) {
 		if in.voice == "" || in.greeting == "" || len(kit.Phrases[in.tag][kit.Thanks]) == 0 {
 			t.Errorf("%s has %+v", l, in)
 		}
-	}
-}
-
-func TestPriyaAddsNothingWhenTheModelSaidGoodbye(t *testing.T) {
-	bye := demotest.Calls("end_call", map[string]any{"outcome": "not_interested"})
-	bye.Text = "धन्यवाद, नमस्ते।"
-	c := demo.Dial(t, bye)
-	if got := c.Says("नहीं चाहिए।"); !slices.Equal(got.Spoken, []string{bye.Text}) || len(got.Shown) != 1 {
-		t.Errorf("the turn was %+v", got)
-	}
-}
-
-// A model that reads its own turn say the brain's line learns to leave it the saying.
-func TestTheBrainsGoodbyeIsNotTheModels(t *testing.T) {
-	c := demo.Dial(t, demotest.Calls("end_call", map[string]any{"outcome": "other"}), demotest.Reply("जी।"))
-	said := c.Says("बस।").Spoken
-	if !slices.Equal(said, kit.Phrase("hi", kit.Thanks)) {
-		t.Fatalf("the brain said %q", said)
-	}
-	c.Says("ठीक है।")
-	if strings.Contains(demotest.Conversation(c.Requests()[1]), said[0]) {
-		t.Errorf("the model reads %q", said[0])
 	}
 }
 
@@ -75,34 +54,17 @@ func TestALanguageSwitchOutlivesABargeIn(t *testing.T) {
 	}
 }
 
-// rushed is a brain whose turn switches language many times at once, as turns that
-// overlap may.
-type rushed struct{ *brain }
-
-func (r rushed) OnUserMessage(ctx context.Context, s *voqalize.Session, _ voqalize.UserMessage, _ voqalize.Speaker) error {
-	var switches sync.WaitGroup
-	for range 5 {
-		for l := range speech {
-			switches.Go(func() { _, _ = r.switchLanguage(ctx, s, SwitchLanguage{l}) })
-		}
-	}
-	switches.Wait()
-	return nil
-}
-
-// The language the brain believes in is the one the voice was switched to last.
+// Turns that overlap may switch at once. The language the brain believes in is the one the
+// voice was switched to last.
 func TestSwitchesAtOnceLeaveOneLanguage(t *testing.T) {
-	var b *brain
-	d := demotest.Demo{Model: scripted.NewGemini}
-	d.Brain = host.Brain{Name: "rushed", New: func(ctx context.Context, deps *host.Deps, id voqalize.Identity) (voqalize.Brain, error) {
-		made, err := newBrain(ctx, deps, id)
-		if err != nil {
-			return nil, err
+	c, b := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) (switches []func()) {
+		for range 5 {
+			for l := range speech {
+				switches = append(switches, func() { _, _ = b.switchLanguage(ctx, s, SwitchLanguage{l}) })
+			}
 		}
-		b = made.(*brain)
-		return rushed{b}, nil
-	}}
-	c := d.Dial(t)
+		return switches
+	})
 	for range 100 { // the wrong order is rare
 		asked := c.Says("Go.").Configured
 		if len(asked) != 5*len(speech) {
@@ -114,11 +76,5 @@ func TestSwitchesAtOnceLeaveOneLanguage(t *testing.T) {
 		if last := *asked[len(asked)-1].STT.Language; last != speech[believed].tag {
 			t.Fatalf("the voice speaks %q, and the brain believes %s", last, believed)
 		}
-	}
-}
-
-func TestACallWithoutAKeyFails(t *testing.T) {
-	if _, err := Brain.New(t.Context(), host.NewDeps(host.Config{}), voqalize.Identity{}); err == nil {
-		t.Error("no error without a Gemini key")
 	}
 }

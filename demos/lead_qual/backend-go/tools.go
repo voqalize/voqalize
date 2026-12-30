@@ -17,21 +17,21 @@ import (
 // The others act on the call, and their results wait for the customer's next turn.
 func (b *brain) tools() []voice.Tool {
 	return []voice.Tool{
-		voice.NeedsResultNow(voice.NewTool("check_eligibility", `Check whether a customer qualifies for an Auric Gold Finance gold
+		kit.Takes("details", voice.NeedsResultNow(voice.NewTool("check_eligibility", `Check whether a customer qualifies for an Auric Gold Finance gold
 loan. In the same response, before calling, tell the user you are
 checking their eligibility. Returns {eligible, reason} in English, read
-at once — translate the reason for the customer.`, b.checkEligibility)),
-		voice.NewTool("switch_language", `Switch the conversation to a different language when the user
+at once — translate the reason for the customer.`, b.checkEligibility))),
+		kit.Takes("to", voice.NewTool("switch_language", `Switch the conversation to a different language when the user
 explicitly requests one. In the same response, before calling,
 acknowledge their request in one short sentence in the language the call
 is in now — it is spoken before the voice changes. From the user's next
 turn, the conversation continues in the new language and its native
-script.`, b.switchLanguage),
-		voice.NewTool("end_call", `End the call and record the outcome. Say the goodbye in the same
+script.`, b.switchLanguage)),
+		kit.Takes("record", voice.NewTool("end_call", `End the call and record the outcome. Say the goodbye in the same
 response, before calling — nothing is said after it. All arguments must
 be in English regardless of the conversation language. Use
 outcome='qualified' when every Step 1 and Step 2 question is answered; a
-failure outcome when the call cannot proceed.`, b.endCall),
+failure outcome when the call cannot proceed.`, b.endCall)),
 	}
 }
 
