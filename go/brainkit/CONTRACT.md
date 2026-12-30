@@ -39,6 +39,15 @@ WebSocket per call, and each call gets a fresh brain.
 - Drain: `Server.Drain(ctx)` makes new calls get 503 and `/_healthz` answer 503 with `ok:false,
   draining:true`; live calls go on. It returns nil when none are left. When ctx ends first it closes the
   remaining sockets with 1012, waits up to `Config.CloseGrace` (0 = 10 s), and returns ctx's error.
+- `host.CallFrom(ctx)` returns the call's `CallInfo{SessionID, AgentID, OrganizationID}`, in `Brain.New` and in every
+  hook. The organization is the `organization_id` claim, read after the SDK has verified that token; "" when the claim
+  is absent or not a string, which the brain judges. With `AllowUnverified` it is what the token says, unchecked, or "",
+  and `AgentID` is "". `host.WithCall(ctx, info)` is for a test of one brain. The raw token is never handed out.
+- `Deps.Finish(ctx, name, work)` runs work that outlives its call, such as a report. Its ctx keeps the values of ctx,
+  not its cancellation, and ends after 30 s. A panic in it is logged. `Drain` returns nil only when no such work is left
+  either; past Drain's ctx the work has `CloseGrace`, as the calls do, then its ctx is cancelled and it is logged as
+  unfinished. Call it before the hook, `New` or work it belongs to returns. `/_healthz` and `MaxCalls` do not count it.
+- A `Brain.New` whose error wraps `voqalize.ErrSessionRejected` closes 4000, which is permanent; any other error 1011.
 - `host.MainWith(edit, brains...)` is `Main` with a chance to change the Config; client brains use it to set
   `RequireAgents`. `NewDeps(cfg)` builds Deps for a test of one brain.
 - `host.New` also refuses blank or damaged public keys, empty agent ids, a negative `MaxCalls` and an unclean path.

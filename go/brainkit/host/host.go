@@ -34,6 +34,8 @@ type Brain struct {
 type Deps struct {
 	gemini func() (*genai.Client, error)
 	openai func() (*openaisdk.Client, error)
+
+	finishing finishing // see Finish
 }
 
 // Gemini returns the process's Gemini client.

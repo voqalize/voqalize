@@ -174,11 +174,17 @@ func (s *Server) serveCall(b *hosted, w http.ResponseWriter, r *http.Request) {
 	})
 	defer ch.stop()
 	started := time.Now()
-	err = voqalize.RunSession(ctx, ch,
+	// The hooks' ctxs come from the one RunSession is given, before the token is
+	// checked. So that one carries info, which is filled in after the check and
+	// before New, the first to see it.
+	info := &CallInfo{}
+	err = voqalize.RunSession(context.WithValue(ctx, callInfoKey{}, info), ch,
 		func(fctx context.Context, id voqalize.Identity) (voqalize.Brain, error) {
 			ctx = voqalize.WithSession(ctx, sessionID, id.AgentID) // for the lines below
 			slog.InfoContext(fctx, "host: call started", "brain", b.Name)
 			ch.begin() // the token is good: from here on the peer is answered
+			*info = CallInfo{SessionID: sessionID, AgentID: id.AgentID,
+				OrganizationID: organizationOf(r.Header.Get("Authorization"))}
 			return s.build(fctx, b, c, id)
 		},
 		voqalize.RunOptions{
