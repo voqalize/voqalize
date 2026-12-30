@@ -227,7 +227,7 @@ func (c *call) setNights(ctx context.Context, r NightsRequest) (string, error) {
 	t.SplitNights(split)
 	var dropped []*trip.Activity
 	for _, p := range before {
-		if !t.Has(p.Activity) {
+		if !t.Has(p.Activity) && !slices.Contains(dropped, p.Activity) {
 			dropped = append(dropped, p.Activity)
 		}
 	}

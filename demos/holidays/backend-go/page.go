@@ -13,6 +13,7 @@ import (
 
 	"github.com/voqalize/voqalize/go/brainkit/kit"
 
+	"github.com/voqalize/voqalize/demos/holidays/backend-go/scene"
 	"github.com/voqalize/voqalize/demos/holidays/backend-go/spoken"
 	"github.com/voqalize/voqalize/demos/holidays/backend-go/trip"
 )
@@ -113,12 +114,13 @@ func (c *call) OnRTVI(ctx context.Context, s *voqalize.Session, msg voqalize.RTV
 		case LanguageChosen:
 			return c.toggled(ctx, s, event.Language)
 		case stage.StageEvent:
-			folded, known := c.stage.Handle(event).(stage.Folded)
-			if known {
-				changed = event.Name
+			if !slices.ContainsFunc(scene.Spec.Events, func(e stage.EventSpec) bool { return e.ID == event.Name }) {
+				return nil // the Stage would log a name that may be anything
 			}
+			changed = event.Name
+			folded, _ := c.stage.Handle(event).(stage.Folded)
 			note, err := c.pageDid(ctx, s, event, folded.Note)
-			if note != "" {
+			if err == nil && note != "" {
 				c.AppendNote("[" + note + "]")
 			}
 			return err

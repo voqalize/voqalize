@@ -2,66 +2,60 @@ package trip
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 )
 
+// isoDate is a date in the forms of [ParseDate]: 2027-02-12, 20270212, 2027-W06-5 and
+// 2027W065, or a week alone.
+var isoDate = regexp.MustCompile(`^\d{4}(?:-\d\d-\d\d|\d{4}|-W\d\d(?:-\d)?|W\d\d\d?)$`)
+
 // ParseDate reads a date as Python's date.fromisoformat does, since a model may write it in
-// any of its forms: 2027-02-12, 20270212, 2027-W06-5 and 2027W065, or a week alone, which
-// is its Monday.
+// any of the forms. A week alone is its Monday.
 func ParseDate(s string) (day time.Time, ok bool) {
-	if len(s) != 7 && len(s) != 8 && len(s) != 10 {
+	if len(s) == 10 && s[4] != '-' {
+		s = s[:8] // As Python does: what comes after it is not looked at.
+	}
+	if !isoDate.MatchString(s) {
 		return time.Time{}, false
 	}
-	compact := strings.ReplaceAll(s, "-", "")
-	switch dashed := len(s) - len(compact); {
-	case dashed == 0 && len(s) == 10:
-		compact = s[:8] // as Python does: what comes after it is not looked at
-	case dashed == 0:
-	case s[4] != '-', dashed == 2 && s[7] != '-' && s[8] != '-', dashed > 2:
-		return time.Time{}, false
-	case dashed == 1 && len(s) != 8: // only 2027-W06 has one
+	s = strings.ReplaceAll(s, "-", "")
+	if week, ok := strings.CutPrefix(s[4:], "W"); ok {
+		return parseWeek(s[:4], week)
+	}
+	day, err := time.Parse("20060102", s)
+	if err != nil || day.Year() == 0 {
 		return time.Time{}, false
 	}
-	year, rest := compact[:4], compact[4:]
-	if week, ok := strings.CutPrefix(rest, "W"); ok {
-		return parseWeek(year, week)
-	}
-	day, err := time.Parse("20060102", compact)
-	return day, err == nil && day.Year() > 0
+	return day, true
 }
 
-// parseWeek is a day of an ISO week: "06" is the Monday of the sixth, "065" its Friday.
-func parseWeek(year, week string) (day time.Time, ok bool) {
-	if len(week) == 2 {
-		week += "1"
-	}
-	y, err1 := strconv.ParseUint(year, 10, 16)
-	n, err2 := strconv.ParseUint(week, 10, 16)
-	if err1 != nil || err2 != nil || len(week) != 3 {
-		return time.Time{}, false
-	}
-	w, weekday := int(n/10), int(n%10)
-	if y == 0 || weekday < 1 || weekday > 7 {
+// parseWeek is a day of an ISO week, all in digits: "06" is the Monday of the sixth, and
+// "065" its Friday.
+func parseWeek(yearDigits, digits string) (day time.Time, ok bool) {
+	year, _ := strconv.Atoi(yearDigits)
+	n, _ := strconv.Atoi((digits + "1")[:3])
+	week, weekday := n/10, n%10
+	if year == 0 || weekday < 1 || weekday > 7 {
 		return time.Time{}, false
 	}
 	// The fourth of January is always in the first week.
-	first := time.Date(int(y), 1, 4, 0, 0, 0, 0, time.UTC)
-	monday := first.AddDate(0, 0, -mondayFirst(first)+7*(w-1))
-	if inYear, inWeek := monday.ISOWeek(); inYear != int(y) || inWeek != w {
+	day = time.Date(year, 1, 4, 0, 0, 0, 0, time.UTC)
+	day = day.AddDate(0, 0, (week-1)*7+weekday-isoWeekday(day))
+	if inYear, inWeek := day.ISOWeek(); inYear != year || inWeek != week || day.Year() < 1 || day.Year() > 9999 {
 		return time.Time{}, false
 	}
-	day = monday.AddDate(0, 0, weekday-1)
-	return day, day.Year() <= 9999
+	return day, true
 }
 
-// mondayFirst is the day of the week, Monday 0 and Sunday 6.
-func mondayFirst(d time.Time) int { return (int(d.Weekday()) + 6) % 7 }
+// isoWeekday is 1 for a Monday and 7 for a Sunday.
+func isoWeekday(d time.Time) int { return (int(d.Weekday())+6)%7 + 1 }
 
 // Date is a day as it is shown and said: "Fri 12 Feb 2027".
-func Date(d time.Time) string { return d.Format("Mon 02 Jan 2006") }
+func Date(d time.Time) string { return fmt.Sprintf("%s %d", d.Format("Mon 02 Jan"), d.Year()) }
 
 // Earliest is the first day that a trip may leave on.
 func Earliest(today time.Time) time.Time { return today.AddDate(0, 0, Rules.MinDaysAhead) }

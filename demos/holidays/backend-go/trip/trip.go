@@ -140,7 +140,7 @@ func (t *Trip) GoTo(d *Destination) {
 // which the page should not send, is an error and stays in the trip all the same, over the
 // split and the days of the old one.
 func (t *Trip) StayFor(nights int) error {
-	if nights == t.Nights {
+	if nights == t.Nights && nights != 0 {
 		return nil
 	}
 	t.Nights = nights
