@@ -52,7 +52,7 @@ func originSaid(said string) *trip.Origin {
 			return trip.OriginOf(a.id)
 		}
 	}
-	return named(trip.Origins, said, func(o *trip.Origin) string { return o.Name })
+	return named(trip.Origins, said, originName)
 }
 
 // places is every name of a destination: its own, its cities', and others.
@@ -97,10 +97,7 @@ func destinationSaid(said string) *trip.Destination {
 			return trip.DestinationOf(p.id)
 		}
 	}
-	var names []string
-	for _, p := range places {
-		names = append(names, p.said)
-	}
+	names := each(places, func(a alias) string { return a.said })
 	name, ok := stage.MatchLabel(said, names)
 	if !ok {
 		return nil
@@ -150,13 +147,25 @@ func isNumber(s string) bool {
 // named is the one of items that said names, nil when it names none or more than one
 // equally well.
 func named[T any](items []*T, said string, name func(*T) string) *T {
-	var names []string
-	for _, item := range items {
-		names = append(names, name(item))
-	}
+	names := each(items, name)
 	hit, ok := stage.MatchLabel(said, names)
 	if !ok {
 		return nil
 	}
 	return items[slices.Index(names, hit)]
 }
+
+// each is what text makes of every item, for [strings.Join] and [list].
+func each[T any](items []T, text func(T) string) []string {
+	var texts []string
+	for _, item := range items {
+		texts = append(texts, text(item))
+	}
+	return texts
+}
+
+func originName(o *trip.Origin) string     { return o.Name }
+func cityName(c *trip.City) string         { return c.Name }
+func hotelName(h *trip.Hotel) string       { return h.Name }
+func roomName(r *trip.Room) string         { return r.Name }
+func activityName(a *trip.Activity) string { return a.Name }

@@ -261,11 +261,18 @@ CALLS: list[Call] = [
         say("Sure.", Reply(calls=(("set_trip", {"budget": 2}),))),
         say("₹15.", Reply("₹8 to 12 lakh.")),
     ),
+    # The third turn back is the last that a budget is looked for in.
+    call(
+        say("Two lakh."),
+        say("Yes."),
+        say("Okay.", Reply(calls=(("set_trip", {"budget": 2}),))),
+    ),
     # How a call begins.
     *(
         call(say("Hi."), init=init)
         for init in (
             {"page": "home"},
+            {"trip": {"adults": 12, "destination": "goa"}},
             {"page": "home", "lang": " English ", "trip": None},
             {"page": "checkout", "lang": 7, "trip": []},
             {"trip": {"destination": "goa", "nights": 9, "budget": -1, "kids": [40, "x", 3]}},

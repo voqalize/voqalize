@@ -261,7 +261,7 @@ func (c *call) respond(ctx context.Context, s *voqalize.Session, out voqalize.Sp
 		return nil
 	})
 	if err == nil && owes {
-		slog.InfoContext(ctx, "holidays: the brain adds a line", "chars", len(line))
+		slog.InfoContext(ctx, "holidays: the brain adds a line", "bytes", len(line))
 		err = c.SayLine(out, line, voice.SayLineOptions{Remember: true})
 	}
 	if err != nil {

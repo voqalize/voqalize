@@ -20,7 +20,7 @@ func citySaid(t trip.Trip, said string) *trip.City {
 	if i := slices.IndexFunc(cities, func(c *trip.City) bool { return c.ID == said }); i >= 0 {
 		return cities[i]
 	}
-	return named(cities, said, func(c *trip.City) string { return c.Name })
+	return named(cities, said, cityName)
 }
 
 // hotelsThat are the hotels of a city that fit.
@@ -85,7 +85,7 @@ func (c *call) showHotels(ctx context.Context, r HotelsRequest) (string, error) 
 	t := c.trip
 	city := citySaid(t, r.City)
 	if city == nil {
-		return fmt.Sprintf("%s is not on this trip. Cities: %s", r.City, cityNames(t.Destination.Cities)), nil
+		return fmt.Sprintf("%s is not on this trip. Cities: %s", r.City, strings.Join(each(t.Destination.Cities, cityName), ", ")), nil
 	}
 	var out []string
 	if t.NightsIn(city) == 0 {
@@ -158,10 +158,10 @@ func (c *call) chooseHotel(ctx context.Context, r HotelChoice) (string, error) {
 	for _, city := range c.trip.Destination.Cities {
 		hotels = append(hotels, city.Hotels...)
 	}
-	h := named(hotels, r.Hotel, func(h *trip.Hotel) string { return h.Name })
+	h := named(hotels, r.Hotel, hotelName)
 	if h == nil {
 		return c.notPicked(ctx, fmt.Sprintf("No hotel on this trip is called '%s'. Hotels: %s.", r.Hotel,
-			names(hotels, func(h *trip.Hotel) string { return h.Name })),
+			strings.Join(each(hotels, hotelName), ", ")),
 			"Sorry, I couldn't match that to a hotel on this trip. Which one did you mean?")
 	}
 	city := h.City
@@ -171,12 +171,8 @@ func (c *call) chooseHotel(ctx context.Context, r HotelChoice) (string, error) {
 	}
 	room := h.Rooms[0]
 	if said := orEmpty(r.Room); said != "" {
-		name := func(r *trip.Room) string { return r.Name }
-		if room = named(h.Rooms, said, name); room == nil {
-			var rooms []string
-			for _, r := range h.Rooms {
-				rooms = append(rooms, r.Name)
-			}
+		if room = named(h.Rooms, said, roomName); room == nil {
+			rooms := each(h.Rooms, roomName)
 			return c.notPicked(ctx, fmt.Sprintf("%s has: %s.", h.Name, strings.Join(rooms, ", ")),
 				fmt.Sprintf("%s has %s. Which room would you like?", h.Name, list(rooms, "or")))
 		}
@@ -208,11 +204,8 @@ func (c *call) setNights(ctx context.Context, r NightsRequest) (string, error) {
 	t := &c.trip
 	d := t.Destination
 	city := citySaid(*t, r.City)
+	cities := each(d.Cities, cityName)
 	if city == nil {
-		var cities []string
-		for _, c := range d.Cities {
-			cities = append(cities, c.Name)
-		}
 		return c.notPicked(ctx, fmt.Sprintf("%s is not on this trip. Cities: %s", r.City, strings.Join(cities, ", ")),
 			fmt.Sprintf("%s isn't on this trip; it goes to %s.", r.City, list(cities, "and")))
 	}
@@ -220,7 +213,7 @@ func (c *call) setNights(ctx context.Context, r NightsRequest) (string, error) {
 	if !t.CanSplit(split) {
 		now := splitWords(*t)
 		return c.notPicked(ctx, fmt.Sprintf("That split cannot be served: %s's cities in order are %s, and the trip is %d nights. Current: %s.",
-			d.Name, cityNames(d.Cities), t.Nights, now),
+			d.Name, strings.Join(cities, ", "), t.Nights, now),
 			fmt.Sprintf("I can't split the nights that way; right now it's %s.", now))
 	}
 	before := t.Activities
@@ -240,7 +233,7 @@ func (c *call) setNights(ctx context.Context, r NightsRequest) (string, error) {
 	next, err := c.advance(ctx, "Done, the nights are now "+splitWords(*t)+".")
 	out := "Nights now: " + splitWords(*t) + "."
 	if dropped != nil {
-		out += fmt.Sprintf(" Dropped because their day moved: %s.", activityNames(dropped))
+		out += fmt.Sprintf(" Dropped because their day moved: %s.", strings.Join(each(dropped, activityName), ", "))
 	}
 	return out + " " + tripNote(*t) + "\n" + next, err
 }

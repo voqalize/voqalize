@@ -128,7 +128,7 @@ func (c *call) setTrip(ctx context.Context, r TripBrief) (string, error) {
 		ch.send("style", string(style))
 	}
 	if dropped := t.Refit(); dropped != nil {
-		ch.note("Dropped because they no longer fit: %s.", activityNames(dropped))
+		ch.note("Dropped because they no longer fit: %s.", strings.Join(each(dropped, activityName), ", "))
 	}
 	if ch.sent != nil {
 		if err := c.send(scene.Brief, ch.sent...); err != nil {
@@ -143,7 +143,7 @@ func setRoute(t *trip.Trip, r TripBrief, ch *changes) {
 	if said := orEmpty(r.FromCity); said != "" {
 		if from := originSaid(said); from == nil {
 			ch.note("Wanderloom does not fly from %s. It flies from %s.", said,
-				names(trip.Origins, func(o *trip.Origin) string { return o.Name }))
+				strings.Join(each(trip.Origins, originName), ", "))
 		} else if from != t.From {
 			t.FlyFrom(from)
 			ch.send("from_city", from.ID)
@@ -152,7 +152,7 @@ func setRoute(t *trip.Trip, r TripBrief, ch *changes) {
 	if said := orEmpty(r.Destination); said != "" {
 		if to := destinationSaid(said); to == nil {
 			ch.note("Wanderloom does not sell %s. It sells %s.", said,
-				names(trip.Destinations, func(d *trip.Destination) string { return d.Name }))
+				strings.Join(each(trip.Destinations, func(d *trip.Destination) string { return d.Name }), ", "))
 		} else if to != t.Destination {
 			t.GoTo(to)
 			ch.send("destination", to.ID)
@@ -258,10 +258,7 @@ func afterBrief(t trip.Trip) string {
 		"start_date":  "when (a date or a month)",
 		"nights":      "how many nights",
 	}
-	var asks []string
-	for _, field := range missing {
-		asks = append(asks, ask[field])
-	}
+	asks := each(missing, func(field string) string { return ask[field] })
 	tail := "Still need: " + strings.Join(asks, ", ") + ". React warmly to what they gave, then ask only for that."
 	if d != nil && t.Nights == 0 {
 		tail += fmt.Sprintf(" %s is sold for %d to %d nights, usually %d.", d.Name, d.Nights[0], d.Nights[1], d.DefaultNights)
@@ -275,23 +272,6 @@ func orEmpty[T any](p *T) (v T) {
 		v = *p
 	}
 	return v
-}
-
-// names is a list of things by name: "Delhi, Mumbai".
-func names[T any](items []*T, name func(*T) string) string {
-	var out []string
-	for _, item := range items {
-		out = append(out, name(item))
-	}
-	return strings.Join(out, ", ")
-}
-
-func activityNames(activities []*trip.Activity) string {
-	return names(activities, func(a *trip.Activity) string { return a.Name })
-}
-
-func cityNames(cities []*trip.City) string {
-	return names(cities, func(c *trip.City) string { return c.Name })
 }
 
 // digits are numbers as a move's list carries them.

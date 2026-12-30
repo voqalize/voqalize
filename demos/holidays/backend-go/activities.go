@@ -94,7 +94,7 @@ func (c *call) addActivity(ctx context.Context, r ActivityChoice) (string, error
 	for _, city := range t.Destination.Cities {
 		activities = append(activities, city.Activities...)
 	}
-	a := named(activities, r.Activity, func(a *trip.Activity) string { return a.Name })
+	a := named(activities, r.Activity, activityName)
 	if a == nil {
 		return c.notPicked(ctx, fmt.Sprintf("No activity on this trip is called '%s'. Use suggest_activities.", r.Activity),
 			"Sorry, I couldn't find that activity on this trip. Shall I suggest a few?")
@@ -156,15 +156,12 @@ func (c *call) removeActivity(ctx context.Context, r ActivityChoice) (string, er
 		}
 		days[p.Activity] = p.Day
 	}
-	a := named(activities, r.Activity, func(a *trip.Activity) string { return a.Name })
+	a := named(activities, r.Activity, activityName)
 	if a == nil {
 		if activities == nil {
 			return c.notPicked(ctx, "That is not in the trip. In it: no activities.", "That one isn't in your trip.")
 		}
-		var has []string
-		for _, a := range activities {
-			has = append(has, a.Name)
-		}
+		has := each(activities, activityName)
 		return c.notPicked(ctx, "That is not in the trip. In it: "+strings.Join(has, ", ")+".",
 			"That one isn't in your trip; it has "+list(has, "and")+".")
 	}

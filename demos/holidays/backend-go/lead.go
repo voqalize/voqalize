@@ -91,10 +91,7 @@ func askMissing(t trip.Trip) string {
 		"start_date":  "when you'd like to travel",
 		"nights":      "how many nights",
 	}
-	var items []string
-	for _, field := range t.Missing() {
-		items = append(items, ask[field])
-	}
+	items := each(t.Missing(), func(field string) string { return ask[field] })
 	return "Just tell me " + list(items, "and") + "."
 }
 
@@ -188,15 +185,13 @@ func opens(t trip.Trip) opening {
 	case theHotels:
 		hotels, want := hotelsToOffer(t, city)
 		o := opening{
-			line: hotelsLine(city, hotels),
+			line:  hotelsLine(city, hotels),
+			cover: each(hotels, hotelName),
 			step: fmt.Sprintf("the hotels step opens on %s (%d nights). Present the "+
 				"two that suit them best, each with one vivid detail and its price for their nights, "+
 				"and ask which:\n%s", city.Name, t.NightsIn(city), hotelNotes(t, hotels)),
 			move: scene.Hotels,
 			args: []stage.ToolArg{arg("city", city.ID)},
-		}
-		for _, h := range hotels {
-			o.cover = append(o.cover, h.Name)
 		}
 		if want != "" {
 			o.args = append(o.args, arg("want", string(want)))
@@ -233,11 +228,8 @@ func opens(t trip.Trip) opening {
 }
 
 // namesOf are the first few activities, by name.
-func namesOf(fits []trip.Plan) (names []string) {
-	for _, p := range fits[:min(6, len(fits))] {
-		names = append(names, p.Activity.Name)
-	}
-	return names
+func namesOf(fits []trip.Plan) []string {
+	return each(fits[:min(6, len(fits))], func(p trip.Plan) string { return p.Activity.Name })
 }
 
 // ahead tells the model what opens after the visitor's next pick, to say in the reply that

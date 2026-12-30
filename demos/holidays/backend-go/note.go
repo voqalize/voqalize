@@ -68,11 +68,7 @@ func tripNote(t trip.Trip) string {
 
 // splitWords is the nights in each city: "Ubud 3, Seminyak 3".
 func splitWords(t trip.Trip) string {
-	var cities []string
-	for _, stop := range t.Stops() {
-		cities = append(cities, fmt.Sprintf("%s %d", stop.City.Name, stop.Nights))
-	}
-	return strings.Join(cities, ", ")
+	return strings.Join(each(t.Stops(), func(stop trip.Stop) string { return fmt.Sprintf("%s %d", stop.City.Name, stop.Nights) }), ", ")
 }
 
 func count(n int, thing string) string {
@@ -83,11 +79,7 @@ func count(n int, thing string) string {
 }
 
 func numbers(ns []int) string {
-	var texts []string
-	for _, n := range ns {
-		texts = append(texts, strconv.Itoa(n))
-	}
-	return strings.Join(texts, ", ")
+	return strings.Join(each(ns, strconv.Itoa), ", ")
 }
 
 func stopsOf(f *trip.Flight) string {
@@ -187,11 +179,7 @@ func journeyNote(j trip.Journey) string {
 
 // hotelNotes are hotels of the trip's cities to choose from, a line each.
 func hotelNotes(t trip.Trip, hotels []*trip.Hotel) string {
-	var lines []string
-	for _, h := range hotels {
-		lines = append(lines, hotelNote(t, h))
-	}
-	return strings.Join(lines, "\n")
+	return strings.Join(each(hotels, func(h *trip.Hotel) string { return hotelNote(t, h) }), "\n")
 }
 
 func hotelNote(t trip.Trip, h *trip.Hotel) string {
