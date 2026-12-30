@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 from typing import Any
 
-from pytable import Call, Step, call, idle, message, redial, say, tool
+from google.genai import _extra_utils, errors
+from pytable import Call, Step, around, call, idle, message, redial, say, texts, tool
 from voqalize_demos._loaded.forge import app_events, brain
 from voqalize_demos.testing import Reply, reply
 
-from voqalize.sdk import Action
+from voqalize.sdk import Action, RTVIMessage
+from voqalize.sdk.gemini import _ready
+from voqalize.sdk.wire import RTVIType
 
 ACCESS = {
     "id": "access",
@@ -501,4 +505,269 @@ def tables() -> dict[str, Any]:
             {"workflow": w, "after": " ".join(_after(w, m) for m in moves)}
             for w in map(json.dumps, _workflows())
         ],
+    }
+
+
+# ─── Many moves on one studio, and arguments at their edges ──────────────────
+
+#: Ids of blocks and workflows: there, not there, Ada's own, and one letter in its two forms.
+IDS = ("a", "b", "c", "d", "", "none", "A", "\xe9", "e\u0301", "g_a1", "s_a1", "s_a2", "wf-a1", "wf-a1_start", "w")  # fmt: skip
+WORDS = ("", " ", "L", "it's", "x y", "a_b", "0", "\xe9", "e\u0301")
+NAMES = ("T", "Test", "", "it's", "\xe9", "e\u0301", "t")
+
+
+class _Ada(_Studio):
+    """The brain without a call, asked as the model and the page ask it."""
+
+    def __init__(self, workflows: list[Any]) -> None:
+        super().__init__(client=None)  # type: ignore[arg-type]
+        self.catalog = workflows
+        self.sent: list[dict[str, Any]] = []
+        self.session = self  # type: ignore[assignment]
+
+    def dispatch(self, action: Action) -> None:
+        self.sent.append(action.to_payload())
+
+    def does(self, name: str, args: dict[str, Any]) -> str | None:
+        """What a tool returns, called as the SDK calls it, or what an event tells the model.
+        ``None`` where Python raises, and for an event that it does not take."""
+        method = next((t for t in self.tools if t.__name__ == name), None)
+        try:
+            if method is None:
+                data = {"event": name, "payload": args}
+                heard = app_events.FORGE_EVENTS.parse(
+                    RTVIMessage(type=RTVIType.UI_EVENT, data=data)
+                )
+                return None if heard is None else self.apply_event(heard)
+            fields = {"action": args} if "action" in method.__annotations__ else {}
+            fields = _extra_utils.convert_number_values_for_dict_function_call_args(fields)
+            _extra_utils.invoke_function_from_dict_args_async(fields, _ready(method)).send(None)
+        except StopIteration as done:  # no tool waits for anything
+            return done.value
+        except (KeyError, TypeError, AttributeError):  # an event, on a workflow of another shape
+            return None
+        except (errors.UnknownFunctionCallArgumentError, errors.FunctionInvocationError):
+            return None
+        raise AssertionError(f"{name} waited")
+
+    def looks(self) -> str | None:
+        """What read_screen would say, without the screen counting as read."""
+        read = self.screen.read
+        self.screen.read = lambda: None  # type: ignore[method-assign]
+        try:
+            return self.does("read_screen", {})
+        finally:
+            self.screen.read = read  # type: ignore[method-assign]
+
+    def digest(self, told: str | None) -> str:
+        """The studio after a move that told the model this."""
+        stale, there = bool(self.screen.stale()), self._open() is not None
+        state = (told, stale, there, self.catalog, self.studio, self.looks())
+        return hashlib.sha256(repr(state).encode()).hexdigest()[:8]
+
+
+def _asked(rng: random.Random) -> list[tuple[str, dict[str, Any]]]:
+    """Every tool and event, with ids, texts and results drawn from the lists above."""
+    i, w = (lambda: rng.choice(IDS)), (lambda: rng.choice(WORDS))
+
+    def field() -> dict[str, Any]:
+        return {"key": w(), "label": w(), "enum_values": rng.choice(([], [""], ["a", "a"]))}
+
+    def branch() -> dict[str, Any]:
+        return {"label": w(), "guard": w(), "to": i()}
+
+    def hours() -> Any:
+        return rng.choice((0, 0, 4, -4, 48.0, "7"))
+
+    kinds = ("form", "approval", "service", "wait", "code", "end")
+    out: list[tuple[str, dict[str, Any]]] = []
+    for n in range(6):
+        out += [
+            ("open_workflow", {"id": rng.choice(("w", "wf-a1", "\xe9", "e\u0301", "none"))}),
+            (
+                "create_workflow",
+                {
+                    "id": rng.choice(("", "", "w", "\xe9")),
+                    "name": w(),
+                    "trigger": w(),
+                    "context": [field()],
+                },
+            ),
+            *(
+                (
+                    "add_state",
+                    {
+                        "kind": kind,
+                        "label": w(),
+                        "id": rng.choice(("", "", i())),
+                        "after": i(),
+                        "next": rng.choice(("", i())),
+                    }
+                    | {
+                        "connector_id": w(),
+                        "action_id": w(),
+                        "sla_hours": hours(),
+                        "code": w(),
+                        "fields": [field()],
+                    },
+                )
+                for kind in kinds[n % 3 :: 3]
+            ),
+            (
+                "insert_gateway",
+                {
+                    "id": rng.choice(("", i())),
+                    "after": i(),
+                    "branches": [branch(), branch()],
+                    "otherwise": rng.choice(("", i())),
+                    "label": w(),
+                },
+            ),
+            ("add_branch", {"gateway": rng.choice(("b", "g_a1", i()))} | branch()),
+            ("set_route", {"state": i(), "next": i(), "reject_to": i(), "otherwise": i()}),
+            (
+                "update_state",
+                {
+                    "id": i(),
+                    "label": w(),
+                    "connector_id": w(),
+                    "action_id": w(),
+                    "sla_hours": hours(),
+                },
+            ),
+            ("update_state", {"id": rng.choice("abcd"), "action_id": "go", "outcome": w()}),
+            ("remove_state", {"id": i()}),
+            ("remove_state", {"id": rng.choice("abcd")}),
+            ("add_context_field", field() | {"type": "enum", "derived": n % 2 == 0}),
+            ("add_field", {"state": i(), "field": field()}),
+            ("set_code", {"state": i(), "code": w()}),
+            (
+                "add_test",
+                {"name": rng.choice(NAMES), "given_state": i(), "event": w(), "expect_state": i()},
+            ),
+            ("resolve_gap", {"state": rng.choice("ac"), "event": rng.choice(("x", "y", "X"))}),
+            ("run_scenario", {"persona_label": w()}),
+            ("focus_state", {"id": i()}),
+            ("show_code", {"id": i()}),
+            ("block_focused", {"id": i()}),
+            (
+                "tests_finished",
+                {
+                    "tests": [
+                        {"name": rng.choice(NAMES), "passed": rng.random() < 0.6, "rested_at": i()}
+                        for _ in range(n)
+                    ]
+                },
+            ),
+            (
+                "coverage_scanned",
+                {
+                    "gaps": [
+                        {"state": rng.choice("acc"), "event": rng.choice("xxy")} for _ in range(n)
+                    ]
+                },
+            ),
+            ("scenario_finished", {"persona": w(), "rested_at": w()}),
+            (
+                "workflow_published",
+                {"id": rng.choice(("w", "wf-a1", "none")), "version": n, "run_id": w()},
+            ),
+        ]
+    out += [
+        (name, {})
+        for name in ("open_list", "run_tests", "review_coverage", "publish_workflow", "list_opened")
+    ]
+    out += [
+        ("workflow_opened", {"id": "w"}),
+        ("set_panel", {"panel": "tests"}),
+        ("panel_opened", {"panel": "code"}),
+    ]
+    out += [("remove_state", {"id": ""})] * 5  # a branch to nowhere goes with it
+    return out
+
+
+def _shapes(rng: random.Random, count: int) -> list[str]:
+    """What the page's workflow may be: sound, with one letter in two forms and a branch to
+    nowhere, with two blocks of one id, and ``count`` that are not sound."""
+    accent = WHOLE | {
+        "the blocks": [
+            {"id": "e\u0301", "next": "\xe9", "branches": [{"to": ""}, {}]},
+            *WHOLE["the blocks"],
+            {"id": "\xe9", "next": "a"},
+        ]
+    }
+    twice = WHOLE | {"the blocks": [*WHOLE["the blocks"], {"id": "c", "next": "b", "second": True}]}
+    odd = [w for w in _workflows() if "category" in w and "name" in w and "status" in w]
+    return [json.dumps(w) for w in (WHOLE, accent, twice, *rng.sample(odd, count))]
+
+
+def _walks(rng: random.Random, asked: list[Any], shapes: list[str], count: int) -> list[Any]:
+    """The place of a shape, the moves made on it in turn, and a digest of what each one left."""
+    read = len(asked)  # the place of read_screen, which is asked after most events
+    out: list[Any] = []
+    for n in range(count):
+        shape = n % 4 if n % 4 < 3 else rng.randrange(3, len(shapes))
+        ada = _Ada([json.loads(shapes[shape])])
+        ada.does("open_workflow", {"id": "w"})
+        made: list[int] = []
+        after: list[str] = []
+        while len(made) < 10:
+            stale = ada.screen.stale() and rng.random() < 0.8
+            made.append(read if stale else rng.randrange(len(asked)))
+            if n == 1 and len(made) == 1:  # on the shape with a branch to nowhere
+                made[0] = asked.index(("remove_state", {"id": ""}))
+            name, args = ("read_screen", {}) if stale else asked[made[-1]]
+            told = ada.does(name, args)
+            after.append(ada.digest(told))
+        out.append([shape, made, " ".join(after)])
+    return out
+
+
+def _arguments(rng: random.Random) -> list[tuple[str, dict[str, Any]]]:
+    """One argument at a time at its edges: whole numbers in every spelling, what is no text,
+    no list or no choice, and texts."""
+    numbers: list[Any] = [
+        *around(4, 1e10, 2**53 - 1), 4.000001, "4", "4.0", "4.5", " 4 ", "+4", "-4", "04", "4.", "1_000", "1e3",
+        "", "٤", "0x4", True, False, None, [], {},
+    ]  # fmt: skip
+    out: list[tuple[str, dict[str, Any]]] = []
+    for n in numbers:
+        out.append(("add_state", {"id": "s", "kind": "wait", "label": "L", "sla_hours": n}))
+        out.append(("update_state", {"id": "c", "sla_hours": n}))
+        out.append(("workflow_published", {"id": "w", "version": n, "run_id": "R"}))
+    for v in (None, 5, 2.5, 1.0, 0, True, [], {}, ["a"], [5], [None], [{}], "yes", "FALSE", "on", "form", "enum", "Form", " "):  # fmt: skip
+        for key in ("kind", "fields", "label", "extra"):
+            out.append(("add_state", {"id": "s", "kind": "wait", "label": "L"} | {key: v}))
+        for key in ("type", "enum_values", "derived", "note"):
+            out.append(("add_context_field", {"key": "k", "type": "user"} | {key: v}))
+        for key in ("category", "channels", "context", "trigger"):
+            out.append(("create_workflow", {"id": "n", "name": "N", "trigger": "T"} | {key: v}))
+        for key in ("name", "passed", "rested_at", "extra"):
+            out.append(("tests_finished", {"tests": [{"name": "T", "passed": True} | {key: v}]}))
+        out.append(("tests_finished", {"tests": v}))
+        out.append(("coverage_scanned", {"gaps": v}))
+        out.append(("run_scenario", {"persona_label": "P", "events": v}))
+    for t in texts(rng, ["Contractor", "it's"], 130):
+        out.append(("run_scenario", {"persona_label": t}))
+        out.append(("scenario_finished", {"persona": t, "rested_at": t}))
+        out.append(("add_state", {"id": "s", "kind": "end", "label": t}))
+    return out
+
+
+def edges() -> dict[str, list[Any]]:
+    rng = random.Random(29)
+    asked = _asked(rng)
+    single: list[Any] = []
+    for name, args in _arguments(rng):
+        ada = _Ada([json.loads(json.dumps(WHOLE))])
+        ada.does("open_workflow", {"id": "w"})
+        ada.sent.clear()
+        told = ada.does(name, args)
+        single.append([name, args, told, ada.sent[0] if ada.sent else None, ada.digest(told)])
+    shapes = _shapes(rng, 50)
+    return {
+        "shapes": [[shape] for shape in shapes],
+        "moves": [*(list(m) for m in asked), ["read_screen", {}]],
+        "walks": _walks(rng, asked, shapes, 500),
+        "arguments": single,
     }

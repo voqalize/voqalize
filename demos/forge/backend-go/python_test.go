@@ -80,11 +80,16 @@ func parse(t *testing.T, text string) any {
 
 // picture is all that a studio holds, as inputs.py writes it.
 func picture(st *studio, err error) string {
-	var reads any
-	if prose, err := st.prose(); err == nil {
-		reads = prose
+	return kit.PyRepr(kit.Tuple{err != nil, st.open != nil, st.workflows, st.fields(), screen(st)})
+}
+
+// screen is what read_screen says of a studio, and nil where it cannot.
+func screen(st *studio) any {
+	prose, err := st.prose()
+	if err != nil {
+		return nil
 	}
-	return kit.PyRepr(kit.Tuple{err != nil, st.open != nil, st.workflows, st.fields(), reads})
+	return prose
 }
 
 // hears puts an event in the picture as the page sends it.
