@@ -38,15 +38,6 @@ func (r *record) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// value is one value of a record.
-type value struct{ any }
-
-// UnmarshalJSON reads whatever the app sends.
-func (v *value) UnmarshalJSON(data []byte) (err error) {
-	v.any, err = kit.ParseJSON(data)
-	return err
-}
-
 // asRecord is what the model set of a tool's arguments: the fields tagged omitempty that
 // are not nil.
 func asRecord(arguments any) record {

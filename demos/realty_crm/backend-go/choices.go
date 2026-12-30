@@ -127,6 +127,13 @@ func (List) JSONSchemaEnum() []any { return []any{"leads", "properties"} }
 // Screen is a screen of the app: a list, or the form of one record.
 type Screen string
 
+const (
+	LeadList     Screen = "leads"
+	LeadForm     Screen = "lead"
+	PropertyList Screen = "properties"
+	PropertyForm Screen = "property"
+)
+
 // JSONSchemaEnum lists them.
 func (Screen) JSONSchemaEnum() []any { return []any{"leads", "lead", "properties", "property"} }
 

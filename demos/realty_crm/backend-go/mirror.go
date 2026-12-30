@@ -1,6 +1,7 @@
 package realtycrm
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -44,7 +45,7 @@ type filter struct {
 }
 
 func newMirror() mirror {
-	return mirror{screen: "leads", shown: map[Kind]*filter{}, state: kit.NewScreenState("read_screen", "sales agent")}
+	return mirror{screen: LeadList, shown: map[Kind]*filter{}, state: kit.NewScreenState("read_screen", "sales agent")}
 }
 
 func (m *mirror) records(kind Kind) *book {
@@ -83,7 +84,7 @@ func (m *mirror) apply(event voqalize.AppEvent) (note string, err error) {
 	case ListSearched:
 		return m.searched(event.Kind, event.Text), nil
 	case FieldEdited:
-		return m.edited(event), nil
+		return m.edited(event)
 	case RecordSaved:
 		if err := m.records(event.Kind).add(event.Record); err != nil {
 			return "", err
@@ -138,7 +139,7 @@ func (m *mirror) sync(event ScreenSynced) {
 
 // form is the kind of record a screen is the form of, if it is one.
 func (s Screen) form() (kind Kind, ok bool) {
-	return Kind(s), s == Screen(Lead) || s == Screen(Property)
+	return Kind(s), s == LeadForm || s == PropertyForm
 }
 
 // moved is the agent on another screen.
@@ -180,12 +181,16 @@ func (m *mirror) searched(kind Kind, text string) string {
 }
 
 // edited is the agent changing a field of the open form.
-func (m *mirror) edited(event FieldEdited) string {
+func (m *mirror) edited(event FieldEdited) (note string, err error) {
 	if m.form == nil || m.form.kind != event.Kind {
-		return ""
+		return "", nil
 	}
-	m.form.set(event.Field, event.Value.any)
-	return m.state.Moved(fmt.Sprintf("changed %s on the %s form", say(event.Field), event.Kind))
+	v, err := kit.ParseJSON(event.Value)
+	if err != nil {
+		return "", errors.New("realty_crm: a field's value is not JSON")
+	}
+	m.form.set(event.Field, v)
+	return m.state.Moved(fmt.Sprintf("changed %s on the %s form", say(event.Field), event.Kind)), nil
 }
 
 // set puts a value in a field, or empties it.
@@ -226,7 +231,7 @@ func (m *mirror) where() kit.Dict {
 		return m.form.where()
 	}
 	kind := Property
-	if m.screen == Screen(Leads) {
+	if m.screen == LeadList {
 		kind = Lead
 	}
 	ids, label := m.records(kind).ids, "none, the whole list"

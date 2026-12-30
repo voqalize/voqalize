@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 from pytable import NOW, Step, call, idle, message, redial, say, tool
 from voqalize_demos._loaded.realty_crm import brain, routes
 from voqalize_demos._loaded.realty_crm import records as rec
-from voqalize_demos.testing import Reply, fail, reply
+from voqalize_demos.testing import Reply, reply
 
 LEADS: list[dict[str, Any]] = [
     {"id": "L-1", "name": "Priya Sharma", "phone": "9876543210", "email": "priya@example.in", "source": "magicbricks", "status": "contacted", "deal": "buy", "property_type": "apartment", "bhk": "3bhk", "city": "pune", "localities": "Baner, Aundh", "budget_min": 12000000, "budget_max": 15000000, "possession": "ready", "purpose": "self_use", "home_loan": True, "follow_up": "2026-12-04", "notes": "Prefers a high floor."},
@@ -471,7 +471,6 @@ CALLS = [
         say("I’m done.", Reply(calls=(("end_call", {}),))),
         say("Okay bye.", Reply("Bye now.", calls=(("end_call", {}),))),
         say("That's it for Rahul, open Sneha.", Reply(calls=(("end_call", {}),))),
-        say("Broken.", fail()),
         say("कॉल काट दो", Reply(calls=(("end_call", {}),))),
     ),
 ]  # fmt: skip

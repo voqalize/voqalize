@@ -1,10 +1,14 @@
 package realtycrm
 
-import "github.com/voqalize/voqalize-go"
+import (
+	"github.com/voqalize/voqalize-go"
+	"github.com/voqalize/voqalize-go/wire"
+)
 
 // This file is the contract with the app, which is CONTRACT.md's. The app is written in
 // Dart, so no file of it is generated from here: a new name has to go into
-// app/lib/crm/voice.dart too.
+// app/lib/crm/voice.dart too. ScreenSynced.Shown has, per kind, the chip and the ids that
+// the brain last put on that list, if they still stand.
 
 type GoTo struct {
 	Screen List `json:"screen"`
@@ -92,12 +96,11 @@ type ScreenShown struct {
 // open form's values as they stand, and each list's filter. Nobody did
 // anything, so the model is not told; the mirror just starts from it.
 type ScreenSynced struct {
-	Screen   Screen  `json:"screen"`
-	RecordID *string `json:"record_id" default:"null"`
-	Values   *record `json:"values" default:"null"`
-	Dirty    bool    `json:"dirty" default:"false"`
-	// Per kind, the chip and ids the brain last put on that list, if one stands.
-	Shown map[string]*record `json:"shown" default_factory:"{}"`
+	Screen   Screen             `json:"screen"`
+	RecordID *string            `json:"record_id" default:"null"`
+	Values   *record            `json:"values" default:"null"`
+	Dirty    bool               `json:"dirty" default:"false"`
+	Shown    map[string]*record `json:"shown" default_factory:"{}"`
 }
 
 type ListSearched struct {
@@ -106,9 +109,9 @@ type ListSearched struct {
 }
 
 type FieldEdited struct {
-	Kind  Kind   `json:"kind"`
-	Field string `json:"field"`
-	Value value  `json:"value" default:"null"`
+	Kind  Kind      `json:"kind"`
+	Field string    `json:"field"`
+	Value wire.JSON `json:"value" default:"null"`
 }
 
 type RecordSaved struct {
@@ -121,16 +124,16 @@ type SaveRefused struct {
 	Missing []string `json:"missing"`
 }
 
-// The app's answer to update_record: the record as it now stands.
+// The app's answer to `update_record`: the record as it now stands.
 type RecordUpdated struct {
 	Kind   Kind   `json:"kind"`
 	Record record `json:"record"`
 }
 
 // The phone's latest calls, newest first, as the call connects. Each call is
-// phone, name (from the phone's contacts, or null), direction
-// (incoming, outgoing, missed or rejected), at (local ISO time) and
-// seconds. Allowed is false when the agent has not let the app read
+// `phone`, `name` (from the phone's contacts, or null), `direction`
+// (incoming, outgoing, missed or rejected), `at` (local ISO time) and
+// `seconds`. `allowed` is false when the agent has not let the app read
 // the call log.
 type CallsLoaded struct {
 	Calls   []record `json:"calls" default_factory:"[]"`

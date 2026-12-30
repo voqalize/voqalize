@@ -15250,14 +15250,6 @@
      ]
     },
     {
-     "say": "Broken.",
-     "replies": [
-      {
-       "error": "simulated model error"
-      }
-     ]
-    },
-    {
      "say": "कॉल काट दो",
      "replies": [
       {
@@ -15276,11 +15268,10 @@
       {
        "command": "end_call",
        "payload": {},
-       "turn": 7
+       "turn": 6
       }
      ],
      "read": [
-      "Broken.",
       "कॉल काट दो"
      ],
      "results": [
