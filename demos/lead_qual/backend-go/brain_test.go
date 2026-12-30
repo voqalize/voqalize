@@ -4,7 +4,6 @@ import (
 	"context"
 	"slices"
 	"testing"
-	"time"
 
 	"github.com/voqalize/voqalize-go"
 
@@ -68,16 +67,7 @@ func TestSwitchesAtOnceLeaveOneLanguage(t *testing.T) {
 			config.STT.Patience = new(believed)
 			_ = kit.ConfigureSoon(ctx, s, config)
 		}
-		// Who wakes after a millisecond's wait for a mutex and finds it taken again is handed
-		// it by the next Unlock, and so are those behind. So this lets a look in between two
-		// halves of a step, which else is rare.
-		work = append(work, func() {
-			for range 2 {
-				b.mu.Lock()
-				time.Sleep(2 * time.Millisecond)
-				b.mu.Unlock()
-			}
-		})
+		work = append(work, demotest.Contend(&b.mu))
 		for l := range speech {
 			work = append(work, look, func() { _, _ = b.switchLanguage(ctx, s, SwitchLanguage{l}) }, look)
 		}

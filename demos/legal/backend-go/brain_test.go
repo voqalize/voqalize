@@ -5,7 +5,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/voqalize/voqalize-go"
 	"github.com/voqalize/voqalize-go/wire"
@@ -109,16 +108,7 @@ func TestPointingAtOnceLeavesOneClause(t *testing.T) {
 				_ = s.Dispatch(PointToClause{ClauseID: b.focus.ID, Reason: believed})
 			}
 		}
-		// Who wakes after a millisecond's wait for a mutex and finds it taken again is handed
-		// it by the next Unlock, and so are those behind. So this lets a look in between two
-		// halves of a step, which else is rare.
-		work = append(work, func() {
-			for range 2 {
-				b.mu.Lock()
-				time.Sleep(2 * time.Millisecond)
-				b.mu.Unlock()
-			}
-		})
+		work = append(work, demotest.Contend(&b.mu))
 		for _, to := range clauses {
 			work = append(work, look, func() { _, _ = b.pointToClause(ctx, s, PointToClause{ClauseID: to.ID}) }, look)
 		}

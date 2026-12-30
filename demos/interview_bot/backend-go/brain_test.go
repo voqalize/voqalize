@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"slices"
 	"testing"
-	"time"
 
 	"github.com/voqalize/voqalize-go"
 
@@ -73,17 +72,7 @@ func TestMovesAtOnceReachThePageInOrder(t *testing.T) {
 			defer b.mu.Unlock()
 			_ = s.Dispatch(SectionChanged{Index: b.current, Key: believed})
 		}
-		// Who wakes after a millisecond's wait for a mutex and finds it taken again is handed
-		// it by the next Unlock, and so are those behind. So this lets a look in between two
-		// halves of a step, which else is rare.
-		hold := func() {
-			for range 2 {
-				b.mu.Lock()
-				time.Sleep(2 * time.Millisecond)
-				b.mu.Unlock()
-			}
-		}
-		return append(slices.Repeat([]func(){look, move}, len(sections)+5), hold)
+		return append(slices.Repeat([]func(){look, move}, len(sections)+5), demotest.Contend(&b.mu))
 	})
 	at := 0
 	for _, move := range c.Says("Go.").Shown {
