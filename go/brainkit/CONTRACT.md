@@ -84,14 +84,14 @@ running the Python code. Landed lines are per turn (Python's ContextVar), so the
 fallback passes down, never on the brain. `kit.PyRepr` takes an ordered map (`kit.Dict`), because Python
 keeps key order.
 
-With `BRAINKIT_DETERMINISTIC=1`, a random choice takes the first allowed item. The parity bench patches
+With `BRAINKIT_DETERMINISTIC=1`, a random choice takes the first allowed item. `demos/bin/pytable.py` patches
 Python's `random.choice` the same way. Nothing else changes behaviour under that variable.
 
 ## 3. `scripted`: fake model servers
 
 Real HTTP servers speaking the Gemini `streamGenerateContent?alt=sse` and OpenAI `POST /responses`
-streaming formats, so a brain runs with its real client and only the base URL changed. They take the
-script format of `demos/parity/FORMAT.md` section 2, and record each request.
+streaming formats, so a brain runs with its real client and only the base URL changed. They take a
+script (its fields are in the package's docs), and record each request.
 `scripted.NewGemini(script)` / `scripted.NewOpenAI(script)` return a server with `URL()`, `Requests()`,
 `Unused()`, `Err()` and `Close()`. `Err()` reports every mismatch, undeclared tool and unused reply; a test
 must check it. A reply's `Hold` stops the stream after n chunks (`NewHold`) or n tool calls

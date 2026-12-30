@@ -17,7 +17,7 @@
 //   - [Lower], [Casefold], [Fields]: str.lower, str.casefold and str.split, for code
 //     that searches or compares what the user or the model wrote.
 //   - [Rupees]: an amount in Indian grouping.
-//   - [Now]: a clock the parity bench can stop.
+//   - [Now]: a clock the tests can stop.
 //   - [Takes]: what a tool's parameter is called.
 //   - [Rejoin]: the brains of dropped sockets, for a redial to pick up.
 //   - [StageTurn]: a Stage's moves on the turn that makes them.

@@ -39,8 +39,8 @@ another time.
 
 A tool step's model is silent, which shows the most: the fallback line is the brain's
 own, and the number of requests says whether the tool holds the turn. Random choices
-take the first item, and a backend's clock stands at :data:`NOW` unless told otherwise, as in the parity
-bench and as ``BRAINKIT_DETERMINISTIC`` and ``PARITY_NOW`` do in Go.
+take the first item, and a backend's clock stands at :data:`NOW` unless told otherwise, as
+``BRAINKIT_DETERMINISTIC`` and ``PARITY_NOW`` do it in Go.
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ from voqalize.sdk.wire import frames as wire
 from voqalize.sdk.wire.serializer import WireSerializer
 
 DEMOS = Path(__file__).resolve().parents[1]
-#: The moment every brain believes it is: a Tuesday, 10:30 in India. The bench's own.
+#: The moment every brain believes it is: a Tuesday, 10:30 in India.
 NOW = "2026-12-08T05:00:00+00:00"
 FAILSAFE_S = 30.0
 #: Where a date goes wrong: both sides of midnight in UTC and in India (18:30 UTC), where
@@ -659,7 +659,7 @@ def _first(items: Sequence[Any]) -> Any:
 
 def _freeze() -> None:
     """``datetime.now`` and ``date.today`` answer ``_now`` in a demo's backend, and
-    nowhere else. This is the parity bench's (demos/parity/host.py)."""
+    nowhere else."""
     real_datetime, real_date = dt.datetime, dt.date
 
     class Meta(type):

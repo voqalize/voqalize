@@ -48,7 +48,7 @@ type api interface {
 	events(r Reply, calls []sentCall, model string) []event
 }
 
-// The usage every finished reply reports, as the parity bench's server does.
+// The usage every finished reply reports.
 const (
 	inputTokens  = 100
 	outputTokens = 10

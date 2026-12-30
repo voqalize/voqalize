@@ -1,7 +1,7 @@
 # Go demo brains: the rules for a port
 
-A Go demo is a port of the Python brain in `demos/<name>/backend/`. The recording in `demos/parity` decides
-whether it is right, not opinion. The orchestrator owns this file.
+A Go demo is a port of the Python brain in `demos/<name>/backend/`. What the Python
+brain answers decides whether it is right, not opinion: `backend-go/testdata` holds its answers.
 
 - **Where:** `demos/<name>/backend-go/`, package `<name>` (underscores removed), one module for all Go demos at
   `demos/go.mod` (`github.com/voqalize/voqalize/demos`), which uses `go/brainkit` through `go.work` locally and
@@ -30,7 +30,7 @@ whether it is right, not opinion. The orchestrator owns this file.
 
   Turns overlap: one the user talked over can still be in a tool when the next one's runs, and `OnRTVI` runs beside
   both. Let go of the lock in between, and the newer count can reach the page first and the older one last, where it
-  stays; or a photo is answered twice. Python has no `await` there, so it cannot happen in Python, and the bench, which
+  stays; or a photo is answered twice. Python has no `await` there, so it cannot happen in Python, and the replay, which
   plays one turn at a time, does not see it. Test it with `demotest.AtOnce` and `demotest.HoldLog`. Patterns:
   `basket.add` in shopping, `brain.tell` in support.
   - **Allowed under the lock:** `Dispatch`, `SendRTVI`, `End`, `kit.ConfigureSoon`, `AppendNote`, `AppendToContext` and
@@ -46,13 +46,13 @@ whether it is right, not opinion. The orchestrator owns this file.
   `tools.go`, `catalog.go`), doc comments that say why, no Python habits. Shared state behind a mutex, since
   app messages and finalizes run beside a turn. Background work only through `kit.Go`.
 - **Tests:** `brainkit/demotest` for the replay of Python's answers, the conformance suite and the brain's own
-  logic, and `parity check <name> --impl go` with zero differences.
+  logic.
 
 ## The steps, in order
 
 `demos/shopping/backend-go` is the pattern. Commands run in `demos/`.
 
-1. **Read** the Python brain and its scenarios (`parity/scenarios/<name>`, `parity/covers`).
+1. **Read** the Python brain and its tests (`demos/tests`).
 2. **Ask Python first.** Write `backend-go/testdata/inputs.py`: every tool with each kind of argument it tells
    apart, each app message, idle level and language, the inits that change the call, and `tables()` for data and
    pure functions. Then `uv run --frozen --python 3.12 python bin/pytable.py <name>` writes `python.json`. Leave out
@@ -67,18 +67,15 @@ whether it is right, not opinion. The orchestrator owns this file.
    silence (`Begin`, `BeginIdle`, `Hears`, `Interrupt`), also when its tool has run (`scripted.NewHoldAfterCalls`,
    `Sees`), a message during one, a redial with speech still playing, state that two turns share (`AtOnce`).
    Reuse the demo's `*_cases.json`.
-6. **Prove the edges:** see "The edges" below. The replay and the bench prove only the paths they take.
+6. **Prove the edges:** see "The edges" below. The replay proves only the paths it takes.
 7. **Serve it:** add it to `cmd/brains-go/main.go`. The tests there then check `actions.gen.ts`, `scene.gen.ts` and
    `scene.go`.
-8. **Check:** `gofmt`, `go vet`, `go test -race -count=20`, then
-   `PARITY_GO_CMD=<brains-go binary> uv run python -m parity check <name> --impl go`. Build that binary into
-   your own folder (`go build -o <your folder>/brains-go ./cmd/brains-go`): the bench starts it anew for each scenario.
-   Break the brain in five places and see a test fail for each, and none of them where the replay already looks.
+8. **Check:** `gofmt`, `go vet`, `go test -race -count=20`. Break the brain in five places and see a test fail for each, and none of them where the replay already looks.
 
 ## The edges
 
-A checker who had not seen the ports broke them in 25 places, as one does by mistake. The bench missed 10: it plays one
-call at 10:30 in India, with sensible words and round sums. So ask Python about the rest too.
+A checker who had not seen the ports broke them in 25 places, as one does by mistake. A replay of whole calls missed 10: it
+plays them at 10:30 in India, with sensible words and round sums. So ask Python about the rest too.
 
 List every function and every rule that compares, rounds, cuts, sorts, formats or matches, and what holds each to Python.
 For those that nothing does, write `edges()` in `testdata/inputs.py`. It asks the real Python functions, thousands of
@@ -153,7 +150,7 @@ in a comment.
 | What tools return | `kit.PyRepr`, `kit.Dict` |
 | `session.Init()` in a prompt or kept as the page's state | `kit.ParseJSON`, `kit.Truthy`, `kit.Strip` |
 | Searching, comparing and splitting words (Python's `\s` too) | `kit.Lower`, `kit.Casefold`, `kit.Strip`, `kit.Fields` |
-| The date | `kit.Now`, never `time.Now`: the bench stops it |
+| The date | `kit.Now`, never `time.Now`: the tests stop it |
 | A silent turn, a language switch, a mirrored screen | `kit.FallbackLine`, `kit.ConfigureSoon`, `kit.ScreenState` |
 | Stage in a call | `kit.StageTurn`, `kit.Rejoin` |
 
@@ -190,8 +187,6 @@ rounds them (9007199254740993 arrives as 9007199254740992), and above 2^63, such
 so the tool refuses a number Python takes when it is written out in digits. Do not work around either. In realty_crm,
 input that its app does not send: `İ` or `ı` in a goodbye, `²` in a phone number, amounts such as 1e-9 rupees, a call's
 time in another form than `YYYY-MM-DDTHH:MM:SS`, and an `origin` in `REALTY_CRM_MINT` that is no text.
-
-**Open:** whether the bench may ignore the order of a `configure` and a tool's `turn_step`.
 
 ## Never log what a person said or typed
 

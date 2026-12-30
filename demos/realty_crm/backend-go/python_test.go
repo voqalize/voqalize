@@ -141,7 +141,7 @@ func TestValuesAreSaidAsInPython(t *testing.T) {
 	}
 }
 
-// The bench's clock stands in the morning, when it is the same day everywhere.
+// The replay's clock stands in the morning, when it is the same day everywhere.
 func TestTodayIsIndias(t *testing.T) {
 	for now, want := range map[string]string{
 		"2026-12-08T18:29:59Z": "2026-12-08",
