@@ -66,41 +66,53 @@ func (f found) String() string {
 		f.policy, f.clause.ID, f.section.Title, f.clause.Title, f.Kind, f.Text, f.Plain)
 }
 
-// search is the four clauses that fit the question best, the best first, in one policy, or
-// in all of them for "".
-func search(question, policyID string) []found {
-	asked := terms(question)
-	var all []found
+// indexed is a clause with its words. index has every clause of every policy.
+type indexed struct {
+	found
+	tags, title, wording []string
+}
+
+var index = func() (all []indexed) {
 	for _, p := range policies {
-		if policyID != "" && p.ID != policyID {
-			continue
-		}
 		for _, s := range p.Sections {
 			for _, c := range s.Clauses {
-				if score := c.score(asked); score > 0 {
-					all = append(all, found{p.ID, s, c, score})
-				}
+				all = append(all, indexed{
+					found{policy: p.ID, section: s, clause: c},
+					terms(strings.Join(c.Tags, "\n")), terms(c.Title), terms(c.Text + " " + c.Plain),
+				})
 			}
 		}
 	}
-	slices.SortStableFunc(all, func(a, b found) int { return b.score - a.score })
-	return all[:min(4, len(all))]
-}
+	return all
+}()
 
 // score counts the words asked for that the clause has: a tag counts for three, the title
 // for two and the wording for one.
-func (c clause) score(asked []string) (score int) {
-	tags, title, wording := terms(strings.Join(c.Tags, "\n")), terms(c.Title), terms(c.Text+" "+c.Plain)
+func (c indexed) score(asked []string) (score int) {
 	for _, word := range asked {
-		if slices.Contains(tags, word) {
+		if slices.Contains(c.tags, word) {
 			score += 3
 		}
-		if slices.Contains(title, word) {
+		if slices.Contains(c.title, word) {
 			score += 2
 		}
-		if slices.Contains(wording, word) {
+		if slices.Contains(c.wording, word) {
 			score++
 		}
 	}
 	return score
+}
+
+// search is the four clauses that fit the question best, the best first, in one policy, or
+// in all of them for "".
+func search(question, policyID string) []found {
+	asked := terms(question)
+	var fit []found
+	for _, c := range index {
+		if c.found.score = c.score(asked); c.found.score > 0 && (policyID == "" || c.policy == policyID) {
+			fit = append(fit, c.found)
+		}
+	}
+	slices.SortStableFunc(fit, func(a, b found) int { return b.score - a.score })
+	return fit[:min(4, len(fit))]
 }
