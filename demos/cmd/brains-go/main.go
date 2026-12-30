@@ -25,10 +25,10 @@ import (
 // TestEveryBackendGoIsServed fails until it is.
 var brains = []host.Brain{
 	belmonte.Brain,
-	forge.Brain,
-	insurance.Brain,
-	holidays.Brain,
 	ethics.Brain,
+	forge.Brain,
+	holidays.Brain,
+	insurance.Brain,
 	interviewbot.Brain,
 	leadqual.Brain,
 	legal.Brain,
