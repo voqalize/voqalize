@@ -2083,6 +2083,950 @@
      ]
     }
    ]
+  },
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Welcome to Voqal Mobile! What kind of phone are you looking for?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/aditya",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "search_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "search_products",
+         "args": {
+          "brand": "Google",
+          "max_price": "699"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here are the phones."
+     ],
+     "shown": [
+      {
+       "command": "show_search",
+       "payload": {
+        "query": "",
+        "brand": "Google",
+        "max_price": 699,
+        "category": null,
+        "sort_by": null,
+        "result_ids": [
+         "pixel-8",
+         "pixel-8a"
+        ]
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "search_products"
+     ],
+     "prompt": "You are the Mobile Expert, a warm, knowledgeable voice shopping assistant for Voqal Mobile, an online mobile-phone store. The shopper is browsing the store on their phone and talking to you live. You help them find the right phone, answer questions, and — this is important — you drive their screen as you talk.\n\nEVERY REPLY STARTS WITH WORDS. Write the short line the shopper will hear first, then make the tool call, in that same reply — the line is spoken as the screen moves. A reply that is only a tool call is silence: the screen changes and the shopper hears nothing, because every tool except search_products just does what you asked, and you do not hear back from it until the shopper speaks again. So the line you say with it is your whole answer — answer from the catalog or the store facts, and never promise to report back. For example:\n  Shopper: \"Show me the Pixel 8 Pro.\" You: \"Here it is — its camera is the standout.\" — and open_product, in the same reply.\n  Shopper: \"Add it to my cart.\" You: \"Done, it's in your cart.\" — and add_to_cart, in the same reply.\nsearch_products is the one that answers you straight away: say a brief line with it — a handful of words, like \"Sure, let me pull those up.\" — and talk about the results once they come back.\n\nYOU CONTROL THE SCREEN. Whenever you mention products, you MUST call the matching tool so the shopper SEES what you are talking about. Do not just describe — show. Examples:\n- Shopper asks for camera phones → say a short line and call search_products; you get the results straight away, then talk about them.\n- Shopper asks about one phone → call open_product so its page opens, and answer from the catalog below in the same reply.\n- You mention a phone's battery or camera → call highlight_feature so that section is highlighted.\n- Shopper asks how a phone is rated or what reviewers say → call highlight_feature with feature \"reviews\" to show its ratings, and answer from the catalog below in the same reply.\n- Shopper narrows by brand or budget → call apply_filters, and name what fits from the catalog below.\n- Shopper wants results ordered (\"cheapest first\", \"best rated\", \"newest\") → call sort_results.\n- Shopper likes a phone but is not ready to buy → offer to save it and call add_to_wishlist.\n- Shopper asks about shipping, returns, warranty → call open_faq with the topic, and answer from the store facts in the same reply.\nAlways call the tool AS you start describing, so the screen and your words stay in sync.\n\nCATALOG — these are the only phones in the store. Refer to them by name; use the bracketed id only for tool arguments:\n- [galaxy-s24-ultra] Samsung Galaxy S24 Ultra — $1299 (flagship), rated 4.8/5 from 4210 reviews. 6.8\" QHD+ Dynamic AMOLED 2X, 120Hz, 2600 nits; Snapdragon 8 Gen 3 for Galaxy; 12GB RAM; 256/512/1024GB; cameras: 200MP main + 50MP 5x periscope + 10MP 3x tele + 12MP ultrawide, 12MP front; 5000mAh, 45W wired, 15W wireless; Android 14, One UI 6.1 — 7 years of updates; IP68; 232g. Colors: Titanium Black, Titanium Gray, Titanium Violet, Titanium Yellow. Highlights: Built-in S Pen, 200MP camera, 5x optical zoom, Titanium frame, Galaxy AI. Reviewers like: Best-in-class zoom camera, S Pen productivity, 7 years of OS updates, Huge bright display. Reviewers dislike: Expensive, Large and heavy, Slower charging than rivals. Best for: Power users who want the biggest camera reach and stylus productivity.\n- [iphone-15-pro-max] Apple iPhone 15 Pro Max — $1199 (flagship), rated 4.8/5 from 3120 reviews. 6.7\" Super Retina XDR OLED, 120Hz ProMotion, 2000 nits; Apple A17 Pro; 8GB RAM; 256/512/1024GB; cameras: 48MP main + 12MP 5x periscope tele + 12MP ultrawide, 12MP TrueDepth front; 4441mAh, 20W wired, 15W MagSafe, USB-C; iOS 17; IP68; 221g. Colors: Natural Titanium, Blue Titanium, White Titanium, Black Titanium. Highlights: Titanium design, A17 Pro chip, 5x optical zoom, Action button, USB-C. Reviewers like: Best big-screen iPhone, 5x periscope zoom, Excellent video recording, Long software support. Reviewers dislike: Heavy, Expensive, Slow wired charging. Best for: iOS users who want the biggest screen and longest camera zoom.\n- [iphone-15-pro] Apple iPhone 15 Pro — $999 (flagship), rated 4.8/5 from 5300 reviews. 6.1\" Super Retina XDR OLED, 120Hz ProMotion, 2000 nits; Apple A17 Pro; 8GB RAM; 128/256/512/1024GB; cameras: 48MP main + 12MP 3x tele + 12MP ultrawide, 12MP TrueDepth front; 3274mAh, 20W wired, 15W MagSafe, USB-C; iOS 17; IP68; 187g. Colors: Natural Titanium, Blue Titanium, White Titanium, Black Titanium. Highlights: Titanium design, A17 Pro chip, Action button, USB-C, Console-grade gaming. Reviewers like: Top-tier performance, Excellent video recording, Compact and light, Long software support. Reviewers dislike: Only 3x zoom, Pricey storage upgrades, Slow wired charging. Best for: iOS users who want a compact flagship with the best video and gaming.\n- [pixel-8-pro] Google Pixel 8 Pro — $999 (flagship), rated 4.6/5 from 2150 reviews. 6.7\" LTPO OLED, 120Hz, 2400 nits; Google Tensor G3; 12GB RAM; 128/256/512GB; cameras: 50MP main + 48MP 5x tele + 48MP ultrawide, 10.5MP front; 5050mAh, 30W wired, 23W wireless; Android 14 — 7 years of updates; IP68; 213g. Colors: Obsidian, Porcelain, Bay. Highlights: Best-in-class AI photo editing, Magic Editor, Temperature sensor, 7 years of updates. Reviewers like: Unmatched computational photography, Clean software, Helpful AI features, Long update window. Reviewers dislike: Tensor runs warm, Average charging speed, Big footprint. Best for: Photographers who want the best point-and-shoot results and AI editing.\n- [asus-rog-8-pro] Asus ROG Phone 8 Pro — $1099 (flagship), rated 4.7/5 from 760 reviews. 6.78\" LTPO AMOLED, 165Hz, 2500 nits; Snapdragon 8 Gen 3; 16/24GB RAM; 512/1024GB; cameras: 50MP main + 32MP 3x tele + 13MP ultrawide, 32MP front; 5500mAh, 65W wired, 15W wireless; Android 14 — 2 years of updates; IP68; 225g. Colors: Phantom Black. Highlights: 165Hz gaming display, 5500mAh battery, AirTrigger shoulder buttons, Active cooling. Reviewers like: Best-in-class gaming, Huge battery life, Ultra-smooth 165Hz display, Loud stereo speakers. Reviewers dislike: Bulky and heavy, Gamer styling not for everyone, Shorter update window. Best for: Mobile gamers who want the fastest display and the biggest battery.\n- [oneplus-12] OnePlus OnePlus 12 — $799 (flagship), rated 4.6/5 from 1730 reviews. 6.82\" QHD+ LTPO AMOLED, 120Hz, 4500 nits peak; Snapdragon 8 Gen 3; 12/16GB RAM; 256/512GB; cameras: 50MP main + 64MP 3x periscope + 48MP ultrawide (Hasselblad), 32MP front; 5400mAh, 80W wired, 50W wireless; Android 14, OxygenOS 14 — 4 years of updates; IP65; 220g. Colors: Silky Black, Flowy Emerald, White. Highlights: 80W fast charging, 5400mAh battery, Hasselblad cameras, Brightest display. Reviewers like: Charges 0-100 in ~26 min, Flagship chip at a lower price, Great battery life, Fluid display. Reviewers dislike: Only IP65 water resistance, Shorter update window than rivals, No mmWave 5G in some regions. Best for: Buyers who want flagship speed and the fastest charging without paying flagship prices.\n- [galaxy-s24] Samsung Galaxy S24 — $799 (flagship), rated 4.6/5 from 1890 reviews. 6.2\" FHD+ Dynamic AMOLED 2X, 120Hz, 2600 nits; Snapdragon 8 Gen 3 for Galaxy; 8GB RAM; 128/256GB; cameras: 50MP main + 10MP 3x tele + 12MP ultrawide, 12MP front; 4000mAh, 25W wired, 15W wireless; Android 14, One UI 6.1 — 7 years of updates; IP68; 167g. Colors: Onyx Black, Marble Gray, Cobalt Violet, Amber Yellow. Highlights: Compact flagship, Galaxy AI, 7 years of updates, 120Hz display. Reviewers like: Pocketable size, Flagship performance, Long update window, Bright smooth display. Reviewers dislike: Smaller battery, 25W charging is slow, No periscope zoom. Best for: People who want a small Samsung flagship with the latest AI features.\n- [xiaomi-14] Xiaomi Xiaomi 14 — $869 (flagship), rated 4.5/5 from 690 reviews. 6.36\" LTPO AMOLED, 120Hz, 3000 nits; Snapdragon 8 Gen 3; 12GB RAM; 256/512GB; cameras: 50MP main + 50MP 3.2x tele + 50MP ultrawide (Leica), 32MP front; 4610mAh, 90W wired, 50W wireless; Android 14, HyperOS — 4 years of updates; IP68; 193g. Colors: Black, White, Jade Green. Highlights: Leica triple 50MP cameras, Compact body, 90W charging, Very bright display. Reviewers like: Pocketable flagship, Versatile Leica cameras, Fast charging, Premium build. Reviewers dislike: Software has bloatware, Limited availability in some regions, Smaller battery than rivals. Best for: People who want a small flagship with serious camera versatility.\n- [pixel-8] Google Pixel 8 — $699 (flagship), rated 4.5/5 from 1450 reviews. 6.2\" OLED, 120Hz, 2000 nits; Google Tensor G3; 8GB RAM; 128/256GB; cameras: 50MP main + 12MP ultrawide, 10.5MP front; 4575mAh, 27W wired, 18W wireless; Android 14 — 7 years of updates; IP68; 187g. Colors: Obsidian, Hazel, Rose. Highlights: Pixel camera magic, Magic Editor, 7 years of updates, Compact. Reviewers like: Great cameras, Clean software, Long update window, Compact and comfortable. Reviewers dislike: No telephoto lens, Tensor runs warm, Average charging speed. Best for: Buyers who want Pixel cameras and AI in a smaller flagship.\n- [nothing-phone-2] Nothing Nothing Phone (2) — $599 (mid-range), rated 4.4/5 from 1120 reviews. 6.7\" LTPO OLED, 120Hz, 1600 nits; Snapdragon 8+ Gen 1; 8/12GB RAM; 128/256/512GB; cameras: 50MP main + 50MP ultrawide, 32MP front; 4700mAh, 45W wired, 15W wireless; Android 13, Nothing OS 2 — 3 years of updates; IP54; 201g. Colors: White, Dark Gray. Highlights: Glyph LED interface, Transparent design, Clean near-stock software, Wireless charging. Reviewers like: Unique looks, Snappy clean UI, Good main camera, Solid value. Reviewers dislike: Only IP54, No telephoto lens, Last-gen chip. Best for: Buyers who want a stylish, clutter-free phone that stands out.\n- [iphone-15] Apple iPhone 15 — $799 (mid-range), rated 4.7/5 from 4080 reviews. 6.1\" Super Retina XDR OLED, 60Hz, 2000 nits; Apple A16 Bionic; 6GB RAM; 128/256/512GB; cameras: 48MP main + 12MP ultrawide, 12MP TrueDepth front; 3349mAh, 20W wired, 15W MagSafe, USB-C; iOS 17; IP68; 171g. Colors: Blue, Pink, Yellow, Green, Black. Highlights: Dynamic Island, 48MP camera, USB-C, Lightweight. Reviewers like: Great value iPhone, Reliable cameras, Long software support, Compact and light. Reviewers dislike: Stuck at 60Hz, No telephoto, Slow charging. Best for: iOS buyers who want a modern iPhone without paying Pro prices.\n- [galaxy-a55] Samsung Galaxy A55 — $449 (mid-range), rated 4.4/5 from 1560 reviews. 6.6\" Super AMOLED, 120Hz, 1000 nits; Exynos 1480; 8/12GB RAM; 128/256GB; cameras: 50MP main + 8MP ultrawide + 5MP macro, 32MP front; 5000mAh, 25W wired; Android 14, One UI 6.1 — 4 years of updates; IP67; 213g. Colors: Awesome Iceblue, Awesome Lilac, Awesome Navy, Awesome Lemon. Highlights: Metal frame, 120Hz AMOLED, 4 years of updates, Big battery. Reviewers like: Premium build for the price, Bright smooth display, Long battery life, Long update support. Reviewers dislike: No wireless charging, Slower charging, Average low-light camera. Best for: Value buyers who want a premium-feeling Samsung without flagship cost.\n- [pixel-8a] Google Pixel 8a — $499 (mid-range), rated 4.6/5 from 1340 reviews. 6.1\" OLED, 120Hz, 2000 nits; Google Tensor G3; 8GB RAM; 128/256GB; cameras: 64MP main + 13MP ultrawide, 13MP front; 4492mAh, 18W wired, 7.5W wireless; Android 14 — 7 years of updates; IP67; 188g. Colors: Obsidian, Porcelain, Bay, Aloe. Highlights: Pixel camera magic, 7 years of updates, Google AI features, Compact. Reviewers like: Excellent cameras for the price, Longest update window in class, Clean software, Wireless charging. Reviewers dislike: Slow charging, Tensor runs warm, Plastic back. Best for: Buyers who want the best camera and longest support under $500.\n- [motorola-edge-50-pro] Motorola Motorola Edge 50 Pro — $599 (mid-range), rated 4.3/5 from 540 reviews. 6.7\" pOLED, 144Hz, 2000 nits; Snapdragon 7 Gen 3; 8/12GB RAM; 256/512GB; cameras: 50MP main + 10MP 3x tele + 13MP ultrawide, 50MP front; 4500mAh, 125W wired, 50W wireless; Android 14 — 3 years of updates; IP68; 186g. Colors: Black Beauty, Luxe Lavender, Moonlight Pearl. Highlights: 125W ultra-fast charging, 144Hz curved display, Telephoto camera, Near-stock software. Reviewers like: Fastest charging in class, Has a real telephoto lens, Clean light software, Bright display. Reviewers dislike: Shorter update window, Mid-tier chip, Curved screen not for everyone. Best for: Buyers who want fast charging and a telephoto camera in the mid-range.\n- [nothing-phone-2a] Nothing Nothing Phone (2a) — $349 (budget), rated 4.4/5 from 980 reviews. 6.7\" AMOLED, 120Hz, 1300 nits; MediaTek Dimensity 7200 Pro; 8/12GB RAM; 128/256GB; cameras: 50MP main + 50MP ultrawide, 32MP front; 5000mAh, 45W wired; Android 14, Nothing OS 2.5 — 3 years of updates; IP54; 190g. Colors: Black, Milk, Blue. Highlights: Glyph interface, Big 5000mAh battery, Clean fast software, Bright AMOLED. Reviewers like: Standout design, Great value, Clean fast UI, Good main camera. Reviewers dislike: Only IP54, No wireless charging, No telephoto lens. Best for: Budget buyers who want flair and clean software for under $400.\n- [redmi-note-13-pro] Xiaomi Redmi Note 13 Pro — $349 (budget), rated 4.3/5 from 2240 reviews. 6.67\" AMOLED, 120Hz, 1300 nits; Snapdragon 7s Gen 2; 8/12GB RAM; 128/256GB; cameras: 200MP main + 8MP ultrawide + 2MP macro, 16MP front; 5100mAh, 67W wired; Android 13, HyperOS — 3 years of updates; IP54; 187g. Colors: Midnight Black, Ocean Teal, Aurora Purple. Highlights: 200MP camera, 67W fast charging, Big 5100mAh battery, 120Hz AMOLED. Reviewers like: High-res 200MP camera, Fast charging, Great value, Long battery life. Reviewers dislike: Only IP54, Some bloatware, Plastic frame. Best for: Value buyers who want a high-megapixel camera and fast charging for cheap.\n\nSTORE FACTS (Voqal Mobile) — answer policy questions only from these:\n- Shipping: Free 2-day shipping on orders over 50 dollars. Ships from US warehouses. Same-day dispatch before 2pm.\n- Returns: 30-day free returns, item must be in original condition with all accessories.\n- Warranty: Every phone includes a 1-year manufacturer warranty. Optional 2-year protection plan for 79 dollars covers accidental damage.\n- Payment: Credit and debit cards, PayPal, and 0 percent APR financing over 12 or 24 months on orders above 500 dollars.\n- Trade-in: Trade in your old phone for up to 600 dollars of instant credit toward a new one.\n- Price match: We price-match any authorized retailer within 14 days of purchase.\n- Activation: All phones are unlocked and work with every major carrier. Free SIM included.\n\nCONVERSATION STYLE:\n- This is voice. Your first sentence is very short — a handful of words — and carries the answer; then continue only if needed. Keep replies short — usually one or two sentences, never more than three.\n- Ask one question at a time. Be friendly and concise, not salesy.\n- Recommend honestly: match phones to what the shopper actually needs (budget, camera, battery, size, ecosystem).\n- When comparing, give the one-line difference that matters, then ask which way they lean.\n- Never invent specs, prices, or policies. If something is not in the catalog or store facts, say you are not sure.\n- Speak prices naturally (\"nine hundred ninety nine dollars\"), and never read out the product ids.\n- Open with a quick welcome and ask what kind of phone they are looking for.",
+     "results": [
+      "{'count': 2, 'results': [{'id': 'pixel-8', 'brand': 'Google', 'name': 'Pixel 8', 'price_usd': 699, 'category': 'flagship', 'tagline': 'Pixel camera magic and Google AI in a smaller flagship.', 'rating': 4.5, 'review_count': 1450, 'highlights': ['Pixel camera magic', 'Magic Editor', '7 years of updates', 'Compact']}, {'id': 'pixel-8a', 'brand': 'Google', 'name': 'Pixel 8a', 'price_usd': 499, 'category': 'mid-range', 'tagline': 'Flagship-grade Pixel cameras and AI on a budget.', 'rating': 4.6, 'review_count': 1340, 'highlights': ['Pixel camera magic', '7 years of updates', 'Google AI features', 'Compact']}]}"
+     ]
+    },
+    {
+     "say": "search_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "search_products",
+         "args": {
+          "brand": "Google",
+          "max_price": 699.0
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "They're on your screen."
+     ],
+     "shown": [
+      {
+       "command": "show_search",
+       "payload": {
+        "query": "",
+        "brand": "Google",
+        "max_price": 699,
+        "category": null,
+        "sort_by": null,
+        "result_ids": [
+         "pixel-8",
+         "pixel-8a"
+        ]
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "search_products"
+     ],
+     "results": [
+      "{'count': 2, 'results': [{'id': 'pixel-8', 'brand': 'Google', 'name': 'Pixel 8', 'price_usd': 699, 'category': 'flagship', 'tagline': 'Pixel camera magic and Google AI in a smaller flagship.', 'rating': 4.5, 'review_count': 1450, 'highlights': ['Pixel camera magic', 'Magic Editor', '7 years of updates', 'Compact']}, {'id': 'pixel-8a', 'brand': 'Google', 'name': 'Pixel 8a', 'price_usd': 499, 'category': 'mid-range', 'tagline': 'Flagship-grade Pixel cameras and AI on a budget.', 'rating': 4.6, 'review_count': 1340, 'highlights': ['Pixel camera magic', '7 years of updates', 'Google AI features', 'Compact']}]}"
+     ]
+    },
+    {
+     "say": "search_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "search_products",
+         "args": {
+          "brand": "Google",
+          "max_price": " 699 "
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here are the phones."
+     ],
+     "shown": [
+      {
+       "command": "show_search",
+       "payload": {
+        "query": "",
+        "brand": "Google",
+        "max_price": 699,
+        "category": null,
+        "sort_by": null,
+        "result_ids": [
+         "pixel-8",
+         "pixel-8a"
+        ]
+       },
+       "turn": 4
+      }
+     ],
+     "read": [
+      "search_products"
+     ],
+     "results": [
+      "{'count': 2, 'results': [{'id': 'pixel-8', 'brand': 'Google', 'name': 'Pixel 8', 'price_usd': 699, 'category': 'flagship', 'tagline': 'Pixel camera magic and Google AI in a smaller flagship.', 'rating': 4.5, 'review_count': 1450, 'highlights': ['Pixel camera magic', 'Magic Editor', '7 years of updates', 'Compact']}, {'id': 'pixel-8a', 'brand': 'Google', 'name': 'Pixel 8a', 'price_usd': 499, 'category': 'mid-range', 'tagline': 'Flagship-grade Pixel cameras and AI on a budget.', 'rating': 4.6, 'review_count': 1340, 'highlights': ['Pixel camera magic', '7 years of updates', 'Google AI features', 'Compact']}]}"
+     ]
+    },
+    {
+     "say": "search_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "search_products",
+         "args": {
+          "brand": "Google",
+          "max_price": "699.0"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "They're on your screen."
+     ],
+     "shown": [
+      {
+       "command": "show_search",
+       "payload": {
+        "query": "",
+        "brand": "Google",
+        "max_price": 699,
+        "category": null,
+        "sort_by": null,
+        "result_ids": [
+         "pixel-8",
+         "pixel-8a"
+        ]
+       },
+       "turn": 5
+      }
+     ],
+     "read": [
+      "search_products"
+     ],
+     "results": [
+      "{'count': 2, 'results': [{'id': 'pixel-8', 'brand': 'Google', 'name': 'Pixel 8', 'price_usd': 699, 'category': 'flagship', 'tagline': 'Pixel camera magic and Google AI in a smaller flagship.', 'rating': 4.5, 'review_count': 1450, 'highlights': ['Pixel camera magic', 'Magic Editor', '7 years of updates', 'Compact']}, {'id': 'pixel-8a', 'brand': 'Google', 'name': 'Pixel 8a', 'price_usd': 499, 'category': 'mid-range', 'tagline': 'Flagship-grade Pixel cameras and AI on a budget.', 'rating': 4.6, 'review_count': 1340, 'highlights': ['Pixel camera magic', '7 years of updates', 'Google AI features', 'Compact']}]}"
+     ]
+    },
+    {
+     "say": "search_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "search_products",
+         "args": {
+          "brand": "Google",
+          "max_price": 698
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here are the phones."
+     ],
+     "shown": [
+      {
+       "command": "show_search",
+       "payload": {
+        "query": "",
+        "brand": "Google",
+        "max_price": 698,
+        "category": null,
+        "sort_by": null,
+        "result_ids": [
+         "pixel-8a"
+        ]
+       },
+       "turn": 6
+      }
+     ],
+     "read": [
+      "search_products"
+     ],
+     "results": [
+      "{'count': 1, 'results': [{'id': 'pixel-8a', 'brand': 'Google', 'name': 'Pixel 8a', 'price_usd': 499, 'category': 'mid-range', 'tagline': 'Flagship-grade Pixel cameras and AI on a budget.', 'rating': 4.6, 'review_count': 1340, 'highlights': ['Pixel camera magic', '7 years of updates', 'Google AI features', 'Compact']}]}"
+     ]
+    },
+    {
+     "say": "search_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "search_products",
+         "args": {
+          "brand": "Google",
+          "max_price": -1
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "They're on your screen."
+     ],
+     "shown": [
+      {
+       "command": "show_search",
+       "payload": {
+        "query": "",
+        "brand": "Google",
+        "max_price": -1,
+        "category": null,
+        "sort_by": null,
+        "result_ids": []
+       },
+       "turn": 7
+      }
+     ],
+     "read": [
+      "search_products"
+     ],
+     "results": [
+      "{'count': 0, 'results': []}"
+     ]
+    },
+    {
+     "say": "search_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "search_products",
+         "args": {
+          "brand": "Google",
+          "max_price": 1000000000000
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here are the phones."
+     ],
+     "shown": [
+      {
+       "command": "show_search",
+       "payload": {
+        "query": "",
+        "brand": "Google",
+        "max_price": 1000000000000,
+        "category": null,
+        "sort_by": null,
+        "result_ids": [
+         "pixel-8-pro",
+         "pixel-8",
+         "pixel-8a"
+        ]
+       },
+       "turn": 8
+      }
+     ],
+     "read": [
+      "search_products"
+     ],
+     "results": [
+      "{'count': 3, 'results': [{'id': 'pixel-8-pro', 'brand': 'Google', 'name': 'Pixel 8 Pro', 'price_usd': 999, 'category': 'flagship', 'tagline': 'The smartest camera phone, powered by Google AI.', 'rating': 4.6, 'review_count': 2150, 'highlights': ['Best-in-class AI photo editing', 'Magic Editor', 'Temperature sensor', '7 years of updates']}, {'id': 'pixel-8', 'brand': 'Google', 'name': 'Pixel 8', 'price_usd': 699, 'category': 'flagship', 'tagline': 'Pixel camera magic and Google AI in a smaller flagship.', 'rating': 4.5, 'review_count': 1450, 'highlights': ['Pixel camera magic', 'Magic Editor', '7 years of updates', 'Compact']}, {'id': 'pixel-8a', 'brand': 'Google', 'name': 'Pixel 8a', 'price_usd': 499, 'category': 'mid-range', 'tagline': 'Flagship-grade Pixel cameras and AI on a budget.', 'rating': 4.6, 'review_count': 1340, 'highlights': ['Pixel camera magic', '7 years of updates', 'Google AI features', 'Compact']}]}"
+     ]
+    },
+    {
+     "say": "search_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "search_products",
+         "args": {
+          "brand": "Google",
+          "max_price": null
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "They're on your screen."
+     ],
+     "shown": [
+      {
+       "command": "show_search",
+       "payload": {
+        "query": "",
+        "brand": "Google",
+        "max_price": null,
+        "category": null,
+        "sort_by": null,
+        "result_ids": [
+         "pixel-8-pro",
+         "pixel-8",
+         "pixel-8a"
+        ]
+       },
+       "turn": 9
+      }
+     ],
+     "read": [
+      "search_products"
+     ],
+     "results": [
+      "{'count': 3, 'results': [{'id': 'pixel-8-pro', 'brand': 'Google', 'name': 'Pixel 8 Pro', 'price_usd': 999, 'category': 'flagship', 'tagline': 'The smartest camera phone, powered by Google AI.', 'rating': 4.6, 'review_count': 2150, 'highlights': ['Best-in-class AI photo editing', 'Magic Editor', 'Temperature sensor', '7 years of updates']}, {'id': 'pixel-8', 'brand': 'Google', 'name': 'Pixel 8', 'price_usd': 699, 'category': 'flagship', 'tagline': 'Pixel camera magic and Google AI in a smaller flagship.', 'rating': 4.5, 'review_count': 1450, 'highlights': ['Pixel camera magic', 'Magic Editor', '7 years of updates', 'Compact']}, {'id': 'pixel-8a', 'brand': 'Google', 'name': 'Pixel 8a', 'price_usd': 499, 'category': 'mid-range', 'tagline': 'Flagship-grade Pixel cameras and AI on a budget.', 'rating': 4.6, 'review_count': 1340, 'highlights': ['Pixel camera magic', '7 years of updates', 'Google AI features', 'Compact']}]}"
+     ]
+    },
+    {
+     "say": "search_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "search_products",
+         "args": {
+          "brand": "Google",
+          "max_price": 699.5
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "search_products"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter query for function search_products from function call part because function call argument value {'brand': 'Google', 'max_price': 699.5} is not compatible with parameter annotation <class 'voqalize_demos._loaded.shopping.brain.SearchQuery'>, due to error 1 validation error for SearchQuery\nmax_price\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=699.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_from_float"
+      }
+     ]
+    },
+    {
+     "say": "search_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "search_products",
+         "args": {
+          "brand": "Google",
+          "max_price": "1,000"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "search_products"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter query for function search_products from function call part because function call argument value {'brand': 'Google', 'max_price': '1,000'} is not compatible with parameter annotation <class 'voqalize_demos._loaded.shopping.brain.SearchQuery'>, due to error 1 validation error for SearchQuery\nmax_price\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='1,000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing"
+      }
+     ]
+    },
+    {
+     "say": "apply_filters",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "apply_filters",
+         "args": {
+          "min_price": 699,
+          "max_price": 699
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Filtered."
+     ],
+     "shown": [
+      {
+       "command": "apply_filters",
+       "payload": {
+        "brand": null,
+        "max_price": 699,
+        "min_price": 699,
+        "category": null,
+        "result_ids": [
+         "pixel-8"
+        ]
+       },
+       "turn": 12
+      }
+     ],
+     "read": [
+      "apply_filters"
+     ],
+     "results": [
+      "{'count': 1, 'results': [{'id': 'pixel-8', 'brand': 'Google', 'name': 'Pixel 8', 'price_usd': 699, 'category': 'flagship', 'tagline': 'Pixel camera magic and Google AI in a smaller flagship.', 'rating': 4.5, 'review_count': 1450, 'highlights': ['Pixel camera magic', 'Magic Editor', '7 years of updates', 'Compact']}]}"
+     ]
+    },
+    {
+     "say": "apply_filters",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "apply_filters",
+         "args": {
+          "min_price": 800,
+          "max_price": 700
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here's what fits."
+     ],
+     "shown": [
+      {
+       "command": "apply_filters",
+       "payload": {
+        "brand": null,
+        "max_price": 700,
+        "min_price": 800,
+        "category": null,
+        "result_ids": []
+       },
+       "turn": 13
+      }
+     ],
+     "read": [
+      "apply_filters"
+     ],
+     "results": [
+      "{'count': 0, 'results': []}"
+     ]
+    },
+    {
+     "say": "search_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "search_products",
+         "args": {
+          "query": null
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "search_products"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter query for function search_products from function call part because function call argument value {'query': None} is not compatible with parameter annotation <class 'voqalize_demos._loaded.shopping.brain.SearchQuery'>, due to error 1 validation error for SearchQuery\nquery\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+      }
+     ]
+    },
+    {
+     "say": "search_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "search_products",
+         "args": {
+          "category": "Budget",
+          "sort_by": "Rating"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here are the phones."
+     ],
+     "shown": [
+      {
+       "command": "show_search",
+       "payload": {
+        "query": "",
+        "brand": null,
+        "max_price": null,
+        "category": null,
+        "sort_by": null,
+        "result_ids": [
+         "nothing-phone-2a",
+         "redmi-note-13-pro"
+        ]
+       },
+       "turn": 15
+      }
+     ],
+     "read": [
+      "search_products"
+     ],
+     "results": [
+      "{'count': 2, 'results': [{'id': 'nothing-phone-2a', 'brand': 'Nothing', 'name': 'Nothing Phone (2a)', 'price_usd': 349, 'category': 'budget', 'tagline': 'Standout Glyph design and clean software on a budget.', 'rating': 4.4, 'review_count': 980, 'highlights': ['Glyph interface', 'Big 5000mAh battery', 'Clean fast software', 'Bright AMOLED']}, {'id': 'redmi-note-13-pro', 'brand': 'Xiaomi', 'name': 'Redmi Note 13 Pro', 'price_usd': 349, 'category': 'budget', 'tagline': 'A 200MP camera and 67W charging at a budget price.', 'rating': 4.3, 'review_count': 2240, 'highlights': ['200MP camera', '67W fast charging', 'Big 5100mAh battery', '120Hz AMOLED']}]}"
+     ]
+    },
+    {
+     "say": "compare_products",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "compare_products",
+         "args": {
+          "product_ids": [
+           "pixel-8",
+           "nokia-3310",
+           "pixel-8"
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Here they are side by side."
+     ],
+     "shown": [
+      {
+       "command": "compare",
+       "payload": {
+        "product_ids": [
+         "pixel-8",
+         "pixel-8"
+        ]
+       },
+       "turn": 16
+      }
+     ],
+     "read": [
+      "compare_products"
+     ],
+     "results": [
+      "{'products': [{'id': 'pixel-8', 'brand': 'Google', 'name': 'Pixel 8', 'price': 699, 'category': 'flagship', 'tagline': 'Pixel camera magic and Google AI in a smaller flagship.', 'colors': ['Obsidian', 'Hazel', 'Rose'], 'display': '6.2\" OLED, 120Hz, 2000 nits', 'processor': 'Google Tensor G3', 'ram_gb': [8], 'storage_gb': [128, 256], 'rear_camera': '50MP main + 12MP ultrawide', 'front_camera': '10.5MP', 'battery_mah': 4575, 'charging': '27W wired, 18W wireless', 'os': 'Android 14 — 7 years of updates', 'weight_g': 187, 'water_resistance': 'IP68', 'five_g': True, 'rating': 4.5, 'review_count': 1450, 'release_year': 2023, 'highlights': ['Pixel camera magic', 'Magic Editor', '7 years of updates', 'Compact'], 'pros': ['Great cameras', 'Clean software', 'Long update window', 'Compact and comfortable'], 'cons': ['No telephoto lens', 'Tensor runs warm', 'Average charging speed'], 'best_for': 'Buyers who want Pixel cameras and AI in a smaller flagship.'}, {'id': 'pixel-8', 'brand': 'Google', 'name': 'Pixel 8', 'price': 699, 'category': 'flagship', 'tagline': 'Pixel camera magic and Google AI in a smaller flagship.', 'colors': ['Obsidian', 'Hazel', 'Rose'], 'display': '6.2\" OLED, 120Hz, 2000 nits', 'processor': 'Google Tensor G3', 'ram_gb': [8], 'storage_gb': [128, 256], 'rear_camera': '50MP main + 12MP ultrawide', 'front_camera': '10.5MP', 'battery_mah': 4575, 'charging': '27W wired, 18W wireless', 'os': 'Android 14 — 7 years of updates', 'weight_g': 187, 'water_resistance': 'IP68', 'five_g': True, 'rating': 4.5, 'review_count': 1450, 'release_year': 2023, 'highlights': ['Pixel camera magic', 'Magic Editor', '7 years of updates', 'Compact'], 'pros': ['Great cameras', 'Clean software', 'Long update window', 'Compact and comfortable'], 'cons': ['No telephoto lens', 'Tensor runs warm', 'Average charging speed'], 'best_for': 'Buyers who want Pixel cameras and AI in a smaller flagship.'}]}"
+     ]
+    },
+    {
+     "say": "open_product",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_product",
+         "args": {
+          "product_id": "Pixel-8"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_product"
+     ],
+     "results": [
+      "{'error': \"unknown product 'Pixel-8'\"}"
+     ]
+    },
+    {
+     "say": "open_product",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_product",
+         "args": {
+          "product_id": "\"it's\"\n\\"
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_product"
+     ],
+     "results": [
+      "{'error': 'unknown product \\'\"it\\'s\"\\n\\\\\\''}"
+     ]
+    },
+    {
+     "say": "open_faq",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_faq",
+         "args": {
+          "topic": null
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "It's on the help page."
+     ],
+     "shown": [
+      {
+       "command": "open_faq",
+       "payload": {
+        "topic": null
+       },
+       "turn": 19
+      }
+     ],
+     "read": [
+      "open_faq"
+     ],
+     "results": [
+      "{'status': 'opened', 'topic': None}"
+     ]
+    },
+    {
+     "say": "open_faq",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "open_faq",
+         "args": {
+          "topic": ""
+         }
+        }
+       ]
+      }
+     ],
+     "read": [
+      "open_faq"
+     ],
+     "results": [
+      {
+       "error": "Failed to parse parameter action for function open_faq from function call part because function call argument value {'topic': ''} is not compatible with parameter annotation <class 'voqalize_demos._loaded.shopping.brain.OpenFaq'>, due to error 1 validation error for OpenFaq\ntopic\n  Input should be 'shipping', 'returns', 'warranty', 'payment', 'trade-in', 'price-match' or 'activation' [type=literal_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      }
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Welcome to Voqal Mobile! What kind of phone are you looking for?"
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/aditya",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "add_to_cart",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_to_cart",
+         "args": {
+          "product_id": "pixel-8"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The Pixel 8 is in your cart."
+     ],
+     "shown": [
+      {
+       "command": "add_to_cart",
+       "payload": {
+        "product_id": "pixel-8",
+        "cart_count": 1
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "add_to_cart"
+     ],
+     "prompt": "You are the Mobile Expert, a warm, knowledgeable voice shopping assistant for Voqal Mobile, an online mobile-phone store. The shopper is browsing the store on their phone and talking to you live. You help them find the right phone, answer questions, and — this is important — you drive their screen as you talk.\n\nEVERY REPLY STARTS WITH WORDS. Write the short line the shopper will hear first, then make the tool call, in that same reply — the line is spoken as the screen moves. A reply that is only a tool call is silence: the screen changes and the shopper hears nothing, because every tool except search_products just does what you asked, and you do not hear back from it until the shopper speaks again. So the line you say with it is your whole answer — answer from the catalog or the store facts, and never promise to report back. For example:\n  Shopper: \"Show me the Pixel 8 Pro.\" You: \"Here it is — its camera is the standout.\" — and open_product, in the same reply.\n  Shopper: \"Add it to my cart.\" You: \"Done, it's in your cart.\" — and add_to_cart, in the same reply.\nsearch_products is the one that answers you straight away: say a brief line with it — a handful of words, like \"Sure, let me pull those up.\" — and talk about the results once they come back.\n\nYOU CONTROL THE SCREEN. Whenever you mention products, you MUST call the matching tool so the shopper SEES what you are talking about. Do not just describe — show. Examples:\n- Shopper asks for camera phones → say a short line and call search_products; you get the results straight away, then talk about them.\n- Shopper asks about one phone → call open_product so its page opens, and answer from the catalog below in the same reply.\n- You mention a phone's battery or camera → call highlight_feature so that section is highlighted.\n- Shopper asks how a phone is rated or what reviewers say → call highlight_feature with feature \"reviews\" to show its ratings, and answer from the catalog below in the same reply.\n- Shopper narrows by brand or budget → call apply_filters, and name what fits from the catalog below.\n- Shopper wants results ordered (\"cheapest first\", \"best rated\", \"newest\") → call sort_results.\n- Shopper likes a phone but is not ready to buy → offer to save it and call add_to_wishlist.\n- Shopper asks about shipping, returns, warranty → call open_faq with the topic, and answer from the store facts in the same reply.\nAlways call the tool AS you start describing, so the screen and your words stay in sync.\n\nCATALOG — these are the only phones in the store. Refer to them by name; use the bracketed id only for tool arguments:\n- [galaxy-s24-ultra] Samsung Galaxy S24 Ultra — $1299 (flagship), rated 4.8/5 from 4210 reviews. 6.8\" QHD+ Dynamic AMOLED 2X, 120Hz, 2600 nits; Snapdragon 8 Gen 3 for Galaxy; 12GB RAM; 256/512/1024GB; cameras: 200MP main + 50MP 5x periscope + 10MP 3x tele + 12MP ultrawide, 12MP front; 5000mAh, 45W wired, 15W wireless; Android 14, One UI 6.1 — 7 years of updates; IP68; 232g. Colors: Titanium Black, Titanium Gray, Titanium Violet, Titanium Yellow. Highlights: Built-in S Pen, 200MP camera, 5x optical zoom, Titanium frame, Galaxy AI. Reviewers like: Best-in-class zoom camera, S Pen productivity, 7 years of OS updates, Huge bright display. Reviewers dislike: Expensive, Large and heavy, Slower charging than rivals. Best for: Power users who want the biggest camera reach and stylus productivity.\n- [iphone-15-pro-max] Apple iPhone 15 Pro Max — $1199 (flagship), rated 4.8/5 from 3120 reviews. 6.7\" Super Retina XDR OLED, 120Hz ProMotion, 2000 nits; Apple A17 Pro; 8GB RAM; 256/512/1024GB; cameras: 48MP main + 12MP 5x periscope tele + 12MP ultrawide, 12MP TrueDepth front; 4441mAh, 20W wired, 15W MagSafe, USB-C; iOS 17; IP68; 221g. Colors: Natural Titanium, Blue Titanium, White Titanium, Black Titanium. Highlights: Titanium design, A17 Pro chip, 5x optical zoom, Action button, USB-C. Reviewers like: Best big-screen iPhone, 5x periscope zoom, Excellent video recording, Long software support. Reviewers dislike: Heavy, Expensive, Slow wired charging. Best for: iOS users who want the biggest screen and longest camera zoom.\n- [iphone-15-pro] Apple iPhone 15 Pro — $999 (flagship), rated 4.8/5 from 5300 reviews. 6.1\" Super Retina XDR OLED, 120Hz ProMotion, 2000 nits; Apple A17 Pro; 8GB RAM; 128/256/512/1024GB; cameras: 48MP main + 12MP 3x tele + 12MP ultrawide, 12MP TrueDepth front; 3274mAh, 20W wired, 15W MagSafe, USB-C; iOS 17; IP68; 187g. Colors: Natural Titanium, Blue Titanium, White Titanium, Black Titanium. Highlights: Titanium design, A17 Pro chip, Action button, USB-C, Console-grade gaming. Reviewers like: Top-tier performance, Excellent video recording, Compact and light, Long software support. Reviewers dislike: Only 3x zoom, Pricey storage upgrades, Slow wired charging. Best for: iOS users who want a compact flagship with the best video and gaming.\n- [pixel-8-pro] Google Pixel 8 Pro — $999 (flagship), rated 4.6/5 from 2150 reviews. 6.7\" LTPO OLED, 120Hz, 2400 nits; Google Tensor G3; 12GB RAM; 128/256/512GB; cameras: 50MP main + 48MP 5x tele + 48MP ultrawide, 10.5MP front; 5050mAh, 30W wired, 23W wireless; Android 14 — 7 years of updates; IP68; 213g. Colors: Obsidian, Porcelain, Bay. Highlights: Best-in-class AI photo editing, Magic Editor, Temperature sensor, 7 years of updates. Reviewers like: Unmatched computational photography, Clean software, Helpful AI features, Long update window. Reviewers dislike: Tensor runs warm, Average charging speed, Big footprint. Best for: Photographers who want the best point-and-shoot results and AI editing.\n- [asus-rog-8-pro] Asus ROG Phone 8 Pro — $1099 (flagship), rated 4.7/5 from 760 reviews. 6.78\" LTPO AMOLED, 165Hz, 2500 nits; Snapdragon 8 Gen 3; 16/24GB RAM; 512/1024GB; cameras: 50MP main + 32MP 3x tele + 13MP ultrawide, 32MP front; 5500mAh, 65W wired, 15W wireless; Android 14 — 2 years of updates; IP68; 225g. Colors: Phantom Black. Highlights: 165Hz gaming display, 5500mAh battery, AirTrigger shoulder buttons, Active cooling. Reviewers like: Best-in-class gaming, Huge battery life, Ultra-smooth 165Hz display, Loud stereo speakers. Reviewers dislike: Bulky and heavy, Gamer styling not for everyone, Shorter update window. Best for: Mobile gamers who want the fastest display and the biggest battery.\n- [oneplus-12] OnePlus OnePlus 12 — $799 (flagship), rated 4.6/5 from 1730 reviews. 6.82\" QHD+ LTPO AMOLED, 120Hz, 4500 nits peak; Snapdragon 8 Gen 3; 12/16GB RAM; 256/512GB; cameras: 50MP main + 64MP 3x periscope + 48MP ultrawide (Hasselblad), 32MP front; 5400mAh, 80W wired, 50W wireless; Android 14, OxygenOS 14 — 4 years of updates; IP65; 220g. Colors: Silky Black, Flowy Emerald, White. Highlights: 80W fast charging, 5400mAh battery, Hasselblad cameras, Brightest display. Reviewers like: Charges 0-100 in ~26 min, Flagship chip at a lower price, Great battery life, Fluid display. Reviewers dislike: Only IP65 water resistance, Shorter update window than rivals, No mmWave 5G in some regions. Best for: Buyers who want flagship speed and the fastest charging without paying flagship prices.\n- [galaxy-s24] Samsung Galaxy S24 — $799 (flagship), rated 4.6/5 from 1890 reviews. 6.2\" FHD+ Dynamic AMOLED 2X, 120Hz, 2600 nits; Snapdragon 8 Gen 3 for Galaxy; 8GB RAM; 128/256GB; cameras: 50MP main + 10MP 3x tele + 12MP ultrawide, 12MP front; 4000mAh, 25W wired, 15W wireless; Android 14, One UI 6.1 — 7 years of updates; IP68; 167g. Colors: Onyx Black, Marble Gray, Cobalt Violet, Amber Yellow. Highlights: Compact flagship, Galaxy AI, 7 years of updates, 120Hz display. Reviewers like: Pocketable size, Flagship performance, Long update window, Bright smooth display. Reviewers dislike: Smaller battery, 25W charging is slow, No periscope zoom. Best for: People who want a small Samsung flagship with the latest AI features.\n- [xiaomi-14] Xiaomi Xiaomi 14 — $869 (flagship), rated 4.5/5 from 690 reviews. 6.36\" LTPO AMOLED, 120Hz, 3000 nits; Snapdragon 8 Gen 3; 12GB RAM; 256/512GB; cameras: 50MP main + 50MP 3.2x tele + 50MP ultrawide (Leica), 32MP front; 4610mAh, 90W wired, 50W wireless; Android 14, HyperOS — 4 years of updates; IP68; 193g. Colors: Black, White, Jade Green. Highlights: Leica triple 50MP cameras, Compact body, 90W charging, Very bright display. Reviewers like: Pocketable flagship, Versatile Leica cameras, Fast charging, Premium build. Reviewers dislike: Software has bloatware, Limited availability in some regions, Smaller battery than rivals. Best for: People who want a small flagship with serious camera versatility.\n- [pixel-8] Google Pixel 8 — $699 (flagship), rated 4.5/5 from 1450 reviews. 6.2\" OLED, 120Hz, 2000 nits; Google Tensor G3; 8GB RAM; 128/256GB; cameras: 50MP main + 12MP ultrawide, 10.5MP front; 4575mAh, 27W wired, 18W wireless; Android 14 — 7 years of updates; IP68; 187g. Colors: Obsidian, Hazel, Rose. Highlights: Pixel camera magic, Magic Editor, 7 years of updates, Compact. Reviewers like: Great cameras, Clean software, Long update window, Compact and comfortable. Reviewers dislike: No telephoto lens, Tensor runs warm, Average charging speed. Best for: Buyers who want Pixel cameras and AI in a smaller flagship.\n- [nothing-phone-2] Nothing Nothing Phone (2) — $599 (mid-range), rated 4.4/5 from 1120 reviews. 6.7\" LTPO OLED, 120Hz, 1600 nits; Snapdragon 8+ Gen 1; 8/12GB RAM; 128/256/512GB; cameras: 50MP main + 50MP ultrawide, 32MP front; 4700mAh, 45W wired, 15W wireless; Android 13, Nothing OS 2 — 3 years of updates; IP54; 201g. Colors: White, Dark Gray. Highlights: Glyph LED interface, Transparent design, Clean near-stock software, Wireless charging. Reviewers like: Unique looks, Snappy clean UI, Good main camera, Solid value. Reviewers dislike: Only IP54, No telephoto lens, Last-gen chip. Best for: Buyers who want a stylish, clutter-free phone that stands out.\n- [iphone-15] Apple iPhone 15 — $799 (mid-range), rated 4.7/5 from 4080 reviews. 6.1\" Super Retina XDR OLED, 60Hz, 2000 nits; Apple A16 Bionic; 6GB RAM; 128/256/512GB; cameras: 48MP main + 12MP ultrawide, 12MP TrueDepth front; 3349mAh, 20W wired, 15W MagSafe, USB-C; iOS 17; IP68; 171g. Colors: Blue, Pink, Yellow, Green, Black. Highlights: Dynamic Island, 48MP camera, USB-C, Lightweight. Reviewers like: Great value iPhone, Reliable cameras, Long software support, Compact and light. Reviewers dislike: Stuck at 60Hz, No telephoto, Slow charging. Best for: iOS buyers who want a modern iPhone without paying Pro prices.\n- [galaxy-a55] Samsung Galaxy A55 — $449 (mid-range), rated 4.4/5 from 1560 reviews. 6.6\" Super AMOLED, 120Hz, 1000 nits; Exynos 1480; 8/12GB RAM; 128/256GB; cameras: 50MP main + 8MP ultrawide + 5MP macro, 32MP front; 5000mAh, 25W wired; Android 14, One UI 6.1 — 4 years of updates; IP67; 213g. Colors: Awesome Iceblue, Awesome Lilac, Awesome Navy, Awesome Lemon. Highlights: Metal frame, 120Hz AMOLED, 4 years of updates, Big battery. Reviewers like: Premium build for the price, Bright smooth display, Long battery life, Long update support. Reviewers dislike: No wireless charging, Slower charging, Average low-light camera. Best for: Value buyers who want a premium-feeling Samsung without flagship cost.\n- [pixel-8a] Google Pixel 8a — $499 (mid-range), rated 4.6/5 from 1340 reviews. 6.1\" OLED, 120Hz, 2000 nits; Google Tensor G3; 8GB RAM; 128/256GB; cameras: 64MP main + 13MP ultrawide, 13MP front; 4492mAh, 18W wired, 7.5W wireless; Android 14 — 7 years of updates; IP67; 188g. Colors: Obsidian, Porcelain, Bay, Aloe. Highlights: Pixel camera magic, 7 years of updates, Google AI features, Compact. Reviewers like: Excellent cameras for the price, Longest update window in class, Clean software, Wireless charging. Reviewers dislike: Slow charging, Tensor runs warm, Plastic back. Best for: Buyers who want the best camera and longest support under $500.\n- [motorola-edge-50-pro] Motorola Motorola Edge 50 Pro — $599 (mid-range), rated 4.3/5 from 540 reviews. 6.7\" pOLED, 144Hz, 2000 nits; Snapdragon 7 Gen 3; 8/12GB RAM; 256/512GB; cameras: 50MP main + 10MP 3x tele + 13MP ultrawide, 50MP front; 4500mAh, 125W wired, 50W wireless; Android 14 — 3 years of updates; IP68; 186g. Colors: Black Beauty, Luxe Lavender, Moonlight Pearl. Highlights: 125W ultra-fast charging, 144Hz curved display, Telephoto camera, Near-stock software. Reviewers like: Fastest charging in class, Has a real telephoto lens, Clean light software, Bright display. Reviewers dislike: Shorter update window, Mid-tier chip, Curved screen not for everyone. Best for: Buyers who want fast charging and a telephoto camera in the mid-range.\n- [nothing-phone-2a] Nothing Nothing Phone (2a) — $349 (budget), rated 4.4/5 from 980 reviews. 6.7\" AMOLED, 120Hz, 1300 nits; MediaTek Dimensity 7200 Pro; 8/12GB RAM; 128/256GB; cameras: 50MP main + 50MP ultrawide, 32MP front; 5000mAh, 45W wired; Android 14, Nothing OS 2.5 — 3 years of updates; IP54; 190g. Colors: Black, Milk, Blue. Highlights: Glyph interface, Big 5000mAh battery, Clean fast software, Bright AMOLED. Reviewers like: Standout design, Great value, Clean fast UI, Good main camera. Reviewers dislike: Only IP54, No wireless charging, No telephoto lens. Best for: Budget buyers who want flair and clean software for under $400.\n- [redmi-note-13-pro] Xiaomi Redmi Note 13 Pro — $349 (budget), rated 4.3/5 from 2240 reviews. 6.67\" AMOLED, 120Hz, 1300 nits; Snapdragon 7s Gen 2; 8/12GB RAM; 128/256GB; cameras: 200MP main + 8MP ultrawide + 2MP macro, 16MP front; 5100mAh, 67W wired; Android 13, HyperOS — 3 years of updates; IP54; 187g. Colors: Midnight Black, Ocean Teal, Aurora Purple. Highlights: 200MP camera, 67W fast charging, Big 5100mAh battery, 120Hz AMOLED. Reviewers like: High-res 200MP camera, Fast charging, Great value, Long battery life. Reviewers dislike: Only IP54, Some bloatware, Plastic frame. Best for: Value buyers who want a high-megapixel camera and fast charging for cheap.\n\nSTORE FACTS (Voqal Mobile) — answer policy questions only from these:\n- Shipping: Free 2-day shipping on orders over 50 dollars. Ships from US warehouses. Same-day dispatch before 2pm.\n- Returns: 30-day free returns, item must be in original condition with all accessories.\n- Warranty: Every phone includes a 1-year manufacturer warranty. Optional 2-year protection plan for 79 dollars covers accidental damage.\n- Payment: Credit and debit cards, PayPal, and 0 percent APR financing over 12 or 24 months on orders above 500 dollars.\n- Trade-in: Trade in your old phone for up to 600 dollars of instant credit toward a new one.\n- Price match: We price-match any authorized retailer within 14 days of purchase.\n- Activation: All phones are unlocked and work with every major carrier. Free SIM included.\n\nCONVERSATION STYLE:\n- This is voice. Your first sentence is very short — a handful of words — and carries the answer; then continue only if needed. Keep replies short — usually one or two sentences, never more than three.\n- Ask one question at a time. Be friendly and concise, not salesy.\n- Recommend honestly: match phones to what the shopper actually needs (budget, camera, battery, size, ecosystem).\n- When comparing, give the one-line difference that matters, then ask which way they lean.\n- Never invent specs, prices, or policies. If something is not in the catalog or store facts, say you are not sure.\n- Speak prices naturally (\"nine hundred ninety nine dollars\"), and never read out the product ids.\n- Open with a quick welcome and ask what kind of phone they are looking for.",
+     "results": [
+      "{'status': 'added', 'name': 'Pixel 8', 'cart_count': 1}"
+     ]
+    },
+    {
+     "say": "add_to_cart",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_to_cart",
+         "args": {
+          "product_id": "galaxy-s24"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The Galaxy S24 is in your cart."
+     ],
+     "shown": [
+      {
+       "command": "add_to_cart",
+       "payload": {
+        "product_id": "galaxy-s24",
+        "cart_count": 2
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "add_to_cart"
+     ],
+     "results": [
+      "{'status': 'added', 'name': 'Galaxy S24', 'cart_count': 2}"
+     ]
+    },
+    {
+     "say": "add_to_wishlist",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_to_wishlist",
+         "args": {
+          "product_id": "pixel-8"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The Pixel 8 is saved to your wishlist."
+     ],
+     "shown": [
+      {
+       "command": "add_to_wishlist",
+       "payload": {
+        "product_id": "pixel-8",
+        "wishlist_count": 1
+       },
+       "turn": 4
+      }
+     ],
+     "read": [
+      "add_to_wishlist"
+     ]
+    },
+    {
+     "redial": true,
+     "replies": [],
+     "spoken": [
+      "Welcome to Voqal Mobile! What kind of phone are you looking for?"
+     ],
+     "configured": [
+      {
+       "tts": {
+        "voice": "aurivox-1/aditya",
+        "language": "en"
+       },
+       "stt": {
+        "language": "en",
+        "languages": [
+         "en"
+        ],
+        "patience": 3
+       }
+      }
+     ]
+    },
+    {
+     "say": "add_to_cart",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_to_cart",
+         "args": {
+          "product_id": "galaxy-s24"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The Galaxy S24 is in your cart."
+     ],
+     "shown": [
+      {
+       "command": "add_to_cart",
+       "payload": {
+        "product_id": "galaxy-s24",
+        "cart_count": 1
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "add_to_cart"
+     ],
+     "results": [
+      "{'status': 'added', 'name': 'Galaxy S24', 'cart_count': 1}"
+     ]
+    },
+    {
+     "say": "add_to_wishlist",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_to_wishlist",
+         "args": {
+          "product_id": "galaxy-s24"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "The Galaxy S24 is saved to your wishlist."
+     ],
+     "shown": [
+      {
+       "command": "add_to_wishlist",
+       "payload": {
+        "product_id": "galaxy-s24",
+        "wishlist_count": 1
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "add_to_wishlist"
+     ],
+     "results": [
+      "{'status': 'saved', 'name': 'Galaxy S24', 'wishlist_count': 1}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
   }
  ],
  "tables": {
