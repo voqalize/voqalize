@@ -49,6 +49,18 @@ func taps(c *demotest.Call, event string) {
 	c.Message(wire.RTVITypeUIEvent, map[string]any{"event": event, "payload": map[string]any{}})
 }
 
+// listening is a brain that says when it has heard the page: during a turn a test has no
+// other way to know.
+type listening struct {
+	*brain
+	heard chan struct{}
+}
+
+func (l listening) OnRTVI(ctx context.Context, s *voqalize.Session, msg voqalize.RTVIMessage) error {
+	defer func() { l.heard <- struct{}{} }()
+	return l.brain.OnRTVI(ctx, s, msg)
+}
+
 // screens are what read_screen gave the model over the whole call, the newest last.
 func screens(c *demotest.Call) (all []string) {
 	requests := c.Requests()
@@ -112,10 +124,13 @@ func TestARefusedCallIsNotInTheLog(t *testing.T) {
 func TestATapDuringATurn(t *testing.T) {
 	ask := take()
 	ask.Chunks, ask.Hold = []string{"And the ", "tablet?"}, scripted.NewHold(1)
-	c := day(oneDose).Dial(t, ask, demotest.Calls("read_screen", nil), take(), demotest.Reply("All done."))
+	heard := make(chan struct{}, 1)
+	d := demotest.Inside(day(oneDose), func(b *brain) voqalize.Brain { return listening{b, heard} })
+	c := d.Dial(t, ask, demotest.Calls("read_screen", nil), take(), demotest.Reply("All done."))
 	c.Begin("I walked.")
 	c.Hears(ask.Chunks[0])
 	taps(c, "sensor_order_confirmed")
+	<-heard
 	close(ask.Hold.Release)
 	if got := c.Settle(); !slices.Equal(got.Spoken, []string{"And the tablet?"}) || len(got.Shown) != 0 {
 		t.Errorf("the turn was %+v", got)
@@ -163,7 +178,7 @@ func TestARedialBeginsWithThePagesDay(t *testing.T) {
 func TestTheDayIsTheCallsOwn(t *testing.T) {
 	d := day(oneDose)
 	one := d.Dial(t, demotest.Calls("switch_language", map[string]any{"language": "Hindi"}), take(), meal(roti))
-	two := d.Dial(t, demotest.Calls("read_screen", nil), demotest.Reply("Nothing yet."), demotest.Calls("pause_video", nil))
+	two := d.Dial(t, demotest.Calls("read_screen", nil), demotest.Reply("Nothing yet."), take())
 	one.Says("Hindi please.")
 	if got := one.Says("Took it."); len(got.Spoken) != 1 || !slices.Contains(kit.Phrases["hi"][kit.Done], got.Spoken[0]) {
 		t.Errorf("the first call says %q", got.Spoken)
@@ -173,7 +188,11 @@ func TestTheDayIsTheCallsOwn(t *testing.T) {
 	if got := screens(two); len(got) != 1 || !strings.Contains(got[0], "status: pending") || strings.Contains(got[0], "Roti") {
 		t.Errorf("the second call reads %q", got)
 	}
-	if got := two.Says("Pause."); len(got.Spoken) != 1 || !slices.Contains(kit.Phrases["en"][kit.Done], got.Spoken[0]) {
+	taps(one, "video_closed")
+	one.Settle()
+	if got := two.Says("Took it."); len(got.Shown) != 1 {
+		t.Errorf("the first patient's tap holds up the second call: %+v", got)
+	} else if len(got.Spoken) != 1 || !slices.Contains(kit.Phrases["en"][kit.Done], got.Spoken[0]) {
 		t.Errorf("the second call says %q", got.Spoken)
 	}
 }

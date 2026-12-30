@@ -46,6 +46,18 @@ func does(c *demotest.Call, event string, payload map[string]any) {
 	c.Message(wire.RTVITypeUIEvent, map[string]any{"event": event, "payload": payload})
 }
 
+// listening is a brain that says when it has heard the page: during a turn a test has no
+// other way to know.
+type listening struct {
+	*brain
+	heard chan struct{}
+}
+
+func (l listening) OnRTVI(ctx context.Context, s *voqalize.Session, msg voqalize.RTVIMessage) error {
+	defer func() { l.heard <- struct{}{} }()
+	return l.brain.OnRTVI(ctx, s, msg)
+}
+
 // consoles are what get_advisor_context gave the model over the whole call, the newest last.
 func consoles(c *demotest.Call) (all []string) {
 	requests := c.Requests()
@@ -102,10 +114,13 @@ func TestAGestureOnACaseInAnotherShapeIsDropped(t *testing.T) {
 func TestAGestureDuringATurn(t *testing.T) {
 	ask := moveTo(Done)
 	ask.Chunks, ask.Hold = []string{"Closing ", "Cho's case."}, scripted.NewHold(1)
-	c := board(nil).Dial(t, ask, read[0], moveTo(Done), demotest.Reply("Closed."))
+	heard := make(chan struct{}, 1)
+	d := demotest.Inside(board(nil), func(b *brain) voqalize.Brain { return listening{b, heard} })
+	c := d.Dial(t, ask, read[0], moveTo(Done), demotest.Reply("Closed."))
 	c.Begin("Close it.")
 	c.Hears(ask.Chunks[0])
 	does(c, "case_routed", map[string]any{"ref": cho, "to": "Legal"})
+	<-heard
 	close(ask.Hold.Release)
 	if got := c.Settle(); !slices.Equal(got.Spoken, []string{"Closing Cho's case."}) || len(got.Shown) != 0 {
 		t.Errorf("the turn was %+v", got)
