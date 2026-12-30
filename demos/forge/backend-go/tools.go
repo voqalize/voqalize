@@ -67,13 +67,12 @@ aloud.`, b.showCode)),
 
 // readScreen gives the model the studio as it is now, and from then on lets it edit it. As in
 // Python, the studio counts as read also when it holds a workflow that cannot be listed.
+//
+// It counts as read last of all, and not in a turn that was cut: the SDK drops the result of
+// one, so the model never gets the screen.
 func (b *brain) readScreen(ctx context.Context, _ *voqalize.Session, _ struct{}) (string, error) {
-	b.mu.Lock()
-	b.screen.Read()
-	version, open := b.screen.Version(), b.studio.open != nil
-	prose, err := b.studio.prose()
-	b.mu.Unlock()
-	slog.InfoContext(ctx, "forge: read screen", "version", version, "open", open)
+	slog.InfoContext(ctx, "forge: read screen", "version", b.screen.Version())
+	prose, err := b.reads(ctx)
 	if err != nil {
 		return failed(ctx, err)
 	}
@@ -114,6 +113,17 @@ func (b *brain) send(ctx context.Context, s *voqalize.Session, m move, result st
 	}
 	kit.Landed(ctx, m.landed()...)
 	return result, nil
+}
+
+// reads is the part of readScreen under the lock.
+func (b *brain) reads(ctx context.Context) (string, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	b.screen.Read()
+	return b.studio.prose()
 }
 
 // move is the part of send under the lock: the picture and the page change in one step.

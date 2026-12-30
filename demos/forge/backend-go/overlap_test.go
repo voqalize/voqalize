@@ -257,3 +257,35 @@ func TestTheLastNoteIsOfTheLastChange(t *testing.T) {
 		}
 	}
 }
+
+// answering is a brain that says when it is done with a turn.
+type answering struct {
+	*brain
+	done chan struct{}
+}
+
+func (a answering) OnUserMessage(ctx context.Context, s *voqalize.Session, msg voqalize.UserMessage, out voqalize.Speaker) error {
+	defer func() { a.done <- struct{}{} }()
+	return a.brain.OnUserMessage(ctx, s, msg, out)
+}
+
+// A turn cut while its tool reads the screen never gives it to the model. So the next turn's
+// edit is refused, as one on a screen that the model has not read.
+func TestAReadThatWasCutIsNoRead(t *testing.T) {
+	h := demotest.HoldLog(t, "forge: read screen")
+	done := make(chan struct{}, 2)
+	c := demotest.Inside(demo, func(b *brain) voqalize.Brain { return answering{b, done} }).Dial(t,
+		demotest.Calls("read_screen", nil),
+		demotest.Calls("set_route", map[string]any{"state": "s_form", "next": "s_done"}))
+	c.Message(wire.RTVITypeUIEvent, map[string]any{"event": "workflow_opened", "payload": map[string]any{"id": "access"}})
+	c.Settle()
+	c.Begin("What is open?")
+	<-h.Reached
+	c.Interrupt("")
+	c.Begin("Rewire it.")
+	<-done
+	close(h.Release)
+	if shown := c.Settle().Shown; len(shown) != 0 {
+		t.Errorf("the route was set, on a screen that the model never got: %+v", shown)
+	}
+}

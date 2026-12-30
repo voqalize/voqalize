@@ -200,16 +200,26 @@ var devanagari = regexp.MustCompile(`[\x{0900}-\x{097F}]`)
 
 // OnUserMessage is the visitor's turn. The brain itself answers a yes or a no to a held
 // slot, so that nothing but the visitor's own word books it. The model answers the rest.
+//
+// The turn is counted and answered in one step, or a slot that another turn holds in between
+// is booked by a yes said before. Only a change to Hindi comes between the two, as in Python.
 func (c *call) OnUserMessage(ctx context.Context, s *voqalize.Session, msg voqalize.UserMessage, out voqalize.Speaker) error {
 	out = spoken.Speaker(out, c.language)
 	var inHindi bool
+	var confirmed string
 	err := c.step(s, func() error {
 		c.turns++
 		c.heard = append(c.heard[max(0, len(c.heard)-2):len(c.heard):len(c.heard)], msg.Text)
 		c.stage.VisitorSpoke()
 		c.talk = ""
+		if err := c.settleExpired(ctx, s); err != nil {
+			return err
+		}
 		inHindi = c.lang != "hi" && persona.speaks("hi") && devanagari.MatchString(msg.Text)
-		return c.settleExpired(ctx, s)
+		if inHindi {
+			return nil
+		}
+		return c.hears(msg.Text, &confirmed)
 	})
 	if err != nil {
 		return err
@@ -218,34 +228,35 @@ func (c *call) OnUserMessage(ctx context.Context, s *voqalize.Session, msg voqal
 		if err := c.speak(ctx, s, "hi", s.Configure); err != nil {
 			return err
 		}
-	}
-
-	var confirmed string
-	err = c.step(s, func() error {
-		c.AppendNote(c.screenNow())
-		c.AppendNote(msg.Text)
-		if note := spoken.Note(msg.Text); note != "" {
-			c.AppendNote(note)
+		if err := c.step(s, func() error { return c.hears(msg.Text, &confirmed) }); err != nil {
+			return err
 		}
-		if c.held == nil || c.held.turn >= c.turns {
-			return nil
-		}
-		switch yesOrNo(msg.Text) {
-		case yes:
-			return c.confirm(&confirmed)
-		case no:
-			c.held = nil
-			c.AppendNote("[They did not confirm the demo; nothing was booked.]")
-		}
-		return nil
-	})
-	if err != nil {
-		return err
 	}
 	if confirmed != "" {
 		return c.SayLine(out, confirmed, voice.SayLineOptions{Remember: true})
 	}
 	return c.respond(ctx, s, out)
+}
+
+// hears tells the model what is on screen and what the visitor said. A yes to a held slot
+// books it, and sets confirmed to the line that says so. Call it in a step.
+func (c *call) hears(said string, confirmed *string) error {
+	c.AppendNote(c.screenNow())
+	c.AppendNote(said)
+	if note := spoken.Note(said); note != "" {
+		c.AppendNote(note)
+	}
+	if c.held == nil || c.held.turn >= c.turns {
+		return nil
+	}
+	switch yesOrNo(said) {
+	case yes:
+		return c.confirm(confirmed)
+	case no:
+		c.held = nil
+		c.AppendNote("[They did not confirm the demo; nothing was booked.]")
+	}
+	return nil
 }
 
 // respond is the model's turn. Its cues go to the page and not to the voice, and one of

@@ -6,6 +6,7 @@ import (
 	"slices"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/voqalize/voqalize-go"
 	"github.com/voqalize/voqalize-go/voice"
@@ -211,4 +212,54 @@ func TestALanguageThatIsNotTaken(t *testing.T) {
 	if got := moves(c.Says("Go.").Shown); got != nil {
 		t.Errorf("the page was sent %v", got)
 	}
+}
+
+// quiet is a Speaker that nobody listens to.
+type quiet struct{}
+
+func (quiet) Start() (int64, error) { return 1, nil }
+func (quiet) Chunk(string) error    { return nil }
+func (quiet) End() error            { return nil }
+
+// A yes is for what was held when it was said. An earlier turn's tool may hold a slot just
+// after, and another turn be counted, before the yes is answered.
+func TestAYesDoesNotBookWhatIsHeldAfterIt(t *testing.T) {
+	c := dial(t, inside(onCalendar, func(b *brain) voqalize.Brain {
+		return rushed{b, func(ctx context.Context, s *voqalize.Session) {
+			cut, cancel := context.WithCancel(ctx)
+			cancel() // no turn asks the model
+			picked, _ := parseSlot("2026-12-10-1000-arjun")
+			says := func(text string) func() {
+				return func() { _ = b.OnUserMessage(cut, s, voqalize.UserMessage{Text: text}, quiet{}) }
+			}
+			for range 20 {
+				b.turns, b.heard, b.held, b.flights = 1, nil, nil, map[string]*hold{}
+				var all sync.WaitGroup
+				_ = b.step(s, func() error {
+					// They wait for the step in this order.
+					for _, do := range []func(){
+						says("yes"),
+						func() {
+							_ = b.step(s, func() error { b.held = &hold{slot: picked, turn: b.turns}; return nil })
+						},
+						says("hmm"),
+					} {
+						all.Go(do)
+						time.Sleep(2 * time.Millisecond)
+					}
+					return nil
+				})
+				// One more, and they are let in in that order: see demotest.Contend.
+				_ = b.step(s, func() error { time.Sleep(2 * time.Millisecond); return nil })
+				all.Wait()
+				for _, booked := range b.flights {
+					if b.heard[0] == "yes" && booked.turn == 2 {
+						t.Error("a yes booked a slot that was held after it")
+						return
+					}
+				}
+			}
+		}}
+	}))
+	c.Says("Go.")
 }

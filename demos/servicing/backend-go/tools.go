@@ -87,14 +87,17 @@ advisor's eye follows you.`, b.highlight)),
 }
 
 // getAdvisorContext gives the model the console as it is now, and from then on lets it act
-// on it.
+// on it. That is the last thing it does, and not in a turn that was cut: the SDK drops the
+// result of one, so the model never gets the console.
 func (b *brain) getAdvisorContext(ctx context.Context, _ *voqalize.Session, _ struct{}) (string, error) {
+	slog.InfoContext(ctx, "servicing: read the console", "version", b.screen.Version())
 	b.mu.Lock()
+	defer b.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
 	b.screen.Read()
-	version, prose := b.screen.Version(), b.console.prose()
-	b.mu.Unlock()
-	slog.InfoContext(ctx, "servicing: read the console", "version", version)
-	return prose, nil
+	return b.console.prose(), nil
 }
 
 // move is one thing the desk does to the console.

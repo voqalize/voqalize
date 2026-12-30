@@ -303,3 +303,33 @@ func TestAGestureIsOneStep(t *testing.T) {
 		t.Errorf("the model is told %q (%v)", noted, err)
 	}
 }
+
+// answering is a brain that says when it is done with a turn.
+type answering struct {
+	*brain
+	done chan struct{}
+}
+
+func (a answering) OnUserMessage(ctx context.Context, s *voqalize.Session, msg voqalize.UserMessage, out voqalize.Speaker) error {
+	defer func() { a.done <- struct{}{} }()
+	return a.brain.OnUserMessage(ctx, s, msg, out)
+}
+
+// A turn cut while its tool reads the console never gives it to the model. So the next turn's
+// move is refused, as one on a console that the model has not read.
+func TestAReadThatWasCutIsNoRead(t *testing.T) {
+	h := demotest.HoldLog(t, "servicing: read the console")
+	done := make(chan struct{}, 2)
+	c := demotest.Inside(board(nil), func(b *brain) voqalize.Brain { return answering{b, done} }).Dial(t, read[0], moveTo(Done))
+	does(c, "case_routed", map[string]any{"ref": cho, "to": "Legal"})
+	c.Settle()
+	c.Begin("Where is it?")
+	<-h.Reached
+	c.Interrupt("")
+	c.Begin("Close it.")
+	<-done
+	close(h.Release)
+	if shown := c.Settle().Shown; len(shown) != 0 {
+		t.Errorf("the card moved, on a console that the model never got: %+v", shown)
+	}
+}
