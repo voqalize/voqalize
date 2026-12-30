@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"maps"
 	"os"
 	"path/filepath"
@@ -11,12 +12,14 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/voqalize/voqalize-go"
 	"github.com/voqalize/voqalize-go/voice"
 	"github.com/voqalize/voqalize-go/wire"
 
 	"github.com/voqalize/voqalize/go/brainkit/demotest"
+	"github.com/voqalize/voqalize/go/brainkit/host"
 	"github.com/voqalize/voqalize/go/brainkit/scripted"
 )
 
@@ -239,6 +242,72 @@ func TestTheAppKnowsTheNames(t *testing.T) {
 	for _, name := range names {
 		if !strings.Contains(app.String(), "'"+name+"'") {
 			t.Errorf("the app does not send %s", name)
+		}
+	}
+}
+
+// noHindi is a Voqalize that refuses to speak Hindi. The agent says the next of says when
+// a speech has ended, and hangs up after the last.
+type noHindi struct {
+	toBrain chan wire.Frame
+	says    []string
+	asked   []string // the languages of the configurations
+	spoken  int
+}
+
+func (v *noHindi) Send(_ context.Context, data []byte) error {
+	f, err := wire.WireSerializer{}.Deserialize(data)
+	switch f := f.(type) {
+	case *wire.ConfigureFrame:
+		language := *f.Config.TTS.Language
+		v.asked = append(v.asked, language)
+		v.toBrain <- &wire.ResponseFrame{RequestID: f.RequestID, Accepted: language != hindi, Detail: "no such voice"}
+	case *wire.SpeechEndFrame:
+		if v.spoken++; v.spoken > len(v.says) {
+			close(v.toBrain)
+			break
+		}
+		v.toBrain <- &wire.UserMessageFrame{TurnID: uint64(v.spoken + 1), Text: v.says[v.spoken-1], Language: hindi}
+	}
+	return err
+}
+
+func (v *noHindi) Recv(ctx context.Context) ([]byte, error) {
+	select {
+	case f, open := <-v.toBrain:
+		if !open {
+			return nil, io.EOF
+		}
+		return wire.WireSerializer{}.Serialize(f)
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+// A refused change of language leaves the call as it was, as in Python: the turn is answered
+// in English, with the English prompt, and the next Hindi one asks again.
+func TestARefusedLanguageLeavesTheCall(t *testing.T) {
+	quietLog(t)
+	model := scripted.NewOpenAI(scripted.Script{demotest.Reply("Sure."), demotest.Reply("Yes.")})
+	defer model.Close()
+	deps := host.NewDeps(host.Config{OpenAIAPIKey: "test", OpenAIBaseURL: model.URL()})
+	v := &noHindi{toBrain: make(chan wire.Frame, 8), says: []string{"Mujhe Pune ke leads dikhao.", "Haan wahi dikhao na."}}
+	v.toBrain <- &wire.SessionStartFrame{SessionID: "no hindi", TurnID: 1, WireVersion: wire.WireVersion,
+		Capabilities: []wire.Capability{wire.CapabilityStringConfig}}
+	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+	defer cancel()
+	_ = voqalize.RunSession(ctx, v, func(ctx context.Context, id voqalize.Identity) (voqalize.Brain, error) {
+		return Brain.New(ctx, deps, id)
+	}, voqalize.RunOptions{SessionID: "no hindi", AllowUnverified: true})
+	if want := []string{english, hindi, hindi}; !slices.Equal(v.asked, want) || v.spoken != 3 {
+		t.Errorf("configured %v and spoke %d times, want %v and 3", v.asked, v.spoken, want)
+	}
+	if len(model.Requests()) != 2 {
+		t.Fatalf("%d model requests, want 2", len(model.Requests()))
+	}
+	for _, r := range model.Requests() {
+		if !strings.HasSuffix(demotest.Prompt(r), inEnglish) {
+			t.Error("the prompt has left English, and the voice has not")
 		}
 	}
 }

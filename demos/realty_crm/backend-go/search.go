@@ -46,8 +46,8 @@ func findProperties(all book, query record) []string {
 	found := all.matching(query, []string{"project", "locality", "owner_name", "owner_phone", "rera"},
 		[]string{"listing", "property_type", "bhk", "city", "status", "furnishing"},
 		func(r record) bool {
-			cost := amount(r)
-			if (least != 0 || most != 0) && cost == 0 || least != 0 && cost < least || most != 0 && cost > most {
+			cost, known := amount(r)
+			if least != 0 && (!known || cost < least) || most != 0 && (!known || cost > most) {
 				return false
 			}
 			has, _ := r["amenities"].([]any)
@@ -61,7 +61,9 @@ func findProperties(all book, query record) []string {
 	}
 	slices.SortFunc(found, func(a, b string) int {
 		one, two := all.byID[a], all.byID[b]
-		return cmp.Or(rented(one)-rented(two), cmp.Compare(amount(one), amount(two)), cmp.Compare(a, b))
+		costOne, _ := amount(one)
+		costTwo, _ := amount(two)
+		return cmp.Or(rented(one)-rented(two), cmp.Compare(costOne, costTwo), cmp.Compare(a, b))
 	})
 	return found
 }

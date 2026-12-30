@@ -1,5 +1,6 @@
 """What the realty_crm brain is asked, for ``python.json`` (see demos/bin/pytable.py)."""
 
+# ruff: noqa: RUF001, SIM905
 from __future__ import annotations
 
 import difflib
@@ -8,11 +9,26 @@ import json
 import os
 import random
 import threading
+from datetime import timedelta
 from typing import Any
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from pytable import NOW, Step, call, idle, message, redial, say, tool
+from pytable import (
+    MOMENTS,
+    NOW,
+    Step,
+    around,
+    at,
+    call,
+    clock,
+    idle,
+    message,
+    redial,
+    say,
+    texts,
+    tool,
+)
 from voqalize_demos._loaded.realty_crm import brain, routes
 from voqalize_demos._loaded.realty_crm import records as rec
 from voqalize_demos.testing import Reply, reply
@@ -115,6 +131,19 @@ PROPERTY_SEARCHES = [
     *({"furnishing": v} for v in rec.choices(rec.Furnishing)),
     *({"amenities": [v]} for v in rec.choices(rec.Amenity)),
 ]
+
+#: Around the last midnight of the year in India.
+MIDNIGHT_LEADS = [
+    {"id": f"L-{n}", "name": f"Lead {n}", "phone": f"900000001{n}", "status": status, "follow_up": day}
+    for n, (status, day) in enumerate(
+        [(s, d) for d in ("2027-01-01", "2026-12-31", "2026-12-30") for s in ("site_visit_scheduled", "new")]
+        + [("contacted", "2026-12-30"), ("contacted", "2027-01-01T00:00"), ("booked", "2026-12-31"), ("new", "")]
+    )
+]  # fmt: skip
+MIDNIGHT_CALLS = [
+    {"phone": f"900000001{n % 7}", "direction": "missed", "at": day}
+    for n, day in enumerate(["2027-01-01T00:00:00", "2026-12-31T23:59:59", "2026-12-31T00:00:00", "2026-12-30T23:59:59", "2026-12-30T00:00:00", "2026-12-29T23:59:59", "2026-12-31T12:00:00", "2026-12-31T11:00:00"])
+]  # fmt: skip
 
 CALLS = [
     # The opening, and a call on which the app has said nothing yet.
@@ -498,6 +527,99 @@ CALLS = [
         say("Theek hai.", reply("जी।"), language="hi_IN"),
         say("Theek hai.", reply("जी।"), language="hi-"),
     ),
+    # Midnight in India is 18:30 in London's winter. It passes between two tools, and the
+    # prompt has the new day only when the language moves.
+    call(
+        event("records_loaded", leads=MIDNIGHT_LEADS, properties=[]),
+        event("calls_loaded", calls=MIDNIGHT_CALLS),
+        tool("briefing"),
+        tool("update_lead", lead_id="L-1", note="Before."),
+        tool("log_call", lead_id="L-9", note="Before."),
+        clock("2026-12-31T18:30:00+00:00"),
+        tool("briefing"),
+        tool("recent_calls"),
+        tool("update_lead", lead_id="L-1", note="After."),
+        tool("log_call", lead_id="L-9", note="After."),
+        tool("add_caller", phone="9000000001"),
+        say("Isko shanivaar ko le lo.", reply("जी।"), language="hi"),
+        at="2026-12-31T18:29:59+00:00",
+    ),
+    call(
+        event("records_loaded", leads=MIDNIGHT_LEADS, properties=[]),
+        event("calls_loaded", calls=MIDNIGHT_CALLS),
+        tool("briefing"),
+        redial(),
+        at="2026-12-30T21:00:00+00:00",
+    ),
+    # Limits: six rows are read and a seventh is counted, eight calls and not a ninth. Of two
+    # leads with one number the first is the caller's.
+    call(
+        *(event("records_loaded", leads=[{"id": f"L-{n}", "name": "Asha", "phone": f"98765432{n // 2:02}"}], properties=[{"id": f"P-{n}", "price": 5}]) for n in range(6)),
+        tool("find_leads"),
+        tool("find_properties"),
+        event("records_loaded", leads=[{"id": "L-10", "name": "Asha"}], properties=[{"id": "P-10", "price": 5}]),
+        tool("find_leads"),
+        tool("find_properties"),
+        event("calls_loaded", calls=[{"phone": p, "direction": "missed", "at": f"2026-12-08T0{8 - n}:00:00"} for n, p in enumerate(["9876543201", "9876543201", "1", "2", "3", "4", "5", "9876543200", "9876543202"])]),
+        tool("recent_calls"),
+        tool("recent_calls", missed_only=True),
+        tool("briefing"),
+    ),
+    # Nothing in more than one way, from the app and from the model.
+    call(
+        event("records_loaded", leads=None, properties=[]),
+        event("records_loaded", leads=[{"id": None, "name": "None"}, {"id": True}, {"id": 1.0, "phone": 9876543210}], properties=[]),
+        event("records_loaded", leads=[{"id": "L-1", "name": "É", "notes": "", "phone": ""}], properties=[]),
+        tool("find_leads"),
+        event("calls_loaded", calls=None),
+        event("calls_loaded", calls=[None]),
+        event("calls_loaded", allowed=None),
+        event("calls_loaded", allowed="false"),
+        tool("recent_calls"),
+        event("calls_loaded", calls=[{"phone": "", "at": None}]),
+        event("call_to_log", call={"phone": None, "at": None}),
+        event("call_to_log", call={"phone": "", "at": ""}),
+        event("call_to_log", call={"phone": ""}),
+        tool("recent_calls"),
+        event("call_to_log", call=None),
+        event("screen_shown", screen="lead", record_id=1),
+        event("screen_synced", screen="lead", dirty=None),
+        event("screen_synced", screen="lead", dirty="yes", shown={"lead": {}}),
+        LOOK,
+        event("screen_synced", screen="lead", shown=None),
+        event("screen_synced", screen="lead", shown={"lead": 5}),
+        event("field_edited", kind="lead", field="notes", value={}),
+        event("field_edited", kind="lead", field="name", value=" "),
+        event("field_edited", kind="lead", field="", value="x"),
+        event("field_edited", kind="lead", field=5, value="x"),
+        event("list_searched", kind="lead", text=None),
+        event("list_searched", kind="lead", text=" "),
+        event("list_searched", kind="lead", text="E\u0301"),
+        event("save_refused", kind="lead", missing=None),
+        event("save_refused", kind="lead", missing=[1]),
+        LOOK,
+        tool("update_lead", lead_id="L-1", note="It's \"new\" \\ now\n", status=None),
+        tool("fill_lead", clear=None),
+        tool("fill_lead", clear=[""], name="\x1c"),
+        tool("save"),
+        tool("find_properties", amenities=None),
+        tool("find_properties", amenities="lift"),
+        *(tool("find_properties", max_amount=n) for n in ("9000000.0", " 9000000 ", "90,00,000", "9_000_000", "", "1e7", 1e7, True, -5, 10**12)),
+        tool("log_call", lead_id=1, note="A number for an id."),
+        tool("match_properties", lead_id=None),
+        tool("open_record", kind="lead", id="l-1"),
+    ),
+    # Two words, and four, whatever is between them.
+    call(
+        say("haan\xa0theek", reply("Yes?"), language="hi"),
+        say("haan\x1ctheek", reply("Yes?"), language="hi"),
+        say("ok\u200bthen now", reply("Yes?"), language="en"),
+        say("one two three", reply("Yes?"), language="en-IN"),
+        say("ek do teen chaar", reply("Yes?"), language="Hi-Latn-IN"),
+        say("one two three four", reply("Yes?"), language=" en"),
+        say("one two three four", reply("Yes?"), language="english"),
+        say("one two\nthree\tfour", reply("Yes?"), language="EN"),
+    ),
     # The end, and what is not one.
     call(
         LOADED,
@@ -562,7 +684,13 @@ def closest_words() -> dict[str, Any]:
     blocks = []
     pairs = [(text("ab", 12), text("ab", 12)) for _ in range(2000)]
     pairs += [(text("abcdefgh", 60), text("abcdefgh", 230, 190)) for _ in range(60)]
-    pairs += [(text("abcdefghijklmnopqrstuvwxyzकखगघ" * 6 + "éüß" * 1, 230, 100), text("abcdefghijklmnopqrstuvwxyzकखगघéüß" * 6, 260, 199)) for _ in range(60)]
+    pairs += [
+        (
+            text("abcdefghijklmnopqrstuvwxyzकखगघ" * 6 + "éüß" * 1, 230, 100),
+            text("abcdefghijklmnopqrstuvwxyzकखगघéüß" * 6, 260, 199),
+        )
+        for _ in range(60)
+    ]
     pairs += [(text("कखगघा", 12), text("कखगघा", 12)) for _ in range(300)]
     for a, b in pairs:
         match = difflib.SequenceMatcher(None, a, b)
@@ -624,6 +752,10 @@ def a_query(**values: Any) -> dict[str, Any]:
     return {k: v for k, v in values.items() if v is not None and RANDOM.random() < 0.35}
 
 
+def line(kind: rec.Kind, r: dict[str, Any]) -> str:
+    return f"{rec.title(kind, r)} | {rec.summary(kind, r)} | {rec.problems(kind, r)}"
+
+
 def searches() -> dict[str, Any]:
     leads = {f"L-{i}": a_lead() for i in range(90)}
     props = {f"P-{i}": a_property() for i in range(160)}
@@ -640,7 +772,7 @@ def searches() -> dict[str, Any]:
         return [
             [
                 json.dumps(r | {"id": i}, ensure_ascii=False),
-                f"{rec.title(kind, r)} | {rec.summary(kind, r)} | {rec.problems(kind, r)}",
+                line(kind, r),
             ]
             for i, r in book.items()
         ]
@@ -659,7 +791,19 @@ GOODBYES = [
     *("that's all", "that's it", "end call", "end the call", "end this call", "end that call"),
     *("hang up", "disconnect", "disconnected", "alvida", "call kaat do", "call band karo"),
     *("call band", "बाय", "ठीक है बाय", "अलविदा", "बस इतना ही", "कॉल काट दो", "कॉल बंद करो", "कॉल"),
-    *("byeबाय", "कbye", "éBYE", "bye_", "_bye", "1bye", "bye\n", "x-bye-x", "Rahul Byer", "abye", ""),
+    *(
+        "byeबाय",
+        "कbye",
+        "éBYE",
+        "bye_",
+        "_bye",
+        "1bye",
+        "bye\n",
+        "x-bye-x",
+        "Rahul Byer",
+        "abye",
+        "",
+    ),
     *("the call is\nend call", "TALK TO YOU LATER!", "²bye", "bye²", "bye bye", "ok", "।bye।"),
 ]
 TIMES = [
@@ -673,7 +817,16 @@ def said() -> dict[str, Any]:
     amounts = [0, 1, 999, 1000, 99999, 100000, 100499, 100500, 105000, 1000000, 1234567, 9999999]
     amounts += [9994999, 10000000, 10050000, 12500000, 125000000, 1234567890, -5, -5000, -500000]
     amounts += [RANDOM.randrange(10 ** RANDOM.randint(3, 11)) for _ in range(300)]
-    numbers = ["", "98765", "+91 98765 43210", "919876543210", "09876543210", "00987654321", "098765432101", "x"]
+    numbers = [
+        "",
+        "98765",
+        "+91 98765 43210",
+        "919876543210",
+        "09876543210",
+        "00987654321",
+        "098765432101",
+        "x",
+    ]
     numbers += ["९१9876543210", "०9876543210", "98 7६5-43210", "9198765432101", "1234567890"]
     return {
         "amounts": [f"{a} {rec.rupees(a)}" for a in amounts],
@@ -691,7 +844,9 @@ PATH = "/realty_crm/session"
 SESSION = '{"session_id": "s-1", "webrtc_url": "https://x/?a=1&b=<2>", "n": [1, 2.5, null, true], "é": "ज"}'
 
 
-def ask(method: str = "POST", path: str = PATH, headers: Any = (), body: str = "") -> dict[str, Any]:
+def ask(
+    method: str = "POST", path: str = PATH, headers: Any = (), body: str = ""
+) -> dict[str, Any]:
     return {"method": method, "path": path, "headers": list(headers), "body": body}
 
 
@@ -818,4 +973,220 @@ def tables() -> dict[str, Any]:
         "searches": searches(),
         "said": said(),
         "route": route(),
+    }
+
+
+# ─── The edges ───────────────────────────────────────────────────────────────
+
+#: How many random cases of each are kept. Go agreed with Python on thirty times as many.
+N = 100
+#: Words in the records and in what is said of them, for texts() to bend.
+WORDS = [
+    "Bellandur",
+    "Baner",
+    "Straße",
+    "ढ़ाबा रोड",
+    "Émile",
+    "9876543210",
+    "ΟΔΟΣ",
+    "+91 98765-43210",
+]
+#: What a field may hold beside a text: each of them is nothing in its own way.
+NOTHINGS: list[Any] = [None, "", 0, False, [], " ", "0", ...]
+
+
+def some(rng: random.Random, **values: list[Any]) -> dict[str, Any]:
+    """A record with one of the values in each field; ``...`` leaves the field out."""
+    picked = {k: rng.choice(v) for k, v in values.items()}
+    return {k: v for k, v in picked.items() if v is not ...}
+
+
+def answers(ask: Any, *args: Any) -> list[Any]:
+    """The arguments and Python's answer, or no case where Python raises."""
+    try:
+        return [[*args, ask(*args)]]
+    except (TypeError, ValueError, AttributeError):
+        return []
+
+
+def edge_amounts(rng: random.Random) -> list[Any]:
+    lakh, crore = 1_00_000, 1_00_00_000
+    amounts = around(1, 1000, lakh, 10 * lakh, crore, 100 * crore)
+    # Half of the last digit that is said, on a number of either kind, and a rupee beside it.
+    amounts += [n * lakh // 1000 * 5 + d for n in range(200, 260) for d in (-1, 0, 1)]
+    amounts += [n * crore // 1000 * 5 + d for n in range(200, 260) for d in (-1, 0, 1)]
+    amounts = [a for a in amounts if a % 0.5 == 0]
+    amounts += [
+        99_99_500,
+        99_99_499,
+        99_99_501,
+        1234.5,
+        1234567.891,
+        99999.99,
+        10**12,
+        10**15,
+        -1234567,
+        -999,
+        -1000,
+    ]
+    amounts += [rng.randrange(10 ** rng.randint(1, 13)) for _ in range(N)]
+    return [[a, rec.rupees(a)] for a in dict.fromkeys(amounts)]
+
+
+def edge_texts(rng: random.Random) -> list[Any]:
+    said = texts(rng, [*WORDS, *GOODBYES[:30], "semi_furnished", "delhi_ncr"], 4 * N)
+    # Not asked, because Go answers otherwise and no one says or dials it: for re.IGNORECASE
+    # a Turkish U+0130 or U+0131 is an i, and for str.isdigit ² is a digit.
+    said = [t for t in said if not {*"\u0130\u0131\xb2"} & {*t}]
+    return [
+        [t, rec.mobile(t), brain._spaced(t), rec.say(t), bool(brain._GOODBYE.search(t))]
+        for t in said
+    ]
+
+
+def edge_records(rng: random.Random) -> list[Any]:
+    out = []
+    phones = [
+        *NOTHINGS,
+        *texts(rng, ["9876543210", "5876543210", "+91 98765 43210"], 60),
+        9876543210,
+    ]
+    budgets = [*NOTHINGS, 1, 99999, 100000, 100000.5, 9999999, 10000000, -5]
+    for _ in range(N):
+        out.append(["lead", some(rng, name=[*NOTHINGS, "\x1c", "\u200b", "Asha", 5], phone=phones, bhk=[..., None, "", "2bhk", "9bhk"], property_type=[..., "villa", "", "big_house"], deal=[..., "rent", "buy"], localities=[*NOTHINGS, "Baner"], city=[..., "", "delhi_ncr"], budget_min=budgets, budget_max=budgets, status=[..., "", "new"], follow_up=[*NOTHINGS, "2026-12-08"])])  # fmt: skip
+        out.append(["property", some(rng, listing=[..., None, "sale", "rent", "lease"], property_type=[..., "", "plot"], bhk=[..., "", "1rk"], project=[*NOTHINGS, "Sky"], locality=[*NOTHINGS, "Baner"], city=[..., None, "pune"], price=budgets, rent=budgets, carpet_area=[*NOTHINGS, 900, 900.0, 1e3], owner_phone=phones, status=[..., None, "on_hold"])])  # fmt: skip
+    cases = []
+    for kind, r in out:
+        cases += answers(line, kind, r)
+    return cases
+
+
+def edge_finds(rng: random.Random) -> list[Any]:
+    cases = []
+    places = texts(rng, WORDS, 600)
+    days = [
+        ...,
+        None,
+        "",
+        "2026-12-08",
+        "2026-12-8",
+        "2026-12-07",
+        "9999",
+        "9999-01-01",
+        "2026-12-08T00:00",
+        " ",
+    ]
+    money = [*NOTHINGS[:4], ..., 1, 999, 1000, 1001, 1000.5, 999.5, -5, 0.5]
+    for _ in range(N):
+        leads = {f"L-{n}": some(rng, name=[..., None, "", "asha", "Asha", "Zoya", "Émile", "E\u0301mile"], follow_up=days, localities=[..., rng.choice(places)], phone=[..., "9876543210", 9876543210, "९८७६५४३२१०"], city=[..., "", None, "pune"]) for n in rng.sample(range(1, 30), 5)}  # fmt: skip
+        q = some(rng, text=[..., ..., "", " ", rng.choice(places), "987", "9876", "bellundur", "baner"], follow_up_by=[*days[2:], ..., ...], city=[..., ..., "pune"])  # fmt: skip
+        cases += [["lead", leads, q, rec.find_leads(leads, rec.LeadQuery(**q))]]
+        props = {f"P-{n}": some(rng, listing=[..., None, "sale", "rent"], price=money, rent=money, amenities=[..., None, [], ["lift"], ["gym", "lift"]], locality=[..., rng.choice(places)], owner_phone=[..., "+91 98765 43210"]) for n in rng.sample(range(1, 30), 5)}  # fmt: skip
+        q = some(rng, text=[..., ..., "", rng.choice(places), "76543"], min_amount=[..., ..., 0, 999, 1000, 1001, -5, 1], max_amount=[..., ..., 0, 999, 1000, 1001, -5], amenities=[..., [], ["lift"], ["lift", "gym"]])  # fmt: skip
+        cases += [["property", props, q, rec.find_properties(props, rec.PropertyQuery(**q))]]
+    # Three digits and four, and four letters and five, which are more bytes.
+    leads = {
+        "L-1": {"phone": "9876543210"},
+        "L-2": {"localities": "Ban"},
+        "L-3": {"notes": "Baner"},
+    }
+    for said in ("9-87", "98-76", "bané", "banér", "bane", "banex"):
+        cases.append(
+            ["lead", leads, {"text": said}, rec.find_leads(leads, rec.LeadQuery(text=said))]
+        )
+    return cases
+
+
+def edge_matches(rng: random.Random) -> list[Any]:
+    cases = []
+    for _ in range(N):
+        budget = rng.choice(
+            [
+                1,
+                9,
+                10,
+                11,
+                19,
+                1010,
+                30000,
+                50,
+                70,
+                5000010,
+                9000000,
+                1000.5,
+                rng.randrange(1, 10**8),
+            ]
+        )
+        near = [int(budget * f) + d for f in (0.9, 1.1) for d in (-1, 0, 1)]
+        props = {f"P-{n}": some(rng, listing=["sale", "sale", "rent"], price=near, rent=near, status=["available", "available", "sold"], possession=[..., None, "", "ready", "under_construction"], locality=[..., None, " Baner", "BANER", "Aundh", "ΟΔΟΣ", "οδος", "οδοσ"]) for n in rng.sample(range(1, 30), 5)}  # fmt: skip
+        lead = some(rng, deal=[..., "", "buy", "rent"], budget_min=[..., None, 0, budget], budget_max=[..., None, 0, budget], possession=[*NOTHINGS[:2], "any", "ready"], localities=[..., "", " , ", "baner", "Aundh ,\x1cBANER\x1c", "ΟΔΟΣ, x"], bhk=[..., None, ""])  # fmt: skip
+        cases += answers(rec.matches_for, lead, props)
+    return cases
+
+
+def edge_spells(rng: random.Random) -> list[Any]:
+    books = ["Bellandur", "BELLANDUR", "Belandur", "Baner, Aundh", " Aundh ,,", "Émile", "E\u0301mile", "Straße", "STRASSE", "ढ़ाबा रोड", "ढ़ाबा रोड", "", None]  # fmt: skip
+    cases = []
+    for said in texts(
+        rng, ["Bellandur", "Baner", "aundh", "Émile", "Straße", "ढ़ाबा रोड"], 3 * N // 2
+    ):
+        records = {str(n): some(rng, localities=[..., rng.choice(books)], locality=[..., rng.choice(books)]) for n in range(3)}  # fmt: skip
+        cases.append(
+            [said, list(records.values()), rec.spell_locality(said, rec.known_localities(records))]
+        )
+    # Python's small letters: a capital sigma at the end of a word.
+    cases.append(["ΟΣ", [{"locality": "ος"}], rec.spell_locality("ΟΣ", ["ος"])])
+    return cases
+
+
+def edge_times(rng: random.Random) -> list[Any]:
+    cases = []
+    for moment in MOMENTS:
+        with at(moment):
+            days = [rec.today_ist() + timedelta(days=d) for d in (-2, -1, 0, 1)]
+            clocks = ("T00:00:00", "T23:59:59", "T09:05:07")
+            times = [None, *(f"{d}{rng.choice(clocks)}" for d in days)]
+            cases += [[moment, t, brain._when(t), brain._short_date(t)] for t in times]
+    return cases
+
+
+def edge_todays() -> list[Any]:
+    cases = []
+    for moment in MOMENTS:
+        with at(moment):
+            line = next(li for li in brain._prompt().splitlines() if li.startswith("Today is "))
+            cases.append([moment, rec.today_ist().isoformat(), line])
+    return cases
+
+
+def edge_durations(rng: random.Random) -> list[Any]:
+    seconds = [*around(59, 60, 89, 90, 150, 210, 270, 3570, 3600), 10**6, 59.999, 90.5]
+    return [[s, brain._duration(int(s))] for s in seconds]
+
+
+def edge_admissions(rng: random.Random) -> list[Any]:
+    """One caller limit, asked by three callers at moments that go up by quarter seconds."""
+    now = 0.0
+    limit = routes.CallerLimit(routes.PER_CALLER, routes.WINDOW_S, lambda: now)
+    cases = []
+    for _ in range(3 * N):
+        now += rng.choice([0, 0.25, 1, 5, 9.75, 10, 20])
+        caller = rng.choice("aaaaaab")
+        cases.append([caller, now, limit.admit(caller)])
+    return cases
+
+
+def edges() -> dict[str, list[Any]]:
+    rng = random.Random(41)
+    return {
+        "amounts": edge_amounts(rng),
+        "texts": edge_texts(rng),
+        "records": edge_records(rng),
+        "finds": edge_finds(rng),
+        "matches": edge_matches(rng),
+        "spells": edge_spells(rng),
+        "times": edge_times(rng),
+        "todays": edge_todays(),
+        "durations": edge_durations(rng),
+        "admissions": edge_admissions(rng),
     }
