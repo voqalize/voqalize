@@ -135,9 +135,14 @@ moment, and the step `clock(…)` lets midnight pass during it. In a Go test, `d
 - [ ] **Nothing there:** missing, `null`, `""`, `[]`, `0` and `False` are six things. See which ones Python's `or`, `is None`
       and `.get` tell apart.
 - [ ] **Order of events:** the state changes before the page is told; no goroutine of a hook goes on after it unless
-      Python's does; no lock is held over a `Configure`; and what follows a refused `Configure` is what Python does
+      Python's does; no lock is held over a `Configure`, but for the one below; what the model has read counts as read
+      last, and not in a turn that was cut (`ctx.Err()`); and what follows a refused `Configure` is what Python does
       (`Demo.Refuse`). A step done in two halves hides from a test that compares only the end: use `demotest.Contend`
       and look in between, as in the example at `demotest.AtOnce`.
+  - **The one exception:** `switching` in payroll_site, insurance and ethics is held while a change of language waits for
+    Voqalize's answer. Two changes at once could else leave the brain in one language and the voice in the other. It
+    guards nothing else, so only another change of language waits for it: a turn's, a tool's or the page's toggle.
+    holidays has no such lock, since it only calls `kit.ConfigureSoon`.
 
 Then break those places on purpose, one at a time, at least five that nothing proved before, and see a test fail for each.
 A mistake that stays unseen is a missing case. A difference is Python's to decide, its bugs included: copy one and name it
@@ -186,7 +191,9 @@ in a comment.
 
 **Known limits, left as they are:** whole numbers from the model that no price reaches. Above 2^53 Google's Go client
 rounds them (9007199254740993 arrives as 9007199254740992), and above 2^63, such as 1e20, one does not fit Go's `int`,
-so the tool refuses a number Python takes when it is written out in digits. Do not work around either.
+so the tool refuses a number Python takes when it is written out in digits. Do not work around either. In realty_crm,
+input that its app does not send: `İ` or `ı` in a goodbye, `²` in a phone number, amounts such as 1e-9 rupees, a call's
+time in another form than `YYYY-MM-DDTHH:MM:SS`, and an `origin` in `REALTY_CRM_MINT` that is no text.
 
 **Open:** whether the bench may ignore the order of a `configure` and a tool's `turn_step`.
 
