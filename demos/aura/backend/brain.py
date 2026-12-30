@@ -171,13 +171,15 @@ _TTS_MODEL = os.environ.get("AURA_TTS_MODEL", "").strip()
 
 def _voices(aurivox: dict[str, str], google: str) -> dict[str, str]:
     """A persona's voice per language: `google`, one voice for every language,
-    when the deploy names Google's model; else its Aurivox voices."""
+    when the deploy names Google's model; else its Aurivox voices. Only Google's
+    Indian voices have recorded acknowledgements in speech; another voice's are
+    rendered on the call and come late."""
     return dict.fromkeys(aurivox, f"{_TTS_MODEL}/{google}") if _TTS_MODEL else aurivox
 
 
 _PERSONAS: dict[str, tuple[str, dict[str, str], str]] = {
-    "ananya": (AGENT_NAME, _voices(_ARIA_VOICES, "kore"), "woman"),
-    "rohan": ("Rohan", _voices(_ROHAN_VOICES, "puck"), "man"),
+    "ananya": (AGENT_NAME, _voices(_ARIA_VOICES, "en-in-csagent-5"), "woman"),
+    "rohan": ("Rohan", _voices(_ROHAN_VOICES, "en-in-csagent-1"), "man"),
 }
 
 # Who answers when the page names no one, or someone this brain does not know —
