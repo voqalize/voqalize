@@ -81,15 +81,15 @@ func TestCleanPass(t *testing.T) {
 	}
 	want := map[string]int{
 		StatusSame: 2, StatusDiffers: 1, StatusPending: 3,
-		StatusLeftOut: 1, StatusInheritedLeftOut: 2,
+		StatusLeftOut: 2, StatusInheritedLeftOut: 2,
 	}
 	for s, n := range want {
 		if r.StatusCounts[s] != n {
 			t.Errorf("status %s = %d, want %d", s, r.StatusCounts[s], n)
 		}
 	}
-	if r.PythonTotal != 9 {
-		t.Errorf("python total = %d, want 9", r.PythonTotal)
+	if r.PythonTotal != 10 {
+		t.Errorf("python total = %d, want 10", r.PythonTotal)
 	}
 	if r.PhaseCounts[1] != 2 || r.PhaseCounts[2] != 1 {
 		t.Errorf("phase counts = %v, want 1:2 2:1", r.PhaseCounts)
@@ -618,8 +618,8 @@ func TestRunErrorsExit1AndStillWritesReport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// 9 Python items and 5 Go items unlisted.
-	for _, want := range []string{"Result: FAIL (14 errors)", "unlisted: `voqalize.sdk.Brain`", "unlisted target item: `voqalize.Speaker.Start`"} {
+	// 10 Python items and 5 Go items unlisted.
+	for _, want := range []string{"Result: FAIL (15 errors)", "unlisted: `voqalize.sdk.Brain`", "unlisted target item: `voqalize.Speaker.Start`"} {
 		if !strings.Contains(string(md), want) {
 			t.Errorf("report.md lacks %q:\n%s", want, md)
 		}

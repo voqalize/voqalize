@@ -12,7 +12,8 @@ measured against. Paths below are relative to `sdk/parity`:
 | `corpora.py` | `corpora/` | runs every generator in `corpora/` |
 | `cases_runner.py` | `results/python/frames.json` (`--write`) | layer 3: runs every `cases/*.json` through `run_session` with the scripted brain (`brains/python/scripted.py`) on a virtual clock; `--record` fills a case's `expect` from what Python did (review the diff). Also a pytest module |
 | `stage_runner.py` | `results/python/stage.json` (`--write`) | layer 4: runs every `stage/cases/*.json` through the Stage director (`voqalize.sdk.stage.Stage`) on a fake clock, recording speech, dispatches, callbacks, returns and log lines; `--record` as above |
-| `contract_runner.py` | `results/python/contract.json` (`--write`) | layer 5: runs every `contract/*.json` through `GeminiBrain` and `OpenAIBrain` with a scripted client |
+| `contract_runner.py` | `results/python/contract.json` (`--write`) | layer 5: runs every `contract/*.json` through `GeminiBrain` and `OpenAIBrain` with a scripted client. `contract_digests.json` holds a digest of every run: `--record` writes it, `--check` compares |
+| `test_runners.py` | nothing | tests of the three runners with made-up sessions: one that raises, one that hangs, results that are wrong in one place |
 
 All are deterministic and hermetic: they delete every `VOQAL*` environment
 variable before importing the SDK, so the same SDK gives byte-identical files
@@ -24,12 +25,12 @@ From `sdk/parity`, with [uv](https://docs.astral.sh/uv/):
 
 ```sh
 make venv            # .venv with the pinned SDK
-make python          # surface/python.json, golden/frames.json, stage/expected/
+make python          # surface/python.json, golden/frames.json, stage/expected/, python/contract_digests.json
 make corpora         # corpora/
 make python-results  # results/python/, not committed
 ```
 
-`--check` on the first four scripts writes nothing and exits 1 when the committed file
+`--check` on the first four scripts and `contract_runner.py` writes nothing and exits 1 when the committed file
 is stale (`make check-data` and CI use this).
 
 ## Moving the pin

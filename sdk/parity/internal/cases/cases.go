@@ -14,6 +14,9 @@ import (
 	"slices"
 	"sort"
 	"strings"
+
+	"github.com/voqalize/voqalize/sdk/parity/internal/num"
+	"github.com/voqalize/voqalize/sdk/parity/internal/strictjson"
 )
 
 // Script is a scripted brain: hook -> key -> actions (CONTRACT.md, "The
@@ -147,14 +150,13 @@ var Invariants = []string{
 // Load reads every *.json under dir, sorted by name, checking
 // each against the schema. Unknown keys are an error.
 func Load(dir string) ([]Case, error) {
-	paths, err := filepath.Glob(filepath.Join(dir, "*.json"))
+	paths, err := strictjson.Files(dir)
 	if err != nil {
 		return nil, err
 	}
 	if len(paths) == 0 {
 		return nil, fmt.Errorf("no cases in %s", dir)
 	}
-	sort.Strings(paths)
 	var out []Case
 	for _, p := range paths {
 		b, err := os.ReadFile(p)
@@ -162,9 +164,7 @@ func Load(dir string) ([]Case, error) {
 			return nil, err
 		}
 		var c Case
-		dec := json.NewDecoder(bytes.NewReader(b))
-		dec.DisallowUnknownFields()
-		if err := dec.Decode(&c); err != nil {
+		if err := strictjson.Text(b, &c); err != nil {
 			return nil, fmt.Errorf("%s: %w", p, err)
 		}
 		if want := strings.TrimSuffix(filepath.Base(p), ".json"); c.Name != want {
@@ -243,10 +243,7 @@ func LoadResults(path string) (*Results, error) {
 		return nil, err
 	}
 	var r Results
-	dec := json.NewDecoder(bytes.NewReader(b))
-	dec.DisallowUnknownFields()
-	dec.UseNumber()
-	if err := dec.Decode(&r); err != nil {
+	if err := strictjson.Text(b, &r); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	return &r, nil
@@ -255,11 +252,10 @@ func LoadResults(path string) (*Results, error) {
 // LoadPins reads every <dir>/*.json as a pinned Result keyed by its name (the
 // file name); an absent dir is no pins. Unknown keys are an error.
 func LoadPins(dir string) (map[string]Result, error) {
-	paths, err := filepath.Glob(filepath.Join(dir, "*.json"))
+	paths, err := strictjson.Files(dir)
 	if err != nil {
 		return nil, err
 	}
-	sort.Strings(paths)
 	pins := map[string]Result{}
 	for _, p := range paths {
 		b, err := os.ReadFile(p)
@@ -267,10 +263,7 @@ func LoadPins(dir string) (map[string]Result, error) {
 			return nil, err
 		}
 		var r Result
-		dec := json.NewDecoder(bytes.NewReader(b))
-		dec.DisallowUnknownFields()
-		dec.UseNumber()
-		if err := dec.Decode(&r); err != nil {
+		if err := strictjson.Text(b, &r); err != nil {
 			return nil, fmt.Errorf("%s: %w", p, err)
 		}
 		if want := strings.TrimSuffix(filepath.Base(p), ".json"); r.Name != want {
@@ -338,7 +331,7 @@ func (r *Results) Write(path string) error {
 }
 
 // Compare is the rule every runner's results are held to: step by step, the
-// frames equal and in order (JSON deep equality, numbers by value), each log
+// frames equal and in order (JSON deep equality, numbers by exact value), each log
 // stream's entries equal and in order (how streams interleave is scheduling,
 // not behavior), Returned equal; then the ending. It returns every
 // difference, "" when there is none.
@@ -425,9 +418,7 @@ func normNumbers(v any) any {
 			v[i] = normNumbers(x)
 		}
 	case json.Number:
-		if f, err := v.Float64(); err == nil {
-			return json.Number(fmt.Sprint(f))
-		}
+		return json.Number(num.Canonical(string(v)))
 	}
 	return v
 }

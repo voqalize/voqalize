@@ -29,6 +29,17 @@ import (
 
 const source = "github.com/voqalize/voqalize-go"
 
+// stricter are the entries this judge refuses and Go's own accepts, with the
+// reason they are right all the same. Go's judge asks nothing of a same
+// constant whose value Go does not record; this one wants to be told why
+// (value_ok). Each is printed, and an entry that no longer needs its line
+// here is an error of this judge.
+var stricter = map[string]string{
+	"voqalize.conformance.CATALOG":       "a Go variable (a slice of structs: no constant can hold it); layer 7 runs its scenarios",
+	"voqalize.sdk.gemini.DEFAULT_MODEL":  "a Go variable, since the environment sets it, as in Python; layer 5's requests hold the model's name",
+	"voqalize.sdk.gemini.VOICE_THINKING": "a Go variable (a struct: no constant can hold it); layer 5's requests hold its fields",
+}
+
 //go:embed verdicts_test.go.txt
 var verdictsTest []byte
 
@@ -164,6 +175,10 @@ func compare(theirs, ours map[string]map[string]string, report string, exit erro
 	if differ > 0 {
 		return fmt.Errorf("%d verdicts differ", differ)
 	}
+	fmt.Printf("%d entries pass here only with a reason (value_ok) that Go's own judge does not ask for:\n", len(stricter))
+	for _, id := range sorted(stricter) {
+		fmt.Printf("  %s: %s\n", id, stricter[id])
+	}
 	fmt.Println("Every verdict is the one Go's own judge gives.")
 	return nil
 }
@@ -200,6 +215,12 @@ func convert(bench, side string) error {
 		}
 	}
 	overlay["wire"] = theirMap.Golden
+	for id, why := range stricter {
+		if theirMap.Items[id] == nil {
+			return fmt.Errorf("Go's surface.yaml has no entry for %s", id)
+		}
+		theirMap.Items[id]["value_ok"] = why
+	}
 	// JSON is YAML.
 	if err := writeJSON(filepath.Join(side, "surface.yaml"), object{"python": theirMap.Python, "items": theirMap.Items, "go_only": theirMap.GoOnly}); err != nil {
 		return err

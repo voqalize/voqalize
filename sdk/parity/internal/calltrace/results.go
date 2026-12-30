@@ -1,11 +1,10 @@
 package calltrace
 
 import (
-	"bytes"
-	"encoding/json"
 	"fmt"
-	"io"
 	"os"
+
+	"github.com/voqalize/voqalize/sdk/parity/internal/strictjson"
 )
 
 // Cell statuses.
@@ -85,14 +84,9 @@ func LoadResults(path string) (*Results, error) {
 	if err != nil {
 		return nil, err
 	}
-	dec := json.NewDecoder(bytes.NewReader(b))
-	dec.DisallowUnknownFields()
 	var r Results
-	if err := dec.Decode(&r); err != nil {
+	if err := strictjson.Text(b, &r); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	if _, err := dec.Token(); err != io.EOF {
-		return nil, fmt.Errorf("%s: trailing data after JSON value", path)
 	}
 	known := map[string]bool{}
 	for _, a := range r.Aspects {

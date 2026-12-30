@@ -2,10 +2,13 @@ package contract
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/voqalize/voqalize/sdk/parity/internal/strictjson"
 )
 
 // The committed scripts load, carry each of the 21 tests once, and cover
@@ -106,7 +109,7 @@ func TestScriptSchema(t *testing.T) {
 				src = src[:start] + tc.edit + src[stop:]
 			}
 			var s Script
-			err := strictDecode([]byte(src), &s)
+			err := strictjson.Decode([]byte(src), &s)
 			if err == nil {
 				err = s.Check()
 			}
@@ -228,7 +231,7 @@ func TestEvaluate(t *testing.T) {
 	}{{hold, true}, {fail, false}} {
 		for _, src := range list.src {
 			var a Assertion
-			if err := strictDecode([]byte(src), &a); err != nil {
+			if err := strictjson.Decode([]byte(src), &a); err != nil {
 				t.Fatal(err)
 			}
 			vs := Evaluate(Script{Assert: []Assertion{a}}, run)
@@ -241,6 +244,85 @@ func TestEvaluate(t *testing.T) {
 			if got := len(Failed(vs)) == 0; got != list.pass {
 				t.Errorf("%s: holds = %v, want %v (%v)", src, got, list.pass, Failed(vs))
 			}
+		}
+	}
+}
+
+func TestNumbersAreExact(t *testing.T) {
+	for want, got := range map[string]string{"9007199254740993": "9007199254740992", "12345678901234567890": "12345678901234567168", "-0.0": "0"} {
+		if JSONDiff(json.RawMessage(want), json.RawMessage(got)) == "" {
+			t.Errorf("%s for Python's %s is the same", got, want)
+		}
+	}
+	if d := JSONDiff(json.RawMessage("[1, 0.5]"), json.RawMessage("[1.0, 5e-1]")); d != "" {
+		t.Error(d)
+	}
+}
+
+// Every field of a step is compared.
+func TestCompareFields(t *testing.T) {
+	raw := func(s ...string) (out []json.RawMessage) {
+		for _, x := range s {
+			out = append(out, json.RawMessage(x))
+		}
+		return out
+	}
+	run := func() Run {
+		return Run{Ended: "ok", Steps: []StepResult{{Frames: raw(`{"a": 1}`), Tools: []string{"ping {}"}, Requests: raw(`{"n": 1.5}`), Context: []string{"user: hi"}, ToolsRead: 1, Raised: "TypeError: x"}}}
+	}
+	if d := Compare(run(), run()); len(d) != 0 {
+		t.Fatal(d)
+	}
+	for what, f := range map[string]func(s *StepResult){
+		"frames":             func(s *StepResult) { s.Frames = raw(`{"a": 2}`) },
+		"no frames":          func(s *StepResult) { s.Frames = nil },
+		"tools":              func(s *StepResult) { s.Tools = []string{"boom {}"} },
+		"tools_read":         func(s *StepResult) { s.ToolsRead = 2 },
+		"raised":             func(s *StepResult) { s.Raised = "" },
+		"panics":             func(s *StepResult) { s.Panics = []string{"x"} },
+		"an extra request":   func(s *StepResult) { s.Requests = raw(`{"n": 1.5}`, `{"n": 1.5}`) },
+		"no request":         func(s *StepResult) { s.Requests = nil },
+		"an extra key":       func(s *StepResult) { s.Requests = raw(`{"n": 1.5, "store": false}`) },
+		"a key less":         func(s *StepResult) { s.Requests = raw(`{}`) },
+		"a number a bit off": func(s *StepResult) { s.Requests = raw(`{"n": 1.25}`) },
+		"no context":         func(s *StepResult) { s.Context = nil },
+	} {
+		got := run()
+		f(&got.Steps[0])
+		if d := Compare(run(), got); len(d) != 1 {
+			t.Errorf("%s: %q", what, d)
+		}
+	}
+}
+
+func TestResultsAreReadStrictly(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "x.gemini.json")
+	for name, text := range map[string]string{
+		"cut short":         `{"source": "a"`,
+		"a second document": `{"source": "a"}{"source": "b"}`,
+		"a repeated key":    `{"source": "a", "source": "b"}`,
+		"a key in capitals": `{"SOURCE": "a"}`,
+		"an unknown key":    `{"source": "a", "skipped": ["b"]}`,
+		"half a pair":       `{"source": "\ud83d"}`,
+	} {
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := LoadResults(p); err == nil {
+			t.Errorf("results with %s are read", name)
+		}
+	}
+	for name, text := range map[string]string{
+		"right":           `{"name": "x", "engine": "gemini", "steps": [], "ended": "ok"}`,
+		"of another name": `{"name": "b", "engine": "gemini", "steps": [], "ended": "ok"}`,
+		"an unknown key":  `{"name": "x", "engine": "gemini", "steps": [], "ended": "ok", "why": "x"}`,
+	} {
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := LoadPins(dir); (err == nil) != (name == "right") {
+			t.Errorf("a pin, %s: err = %v", name, err)
 		}
 	}
 }

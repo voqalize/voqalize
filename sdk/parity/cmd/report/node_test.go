@@ -16,6 +16,21 @@ func nodeInputs(t *testing.T) *Inputs {
 	const source = "@voqalize/agent-sdk@dev"
 	in.WireResults.Source, in.CasesTarget.Source, in.StageTarget.Source = source, source, source
 	in.ContractTarget.Source, in.Calls.Source = source, source
+	for i, a := range in.Calls.Aspects {
+		in.Calls.Aspects[i] = strings.Replace(a, "Go", "Node", 1)
+	}
+	for i := range in.Calls.Runs {
+		run := &in.Calls.Runs[i]
+		run.Kit, run.Brain = strings.Replace(run.Kit, "go", "node", 1), strings.Replace(run.Brain, "go", "node", 1)
+	}
+	for _, g := range in.Calls.Groups {
+		for _, s := range g.Scenarios {
+			for a, c := range s.Cells {
+				delete(s.Cells, a)
+				s.Cells[strings.Replace(a, "Go", "Node", 1)] = c
+			}
+		}
+	}
 	in.Target = &Surface{Language: "node", Source: source, Items: []SurfaceItem{
 		{ID: "voqalize", Kind: "module"},
 		{ID: "voqalize.Brain", Kind: "class", Parent: ptr("voqalize"), Signature: "class"},
@@ -212,13 +227,15 @@ func TestValues(t *testing.T) {
 		{"one character less", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant", Value: ptr(strings.Replace(note, ",", "", 1))}, StatusSame, true},
 		{"one letter's case", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant", Value: ptr(strings.Replace(note, "Your", "your", 1))}, StatusSame, true},
 		{"one space more at the end", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant", Value: ptr(strings.TrimSuffix(note, `"`) + ` "`)}, StatusSame, true},
-		{"an accepted difference", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant", Value: ptr(`"x"`)}, StatusDiffers, false},
+		{"marked differs, the same text", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant", Value: ptr(note)}, StatusDiffers, false},
+		{"marked differs, another text", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant", Value: ptr(`"x"`)}, StatusDiffers, true},
 		{"an enum value", SurfaceItem{Kind: "enum_value", Value: ptr(`"internal"`)}, SurfaceItem{Kind: "enum_value", Value: ptr(`"Internal"`)}, StatusSame, true},
 		{"a constant for an enum value", SurfaceItem{Kind: "enum_value", Value: ptr("1")}, SurfaceItem{Kind: "constant", Value: ptr("2")}, StatusSame, true},
 		{"a number and its text", SurfaceItem{Kind: "constant", Value: ptr("1")}, SurfaceItem{Kind: "constant", Value: ptr(`"1"`)}, StatusSame, true},
-		{"no value recorded in Node", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant"}, StatusSame, false},
+		{"no value recorded in Node", SurfaceItem{Kind: "constant", Value: ptr(note)}, SurfaceItem{Kind: "constant"}, StatusSame, true},
 		{"no value recorded in Python", SurfaceItem{Kind: "constant"}, SurfaceItem{Kind: "constant", Value: ptr("1")}, StatusSame, false},
-		{"not a constant in Node", SurfaceItem{Kind: "constant", Value: ptr("1")}, SurfaceItem{Kind: "attribute", Value: ptr("2")}, StatusSame, false},
+		{"not a constant in Node", SurfaceItem{Kind: "constant", Value: ptr("1")}, SurfaceItem{Kind: "attribute", Value: ptr("2")}, StatusSame, true},
+		{"not a constant in Node, the same value", SurfaceItem{Kind: "constant", Value: ptr("1")}, SurfaceItem{Kind: "attribute", Value: ptr("1")}, StatusSame, true},
 	} {
 		in := nodeInputs(t)
 		tc.python.ID, tc.node.ID = id, target
@@ -228,6 +245,65 @@ func TestValues(t *testing.T) {
 		r := analyze(in)
 		if !tc.fails && !r.OK() || tc.fails && (len(r.Problems) != 1 || r.Problems[0].Class != ClassValue || r.Problems[0].ID != id) {
 			t.Errorf("%s: want an error: %v; got:\n%s", tc.name, tc.fails, problemsText(r))
+		}
+	}
+}
+
+// value_ok says why a value cannot be compared. It is an error where one can
+// be, and it never excuses another text, or the retry note.
+func TestValueOK(t *testing.T) {
+	const target = "voqalize.X"
+	object, text := ptr("ToolChoice(mode='auto', name=None)"), ptr(`"a"`)
+	for _, tc := range []struct {
+		name, id     string
+		python, node SurfaceItem
+		entry        Entry
+		want         string // in the one problem; "" for none
+	}{
+		{"an object with no value recorded", "x.X", SurfaceItem{Value: object}, SurfaceItem{Kind: "constant"}, Entry{}, ""},
+		{"an object written another way", "x.X", SurfaceItem{Value: object}, SurfaceItem{Kind: "constant", Value: ptr(`{"mode":"auto"}`)}, Entry{}, ""},
+		{"an attribute", "x.X", SurfaceItem{Value: text}, SurfaceItem{Kind: "attribute"}, Entry{}, ""},
+		{"a text with no value recorded", "x.X", SurfaceItem{Value: text}, SurfaceItem{Kind: "constant"}, Entry{}, ""},
+		{"pending", "x.X", SurfaceItem{Value: object}, SurfaceItem{Kind: "constant", Stub: true}, Entry{Status: StatusPending, Phase: ptr(1)}, ""},
+		{"another text", "x.X", SurfaceItem{Value: text}, SurfaceItem{Kind: "constant", Value: ptr(`"b"`)}, Entry{}, "cannot excuse a text"},
+		{"the same value", "x.X", SurfaceItem{Value: text}, SurfaceItem{Kind: "constant", Value: text}, Entry{}, "remove value_ok"},
+		{"no value in Python", "x.X", SurfaceItem{}, SurfaceItem{Kind: "constant"}, Entry{}, "remove value_ok"},
+		{"the retry note", exactTexts[0], SurfaceItem{Value: text}, SurfaceItem{Kind: "constant"}, Entry{}, "cannot excuse this text"},
+		{"a short reason", "x.X", SurfaceItem{Value: object}, SurfaceItem{Kind: "constant"}, Entry{ValueOK: "no"}, "too short"},
+		{"differs", "x.X", SurfaceItem{Value: object}, SurfaceItem{Kind: "constant"}, Entry{Status: StatusDiffers, Reason: "a reason long enough"}, "only allowed with status same"},
+	} {
+		in := nodeInputs(t)
+		tc.python.ID, tc.python.Kind, tc.node.ID, tc.entry.Target = tc.id, "constant", target, target
+		if tc.entry.Status == "" {
+			tc.entry.Status = StatusSame
+		}
+		if tc.entry.ValueOK == "" {
+			tc.entry.ValueOK = "an object: its lister records none"
+		}
+		in.Python.Items = sortItems(append(in.Python.Items, tc.python))
+		in.Target.Items = sortItems(append(in.Target.Items, tc.node))
+		in.Map.Items[tc.id] = tc.entry
+		r := analyze(in)
+		if tc.want == "" && !r.OK() || tc.want != "" && (len(r.Problems) == 0 || !strings.Contains(r.Problems[0].Msg, tc.want)) {
+			t.Errorf("%s: want %q; got:\n%s", tc.name, tc.want, problemsText(r))
+		}
+	}
+}
+
+func TestSourceIsAWholeName(t *testing.T) {
+	for source, want := range map[string]bool{
+		"@voqalize/agent-sdk": true, "@voqalize/agent-sdk@1.0.0": true, "@voqalize/agent-sdk 1.0.0": true,
+		"@voqalize/agent-sdk-go@1.0.0": false, "@voqalize/agent-sdk.x": false, "@voqalize/agent-sd": false, "x@voqalize/agent-sdk": false, "": false,
+	} {
+		in := nodeInputs(t)
+		in.WireResults.Source = source
+		if r := analyze(in); r.OK() != want {
+			t.Errorf("wire.json from %q: passes: %v, want %v", source, r.OK(), want)
+		}
+		in = nodeInputs(t)
+		in.Target.Source = source
+		if r := analyze(in); r.OK() != want {
+			t.Errorf("node.json from %q: passes: %v, want %v", source, r.OK(), want)
 		}
 	}
 }

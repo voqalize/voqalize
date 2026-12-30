@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/voqalize/voqalize/sdk/parity/internal/pyjson"
+	"github.com/voqalize/voqalize/sdk/parity/internal/strictjson"
 )
 
 // Case is one stage/cases/<name>.json.
@@ -247,14 +248,13 @@ type Results struct {
 // Load reads every *.json under dir, sorted by name, checked against the
 // schema.
 func Load(dir string) ([]Case, error) {
-	paths, err := filepath.Glob(filepath.Join(dir, "*.json"))
+	paths, err := strictjson.Files(dir)
 	if err != nil {
 		return nil, err
 	}
 	if len(paths) == 0 {
 		return nil, fmt.Errorf("no Stage cases in %s", dir)
 	}
-	sort.Strings(paths)
 	var out []Case
 	for _, p := range paths {
 		b, err := os.ReadFile(p)
@@ -262,9 +262,7 @@ func Load(dir string) ([]Case, error) {
 			return nil, err
 		}
 		var c Case
-		dec := json.NewDecoder(bytes.NewReader(b))
-		dec.DisallowUnknownFields()
-		if err := dec.Decode(&c); err != nil {
+		if err := strictjson.Decode(b, &c); err != nil {
 			return nil, fmt.Errorf("%s: %w", p, err)
 		}
 		if want := strings.TrimSuffix(filepath.Base(p), ".json"); c.Name != want {
@@ -359,9 +357,7 @@ func LoadResults(path string) (*Results, error) {
 		return nil, err
 	}
 	var r Results
-	dec := json.NewDecoder(bytes.NewReader(b))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&r); err != nil {
+	if err := strictjson.Decode(b, &r); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	return &r, nil
@@ -376,7 +372,7 @@ func (r *Results) Write(path string) error {
 
 // LoadPins reads every <dir>/*.json as a pinned Result keyed by its name.
 func LoadPins(dir string) (map[string]Result, error) {
-	paths, err := filepath.Glob(filepath.Join(dir, "*.json"))
+	paths, err := strictjson.Files(dir)
 	if err != nil {
 		return nil, err
 	}
@@ -387,9 +383,7 @@ func LoadPins(dir string) (map[string]Result, error) {
 			return nil, err
 		}
 		var r Result
-		dec := json.NewDecoder(bytes.NewReader(b))
-		dec.DisallowUnknownFields()
-		if err := dec.Decode(&r); err != nil {
+		if err := strictjson.Decode(b, &r); err != nil {
 			return nil, fmt.Errorf("%s: %w", p, err)
 		}
 		if want := strings.TrimSuffix(filepath.Base(p), ".json"); r.Name != want {

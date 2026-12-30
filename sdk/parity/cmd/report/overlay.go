@@ -44,7 +44,7 @@ const (
 // no language's marks.
 type Overlay struct {
 	Language string `yaml:"language"`
-	// Source is what a results file's source must start with.
+	// Source is the SDK a results file must name as its source (isFrom).
 	Source string `yaml:"source"`
 	// Layers are the layers with no runner yet, by layer key.
 	Layers map[string]PendingLayer `yaml:"layers"`
@@ -126,7 +126,7 @@ func analyzeOverlay(in *Inputs, r *Result, add addFunc) {
 		add(LayerOverlay, ClassOverlay, "", "language is %q, want %q (-lang)", o.Language, in.Lang.ID)
 	}
 	if strings.TrimSpace(o.Source) == "" {
-		add(LayerOverlay, ClassOverlay, "", "missing source (what a results file's source starts with)")
+		add(LayerOverlay, ClassOverlay, "", "missing source (the SDK a results file is from)")
 	}
 	byKey := map[string]int{}
 	for l, k := range layerKeys {
@@ -225,10 +225,17 @@ func checkRun(in *Inputs, layer int, found bool, class string, add addFunc) bool
 	return found
 }
 
+// isFrom says whether a source names this SDK: the name, then nothing, a space
+// or "@" and a version. Another package whose name only starts alike is not it.
+func isFrom(source, name string) bool {
+	rest, ok := strings.CutPrefix(source, name) // an overlay with no name is an error of its own
+	return name == "" || ok && (rest == "" || rest[0] == ' ' || rest[0] == '@')
+}
+
 // checkSource holds a results file's source to the overlay's.
 func checkSource(in *Inputs, layer int, class, source string, add addFunc) {
-	if want := in.Overlay.Source; want != "" && !strings.HasPrefix(source, want) {
-		add(layer, class, "", "%s.json is from %q, want a source that starts with %q", layerKeys[layer], source, want)
+	if want := in.Overlay.Source; want != "" && !isFrom(source, want) {
+		add(layer, class, "", "%s.json is from %q, want %q, alone or with a version", layerKeys[layer], source, want)
 	}
 }
 

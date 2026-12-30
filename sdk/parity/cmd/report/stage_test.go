@@ -160,3 +160,13 @@ func TestStageBadCase(t *testing.T) {
 		})
 	}
 }
+
+func TestStageDuplicateResult(t *testing.T) {
+	in := loadClean(t)
+	bad := in.StageTarget.Cases[0]
+	bad.Steps = nil
+	in.StageTarget.Cases = append(in.StageTarget.Cases, bad)
+	if got := classes(analyze(in))[ClassStageStale]; len(got) != 1 {
+		t.Errorf("two Stage results of one case: %v", got)
+	}
+}

@@ -1,5 +1,6 @@
 python: voqalize-agent-sdk 0.18.0
 items:
+  voqalize.conformance.CATALOG: {status: left_out, reason: "a small fixture: only its scenario names are used"}
   voqalize.sdk: {status: same, go: voqalize}
   voqalize.sdk.Brain: {status: same, go: voqalize.Brain}
   voqalize.sdk.Brain.on_greeting: {status: pending, phase: 2, go: voqalize.Greeter}

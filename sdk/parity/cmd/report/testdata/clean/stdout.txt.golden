@@ -17,9 +17,9 @@ Same: 33.3% (2 of 6 Python items not marked left_out)
   same                  2
   differs               1
   pending               3
-  left_out              1
+  left_out              2
   left_out (inherited)  2
-  total                 9
+  total                 10
 
   Pending phase  Items
   1              2
@@ -169,14 +169,55 @@ Not judged for any language: the shared bench has no cases, format or rule for t
 
 Layer 7: full calls (conformance)
 ---------------------------------
-0 of 10 cells differ; matrix run 1 time.
+0 of 126 cells differ; matrix run 1 time.
 
-  Run (kit + brain)                 passed  failed  skipped  exit
-  plain: python kit + python brain  1       0       1        0
-  plain: go kit + go brain          1       0       1        0
+  Run (kit + brain)                     passed  failed  skipped  exit
+  reference: python kit + python brain  17      0       0        0
+  reference: python kit + go brain      17      0       0        0
+  reference: go kit + python brain      17      0       0        0
+  reference: go kit + go brain          17      0       0        0
+  plain: python kit + python brain      3       1       13       1
+  plain: python kit + go brain          3       1       13       1
+  plain: go kit + python brain          3       1       13       1
+  plain: go kit + go brain              3       1       13       1
 
-  Scenario (plain brains)  verdict  brain frames, Python kit  brain frames, Go kit  driver frames, Python brain  driver frames, Go brain
-  (probe)                  n/a      same                      same                  same                         same
-  greeting                 same     same                      same                  same                         same
-  barge_in                 same     n/a                       n/a                   n/a                          n/a
+  Scenario (reference brains)           verdict  brain frames, Python kit  brain frames, Go kit  driver frames, Python brain  driver frames, Go brain
+  (probe)                               n/a      same                      same                  same                         same
+  greeting                              same     same                      same                  same                         same
+  single_turn                           same     same                      same                  same                         same
+  multi_turn                            same     same                      same                  same                         same
+  two_units_one_turn                    same     same                      same                  same                         same
+  barge_in                              same     same                      same                  same                         same
+  brain_error_isolated                  same     same                      same                  same                         same
+  brain_error_after_speech_keeps_heard  same     same                      same                  same                         same
+  reject_bad_token                      same     same                      same                  same                         same
+  heard_truth_conversation              same     same                      same                  same                         same
+  heard_truth_barge_in                  same     same                      same                  same                         same
+  heard_truth_multi_interruption        same     same                      same                  same                         same
+  heard_truth_barge_in_before_audio     same     same                      same                  same                         same
+  speech_cancel                         same     same                      same                  same                         same
+  action_dispatch                       same     same                      same                  same                         same
+  app_message_delivery                  same     same                      same                  same                         same
+  user_idle                             same     same                      same                  same                         same
+  app_message_never_speaks              same     same                      same                  same                         same
+
+  Scenario (plain brains)               verdict  brain frames, Python kit  brain frames, Go kit  driver frames, Python brain  driver frames, Go brain
+  (probe)                               n/a      same                      same                  same                         same
+  greeting                              same     same                      same                  same                         same
+  single_turn                           same     same                      same                  same                         same
+  multi_turn                            same     same                      same                  same                         same
+  two_units_one_turn                    same     n/a                       n/a                   n/a                          n/a
+  barge_in                              same     n/a                       n/a                   n/a                          n/a
+  brain_error_isolated                  same     n/a                       n/a                   n/a                          n/a
+  brain_error_after_speech_keeps_heard  same     n/a                       n/a                   n/a                          n/a
+  reject_bad_token                      same     same                      same                  same                         same
+  heard_truth_conversation              same     n/a                       n/a                   n/a                          n/a
+  heard_truth_barge_in                  same     n/a                       n/a                   n/a                          n/a
+  heard_truth_multi_interruption        same     n/a                       n/a                   n/a                          n/a
+  heard_truth_barge_in_before_audio     same     n/a                       n/a                   n/a                          n/a
+  speech_cancel                         same     n/a                       n/a                   n/a                          n/a
+  action_dispatch                       same     n/a                       n/a                   n/a                          n/a
+  app_message_delivery                  same     n/a                       n/a                   n/a                          n/a
+  user_idle                             same     n/a                       n/a                   n/a                          n/a
+  app_message_never_speaks              same     n/a                       n/a                   n/a                          n/a
 

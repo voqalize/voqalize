@@ -24,7 +24,9 @@ assertions and compares every other language with this run):
     .venv/bin/python -I python/contract_runner.py [--write] [--script NAME] [--engine E] [--show]
 
 ``--write`` writes results/python/contract.json (what ``make python-results``
-runs).
+runs). A script's assertions are claims, not the whole of what Python does, so
+python/contract_digests.json holds a digest of every run: ``--record`` writes
+it, ``--check`` fails when a run is not the recorded one.
 """
 
 from __future__ import annotations
@@ -33,6 +35,7 @@ import argparse
 import asyncio
 import base64
 import copy
+import hashlib
 import json
 import sys
 import types as pytypes
@@ -70,6 +73,7 @@ from voqalize.sdk.openai import OpenAIBrain
 
 SCRIPTS_DIR = ROOT / "contract"
 RESULTS = ROOT / "results" / "python" / "contract.json"
+DIGESTS = ROOT / "python" / "contract_digests.json"
 ENGINES = ("gemini", "openai")
 OPENAI_MODEL = "gpt-x"
 SYSTEM = "be brief"
@@ -816,6 +820,31 @@ def engines_of(script: dict[str, Any]) -> list[str]:
     return list(script.get("engines", ENGINES))
 
 
+def digest(run: dict[str, Any]) -> str:
+    """Of a run as contract.json holds it, whatever its layout."""
+    return hashlib.sha256(json.dumps(run, sort_keys=True).encode()).hexdigest()[:32]
+
+
+def digests(runs: list[dict[str, Any]]) -> dict[str, Any]:
+    by_key = {f"{r['name']}.{r['engine']}": digest(r) for r in runs}
+    return {"source": source(), "runs": dict(sorted(by_key.items()))}
+
+
+def stale(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
+    """Where the recorded digests are not those of the runs just made."""
+    out = []
+    if old["source"] != new["source"]:
+        out.append(f"recorded from {old['source']}, not {new['source']}")
+    for key in sorted(old["runs"].keys() | new["runs"].keys()):
+        if key not in new["runs"]:
+            out.append(f"{key}: recorded, but no script runs it")
+        elif key not in old["runs"]:
+            out.append(f"{key}: not recorded")
+        elif old["runs"][key] != new["runs"][key]:
+            out.append(f"{key}: Python did something else than was recorded")
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--write", action="store_true", help="write results/python/contract.json")
@@ -826,7 +855,11 @@ def main() -> int:
         "--engine", action="append", default=[], help="run only this engine (repeatable)"
     )
     ap.add_argument("--show", action="store_true", help="print each result as JSON")
+    ap.add_argument("--record", action="store_true", help=f"write {DIGESTS.relative_to(ROOT)}")
+    ap.add_argument("--check", action="store_true", help="fail when a run is not the recorded one")
     args = ap.parse_args()
+    if (args.record or args.check) and (args.script or args.engine):
+        ap.error("--record and --check want every run")
     quiet()
     scripts = load_scripts()
     if args.script:
@@ -846,6 +879,17 @@ def main() -> int:
         doc = {"source": source(), "runs": sorted(runs, key=lambda r: (r["name"], r["engine"]))}
         RESULTS.write_text(json.dumps(doc, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
         print(f"wrote {RESULTS.relative_to(ROOT)}")
+    if args.record:
+        DIGESTS.write_text(json.dumps(digests(runs), indent=2) + "\n")
+        print(f"wrote {DIGESTS.relative_to(ROOT)}")
+    if args.check:
+        problems = stale(json.loads(DIGESTS.read_text()), digests(runs))
+        for p in problems:
+            print(f"STALE {p}")
+        if problems:
+            print("If the change is right (a new script, a new pin): make python, and say why.")
+            return 1
+        print(f"{len(runs)} contract runs are the recorded ones")
     return 0
 
 

@@ -6,15 +6,16 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"math/big"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
 
+	"github.com/voqalize/voqalize/sdk/parity/internal/num"
 	"github.com/voqalize/voqalize/sdk/parity/internal/pyjson"
 	"github.com/voqalize/voqalize/sdk/parity/internal/stagecases"
+	"github.com/voqalize/voqalize/sdk/parity/internal/strictjson"
 )
 
 // A rule is one difference that touches many cases, so accepting it case by
@@ -36,7 +37,7 @@ const ClassRunner = "runner trouble"
 
 // runnerMark starts a log entry a runner writes about itself: an exception or
 // a rejection nobody caught, a case it could not run.
-const runnerMark = "[runner] "
+const runnerMark = "[runner]"
 
 // runnerTrouble returns the first such entry of a result, or "". A result
 // that holds one never matches and is never accepted, whatever is pinned.
@@ -168,14 +169,14 @@ func uvarintLen(b []byte) int {
 }
 
 // sameJSON compares two JSON values. Numbers are equal by their exact value,
-// so 1.0 is 1 and a rounded number is not the number. An object's keys keep
+// so 1.0 is 1, a rounded number is not the number and -0.0 is not 0. An object's keys keep
 // their order, except whole numbers: a JavaScript object always lists those
 // first.
 func sameJSON(a, b any) bool {
 	switch a := a.(type) {
 	case pyjson.Number:
 		b, ok := b.(pyjson.Number)
-		return ok && (a == b || sameNumber(string(a), string(b)))
+		return ok && num.Equal(string(a), string(b))
 	case []any:
 		b, ok := b.([]any)
 		return ok && slices.EqualFunc(a, b, sameJSON)
@@ -197,18 +198,6 @@ func sameJSON(a, b any) bool {
 		return true
 	}
 	return a == b // null, a bool or a string
-}
-
-// tooLong is an exponent no float has: not worth working out.
-var tooLong = regexp.MustCompile(`[eE][+-]?\d{4,}$`)
-
-func sameNumber(a, b string) bool {
-	if tooLong.MatchString(a) || tooLong.MatchString(b) {
-		return false
-	}
-	x, okA := new(big.Rat).SetString(a)
-	y, okB := new(big.Rat).SetString(b)
-	return okA && okB && x.Cmp(y) == 0
 }
 
 var wholeKey = regexp.MustCompile(`^(0|[1-9]\d*)$`)
@@ -265,7 +254,7 @@ func spokenAtDebug(c stagecases.Case) stagecases.Case {
 // loadWirePins reads pins/wire/<case>.json: each the case's entry of
 // wire.json, as it was when its difference was accepted.
 func loadWirePins(dir string) (map[string]WireResult, error) {
-	paths, err := filepath.Glob(filepath.Join(dir, "*.json"))
+	paths, err := strictjson.Files(dir)
 	if err != nil {
 		return nil, err
 	}
@@ -276,7 +265,7 @@ func loadWirePins(dir string) (map[string]WireResult, error) {
 			return nil, err
 		}
 		var res WireResult
-		if err := json.Unmarshal(b, &res); err != nil {
+		if err := strictjson.Text(b, &res); err != nil {
 			return nil, fmt.Errorf("%s: %w", p, err)
 		}
 		if len(res.Schema) > 0 {

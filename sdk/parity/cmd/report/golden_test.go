@@ -643,3 +643,43 @@ func TestReportShowsExemptions(t *testing.T) {
 		}
 	}
 }
+
+// A decode that fails where Python's fails is the same, but not when it is
+// the runner that failed.
+func TestRunnerTroubleOnTheWire(t *testing.T) {
+	const why = "[runner] TypeError: codec is not a function"
+	for name, f := range map[string]func(gr *WireResult){
+		"strict":  func(gr *WireResult) { gr.Error = ptr(why) },
+		"lenient": func(gr *WireResult) { gr.ErrorLenient = ptr("[runner]") },
+	} {
+		in := loadClean(t)
+		setResult(in, "truncated_session_start", f)
+		r := analyze(in)
+		if got := classes(r)[ClassRunner]; len(got) != 1 || len(r.Problems) != 1 || r.Verdicts["wire"]["truncated_session_start"] != GoldenDiffers {
+			t.Errorf("%s: %v", name, r.Problems)
+		}
+	}
+}
+
+func TestDiffJSONNumbersAndNull(t *testing.T) {
+	if diffJSON(json.Number("0"), json.Number("-0.0")) == "" {
+		t.Error("0 for Python's -0.0 is the same")
+	}
+	// What JavaScript does with undefined: the key is gone where Python has null.
+	if diffJSON(jsonObject{}, jsonObject{"language": nil}) == "" {
+		t.Error("a missing key passes for null")
+	}
+	if _, err := parseJSON([]byte(`"\ud83d"`)); err == nil {
+		t.Error("half of a surrogate pair is read, as U+FFFD")
+	}
+}
+
+func TestWireResultsAreOneDocument(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "wire.json")
+	for _, text := range []string{`{"source": "a"`, `{"source": "a", "cases": []} {}`} {
+		os.WriteFile(p, []byte(text), 0o644)
+		if _, err := loadWireResults(p); err == nil {
+			t.Errorf("%s is read", text)
+		}
+	}
+}

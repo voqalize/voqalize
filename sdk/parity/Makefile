@@ -1,10 +1,11 @@
 # The shared parity bench. Run these in sdk/parity. See AGENTS.md and CONTRACT.md.
 #
 #   make venv             .venv with the pinned Python SDK (PIN, python/requirements.txt)
-#   make python           regenerate what Python writes: surface/python.json, golden/frames.json, stage/expected/
+#   make python           regenerate what Python writes: surface/python.json, golden/frames.json, stage/expected/,
+#                         python/contract_digests.json
 #   make corpora          regenerate corpora/ (python/corpora.py)
 #   make python-results   run Python on every shared case -> results/python/{frames,stage,contract}.json
-#   make check-data       fail if a committed Python file is stale, or Python fails a case
+#   make check-data       fail if a committed Python file is stale, or Python fails a case; first the runners' own tests
 #   make test             the judge's own tests
 #   make selfcheck        the judge finds Python the same as itself, and finds every spoiled copy
 #                         (needs python-results)
@@ -34,6 +35,7 @@ python: venv
 	$(PY) python/surface.py
 	$(PY) python/golden.py
 	$(PY) -I python/stage_gen.py
+	$(PY) -I python/contract_runner.py --record
 
 corpora: venv
 	$(PY) python/corpora.py
@@ -46,12 +48,14 @@ python-results: venv
 
 # Without --write the two case runners fail on a case Python does not pass.
 check-data: venv
+	$(PY) -I python/test_runners.py
 	$(PY) python/surface.py --check
 	$(PY) python/golden.py --check
 	$(PY) -I python/stage_gen.py --check
 	$(PY) python/corpora.py --check
 	$(PY) python/cases_runner.py
 	$(PY) -I python/stage_runner.py
+	$(PY) -I python/contract_runner.py --check
 
 test:
 	test -z "$$(gofmt -l cmd internal)"

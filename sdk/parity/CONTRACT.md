@@ -23,7 +23,9 @@ read it. `corpora/brainjwt` cannot be made twice (its keys are new each time), s
 committed tokens instead.
 
 Python's own results for layers 3, 4 and 5 are written by `make python-results` to `results/python/` and are not
-committed. A runner records what happened and never judges.
+committed. A runner records what happened and never judges. A frame or Stage case holds what Python did as its `expect`;
+a contract script holds only claims, so `python/contract_digests.json` has a digest of each of Python's runs, and
+`make check-data` fails when one changes.
 
 ## Commands
 
@@ -31,7 +33,7 @@ committed. A runner records what happened and never judges.
 |---|---|
 | `make venv` | the pinned Python SDK in `.venv` |
 | `make python`, `make corpora` | regenerate what Python writes |
-| `make check-data` | fails when a committed Python file is stale or Python fails a case |
+| `make check-data` | fails when a committed Python file is stale or Python fails a case; first the runners' own tests |
 | `make python-results` | Python's results, for the judge |
 | `make test` | the judge's own tests |
 | `make selfcheck` | Python's results as a made-up Node: all the same; then one thing spoiled at a time: always an error |
@@ -66,18 +68,32 @@ The verdicts of a case:
 | `missing` | no result | yes |
 
 **A case that did not run is an error.** A missing results file, a missing case, a file or script listed as pending inside
-a results file, two results of one case and a result of no case are all errors. So is a result whose `source` does not
-start with the overlay's `source`. Python must match every case itself: if it does not, the case or the pin is wrong.
+a results file, two results of one case and a result of no case are all errors. So is a result from another `source` than
+the overlay's. Python must match every case itself: if it does not, the case or the pin is wrong.
 
 **A runner in trouble is an error.** A runner writes what went wrong around a case (an exception or rejection nobody
-caught, a case it could not run) as a text that starts with `[runner] `, in a log or as `ended`. A result that holds one
-is `differs`, whatever the overlay accepts or pins.
+caught, a case it could not run) as a text that starts with `[runner]`, in a log, as `ended`, or as a wire case's `error`. A result that holds one
+is `differs`, whatever the overlay accepts or pins, and also where Python's decode fails: a codec that crashed has not
+refused the bytes.
+
+**Nothing in a file goes unread.** Every JSON file is one document in UTF-8, with no unknown key, no repeated key at any
+depth and each key in its exact letters; else the judge stops at it. (In `wire.json` a wrong key is reported as an error
+and the rest is judged.) Half of a surrogate pair is allowed only in Stage results, where Python's text can hold one. The
+folders are held to the same: `<results>` holds only `wire`, `frames`, `stage`, `contract`, `schemas` and `calls`
+`.json`, `<pins>` only the folders `wire`, `frames`, `stage` and `contract`, each with `.json` files only.
+`.gitkeep` and `.gitignore` may be there.
+
+**Numbers are compared by their exact value, everywhere.** `1`, `1.0` and `10e-1` are equal. `9007199254740993` is not
+`9007199254740992`, though a float64 holds both as one. `-0.0` is not `0`.
+
+**A source is a whole name.** It is the overlay's `source`, alone or followed by a space or `@` and a version:
+`@voqalize/agent-sdk@1.0.0` is `@voqalize/agent-sdk`, `@voqalize/agent-sdk-go@1.0.0` is not.
 
 ## The overlay (a language's `differs.yaml`)
 
 ```yaml
 language: node
-source: "@voqalize/agent-sdk"          # what the source of its surface and results starts with
+source: "@voqalize/agent-sdk"          # the source of its surface and results (a version may follow)
 layers:                                # a layer with no runner yet; anything not listed must have results
   stage: {pending: 2, reason: "Stage arrives in phase 2"}
 rules:                                 # a difference that touches many cases
@@ -385,7 +401,7 @@ records what the codec did. It does **not** decide same or differs.
 ]}
 ```
 
-- `source`: starts with the overlay's `source`.
+- `source`: the overlay's `source`, alone or with a version.
 - `name`: a case name from `frames.json`, unique. A name not in `frames.json`
   is an error (**stale golden result**).
 - `hex`: the SDK's encoding of the case's `fields`, lowercase hex. Required on a
@@ -418,7 +434,7 @@ How the judge compares (per case, per part):
 - **decode**: same when the strict result matches, and, when the case has
   `expect_lenient*`, the lenient result matches too. A result matches when
   both decoded and their JSON is deep-equal (objects by key, in any order;
-  arrays by position; numbers by exact value, so `1` equals `1.0`), or both
+  arrays by position; numbers by exact value, so `1` equals `1.0` and `-0.0` is not `0`), or both
   failed. Error class names are not compared, only whether decoding failed.
   Expected values: round trip, the `frames.json` `decoded`; decode only,
   `expect` / `expect_error` and `expect_lenient` / `expect_lenient_error`
@@ -448,14 +464,14 @@ node_only:
   Another language's key is an unknown key.
 - `python` equals `python.json`'s `source`. `items` is keyed by Python id. No other keys; a repeated key or a second YAML
   document makes the file unreadable.
-- Every reason and `kind_ok` has at least 8 characters after removing Unicode white space and format characters.
+- Every reason, `kind_ok` and `value_ok` has at least 8 characters after removing Unicode white space and format characters.
 
-| status | `phase` | target | `reason` | `kind_ok` |
-|---|---|---|---|---|
-| `same` | not allowed | required; exists and is no stub | optional | optional |
-| `differs` | not allowed | required; exists and is no stub | required | optional |
-| `pending` | required, 1 to 4 | optional; missing, or a stub | optional | optional |
-| `left_out` | not allowed | not allowed | required | not allowed |
+| status | `phase` | target | `reason` | `kind_ok` | `value_ok` |
+|---|---|---|---|---|---|
+| `same` | not allowed | required; exists and is no stub | optional | optional | optional |
+| `differs` | not allowed | required; exists and is no stub | required | optional | not allowed |
+| `pending` | required, 1 to 4 | optional; missing, or a stub | optional | optional | optional, for when it is `same` |
+| `left_out` | not allowed | not allowed | required | not allowed | not allowed |
 
 - **Inheritance.** A Python item under a `left_out` one (by `parent`) is left out too and need not be listed. It may be
   listed only as `left_out`.
@@ -469,9 +485,13 @@ node_only:
 - A `same` or `differs` target may not be, or be under, a `<lang>_only` name. One exception: a member of a `<lang>_only`
   **interface** may be a target (Go's `voice.Provider`, whose methods are Python's provider hooks).
 - At most one entry may be `same` for a target; others that name it are `differs`.
-- **Values.** When a `same` entry and its target are each a `constant` or an `enum_value` and both have a `value`, the
-  values are equal, compared as the listers recorded them (**value differs**). `voqalize.sdk.voice._RETRY_TEXT`, a text the
-  model reads, is one of them. `differs` is not checked. An item whose lister recorded no value is not checked either.
+- **Values.** Python's `constant` or `enum_value` with a `value`, marked `same`: the target is a `constant` or an
+  `enum_value` too, has a `value`, and the two are equal as the listers recorded them (**value differs**). A target of
+  another kind, or with no value recorded, is this error too, unless the entry has `value_ok` with the reason why the
+  value cannot be compared (an object, which a lister cannot write as Python does). `value_ok` never excuses a recorded
+  value that differs when Python's is JSON (a text, a number, a list), and it is an error where the values are equal.
+  `differs` is not checked, with one exception: `voqalize.sdk.voice._RETRY_TEXT`, which the model reads, has Python's
+  text under `same` and `differs` alike, and no `value_ok`.
 - **Kinds.** The kinds of a `same` or `differs` entry fit by the language's table, or the entry has `kind_ok` with the
   reason why the mapping is right. `kind_ok` where the kinds fit is an error. A `pending` entry whose target is a stub is
   held to this too.
@@ -501,8 +521,8 @@ Layer 0 is the overlay itself.
 | 4 | layer 3's, with "stage"; stage case listed pending; stage topic without case |
 | 5 | layer 3's, with "contract"; contract run listed pending; contract test without script; contract clause without script |
 | 6 | layer without rules |
-| 7 | call differs; calls bench; missing call result; calls source |
-| 2 to 7 | pending but has results; runner trouble (3, 4, 5) |
+| 7 | call differs; conformance run; calls bench; missing call result; calls source |
+| 2 to 7 | pending but has results; runner trouble (2, 3, 4, 5) |
 
 ## Layer 3: frame behavior
 
@@ -671,7 +691,7 @@ case's result.
 ### Comparison
 
 A result matches a case when, step by step: the frames are equal, in order
-(JSON equality: objects by key, numbers by value); each log stream's entries
+(JSON equality: objects by key, numbers by exact value); each log stream's entries
 are equal and in order, while the order *between* streams is not compared
 (two hooks running at once may log in either order; that is scheduling, not
 behavior); `returned` is equal; and `ended` is equal. Frame order across
@@ -1166,7 +1186,7 @@ pass them all; the report also shows whether the language's does):
 by name and engine. A run matches Python's when, step by step, the frames are
 equal and in order (JSON equality), the tool invocations are equal and in order,
 the requests are equal and in order (JSON equality: objects by key, numbers by
-value), the context lines are equal, `tools_read`, `raised` and `panics` are
+exact value), the context lines are equal, `tools_read`, `raised` and `panics` are
 equal; and `ended` is equal (a difference in a JSON value names up to four
 differing paths, so one does not hide the next). A pin has the form of one run
 and is compared in the same way.
@@ -1347,5 +1367,19 @@ Expected for Go: 0 differences, 0 bench errors; reference runs 17 passed;
 plain runs 3 passed, 1 failed (`greeting`: the plain brain does not greet,
 which both kits fail the same way), 13 skipped.
 
-A file with no group, a group with no scenario or a scenario with no cell for an
-aspect is an error: nothing was compared there. Bench `errors` are errors too.
+The judge holds the file to all of this, so that a file in which little ran
+cannot pass:
+
+- both groups, each with `(probe)` and every scenario of Python's catalog, in
+  order (the names come from `voqalize.conformance.CATALOG` in
+  `surface/python.json`), and exactly the aspects above, the language's name in
+  place of Go's;
+- a cell for every aspect. `n/a` is right only for the probe's verdict and for
+  the traces of a scenario the plain brains skip; anywhere else nothing was
+  compared, which is an error (**missing call result**);
+- eight runs, each kit against each brain in each group, once. A reference run
+  passes the whole catalog and exits 0. A plain run passes 3, fails 1
+  (`greeting`), skips 13 and exits 1, as Python's own kit does with Python's
+  own plain brain. Any other count or exit code is an error
+  (**conformance run**);
+- no bench `errors`.

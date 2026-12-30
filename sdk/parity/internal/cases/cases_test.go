@@ -2,6 +2,7 @@ package cases
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -95,6 +96,63 @@ func TestCommittedCasesLoad(t *testing.T) {
 	for _, inv := range Invariants {
 		if !seen[inv] {
 			t.Errorf("no case for invariant %s", inv)
+		}
+	}
+}
+
+func TestNumbersAreExact(t *testing.T) {
+	for _, p := range [][2]string{{"9007199254740993", "9007199254740992"}, {"-0.0", "0"}, {"1.5", "1.25"}} {
+		if Canonical(json.Number(p[0])) == Canonical(json.Number(p[1])) {
+			t.Errorf("%s and %s are the same", p[0], p[1])
+		}
+	}
+	if Canonical(json.Number("1")) != Canonical(json.Number("1.0")) {
+		t.Error("1 and 1.0 are not the same")
+	}
+}
+
+func TestStepsMustMatch(t *testing.T) {
+	step := Step{Expect: StepResult{Log: []string{"[a] 1"}}}
+	c := Case{Name: "x", Steps: []Step{step, step}}
+	r := Result{Name: "x", Ended: "ok", Steps: []StepResult{step.Expect, step.Expect}}
+	fewer := r
+	fewer.Steps = r.Steps[:1]
+	if d := Compare(c, fewer); len(d) != 1 {
+		t.Errorf("a result with a step less: %v", d)
+	}
+	if d := ComparePinned(c, fewer, r); len(d) != 1 {
+		t.Errorf("a pin with a step less: %v", d)
+	}
+}
+
+func TestResultsAreReadStrictly(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "a.json")
+	for name, text := range map[string]string{
+		"cut short":         `{"source": "a"`,
+		"a second document": `{"source": "a"}{"source": "b"}`,
+		"a repeated key":    `{"source": "a", "source": "b"}`,
+		"a key in capitals": `{"SOURCE": "a"}`,
+		"an unknown key":    `{"source": "a", "skipped": ["b"]}`,
+		"half a pair":       `{"source": "\ud83d"}`,
+	} {
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := LoadResults(p); err == nil {
+			t.Errorf("results with %s are read", name)
+		}
+	}
+	for name, text := range map[string]string{
+		"right":           `{"name": "a", "steps": [], "ended": "ok"}`,
+		"of another name": `{"name": "b", "steps": [], "ended": "ok"}`,
+		"an unknown key":  `{"name": "a", "steps": [], "ended": "ok", "why": "x"}`,
+	} {
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := LoadPins(dir); (err == nil) != (name == "right") {
+			t.Errorf("a pin, %s: err = %v", name, err)
 		}
 	}
 }

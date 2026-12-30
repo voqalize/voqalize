@@ -17,6 +17,7 @@ import (
 	"github.com/voqalize/voqalize/sdk/parity/internal/cases"
 	"github.com/voqalize/voqalize/sdk/parity/internal/contract"
 	"github.com/voqalize/voqalize/sdk/parity/internal/stagecases"
+	"github.com/voqalize/voqalize/sdk/parity/internal/strictjson"
 )
 
 // Surface is python.json or a language's own (see CONTRACT.md, "Surface JSON").
@@ -54,6 +55,8 @@ type Entry struct {
 	Target string // yaml: the language's id
 	Reason string
 	KindOK string // why a kind mismatch is right
+	// ValueOK is why the value of a same constant cannot be compared.
+	ValueOK string
 }
 
 // OnlyEntry is a name with no Python counterpart. With a Phase it is not
@@ -258,6 +261,9 @@ func loadInputs(p Paths) (*Inputs, error) {
 	result := func(layer int) string { return filepath.Join(p.Results, layerKeys[layer]+".json") }
 	python := func(layer int) string { return filepath.Join(p.PythonResults, layerKeys[layer]+".json") }
 	pins := func(layer int) string { return filepath.Join(p.Pins, layerKeys[layer]) }
+	if err := checkFolders(p); err != nil {
+		return nil, err
+	}
 	var err error
 	if in.Python, err = loadSurface(shared("surface", "python.json")); err != nil {
 		return nil, err
@@ -329,18 +335,36 @@ func loadInputs(p Paths) (*Inputs, error) {
 	return &in, nil
 }
 
+// pinnedLayers are the layers whose accepted differences are pinned.
+var pinnedLayers = []int{LayerWire, LayerFrames, LayerStage, LayerContract}
+
+// checkFolders makes sure that every file in the pins and results folders is
+// one the judge reads: a misspelt name would otherwise pass unread.
+func checkFolders(p Paths) error {
+	var pins []string
+	for _, l := range pinnedLayers {
+		pins = append(pins, layerKeys[l])
+	}
+	python := []string{"frames.json", "stage.json", "contract.json"}
+	return errors.Join(strictjson.Only(p.Pins, pins...), strictjson.Only(p.Results, sortedKeys(layerFiles())...), strictjson.Only(p.PythonResults, python...))
+}
+
+// layerFiles are the names a results folder may hold.
+func layerFiles() map[string]bool {
+	files := map[string]bool{}
+	for _, k := range layerKeys {
+		files[k+".json"] = true
+	}
+	return files
+}
+
 func decodeJSONFile(path string, v any) error {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return err
 	}
-	dec := json.NewDecoder(bytes.NewReader(b))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(v); err != nil {
+	if err := strictjson.Text(b, v); err != nil {
 		return fmt.Errorf("%s: %w", path, err)
-	}
-	if _, err := dec.Token(); err != io.EOF {
-		return fmt.Errorf("%s: trailing data after JSON value", path)
 	}
 	return nil
 }
@@ -363,12 +387,17 @@ func loadGolden(path string) (*Golden, error) {
 
 func loadWireResults(path string) (*WireResults, error) {
 	var r WireResults
-	err := decodeJSONFile(path, &r)
+	b, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
+	}
+	// Its unknown and repeated keys are errors in the report (Schema), so they
+	// do not stop it from being read; anything after the document does.
+	if err := json.Unmarshal(b, &r); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	return &r, nil
 }
@@ -393,7 +422,7 @@ func parseSurfaceMap(lang language, name string, b []byte) (*SurfaceMap, error) 
 		}
 		return reflect.StructOf(fields)
 	}
-	entry := tagged(reflect.TypeFor[Entry](), "status", "phase", lang.ID, "reason", "kind_ok")
+	entry := tagged(reflect.TypeFor[Entry](), "status", "phase", lang.ID, "reason", "kind_ok", "value_ok")
 	only := tagged(reflect.TypeFor[OnlyEntry](), "reason", "phase")
 	file := reflect.New(reflect.StructOf([]reflect.StructField{
 		{Name: "Python", Type: reflect.TypeFor[string](), Tag: `yaml:"python"`},

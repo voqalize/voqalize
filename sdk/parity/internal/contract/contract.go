@@ -16,6 +16,9 @@ import (
 	"slices"
 	"sort"
 	"strings"
+
+	"github.com/voqalize/voqalize/sdk/parity/internal/num"
+	"github.com/voqalize/voqalize/sdk/parity/internal/strictjson"
 )
 
 // Engines are the model brains every script runs on, unless it names fewer.
@@ -118,11 +121,11 @@ func (h *Hop) UnmarshalJSON(b []byte) error {
 	b = bytes.TrimSpace(b)
 	if len(b) > 0 && b[0] == '[' {
 		*h = Hop{Finish: "stop"}
-		return strictDecode(b, &h.Items)
+		return strictjson.Decode(b, &h.Items)
 	}
 	type plain Hop
 	var p plain
-	if err := strictDecode(b, &p); err != nil {
+	if err := strictjson.Decode(b, &p); err != nil {
 		return err
 	}
 	*h = Hop(p)
@@ -293,23 +296,16 @@ type Results struct {
 
 // ─── Loading ──────────────────────────────────────────────────────────────────
 
-func strictDecode(b []byte, v any) error {
-	dec := json.NewDecoder(bytes.NewReader(b))
-	dec.DisallowUnknownFields()
-	return dec.Decode(v)
-}
-
 // Load reads every *.json in dir (not its subdirectories), sorted by name,
 // checked against the schema.
 func Load(dir string) ([]Script, error) {
-	paths, err := filepath.Glob(filepath.Join(dir, "*.json"))
+	paths, err := strictjson.Files(dir)
 	if err != nil {
 		return nil, err
 	}
 	if len(paths) == 0 {
 		return nil, fmt.Errorf("no contract scripts in %s", dir)
 	}
-	sort.Strings(paths)
 	var out []Script
 	for _, p := range paths {
 		b, err := os.ReadFile(p)
@@ -317,7 +313,7 @@ func Load(dir string) ([]Script, error) {
 			return nil, err
 		}
 		var s Script
-		if err := strictDecode(b, &s); err != nil {
+		if err := strictjson.Decode(b, &s); err != nil {
 			return nil, fmt.Errorf("%s: %w", p, err)
 		}
 		if want := strings.TrimSuffix(filepath.Base(p), ".json"); s.Name != want {
@@ -467,7 +463,7 @@ func LoadResults(path string) (*Results, error) {
 		return nil, err
 	}
 	var r Results
-	if err := strictDecode(b, &r); err != nil {
+	if err := strictjson.Text(b, &r); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	return &r, nil
@@ -484,7 +480,7 @@ func (r *Results) Write(path string) error {
 
 // LoadPins reads every <dir>/*.json as a pinned Run keyed by Run.Key.
 func LoadPins(dir string) (map[string]Run, error) {
-	paths, err := filepath.Glob(filepath.Join(dir, "*.json"))
+	paths, err := strictjson.Files(dir)
 	if err != nil {
 		return nil, err
 	}
@@ -495,7 +491,7 @@ func LoadPins(dir string) (map[string]Run, error) {
 			return nil, err
 		}
 		var r Run
-		if err := strictDecode(b, &r); err != nil {
+		if err := strictjson.Text(b, &r); err != nil {
 			return nil, fmt.Errorf("%s: %w", p, err)
 		}
 		if want := strings.TrimSuffix(filepath.Base(p), ".json"); r.Key() != want {
@@ -618,7 +614,7 @@ func compact(b json.RawMessage) []byte {
 }
 
 // JSONDiff says where two JSON values differ ("" when equal): objects by
-// key, arrays in order, numbers by value. It names up to maxPaths paths, so
+// key, arrays in order, numbers by exact value. It names up to maxPaths paths, so
 // one difference does not hide the next.
 func JSONDiff(want, got json.RawMessage) string {
 	w, err1 := decode(want)
@@ -698,7 +694,7 @@ func valueDiff(path string, w, g any, out *[]string) {
 			}
 		}
 	case json.Number:
-		if gv, ok := g.(json.Number); !ok || !numEqual(wv, gv) {
+		if gv, ok := g.(json.Number); !ok || !num.Equal(string(wv), string(gv)) {
 			add("%s: want %s, got %s", path, render(w), render(g))
 		}
 	default:
@@ -706,15 +702,6 @@ func valueDiff(path string, w, g any, out *[]string) {
 			add("%s: want %s, got %s", path, render(w), render(g))
 		}
 	}
-}
-
-func numEqual(a, b json.Number) bool {
-	if a == b {
-		return true
-	}
-	x, err1 := a.Float64()
-	y, err2 := b.Float64()
-	return err1 == nil && err2 == nil && x == y
 }
 
 func render(v any) string {

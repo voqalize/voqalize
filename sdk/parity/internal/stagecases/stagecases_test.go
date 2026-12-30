@@ -1,6 +1,7 @@
 package stagecases
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -64,5 +65,36 @@ func TestStepStrict(t *testing.T) {
 	}
 	if !slices.Contains(StepKeys, "watch") {
 		t.Fatal("watch is a step")
+	}
+}
+
+func TestResultsAreReadStrictly(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "a.json")
+	for name, text := range map[string]string{
+		"cut short":         `{"source": "a"`,
+		"a second document": `{"source": "a"}{"source": "b"}`,
+		"a repeated key":    `{"source": "a", "source": "b"}`,
+		"a key in capitals": `{"SOURCE": "a"}`,
+		"an unknown key":    `{"source": "a", "skipped": ["b"]}`,
+	} {
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := LoadResults(p); err == nil {
+			t.Errorf("results with %s are read", name)
+		}
+	}
+	for name, text := range map[string]string{
+		"right":           `{"name": "a", "steps": []}`,
+		"of another name": `{"name": "b", "steps": []}`,
+		"an unknown key":  `{"name": "a", "steps": [], "why": "x"}`,
+	} {
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := LoadPins(dir); (err == nil) != (name == "right") {
+			t.Errorf("a pin, %s: err = %v", name, err)
+		}
 	}
 }

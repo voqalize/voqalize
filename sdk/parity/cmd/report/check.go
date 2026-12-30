@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"slices"
 	"sort"
@@ -198,8 +199,8 @@ func analyze(in *Inputs) *Result {
 	py := indexSurface(in.Python, "python", 1, add)
 	targetItems := indexSurface(in.Target, lang.ID, 1, add)
 
-	if want := in.Overlay.Source; !strings.HasPrefix(in.Target.Source, want) {
-		add(1, ClassInput, "", "%s: source is %q, want one that starts with %q", lang.File(), in.Target.Source, want)
+	if want := in.Overlay.Source; !isFrom(in.Target.Source, want) {
+		add(1, ClassInput, "", "%s: source is %q, want %q, alone or with a version", lang.File(), in.Target.Source, want)
 	}
 	if in.Map.Python == "" {
 		add(1, ClassSchema, "", "surface.yaml: missing top-level \"python\" (the matching Python release)")
@@ -311,6 +312,12 @@ func analyze(in *Inputs) *Result {
 				add(1, ClassStub, id, "%s target %s is a stub: mark pending with its phase, not %s", lang.ID, e.Target, e.Status)
 			}
 			checkKind(id, e)
+			if e.Status == StatusDiffers && there && !targetItems[e.Target].Stub && slices.Contains(exactTexts, id) {
+				// Its name may differ from Python's, its text may not.
+				for _, m := range compareValue(id, py[id], targetItems[e.Target], e) {
+					add(1, ClassValue, id, "%s; whatever else differs, this text may not", m)
+				}
+			}
 			if e.Status == StatusSame {
 				sameOf[e.Target] = append(sameOf[e.Target], id)
 				// A same CLI flag must agree on type, default and names
@@ -320,9 +327,10 @@ func analyze(in *Inputs) *Result {
 						add(1, ClassCLIFlag, id, "status same but %s (%s %s); fix the %s flag or mark differs with a reason", why, lang.ID, e.Target, lang.Name)
 					}
 				}
-				// Nor may the value of a same constant differ.
-				if pit, tit := py[id], targetItems[e.Target]; hasValue(pit) && hasValue(tit) && !tit.Stub && *pit.Value != *tit.Value {
-					add(1, ClassValue, id, "status same but python is %s, %s %s is %s", oneLine(*pit.Value), lang.ID, e.Target, oneLine(*tit.Value))
+				if there && !targetItems[e.Target].Stub {
+					for _, m := range compareValue(id, py[id], targetItems[e.Target], e) {
+						add(1, ClassValue, id, "status same but %s", m)
+					}
 				}
 			}
 		case StatusPending:
@@ -497,6 +505,13 @@ func validateEntry(lang language, e Entry) []string {
 			msgs = append(msgs, fmt.Sprintf("kind_ok %q is too short (%s)", e.KindOK, reasonRule))
 		}
 	}
+	if e.ValueOK != "" {
+		if e.Status != StatusSame && e.Status != StatusPending {
+			msgs = append(msgs, "value_ok is only allowed with status same or pending")
+		} else if !reasonOK(e.ValueOK) {
+			msgs = append(msgs, fmt.Sprintf("value_ok %q is too short (%s)", e.ValueOK, reasonRule))
+		}
+	}
 	if (e.Status == StatusSame || e.Status == StatusDiffers) && e.Target == "" {
 		msgs = append(msgs, fmt.Sprintf("status %s needs %s", e.Status, lang.ID))
 	}
@@ -522,9 +537,43 @@ func reasonOK(s string) bool {
 	return n >= 8
 }
 
-// hasValue says whether an item is a constant whose value its lister recorded.
-func hasValue(it SurfaceItem) bool {
-	return (it.Kind == "constant" || it.Kind == "enum_value") && it.Value != nil
+// exactTexts are the constants whose value no value_ok excuses: what the
+// model reads must be Python's text, to the letter.
+var exactTexts = []string{"voqalize.sdk.voice._RETRY_TEXT"}
+
+func isConstant(it SurfaceItem) bool { return it.Kind == "constant" || it.Kind == "enum_value" }
+
+// compareValue holds the value of a same constant to Python's. Both listers
+// must have recorded it: a target without one, or of a kind that can change
+// (an attribute), is a difference unless the entry's value_ok says why its
+// value cannot be compared.
+func compareValue(id string, py, target SurfaceItem, e Entry) []string {
+	if !isConstant(py) || py.Value == nil {
+		if e.ValueOK != "" {
+			return []string{"value_ok is set, but Python has no value to compare here; remove value_ok"}
+		}
+		return nil
+	}
+	why := ""
+	switch {
+	case !isConstant(target):
+		why = fmt.Sprintf("the target %s is of kind %s, not a constant, so its value is not held to Python's %s", target.ID, target.Kind, oneLine(*py.Value))
+	case target.Value == nil:
+		why = fmt.Sprintf("the target %s has no value recorded, Python's is %s", target.ID, oneLine(*py.Value))
+	case *target.Value != *py.Value:
+		why = fmt.Sprintf("python is %s, %s is %s", oneLine(*py.Value), target.ID, oneLine(*target.Value))
+	}
+	switch {
+	case e.ValueOK == "" && why != "":
+		return []string{why}
+	case e.ValueOK != "" && why == "":
+		return []string{"value_ok is set, but the value is Python's; remove value_ok"}
+	case e.ValueOK != "" && slices.Contains(exactTexts, id):
+		return []string{why + "; value_ok cannot excuse this text"}
+	case e.ValueOK != "" && isConstant(target) && target.Value != nil && json.Valid([]byte(*py.Value)):
+		return []string{why + "; value_ok cannot excuse a text, a number or a list that differs"}
+	}
+	return nil
 }
 
 // kindGroups maps a Python kind to the Go kinds (as the Go SDK's gosurface

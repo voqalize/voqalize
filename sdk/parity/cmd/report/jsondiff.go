@@ -6,11 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/big"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/voqalize/voqalize/sdk/parity/internal/num"
+	"github.com/voqalize/voqalize/sdk/parity/internal/strictjson"
 )
 
 // maxDiffPaths caps how many differing JSON paths a detail names.
@@ -20,9 +22,12 @@ const maxDiffPaths = 8
 type jsonObject map[string]any
 
 // parseJSON parses one JSON value strictly: numbers stay exact
-// (json.Number), a duplicate object key is an error, and nothing may follow
-// the value.
+// (json.Number), a duplicate object key is an error, half of a surrogate pair
+// is one too, and nothing may follow the value.
 func parseJSON(raw []byte) (any, error) {
+	if at := strictjson.LoneSurrogate(raw); at >= 0 {
+		return nil, fmt.Errorf("offset %d: half of a surrogate pair", at)
+	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.UseNumber()
 	v, err := parseValue(dec)
@@ -86,7 +91,8 @@ func parseValue(dec *json.Decoder) (any, error) {
 
 // diffJSON returns the JSON paths where got differs from want, each with
 // both values ("" when equal). Objects compare by key regardless of order,
-// arrays by position, numbers by exact value (1 equals 1.0).
+// arrays by position, numbers by exact value (1 equals 1.0, 0
+// does not equal -0.0).
 func diffJSON(got, want any) string {
 	var paths []string
 	diffValue("$", got, want, &paths)
@@ -146,7 +152,7 @@ func diffValue(path string, got, want any, out *[]string) {
 		}
 		return
 	case json.Number:
-		if g, ok := got.(json.Number); ok && numbersEqual(g, w) {
+		if g, ok := got.(json.Number); ok && num.Equal(string(g), string(w)) {
 			return
 		}
 	default: // nil, bool, string
@@ -155,15 +161,6 @@ func diffValue(path string, got, want any, out *[]string) {
 		}
 	}
 	*out = append(*out, fmt.Sprintf("%s: got %s, want %s", path, jsonText(got), jsonText(want)))
-}
-
-func numbersEqual(a, b json.Number) bool {
-	x, okx := new(big.Rat).SetString(string(a))
-	y, oky := new(big.Rat).SetString(string(b))
-	if !okx || !oky {
-		return a == b
-	}
-	return x.Cmp(y) == 0
 }
 
 var identKey = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)

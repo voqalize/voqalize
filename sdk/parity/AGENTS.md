@@ -25,7 +25,9 @@ The shared bench that holds every other Voqalize SDK to the Python one: the case
 ## Add a case
 
 Write the JSON in the layer's format. Fill `expect` from Python: `.venv/bin/python python/cases_runner.py --record`, or
-`python/stage_runner.py --record`. Read what it recorded against what the case claims. Then `make check-data`.
+`python/stage_runner.py --record`. Read what it recorded against what the case claims. A contract script
+holds claims instead: write them, then `.venv/bin/python -I python/contract_runner.py --record` for its digests. Then
+`make check-data`.
 
 ## Move to a new Python release
 

@@ -5,8 +5,8 @@
 //
 //	make selfcheck        (after make python-results)
 //
-// Layer 7 has no Python results of its own yet, so its file here is a small
-// made-up one: it checks how the judge reads it, not Python. Layer 6 has no
+// Layer 7 has no Python results of its own yet, so its file here is made up:
+// it checks how the judge reads one, not Python. Layer 6 has no
 // rule in the judge yet.
 package main
 
@@ -86,7 +86,10 @@ func run() error {
 		case !strings.Contains(out, m.want):
 			failed++
 			fmt.Printf("  WRONG REASON: %s: the output lacks %q\n%s", m.name, m.want, out)
-		case !strings.Contains(out, "FAIL ("+plural(m.errors)+")") && m.name != "interface: the file gone":
+		case m.errors == 0 && strings.Contains(out, "Result:"):
+			failed++
+			fmt.Printf("  READ ALL THE SAME: %s\n%s", m.name, out)
+		case m.errors > 0 && !strings.Contains(out, "FAIL ("+plural(m.errors)+")"):
 			failed++
 			fmt.Printf("  MORE THAN THE ONE THING SPOILED: %s\n%s", m.name, out)
 		default:
@@ -119,7 +122,8 @@ func judge(bin, dir string) (int, string, error) {
 	return 0, string(out), err
 }
 
-// allSame checks that every verdict is "same" (every Node item: a target),
+// allSame checks that every verdict is "same" (every Node item: a target; a
+// call that is not made: n/a),
 // and says how many there are.
 func allSame(path string) (string, error) {
 	var v map[string]map[string]string
@@ -132,6 +136,9 @@ func allSame(path string) (string, error) {
 			return "", fmt.Errorf("layer %s has no verdicts", layer)
 		}
 		for id, got := range v[layer] {
+			if layer == "calls" && got == "n/a" {
+				continue // no call: the judge says where that is right
+			}
 			if got != "same" {
 				return "", fmt.Errorf("%s: %s is %q, want same", layer, id, got)
 			}
@@ -228,14 +235,54 @@ func relabel(dir string) error {
 		}
 	}
 
-	// Layer 7: made up.
-	aspects := []any{"verdict", "brain frames"}
-	return writeJSON(filepath.Join(results, "calls.json"), object{
-		"source": source, "repeats": 1, "aspects": aspects, "runs": []any{}, "notes": []any{}, "errors": []any{},
-		"groups": []any{object{"name": "plain", "scenarios": []any{
-			object{"name": "greeting", "cells": object{"verdict": object{"status": "same"}, "brain frames": object{"status": "same"}}},
-		}}},
-	})
+	return writeCalls(filepath.Join(results, "calls.json"), surface)
+}
+
+// writeCalls makes up a calls.json (layer 7) in which everything ran and
+// agreed: every kit against every brain, on every scenario of Python's
+// catalog. What a plain brain does not run has no call to compare.
+func writeCalls(path string, surface object) error {
+	var suite []struct {
+		Name     string `json:"name"`
+		NeedsRef bool   `json:"requires_reference"`
+	}
+	for _, x := range surface["items"].([]any) {
+		if it := x.(object); it["id"] == "voqalize.conformance.CATALOG" {
+			if err := json.Unmarshal([]byte(it["value"].(string)), &suite); err != nil {
+				return err
+			}
+		}
+	}
+	aspects := []string{"verdict", "brain frames, Python kit", "brain frames, Node kit", "driver frames, Python brain", "driver frames, Node brain"}
+	var runs, groups []any
+	for _, group := range []string{"reference", "plain"} {
+		for _, kit := range []string{"python", "node"} {
+			for _, brain := range []string{"python", "node"} {
+				run := object{"group": group, "kit": kit, "brain": brain, "exit": 0, "passed": len(suite), "failed": 0, "skipped": 0}
+				if group == "plain" { // it does not greet, and knows no commands
+					run["exit"], run["passed"], run["failed"], run["skipped"] = 1, 3, 1, 13
+				}
+				runs = append(runs, run)
+			}
+		}
+		row := func(name string, verdict, call bool) object {
+			cells := object{}
+			for i, a := range aspects {
+				status := "same"
+				if i == 0 && !verdict || i > 0 && !call {
+					status = "n/a"
+				}
+				cells[a] = object{"status": status}
+			}
+			return object{"name": name, "cells": cells}
+		}
+		scenarios := []any{row("(probe)", false, true)}
+		for _, s := range suite {
+			scenarios = append(scenarios, row(s.Name, true, group == "reference" || !s.NeedsRef))
+		}
+		groups = append(groups, object{"name": group, "scenarios": scenarios})
+	}
+	return writeJSON(path, object{"source": source, "repeats": 1, "aspects": aspects, "runs": runs, "groups": groups, "notes": []any{}, "errors": []any{}})
 }
 
 // flagFormat writes a Python flag's signature in the format a language's
@@ -271,7 +318,7 @@ type mutation struct {
 	name, file string
 	spoil      func(path string) error
 	want       string // the output must name this
-	errors     int    // how many errors the report must count
+	errors     int    // how many errors the report must count; 0: the judge must refuse to read the file
 }
 
 func mutations() []mutation {
@@ -282,6 +329,17 @@ func mutations() []mutation {
 	const (
 		wire, frames, stage, con, calls = "results/wire.json", "results/frames.json", "results/stage.json", "results/contract.json", "results/calls.json"
 	)
+	// one item of the interface
+	item := func(id string, f func(it object)) func(string) error {
+		return edit(func(m object) {
+			for _, x := range m["items"].([]any) {
+				if it := x.(object); it["id"] == id {
+					f(it)
+				}
+			}
+		})
+	}
+	const retry = "voqalize.sdk.voice._RETRY_TEXT"
 	return []mutation{
 		{"interface: a name deleted", "node.json", edit(func(m object) {
 			m["items"] = slices.DeleteFunc(m["items"].([]any), func(x any) bool { return x.(object)["id"] == "voqalize.sdk.Session.end" })
@@ -307,7 +365,10 @@ func mutations() []mutation {
 				}
 			}
 		}), "value differs", 1},
-		{"interface: the file gone", "node.json", os.Remove, "no such file", 1},
+		{"interface: the retry note has no value", "node.json", item(retry, func(it object) { delete(it, "value") }), "value differs", 1},
+		{"interface: the retry note is not a constant", "node.json", item(retry, func(it object) { it["kind"] = "attribute" }), "value differs", 1},
+		{"interface: another package's", "node.json", edit(func(m object) { m["source"] = source + "-go@1.0.0" }), "input", 1},
+		{"interface: the file gone", "node.json", os.Remove, "no such file", 0},
 
 		{"wire: a result deleted", wire, edit(dropFirst("cases")), "missing wire result", 1},
 		{"wire: a byte changed", wire, edit(func(m object) {
@@ -318,10 +379,22 @@ func mutations() []mutation {
 				}
 			}
 		}), "golden differs", 1},
+		{"wire: 0 for -0.0", wire, replace(`"neg_zero": -0.0`, `"neg_zero": 0`), "golden differs", 1},
+		{"wire: a crash where Python refuses the bytes", wire, edit(func(m object) {
+			for _, x := range m["cases"].([]any) {
+				if c := x.(object); c["error"] != nil {
+					c["error"] = "[runner] TypeError: codec is not a function"
+					return
+				}
+			}
+		}), "runner trouble", 1},
+		{"wire: a second document", wire, add("{}"), "wire.json", 0},
 		{"wire: the file gone", wire, os.Remove, "wire.json is absent", 1},
 
 		{"frames: a result deleted", frames, edit(dropFirst("cases")), "missing case result", 1},
 		{"frames: a value changed", frames, edit(func(m object) { first(m, "cases")["ended"] = "hung" }), "case differs", 1},
+		{"frames: a second document", frames, add("{}"), "trailing data", 0},
+		{"frames: a repeated key", frames, replace(`"source":`, `"source": "x", "source":`), "repeated key", 0},
 		{"frames: the file gone", frames, os.Remove, "frames.json is absent", 1},
 
 		{"stage: a result deleted", stage, edit(dropFirst("cases")), "missing stage case result", 1},
@@ -332,22 +405,35 @@ func mutations() []mutation {
 			m["pending"] = []any{object{"name": first(m, "cases")["name"], "why": "not written yet"}}
 			dropFirst("cases")(m)
 		}), "stage case listed pending", 2},
+		{"stage: a merge conflict's end", stage, add(">>>>>>> branch"), "stage.json", 0},
 		{"stage: the file gone", stage, os.Remove, "stage.json is absent", 1},
 
 		{"contract: a result deleted", con, edit(dropFirst("runs")), "missing contract result", 1},
 		{"contract: a value changed", con, edit(func(m object) {
 			first(first(m, "runs"), "steps")["context"] = []any{"spoiled"}
 		}), "contract differs", 1},
+		{"contract: 0 for -0.0 in a request", con, replace(`"nz": -0.0`, `"nz": 0`), "contract differs", 1},
+		{"contract: a key in capitals", con, replace(`"source":`, `"SOURCE":`), "unknown field", 0},
 		{"contract: the file gone", con, os.Remove, "contract.json is absent", 1},
 
 		{"calls: a result deleted", calls, edit(func(m object) {
-			first(m, "groups")["scenarios"] = []any{}
+			g := first(m, "groups")
+			g["scenarios"] = g["scenarios"].([]any)[:17]
 		}), "missing call result", 1},
 		{"calls: a value changed", calls, edit(func(m object) {
-			first(first(m, "groups"), "scenarios")["cells"].(object)["verdict"] = object{"status": "differs", "detail": "spoiled"}
+			first(first(m, "groups"), "scenarios")["cells"].(object)["brain frames, Node kit"] = object{"status": "differs", "detail": "spoiled"}
 		}), "call differs", 1},
+		{"calls: nothing compared", calls, edit(func(m object) {
+			for _, c := range first(first(m, "groups"), "scenarios")["cells"].(object) {
+				c.(object)["status"] = "n/a"
+			}
+		}), "nothing was compared", 4},
+		{"calls: no run", calls, edit(func(m object) { m["runs"] = []any{} }), "conformance run", 8},
+		{"calls: a run that failed", calls, edit(func(m object) { first(m, "runs")["exit"] = 1 }), "conformance run", 1},
 		{"calls: the file gone", calls, os.Remove, "calls.json is absent", 1},
 
+		{"a results file nothing reads", "results/frames2.json", add("{}"), "frames2.json", 0},
+		{"a pin no layer reads", "pins/frame/overlap.json", add("{}"), "nothing reads this", 0},
 		{"another SDK's results", frames, edit(func(m object) { m["source"] = "voqalize-agent-sdk 0.18.0" }), "case source", 1},
 		{"Python fails a case", "python/stage.json", edit(func(m object) {
 			first(first(m, "cases"), "steps")["events"] = []any{"spoiled"}
@@ -361,6 +447,31 @@ func mutations() []mutation {
 			_, err = f.WriteString("layers:\n  frames: {pending: 1, reason: \"no runner yet\"}\n")
 			return errors.Join(err, f.Close())
 		}, "pending but has results", 1},
+	}
+}
+
+// replace changes the first of some text in a file; the text must be there.
+func replace(from, to string) func(string) error {
+	return func(path string) error {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if !bytes.Contains(b, []byte(from)) {
+			return fmt.Errorf("%s does not hold %s", path, from)
+		}
+		return write(path, bytes.Replace(b, []byte(from), []byte(to), 1))
+	}
+}
+
+// add writes text at a file's end, making the file if there is none.
+func add(text string) func(string) error {
+	return func(path string) error {
+		b, err := os.ReadFile(path)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		return write(path, append(b, text...))
 	}
 }
 

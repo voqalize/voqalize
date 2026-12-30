@@ -13,6 +13,7 @@ import (
 
 	"github.com/voqalize/voqalize/sdk/parity/internal/cases"
 	"github.com/voqalize/voqalize/sdk/parity/internal/contract"
+	"github.com/voqalize/voqalize/sdk/parity/internal/pyjson"
 	"github.com/voqalize/voqalize/sdk/parity/internal/stagecases"
 )
 
@@ -302,5 +303,14 @@ func TestLoadWirePins(t *testing.T) {
 		if want == "" && (err != nil || len(pins) != 1) || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
 			t.Errorf("%s: %v, %v", text, pins, err)
 		}
+	}
+}
+
+func TestJSONTextIsExact(t *testing.T) {
+	if sameJSON(pyjson.Number("0"), pyjson.Number("-0.0")) {
+		t.Error("0 for Python's -0.0 is the same")
+	}
+	if sameButJSONText([]byte(field(2, field(2, "[1]"))), []byte(field(2, field(2, "[ 1 ]")))) {
+		t.Error("the rule covers what the user said")
 	}
 }

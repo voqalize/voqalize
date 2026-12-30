@@ -147,6 +147,7 @@ func analyzeGolden(in *Inputs, r *Result, add addFunc) {
 	// wire.json.
 	gots := map[string]*goldenGot{}
 	seen := map[string]bool{}
+	crashed := map[string]bool{} // cases whose runner was in trouble: reported, never compared
 	r.WireFound = checkRun(in, LayerWire, in.WireResults != nil, ClassGoldenMissing, add)
 	if r.WireFound {
 		checkSource(in, LayerWire, ClassGoldenSource, in.WireResults.Source, add)
@@ -169,6 +170,11 @@ func analyzeGolden(in *Inputs, r *Result, add addFunc) {
 			c, known := cases[gr.Name]
 			if !known {
 				add(2, ClassGoldenStale, gr.Name, "wire.json case is not in frames.json")
+				continue
+			}
+			if why := wireTrouble(gr); why != "" {
+				crashed[gr.Name] = true
+				add(2, ClassRunner, gr.Name, "%s", oneLine(why))
 				continue
 			}
 			got, schema, present := parseGot(gr, c, leftOut(gr.Name, PartEncode), leftOut(gr.Name, PartDecode))
@@ -203,6 +209,10 @@ func analyzeGolden(in *Inputs, r *Result, add addFunc) {
 				continue
 			}
 			needsResult = true
+			if crashed[name] {
+				verdicts[GoldenDiffers] = true
+				continue
+			}
 			if got == nil || w == nil {
 				if pending {
 					verdicts[GoldenPending] = true
@@ -360,6 +370,18 @@ func parseWant(c GoldenCase) (*goldenWant, error) {
 		w.lenient, w.lenientErr, w.lenientEN = true, true, *c.ExpectLenientError
 	}
 	return w, nil
+}
+
+// wireTrouble returns the decode error a runner wrote about itself. A decode
+// that fails where Python's does is the same, so a codec that crashed would
+// pass every case Python refuses.
+func wireTrouble(gr WireResult) string {
+	for _, e := range []*string{gr.Error, gr.ErrorLenient} {
+		if e != nil && strings.HasPrefix(*e, runnerMark) {
+			return *e
+		}
+	}
+	return ""
 }
 
 // parseGot checks one wire.json case against its frames.json case and
