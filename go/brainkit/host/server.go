@@ -283,10 +283,11 @@ func (s *Server) serveHealth(w http.ResponseWriter, _ *http.Request) {
 
 // Drain stops taking calls and waits for the live ones. From the moment it is
 // called a new call gets 503 and /_healthz says draining; there is no way
-// back. It returns nil once no call is left. If ctx ends first it closes the
-// remaining sockets with 1012 (service restart), which cancels their hooks,
-// waits up to Config.CloseGrace for them to finish (OnSessionEnd included) and
-// returns ctx's error; a hook that ignores its ctx is left behind. The
+// back. It returns nil once no call is left, nor work given to [Deps.Finish]. If
+// ctx ends first it closes the remaining sockets with 1012 (service restart),
+// which cancels their hooks, waits up to Config.CloseGrace for them to finish
+// (OnSessionEnd included) and for the work, then cancels the work that is left
+// and returns ctx's error; a hook that ignores its ctx is left behind. The
 // listener stays open throughout: see [Server.Close].
 func (s *Server) Drain(ctx context.Context) error {
 	s.mu.Lock()
@@ -296,17 +297,11 @@ func (s *Server) Drain(ctx context.Context) error {
 	}
 	live := len(s.calls)
 	s.mu.Unlock()
-	slog.InfoContext(ctx, "host: draining", "calls", live)
+	slog.InfoContext(ctx, "host: draining", "calls", live, "work", s.deps.finishing.count())
 
-	select {
-	case <-s.idle:
-	case <-ctx.Done():
-	}
-	select {
-	case <-s.idle: // also when both were ready
+	if s.finished(ctx.Done()) {
 		slog.InfoContext(ctx, "host: drained")
 		return nil
-	default:
 	}
 
 	s.mu.Lock()
@@ -315,19 +310,43 @@ func (s *Server) Drain(ctx context.Context) error {
 		c.cut(errRestart)
 	}
 	s.mu.Unlock()
-	slog.WarnContext(ctx, "host: drain deadline reached, closing calls", "calls", live)
+	slog.WarnContext(ctx, "host: drain deadline reached, closing calls", "calls", live, "work", s.deps.finishing.count())
 
-	grace := time.NewTimer(s.cfg.CloseGrace)
-	defer grace.Stop()
-	select {
-	case <-s.idle:
-	case <-grace.C:
+	grace, cancel := context.WithTimeout(context.WithoutCancel(ctx), s.cfg.CloseGrace)
+	defer cancel()
+	if !s.finished(grace.Done()) {
 		s.mu.Lock()
 		live = len(s.calls)
 		s.mu.Unlock()
-		slog.ErrorContext(ctx, "host: calls did not finish in the close grace", "calls", live)
+		if live > 0 {
+			slog.ErrorContext(ctx, "host: calls did not finish in the close grace", "calls", live)
+		}
+		s.deps.finishing.cut()
 	}
 	return ctx.Err()
+}
+
+// finished waits until neither a call nor finishing work is left, and returns
+// false if stop comes first. The calls go first: a hook gives its work to Finish
+// while its call is still in calls, and no call comes after the last, so work
+// that is asked about only then holds all that the calls left.
+func (s *Server) finished(stop <-chan struct{}) bool {
+	return before(s.idle, stop) && before(s.deps.finishing.done(), stop)
+}
+
+// before waits for done or stop, and says whether done is closed, also when both
+// were ready.
+func before(done, stop <-chan struct{}) bool {
+	select {
+	case <-done:
+	case <-stop:
+	}
+	select {
+	case <-done:
+		return true
+	default:
+		return false
+	}
 }
 
 // admit counts a new call in, or says why it is refused.
