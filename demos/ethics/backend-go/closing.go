@@ -44,8 +44,7 @@ func (c *call) review(ctx context.Context, _ *voqalize.Session, q ReviewRequest)
 		return "Not ready: still required " + strings.Join(missing, ", ") + ". You asked for " + missing[0] + ".", nil
 	}
 	triage := q.Triage
-	told := func(reason string) bool { return strings.Contains(kit.Lower(reason), "evidence") }
-	if r.evidenceNote != "" && !slices.ContainsFunc(triage, told) {
+	if r.evidenceNote != "" && !slices.ContainsFunc(triage, aboutEvidence) {
 		triage = append(slices.Clone(triage), "Evidence described: "+r.evidenceNote)
 	}
 	args := []stage.ToolArg{arg("title", q.Title), arg("summary", q.Summary), arg("timeline", q.Timeline)}
@@ -65,6 +64,8 @@ func (c *call) review(ctx context.Context, _ *voqalize.Session, q ReviewRequest)
 	return "The review is on screen. Priority " + level + " (" + strings.Join(reasons, "; ") + "); routing " +
 		strings.Join(r.teamLabels(), ", ") + ". They press Submit.", nil
 }
+
+func aboutEvidence(reason string) bool { return strings.Contains(kit.Lower(reason), "evidence") }
 
 // NotedRequest is what close_noted takes.
 type NotedRequest struct {

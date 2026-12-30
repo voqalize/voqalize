@@ -6,7 +6,7 @@ import json
 import random
 from typing import Any
 
-from pytable import Call, Step, call, idle, message, redial, say, tool
+from pytable import Call, Step, call, idle, message, redial, say, texts, tool
 from voqalize_demos._loaded.ethics import brain, intake
 from voqalize_demos.testing import Reply
 
@@ -709,4 +709,36 @@ def tables() -> dict[str, Any]:
         "places": places(),
         "spelled": [[ref, brain._spell_ref(ref)] for ref in refs],
         "digits": [[d, brain._spell_digits(d)] for d in ("", "1", "123", "1234", "481290", "٣٤٥٦")],
+    }
+
+
+#: What the model reads of an answer, cut at 80 characters: of one byte, of three and of four,
+#: and of two characters that are seen as one.
+LETTERS = ("a", "\u0915", "\U0001f600", "\u0922\u093c", "\xe9", "e\u0301")
+
+
+def told_evidence(triage: str) -> bool:
+    """Whether the review takes a reason of the model's for one about evidence, and so adds
+    none of its own."""
+    b = brain.EthicsBrain(client=None)  # type: ignore[arg-type]
+    b.track, b.answers, b.evidence_described = "ethics", dict(BRIBERY), "Two photos"
+    b._send = lambda _move, _args: ""  # type: ignore[method-assign]
+    turn = b.review(brain.ReviewRequest(**REVIEW | {"triage": [triage]}))
+    try:
+        turn.send(None)
+    except StopIteration:
+        return b.review_sent is not None and b.review_sent["triage"] == [triage]
+    raise AssertionError("review waited")
+
+
+def edges() -> dict[str, list[Any]]:
+    rng = random.Random(7)
+    short: list[Any] = [letter * n for letter in LETTERS for n in (26, 27, 39, 40, 41, 79, 80, 81)]
+    short += ["a" * 76 + letter * 5 for letter in LETTERS]
+    short += [[letter * 81, "b"] for letter in LETTERS] + [{"note": "\u0915" * 81, "none": ""}]
+    short += [None, 0, -1, 2.0, 1.5, True, False, "", [], {}, [None, ""], "it's\n"]
+    reasons = texts(rng, ["Has evidence", "EVIDENCE", "ev\u0130dence", "EV\u0130DENCE"], 300)
+    return {
+        "short": [[value, brain._short(value)] for value in short],
+        "evidence": [[text, told_evidence(text)] for text in reasons],
     }
