@@ -189,7 +189,7 @@ async def test_the_call_listens_for_every_page_language_with_the_picked_one_firs
     async with demo("aura", _llm()) as rig:
         await rig.driver.start_session(init={"language": "Tamil"})
         [(model, languages)] = _stt(rig)
-        assert model == "audira-multi"
+        assert model == "likhita"
         assert languages[0] == "ta" and "en" in languages and "hi" in languages
 
 
@@ -204,7 +204,7 @@ async def test_the_reply_follows_the_caller_into_hindi_and_back() -> None:
         check_turn(rig, hindi)
         assert rig.command("language_changed") == {"language": "Hindi"}
         model, languages = _stt(rig)[-1]
-        assert model == "audira-multi" and languages[0] == "hi" and "en" in languages
+        assert model == "likhita" and languages[0] == "hi" and "en" in languages
         check_voice_pair(rig, voice=VOICE, language="hi")
         assert "You SPEAK in Hindi" in llm.captured_system_instructions[-1]
 
@@ -216,6 +216,19 @@ async def test_the_reply_follows_the_caller_into_hindi_and_back() -> None:
             c["payload"] for c in rig.driver.ui_commands if c.get("command") == "language_changed"
         ]
         assert changed == [{"language": "Hindi"}, {"language": "English"}]
+
+
+async def test_hindi_written_in_latin_letters_is_hindi() -> None:
+    """``likhita`` writes mixed Hindi in Latin script and tags it ``en``: it moves
+    an English call into Hindi, keeps a Hindi one there, and leaves English be."""
+    async with demo("aura", _llm()) as rig:
+        await rig.driver.start_session()
+        await rig.driver.user_says("mera account balance kitna hai", language="en")
+        assert rig.command("language_changed") == {"language": "Hindi"}
+        await rig.driver.user_says("credit card block karna hai mujhe", language="en")
+        assert len(_stt(rig)) == 2
+        await rig.driver.user_says("show me my last payment please", language="en")
+        assert _stt(rig)[-1][1][0] == "en"
 
 
 async def test_a_one_word_turn_does_not_move_the_call() -> None:

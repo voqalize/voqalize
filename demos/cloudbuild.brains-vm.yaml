@@ -108,6 +108,10 @@ steps:
         chmod 600 /workspace/brains_deploy_key
         mkdir -p ~/.ssh && chmod 700 ~/.ssh && touch ~/.ssh/known_hosts
 
+        # The aura desk speaks with this model where speech serves it, which is
+        # dev alone; elsewhere it is unset and the desk speaks with Aurivox.
+        if [ '${_ENV}' = dev ]; then export AURA_TTS_MODEL=gemini-3.8-flash-lite-tts; fi
+
         TAG="$$(cat /workspace/image_tag)"
         IFS=',' read -ra HOSTS <<< '${_BRAIN_HOSTS}'
         for HOST in "$${HOSTS[@]}"; do

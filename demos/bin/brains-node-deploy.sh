@@ -150,6 +150,7 @@ info "image pulled"
 	-p 127.0.0.1:${PORT}:8080 \
 	--env-file ${ETC_DIR}/secrets.env \
 	-e PORT=8080 \
+	-e AURA_TTS_MODEL='${AURA_TTS_MODEL:-}' \
 	'${IMAGE}'" >/dev/null
 info "container started"
 
