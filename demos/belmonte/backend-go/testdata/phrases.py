@@ -17,6 +17,8 @@ arguments. Of each it keeps what the tool returned, the moves it made, the brain
 lines, and the note on the stay after it.
 """
 
+# ruff: noqa: RUF001 - digits of other scripts are part of what this asks about.
+
 from __future__ import annotations
 
 import argparse
@@ -69,24 +71,84 @@ def jumble(rng: random.Random, words: list[str], most: int = 4) -> str:
 
 # ─── The voice, and times and days ───────────────────────────────────────────
 
-NUMBERS = [str(n) for n in (0, 1, 2, 3, 5, 7, 8, 9, 10, 11, 12, 13, 20, 23, 24, 25, 27, 30, 31, 45, 59)]
-NUMBERS += ["60", "99", "05", "007", "100", "304", "0304", "516", "730", "1108", "1400", "1412", "1930"]
+NUMBERS = [
+    str(n) for n in (0, 1, 2, 3, 5, 7, 8, 9, 10, 11, 12, 13, 20, 23, 24, 25, 27, 30, 31, 45, 59)
+]
+NUMBERS += [
+    "60",
+    "99",
+    "05",
+    "007",
+    "100",
+    "304",
+    "0304",
+    "516",
+    "730",
+    "1108",
+    "1400",
+    "1412",
+    "1930",
+]
 NUMBERS += ["2460", "9999", "14123", "٣٠٤", "१२", "𝟏𝟐", "1²"]
-TIME_WORDS = [*spoken._WORD_NUM, *NUMBERS, "past", "to", "oh", "pm", "am", "p.m.", "a m", "p m", "noon"]
+TIME_WORDS = [
+    *spoken._WORD_NUM,
+    *NUMBERS,
+    "past",
+    "to",
+    "oh",
+    "pm",
+    "am",
+    "p.m.",
+    "a m",
+    "p m",
+    "noon",
+]
 TIME_WORDS += ["midday", "midnight", "now", "right now", "asap", "tonight", "evening", "morning"]
-TIME_WORDS += ["afternoon", "at", "o'clock", "7:30", "19:30", "24:00", "24:30", "7:60", "7:3", "07:05"]
+TIME_WORDS += [
+    "afternoon",
+    "at",
+    "o'clock",
+    "7:30",
+    "19:30",
+    "24:00",
+    "24:30",
+    "7:60",
+    "7:3",
+    "07:05",
+]
 TIME_WORDS += ["7pm", "12:15", "thirty", "around", "x"]
 DATE_WORDS = [*spoken._DAYS, *(d[:3] for d in spoken._DAYS), *spoken._MONTHS, *NUMBERS]
-DATE_WORDS += ["november", "December", "february", "march", "today", "tomorrow", "day after tomorrow"]
-DATE_WORDS += ["tonight", "1st", "2nd", "3rd", "24th", "25th", "26th", "31st", "2026-11-27", "2026-02-30"]
+DATE_WORDS += [
+    "november",
+    "December",
+    "february",
+    "march",
+    "today",
+    "tomorrow",
+    "day after tomorrow",
+]
+DATE_WORDS += [
+    "tonight",
+    "1st",
+    "2nd",
+    "3rd",
+    "24th",
+    "25th",
+    "26th",
+    "31st",
+    "2026-11-27",
+    "2026-02-30",
+]
 DATE_WORDS += ["the", "next", "this", "of", "morning", "now", "someday", "marina", "10ths"]
 
 
 def times(rng: random.Random, n: int) -> list[Row]:
-    said = [f"{w}{half}" for w in TIME_WORDS for half in ("", " pm", " am", " in the evening", " p.m.")]
+    said = [
+        f"{w}{half}" for w in TIME_WORDS for half in ("", " pm", " am", " in the evening", " p.m.")
+    ]
     said += [f"{a} {b} {c}" for a in ("half", "quarter", "five", "ten", "") for b in ("past", "to", "")
              for c in spoken._ONES]  # fmt: skip
-    said += [f"{h}{m}{x}" for h in range(0, 26) for m in ("", ":00", ":05", ":59", "00", "30", " 15")
+    said += [f"{h}{m}{x}" for h in range(26) for m in ("", ":00", ":05", ":59", "00", "30", " 15")
              for x in ("", " am", " pm")]  # fmt: skip
     said += [jumble(rng, TIME_WORDS) for _ in range(n)]
     return [
@@ -98,7 +160,7 @@ def times(rng: random.Random, n: int) -> list[Row]:
 
 def dates(rng: random.Random, n: int) -> list[Row]:
     said = [*DATE_WORDS, "", " ", "this evening", "tomorrow night"]
-    said += [f"{m} {d}" for m in ("", *spoken._MONTHS) for d in range(0, 33)]
+    said += [f"{m} {d}" for m in ("", *spoken._MONTHS) for d in range(33)]
     said += [jumble(rng, DATE_WORDS) for _ in range(n)]
     today = ("2026-11-25", "2026-11-25", "2026-12-31", "2027-03-01", "2028-02-29")
     return [
@@ -109,7 +171,19 @@ def dates(rng: random.Random, n: int) -> list[Row]:
     ]
 
 
-SPEECH = ["room", "Room", "ROOM", "rooms", "bathroom", "rOOm", "your", "is", "key", *NUMBERS, "$18.50"]
+SPEECH = [
+    "room",
+    "Room",
+    "ROOM",
+    "rooms",
+    "bathroom",
+    "rOOm",
+    "your",
+    "is",
+    "key",
+    *NUMBERS,
+    "$18.50",
+]
 SPEECH += ["room 1412", "Room 0516", "room\n304", "room 14123", "7:30 PM", "room 304.", "room 304b"]
 
 
@@ -162,7 +236,7 @@ def amounts(rng: random.Random, n: int) -> list[Row]:
 
 
 def clocks() -> list[Row]:
-    return [[hotel.hhmm(n), hotel.clock(hotel.hhmm(n))] for n in range(0, 24 * 60 + 61)]
+    return [[hotel.hhmm(n), hotel.clock(hotel.hhmm(n))] for n in range(24 * 60 + 61)]
 
 
 def days() -> list[Row]:
@@ -208,9 +282,20 @@ def words_of(*sources: Any) -> list[str]:
 
 
 FILLER = ["the", "a", "my", "please", "one", "it", "some", "u", "of"]
-ITEM_WORDS = {o: words_of(names(hotel.ITEMS[o].values())) + list(hotel.ITEMS[o]) for o in hotel.ITEMS}
+ITEM_WORDS = {
+    o: words_of(names(hotel.ITEMS[o].values())) + list(hotel.ITEMS[o]) for o in hotel.ITEMS
+}
 CHOICES = [x for g in hotel.GROUPS.values() for cid, label, _ in g["choices"] for x in (cid, label)]
-CHOICES += ["glass", "bottle", "size:bottle", "side:fries", "side:", ":fries", "nope:fries", "Medium-rare"]
+CHOICES += [
+    "glass",
+    "bottle",
+    "size:bottle",
+    "side:fries",
+    "side:",
+    ":fries",
+    "nope:fries",
+    "Medium-rare",
+]
 FOLIO = [ln for s in hotel.SCENARIOS.values() for ln in s["folio"]]
 LAYOUTS = ["boardroom", "u-shape", "U", "classroom", "theatre", "theater", "banquet", "round"]
 
@@ -222,8 +307,7 @@ WORDS: dict[str, list[str]] = {
     "bed": ["king", "queens", "queen", "two", "beds", *FILLER],
     "charge": words_of(names(FOLIO, "label"), names(FOLIO, "id"), names(FOLIO, "category")) + FILLER,
     "outlet": ["dining", "bar", "drinks", "wine", "food", "In-room dining", "beer", "cocktail"],
-    "section": words_of(names(hotel.SECTIONS["dining"].values(), "label"),
-                        names(hotel.SECTIONS["bar"].values(), "label")) + ["zero-proof", "xyz"],
+    "section": [*words_of(names(hotel.SECTIONS["dining"].values(), "label"), names(hotel.SECTIONS["bar"].values(), "label")), "zero-proof", "xyz"],
     "search": [*brain._ALLERGENS, "gluten free", "gluten-free", "celiac", "vegan", "vegetarian", "veggie",
                "no nuts", "non alcoholic", "zero", "mocktail", "of", "salmon", "burger", "red", "cheese"],
     "item": ITEM_WORDS["dining"] + ITEM_WORDS["bar"] + FILLER,
@@ -235,14 +319,14 @@ WORDS: dict[str, list[str]] = {
     "therapist": [*names(hotel.THERAPISTS.values()), "female", "male", "a man", "woman", "lady", "any", "guy"],
     "find_activities.kind": ["pools", "kids", "golf", "sport", "tennis", "fitness", "yoga", "class", "tours",
                              "music", "tonight", "live", "chess"],
-    "place": words_of(names(hotel.ACTIVITIES.values()), names(hotel.PLACES.values())) + ["smore", "kids", "jazz"],
+    "place": [*words_of(names(hotel.ACTIVITIES.values()), names(hotel.PLACES.values())), "smore", "kids", "jazz"],
     "activity": words_of(names(hotel.ACTIVITIES.values())) + list(hotel.ACTIVITIES) + ["hiit", "kids", "music"],
     "layout": LAYOUTS + FILLER,
     "room": words_of(names(hotel.ROOMS.values())) + list(hotel.ROOMS) + FILLER,
     "block": ["morning", "afternoon", "full day", "hours", "full", "after lunch", "hourly"],
-    "catering": words_of(names(hotel.MEETINGS["catering"])) + ["coffee", "snack", "soup"],
+    "catering": [*words_of(names(hotel.MEETINGS["catering"])), "coffee", "snack", "soup"],
     "av": ["extra mics", "recording", "AV technician", "tech", "record", "microphone", "lights"],
-    "visitor": words_of(names(hotel.VISITORS["pending"])) + ["v-chen", "Bo", "courier", *FILLER],
+    "visitor": [*words_of(names(hotel.VISITORS["pending"])), "v-chen", "Bo", "courier", *FILLER],
     "meet": ["room", "lobby", "wait", "up"],
     "kind": ["housekeeping", "maintenance", "wakeup", "wake-up", "valet", "transport", "lost_found", "towels",
              "broken", "ac", "my car", "taxi", "ride", "lost", "jacket", "airport", "left", "song", "clean"],
@@ -291,7 +375,12 @@ def order(rng: random.Random) -> dict[str, Any]:
         if g["pick"] or rng.random() < 0.4
         for c in [rng.choice(g["choices"])]
     ]
-    return {"outlet": outlet, "item": item["name"], "choices": choices, "quantity": rng.randint(1, 20)}
+    return {
+        "outlet": outlet,
+        "item": item["name"],
+        "choices": choices,
+        "quantity": rng.randint(1, 20),
+    }
 
 
 def apt(rng: random.Random, b: Any, tool: str) -> dict[str, Any]:
@@ -311,7 +400,12 @@ def apt(rng: random.Random, b: Any, tool: str) -> dict[str, Any]:
     if tool == "book_activity":
         a = rng.choice([a for a in hotel.ACTIVITIES.values() if a["times"]])
         day = rng.choice(["tomorrow", "Friday", "2026-11-28"])
-        return {"activity": a["name"], "date": day, "time": rng.choice(a["times"]), "guests": rng.randint(1, 6)}
+        return {
+            "activity": a["name"],
+            "date": day,
+            "time": rng.choice(a["times"]),
+            "guests": rng.randint(1, 6),
+        }
     if tool == "quote_meeting":
         room = rng.choice(list(hotel.ROOMS.values()))
         layout = rng.choice(list(room["layouts"]))

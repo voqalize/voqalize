@@ -70,7 +70,11 @@ CALLS: list[Call] = [
             *({"topic": t} for t in ("an EV charger", "how loud", "late check-out", "wheelchair")),
             *({"topic": t} for t in ("room service", "a gym", "who do I call", "Quiet hours")),
         ),
-        No(tool("hotel_info", topic=""), tool("hotel_info", topic="the stars"), tool("hotel_info", topic="İ")),
+        No(
+            tool("hotel_info", topic=""),
+            tool("hotel_info", topic="the stars"),
+            tool("hotel_info", topic="İ"),
+        ),
     ),
     # Check-in, from the start to the key.
     flow(
@@ -117,7 +121,7 @@ CALLS: list[Call] = [
     flow(
         *each(
             "set_room_preferences",
-            *({"arrival": a} for a in ("now", "I'm in the lobby", "2:45 pm", "2:51 pm", "noon")),
+            *({"arrival": a} for a in ("now", "I'm in the lobby", "2:50 pm", "2:51 pm", "noon")),
             *({"arrival": a} for a in ("15:00", "3:01 pm", "4:30 pm", "7 pm", "19:01", "asap")),
             *({"floor": f} for f in ("upper", "Ground", "no preference", "anything")),
             *({"bed": b} for b in ("two beds", "Queens", "single")),
@@ -185,7 +189,9 @@ CALLS: list[Call] = [
             label="added 2 Belmonte burger",
         ),
         changed("cart.changed", id="chocolate-cake", qty=0, label="added cake"),
-        changed("cart.changed", outlet="bar", id="pinot-noir", choices=["size:bottle"], label="added"),
+        changed(
+            "cart.changed", outlet="bar", id="pinot-noir", choices=["size:bottle"], label="added"
+        ),
         say("Hm."),
         changed("cart.changed", outlet="dining", id="chocolate-cake", qty=3, label="changed to 3"),
         changed("cart.changed", outlet="dining", id="belmonte-burger", qty=0, label="removed"),
@@ -287,7 +293,9 @@ CALLS: list[Call] = [
         No(tool("express_checkout"), tool("question_charge", charge="spa", reason="?")),
         tool("open_bill"),
     ),
-    flow(No(tool("express_checkout"), tool("start_check_in"), tool("confirm_reservation")), init=LEFT),
+    flow(
+        No(tool("express_checkout"), tool("start_check_in"), tool("confirm_reservation")), init=LEFT
+    ),
     # Food and drinks.
     flow(
         *each(
@@ -304,7 +312,10 @@ CALLS: list[Call] = [
             {"outlet": "dining", "section": "breakfast", "search": "salmon"},
             {"outlet": "bar"},
             *({"outlet": "drinks", "section": s} for s in ("wine", "zero proof", "Bar bites")),
-            *({"outlet": "wine list", "search": s} for s in ("red wine", "mocktail", "vegan", "xyz")),
+            *(
+                {"outlet": "wine list", "search": s}
+                for s in ("red wine", "mocktail", "vegan", "xyz")
+            ),
             {"outlet": "", "section": "", "search": ""},
         ),
         init=HERE,
@@ -313,7 +324,8 @@ CALLS: list[Call] = [
         *each(
             "add_to_order",
             BURGER | {"choices": ["Medium", "sweet potato fries"]},
-            BURGER | {"quantity": 2, "choices": [" medium rare", "side:salad", "no onions", "no onions"]},
+            BURGER
+            | {"quantity": 2, "choices": [" medium rare", "side:salad", "no onions", "no onions"]},
             {"outlet": "dining", "item": "chocolate-cake", "note": "a candle"},
             {"outlet": "bar", "item": "Halcyon Bay Pinot Noir", "choices": ["bottle"]},
             {"outlet": "bar", "item": "Halcyon Bay Pinot Noir glass"},
@@ -327,7 +339,7 @@ CALLS: list[Call] = [
                 {"outlet": "bar", "item": "Halcyon Bay Pinot Noir"},
                 {"outlet": "bar", "item": "a glass of Pinot Noir"},
                 {"outlet": "bar", "item": "it's milk"},
-                {"outlet": "dining", "item": "it's a \"soup\""},
+                {"outlet": "dining", "item": 'it\'s a "soup"'},
                 {"outlet": "dining", "item": "Buttermilk pancakes"},
                 BURGER | {"quantity": 21},
                 BURGER | {"quantity": 0},
@@ -383,7 +395,10 @@ CALLS: list[Call] = [
         *each(
             "spa_treatments",
             {},
-            *({"category": c} for c in ("Massages", "facial", "nails", "ritual", "nail", "tattoo", "")),
+            *(
+                {"category": c}
+                for c in ("Massages", "facial", "nails", "ritual", "nail", "tattoo", "")
+            ),
         ),
         *each(
             "spa_times",
@@ -567,7 +582,13 @@ CALLS: list[Call] = [
         *each(
             "expect_visitor",
             {"name": " Sam ", "from_time": "5 pm", "to_time": "6 pm"},
-            {"name": "Sam", "from_time": "17:00", "to_time": "10 pm", "meet": "Lobby", "note": "Tall"},
+            {
+                "name": "Sam",
+                "from_time": "17:00",
+                "to_time": "10 pm",
+                "meet": "Lobby",
+                "note": "Tall",
+            },
             {"name": "Sam", "from_time": "17:00", "to_time": "18:00", "meet": "here", "note": ""},
         ),
         No(
@@ -758,5 +779,3 @@ CALLS: list[Call] = [
         say("Hm."),
     ),
 ]
-
-

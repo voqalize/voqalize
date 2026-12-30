@@ -15,6 +15,7 @@ import (
 	"github.com/voqalize/voqalize/go/brainkit/host"
 	"github.com/voqalize/voqalize/go/brainkit/kit"
 
+	"github.com/voqalize/voqalize/demos/belmonte/backend-go/hotel"
 	"github.com/voqalize/voqalize/demos/belmonte/backend-go/internal/phrases"
 	"github.com/voqalize/voqalize/demos/belmonte/backend-go/scene"
 )
@@ -109,4 +110,14 @@ func text(t *testing.T, d done) string {
 		t.Fatal(err)
 	}
 	return string(b)
+}
+
+// Two dishes are on two menus. The guest gets the one that is served, also at night, which
+// neither scenario is.
+func TestADishOnTwoMenus(t *testing.T) {
+	for at, want := range map[hotel.Time]string{14 * 60: "all_day", 23 * 60: "late_night"} {
+		if i := itemOf(hotel.MenuOf(hotel.Dining), "Belmonte burger", at); i.Section.ID != want {
+			t.Errorf("at %s it is of %s, want %s", at, i.Section.ID, want)
+		}
+	}
 }

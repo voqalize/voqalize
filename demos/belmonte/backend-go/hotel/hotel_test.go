@@ -151,3 +151,23 @@ func TestDatesThatAreNone(t *testing.T) {
 		}
 	}
 }
+
+// What touches does not overlap, and half an hour ahead is far enough: the data has no
+// time that shows either.
+func TestTheEdges(t *testing.T) {
+	pelican := &Data.Meetings.Rooms[0] // taken from 9 to 11 on the 26th
+	for span, want := range map[Span]bool{
+		{7 * 60, 9 * 60}: true, {7 * 60, 9*60 + 1}: false, {11 * 60, 21 * 60}: true, {10*60 + 59, 12 * 60}: false,
+		{7*60 - 1, 8 * 60}: false, {20 * 60, 21*60 + 1}: false,
+	} {
+		if got := pelican.Free("2026-11-26", span); got != want {
+			t.Errorf("%s to %s is free: %v", span.From, span.To, got)
+		}
+	}
+	s := ScenarioOf("arrival") // 14:40 on the 25th
+	for d, at := range map[Date]Time{"2026-11-25": 15*60 + 10, "2026-11-26": 0} {
+		if !s.stillAhead(d, at) || d == s.Today && s.stillAhead(d, at-1) || s.stillAhead("2026-11-24", at) {
+			t.Errorf("%s on %s", at, d)
+		}
+	}
+}
