@@ -8,6 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/voqalize/voqalize-go"
 
 	"github.com/voqalize/voqalize/go/brainkit/demotest"
 	"github.com/voqalize/voqalize/go/brainkit/kit"
@@ -60,7 +63,16 @@ func withInts(p demotest.Python) demotest.Python {
 // Every tool with every kind of argument it tells apart, every message of the page, a
 // report to each of its ends, both languages, and redials. With them go the prompt and
 // the tools' declarations.
-func TestAnswersAsPythonDoes(t *testing.T) { python.Replay(t, demo) }
+//
+// No time passes for the Stage: on a busy machine the longest call takes more than the 20
+// seconds the page has to answer a move, and the model would be told of it.
+func TestAnswersAsPythonDoes(t *testing.T) {
+	start := time.Now()
+	python.Replay(t, demotest.Inside(demo, func(b *brain) voqalize.Brain {
+		b.stage = b.newStage(func() time.Time { return start })
+		return b
+	}))
+}
 
 // told is a report made of what was answered.
 func told(t *testing.T, track string, given []byte, passed []string) *report {
