@@ -2,11 +2,13 @@ package demotest
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/voqalize/voqalize-go/wire"
 
@@ -23,6 +25,8 @@ type Python struct {
 
 // PythonCall is one call of the Python brain.
 type PythonCall struct {
+	// Now is the moment it began, where that is not the recording's.
+	Now          string
 	Init         json.RawMessage
 	Opening      pythonTurn
 	Declarations []any
@@ -35,6 +39,7 @@ type PythonStep struct {
 	Say, Language string
 	Idle          int
 	Redial        bool
+	Clock         string // the moment it is from here on
 	Message       *Message
 	// Replies are the model's, one for each request the brain made.
 	Replies scripted.Script
@@ -98,13 +103,60 @@ func Load(file []byte, tables any) Python {
 	return all.Python
 }
 
+// LoadEdges reads an edges.json, what the Python functions answered where their answer
+// changes, into tables: a struct with a field for each table, whose cases are arrays
+// ([Case]) or objects. It panics on a file it cannot read, or that has a table the struct
+// does not: call it for a package variable.
+func LoadEdges(file []byte, tables any) {
+	d := json.NewDecoder(bytes.NewReader(file))
+	d.DisallowUnknownFields()
+	if err := d.Decode(tables); err != nil {
+		panic(fmt.Sprintf("demotest: edges.json: %v", err))
+	}
+}
+
+// Case is one line of edges.json that is an array.
+type Case []json.RawMessage
+
+// Scan reads the case's values into those that into points at, one for each. A null
+// sets a pointer to nil, and is refused for anything else that cannot be nil.
+func (c Case) Scan(t testing.TB, into ...any) {
+	t.Helper()
+	if len(c) != len(into) {
+		t.Fatalf("the case %s has %d values, want %d", c, len(c), len(into))
+	}
+	for i, raw := range c {
+		if string(raw) == "null" {
+			switch reflect.TypeOf(into[i]).Elem().Kind() {
+			case reflect.Pointer, reflect.Interface, reflect.Map, reflect.Slice:
+			default:
+				t.Fatalf("value %d of the case %s is null, and %T cannot say so", i, c, into[i])
+			}
+		}
+		if err := json.Unmarshal(raw, into[i]); err != nil {
+			t.Fatalf("value %d of the case %s: %v", i, c, err)
+		}
+	}
+}
+
+// At stops the clock of [kit.Now] at a moment, RFC 3339, until it is stopped at another
+// one or the test ends.
+func At(t testing.TB, moment string) {
+	t.Helper()
+	if _, err := time.Parse(time.RFC3339, moment); err != nil {
+		t.Fatal(err) // kit.Now would go on with the real time
+	}
+	t.Setenv("PARITY_NOW", moment)
+}
+
 // Replay plays the calls of the recording to the Go brain, and fails where it does not
 // speak, show, configure, tell the model or declare what the Python brain did.
 //
 // One thing may differ: how a tool's refused arguments are explained, which is pydantic's
 // text in Python. Go only has to refuse them too.
 //
-// The clock of [kit.Now] stands where it stood for Python.
+// The clock of [kit.Now] stands where it stood for Python, in each call and after each step
+// that moved it.
 func (p Python) Replay(t *testing.T, d Demo) {
 	t.Helper()
 	if len(p.Calls) == 0 {
@@ -115,7 +167,7 @@ func (p Python) Replay(t *testing.T, d Demo) {
 			call.Declarations = p.Calls[0].Declarations
 		}
 		t.Run(fmt.Sprintf("call %d", i), func(t *testing.T) {
-			t.Setenv("PARITY_NOW", p.Now)
+			At(t, cmp.Or(call.Now, p.Now))
 			call.replay(t, d)
 		})
 	}
@@ -140,6 +192,8 @@ func (p PythonCall) replay(t testing.TB, d Demo) {
 		before := len(c.Requests())
 		var got Turn
 		switch {
+		case step.Clock != "":
+			At(t, step.Clock)
 		case step.Message != nil:
 			c.Message(step.Message.Type, step.Message.Data)
 			got = c.Settle()
@@ -219,6 +273,8 @@ func (s PythonStep) name(i int) string {
 		what = string(s.Message.Type) + " " + string(data)
 	case s.Redial:
 		what = "redial"
+	case s.Clock != "":
+		what = "the clock at " + s.Clock
 	case s.Idle > 0:
 		what = fmt.Sprintf("idle %d", s.Idle)
 	}

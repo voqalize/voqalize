@@ -71,12 +71,74 @@ started it with, never by name (`pkill`, `killall`): that has stopped another ag
    silence (`Begin`, `BeginIdle`, `Hears`, `Interrupt`), also when its tool has run (`scripted.NewHoldAfterCalls`,
    `Sees`), a message during one, a redial with speech still playing, state that two turns share (`AtOnce`).
    Reuse the demo's `*_cases.json`.
-6. **Serve it:** add it to `cmd/brains-go/main.go`. The tests there then check `actions.gen.ts`, `scene.gen.ts` and
+6. **Prove the edges:** see "The edges" below. The replay and the bench prove only the paths they take.
+7. **Serve it:** add it to `cmd/brains-go/main.go`. The tests there then check `actions.gen.ts`, `scene.gen.ts` and
    `scene.go`.
-7. **Check:** `gofmt`, `go vet`, `go test -race -count=20`, then
+8. **Check:** `gofmt`, `go vet`, `go test -race -count=20`, then
    `PARITY_GO_CMD=<brains-go binary> uv run python -m parity check <name> --impl go`. Build that binary into
    your own folder (`go build -o <your folder>/brains-go ./cmd/brains-go`): the bench starts it anew for each scenario.
-   Break the brain in five places and see a test fail for each.
+   Break the brain in five places and see a test fail for each, and none of them where the replay already looks.
+
+## The edges
+
+A checker who had not seen the ports broke them in 25 places, as one does by mistake. The bench missed 10: it plays one
+call at 10:30 in India, with sensible words and round sums. So ask Python about the rest too.
+
+List every function and every rule that compares, rounds, cuts, sorts, formats or matches, and what holds each to Python.
+For those that nothing does, write `edges()` in `testdata/inputs.py`. It asks the real Python functions, thousands of
+cases with a fixed seed, and `pytable.py` writes the answers to `edges.json`, one a line. Aim at where the answer changes:
+a random case in the middle proves nothing. Keep the file under some 300 KB: many cases to run, the telling ones to keep.
+
+```python
+def edges():
+    rng = random.Random(7)
+    words = texts(rng, ["ढ़ाई", "premium"], 2000)     # cases, NFC and NFD, odd spaces, digits and quotes
+    out = {"tier": [[w, catalog.tier(w)] for w in words]}
+    out["verdict"] = [[n, rules.verdict(n)] for n in around(3, 10_000)]  # each limit and what is beside it
+    out["today"] = []
+    for moment in MOMENTS:                          # 18:30 to 24:00 UTC, month and year ends, clock changes
+        with at(moment):
+            out["today"].append([moment, prompt.today()])
+    return out
+```
+
+```go
+//go:embed testdata/edges.json
+var edgesJSON []byte
+
+func TestTierAtItsEdges(t *testing.T) {
+	for _, c := range edges.Tier { // var edges struct{ Tier, Verdict, Today []demotest.Case }, demotest.LoadEdges
+		var word, want string
+		c.Scan(t, &word, &want)
+		if got := tier(word); got != want {
+			t.Errorf("tier(%q) = %q, want %q", word, got, want)
+		}
+	}
+}
+```
+
+A rule that sits inside a tool is asked in a call: `call(tool(…), at="2026-12-08T18:30:00+00:00")` begins it at another
+moment, and the step `clock(…)` lets midnight pass during it. In a Go test, `demotest.At` sets the clock.
+
+- [ ] **Dates:** in the demo's own zone, never UTC's or the machine's. At every one of `MOMENTS`.
+- [ ] **Limits:** `>` or `>=`: the limit, one less, one more, and a hair (1e-9) to each side.
+- [ ] **Money:** half a cent, sums of many small amounts, a guard such as `+ 1e-9`; Python's `round` takes a half to the
+      even number, and `:.2f` rounds the binary value. A float stays a float, a Decimal a decimal.
+- [ ] **Numbers:** zero, negative, very large (12 digits and more), `2.0` beside `2`, and no overflow.
+- [ ] **Text:** NFC and NFD of the same letter (`ढ़` is one character or two), case (`İ`, `ß`, `ς`), spaces beyond ASCII,
+      digits of other scripts, empty, one character, thousands. Python counts and cuts characters, Go bytes.
+- [ ] **Order:** ties stay as they were (`slices.SortStableFunc`), `max` and `min` take the first, and nothing comes out in
+      the order of a Go map.
+- [ ] **Quotes:** what Python writes with `repr`, `!r` or an f-string of a list goes through `kit.PyRepr`. Try `'`, `"`,
+      both, a backslash and a line end.
+- [ ] **Nothing there:** missing, `null`, `""`, `[]`, `0` and `False` are six things. See which ones Python's `or`, `is None`
+      and `.get` tell apart.
+- [ ] **Order of events:** the state changes before the page is told; no goroutine of a hook goes on after it unless
+      Python's does; no lock is held over a `Configure`; and what follows a refused `Configure` is what Python does.
+
+Then break those places on purpose, one at a time, at least five that nothing proved before, and see a test fail for each.
+A mistake that stays unseen is a missing case. A difference is Python's to decide, its bugs included: copy one and name it
+in a comment.
 
 ## What is shared
 

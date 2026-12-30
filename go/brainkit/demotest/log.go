@@ -2,6 +2,7 @@ package demotest
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -61,13 +62,13 @@ func (p Python) LogsNoWords(t testing.TB, d Demo, known ...string) {
 	if _, before := wordlessTests.LoadOrStore(t.Name(), true); before {
 		return
 	}
-	t.Setenv("PARITY_NOW", p.Now)
 	w := &wordless{t: t, d: d, log: recordLog(t), seen: map[string]bool{}, played: map[string]bool{}, used: make([]bool, len(known))}
 	for _, line := range known {
 		text := strings.ReplaceAll(regexp.QuoteMeta(line), "%s", ".*")
 		w.known = append(w.known, regexp.MustCompile("(?s)^"+text))
 	}
 	for _, call := range p.Calls {
+		At(t, cmp.Or(call.Now, p.Now))
 		w.d.Init = nil
 		if len(call.Init) > 0 {
 			w.d.Init = call.Init
@@ -138,6 +139,8 @@ func (w *wordless) step(name string, step PythonStep) {
 	w.mu.Unlock()
 	var got Turn
 	switch {
+	case step.Clock != "":
+		At(w.t, step.Clock)
 	case step.Message != nil:
 		w.call.Message(step.Message.Type, step.Message.Data)
 		got = w.call.Settle()
@@ -237,7 +240,7 @@ func (w *wordless) changed(s PythonStep, tools []any) (all []PythonStep) {
 		}
 		return all
 	}
-	if s.Redial {
+	if s.Redial || s.Clock != "" {
 		return nil
 	}
 	if s.Say != "" {
