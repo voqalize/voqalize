@@ -30,7 +30,6 @@ import {
   LocatorPage,
   SendToPhoneToast,
   SessionBadge,
-  Spotlight,
   StatementPage,
   TicketCard,
 } from './tools';
@@ -1010,7 +1009,6 @@ export function AuraApp({ presence }: { presence?: ReactNode }) {
       <AuthDialog />
       <AccountPicker />
       <CardPicker />
-      <Spotlight />
     </div>
   );
 }

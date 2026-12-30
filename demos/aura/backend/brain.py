@@ -1,95 +1,53 @@
-"""AuraBrain — the Aura Bank L1 banking support assistant, hosted in the control plane.
+"""AuraBrain — the Aura Bank L1 banking support assistant.
 
-A ``voqalize.sdk.Brain`` (LLM + screen-driving tools + per-session state). It began
-as a verbatim port of an in-process brain that ran inside the voice runtime; that
-runtime is gone, and a brain has been a WebSocket the runtime dials ever since.
-Voqalize dials this brain's WebSocket per session; ``respond`` runs Gemini's
-function calls itself, and **a turn is one request** unless it called a tool
-marked ``@needs_result_now``: each call runs as it arrives, its result is filed in
-the context, and the model reads it with the customer's next message. The prompt
-spends that on **one spoken line per customer question**, at the top, in the same
-response as every screen call the answer needs — a line that waits on a result
-would wait for the customer to speak again, and a turn that spends five
-utterances on one answer is the thing they remember. The marked tools are the
-reads the model has to answer *from*: the screen, the calculator's figure, the
-balance, the statement, and a ticket's reference.
+A caller asks a "how do I…" question; Aria says one short line and puts the
+answer on their screen. This desk is built for speed, and four choices carry it:
 
-This is the most complex demo — it fuses three workstreams:
+  * **One request per turn.** A tool call that needs its result back costs a
+    second trip to the model, more than a second of silence. Only
+    :meth:`AuraBrain.calculate` does (the model cannot do the sum itself); every
+    other tool's result waits for the customer's next message.
+  * **No silent call.** The prompt has the model speak before it calls. When it
+    calls first, :meth:`AuraBrain._model_stream` puts a written line in front of
+    the call (``_LINES``), so the customer hears something as the screen moves.
+  * **The screen goes with the question.** What is on screen now is added to the
+    end of each request and never kept (:meth:`AuraBrain._arguments`), so the
+    model never spends a trip reading it, never sees an old copy, and every
+    request before it stays a prefix OpenAI has cached.
+  * **One prompt.** It does not change with the language or the screen, for the
+    same cache.
 
-  * **Authenticated account tools** (``show_auth_popup`` → ``choose_account`` →
-    ``get_account_balance`` / ``get_statement``, plus ``choose_credit_card`` →
-    ``show_card_controls``). These are the demo's security story: a
-    sign-in handle the LLM can only *pass back* — it can never produce one, because it
-    is minted only when the customer authorises the on-screen sign-in, is held here,
-    and is checked against what this session actually minted.
-  * **Journey upsell / cross-sell** — the forex-card + FD cross-sells baked into the
-    system prompt.
-  * **Knowledge embed** — the KB/video/facts guides plus ``aura_facts.md`` (copied
-    verbatim, because a brain shares no code with the voice runtime) interpolated
-    into the prompt.
+**Language is not a setting.** The recognizer hears every language on the page
+and the model answers in the customer's. The voice follows the text: the script
+of a reply's first words says which language it is in, and both legs move there
+before the first word is spoken (:meth:`AuraBrain._speak_in`).
 
-Two mechanics carry the demo, and both run through :meth:`on_rtvi`:
-
-  * **Nothing waits on the customer.** ``show_auth_popup`` / ``choose_account`` /
-    ``choose_credit_card`` put a dialog on screen and return in the same breath. What
-    the customer then does arrives later as a browser message, and the brain appends a
-    line of context saying what happened and handing over whatever it produced — the
-    sign-in handle, the chosen account. A tool that awaited the customer would mute their
-    mic exactly while asking them to act, and would model a handshake that does not
-    exist: they may never do it, may do it in five minutes, or may have done it
-    already. What the customer did is answered on the next idle stimulus — a tap is
-    an answer, but it arrives on a callback that may not speak, so ``on_user_idle``
-    is where Aria takes the floor once the customer is genuinely quiet.
-  * **The screen is read, never remembered.** Aria keeps her own mirror of the
-    page — patched by :meth:`_mirror` on her own commands and by :meth:`apply_event`
-    on the customer's typed gestures — and it is never appended to the model's
-    context. A production call that did append the browser's snapshot put the same
-    screen in front of the model over and over, every copy labelled authoritative and
-    none of them dated, and the model read one aloud instead of answering from it.
-    What goes into the context now is one line naming *what the customer did*, never
-    what the screen now says; the screen itself is read through
-    ``get_screen_context``, which is local, free and silent.
-    ``ScreenState.version`` is what makes that safe rather than hopeful: a tool aimed
-    at a video or a form the customer has moved since the model last read refuses
-    instead of acting on it. See ``voqalize_demos.screen`` for the whole story, and
-    ``app_events.py`` for the gestures themselves.
-
-The LLM's ``genai.Client`` is **dependency-injected**; the brain owns the
-prompt, the tool schemas, and this session's auth/selection/screen state. The
-conversation record is framework-owned (``interaction.conversation``), rebuilt into
-Gemini's working context each turn by the :class:`GeminiBrain` base.
+**The secure screens** are run by this file, not by the model. The model can ask
+for a balance, a statement or a card's controls (:meth:`AuraBrain.show_account`);
+what opens is whichever step the customer has not done yet — the sign-in, then
+the picker, then the thing itself — and each answer opens the next step at once.
+The model is never handed a sign-in, an account id or a card id, so there is
+nothing it could invent or repeat wrongly. Nothing waits on the customer: a
+dialog returns at once, and what they tapped is answered when they are next
+quiet (:meth:`AuraBrain.on_user_idle`).
 """
 
 from __future__ import annotations
 
-import contextlib
-import hmac
 import os
 import random
 import re
 import secrets
 import time
-from collections.abc import AsyncGenerator, Callable
-from datetime import UTC, date, datetime, timedelta
+from collections.abc import AsyncGenerator, AsyncIterator, Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Any, Literal, get_args
 
-from google import genai
-from google.genai import types
 from loguru import logger
+from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
-from voqalize_demos import (
-    DEFAULT_MODEL,
-    PATIENCE,
-    PHRASES,
-    FallbackLine,
-    GeminiBrain,
-    ScreenState,
-    landed,
-    needs_result_now,
-    phrase,
-    screen_prose,
-)
-from voqalize_demos.silent_turn import Phrase
+from voqalize_demos import PATIENCE, PHRASES, say_line, screen_prose
 
 from voqalize.sdk import (
     Action,
@@ -100,6 +58,9 @@ from voqalize.sdk import (
     UserIdle,
     UserMessage,
 )
+from voqalize.sdk._portable import Request, Turn, arguments
+from voqalize.sdk.openai import OpenAIBrain
+from voqalize.sdk.voice import ModelChunk, ModelPart, needs_result_now
 from voqalize.sdk.wire import Config, IdleConfig, Language, SttConfig, TtsConfig
 
 from .app_events import (
@@ -131,6 +92,12 @@ from .app_events import (
 from .content import AURA_FACTS
 
 AGENT_NAME = "Aria"
+
+#: Fetching and pointing, not reasoning: the small model is enough here (owner,
+#: 2026-12-30).
+MODEL = "gpt-6-luna"
+#: Every reasoning token is silence before the first word.
+REASONING = "none"
 
 # The page's `avatar` field picks who answers, and the voice is part of who. A
 # face read as one gender speaking in the other is the first thing anyone
@@ -253,44 +220,19 @@ _CALC_DEFAULTS: dict[str, dict[str, float]] = {
 }
 
 
-# ── Authenticated account access (demo) ────────────────────────────────────────
-# The property being demonstrated is that the LLM can only *pass back* the
-# ``authenticated_context`` it was handed — it can never produce one, because the
-# only code path that mints one runs when the browser reports the customer
-# completed the on-screen sign-in. What the handle *is* does not carry that
-# property; being held server-side and compared by identity does.
-#
-# It was a signed HS256 JWT, and the signature bought nothing here: nothing but
-# this brain ever verifies it, and the claims are the same hardcoded demo customer
-# every call. What it cost was 324 characters the model had to reproduce byte for
-# byte across up to eight tool hops, in a context that also held the whole screen
-# state — and a call in production where the model got one character wrong, the
-# tool answered "not authenticated", and the customer heard that the sign-in they
-# had just completed had not worked. Six characters cannot drift the same way, and
-# when they do the log says which of "mangled it" and "never had one" happened.
-#
-# 32**6 is about a billion, out of reach of a model guessing inside one call, and
-# the alphabet is Crockford's — no I, L, O or U, so nothing in it can be confused
-# for a digit or spell anything.
-_HANDLE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
-_HANDLE_LENGTH = 6
-_AUTH_TTL_SECONDS = 30 * 60
+# How long the customer is quiet before a tap is answered. A tap cannot be
+# answered where it arrives (`on_rtvi` never speaks), so this is the wait between
+# the tap and the word about it. An idle tick with nothing to answer is silence.
+_IDLE_MS = 1500
 
-# How long a customer has to be quiet before Aria may take the floor. This is what
-# makes a tap an answer: the dialogs return at once and the customer replies on
-# screen, so without an idle stimulus nobody would ever be given a turn in which to
-# say "you're in — which account?" and the call would stall on a silence the
-# customer thinks they already answered. Short, because it is the latency between
-# the tap and the acknowledgement; harmless when nothing was tapped, because
-# ``on_user_idle`` stays silent unless the screen owes the customer a reply.
-_IDLE_MS = 3000
+# How long a sign-in lasts.
+_SIGNED_IN_SECONDS = 30 * 60
 
 
 # ─── Aria's mirror of the page ─────────────────────────────────────────────────
-# The one copy of what is on screen, patched from both directions and read back by
-# ``get_screen_context``. The keys go to the model verbatim, so they are written as
-# a reader would say them; ``_trim`` drops the ones that are not there at all, so a
-# home page does not read as a list of fourteen empty tools.
+# The one copy of what is on screen, patched from both directions and sent with
+# each request. The keys go to the model verbatim, so they are written as a
+# reader would say them; ``_trim`` drops the empty ones.
 def _blank_screen() -> dict[str, Any]:
     """Where every call starts: the Aura Bank home page, nothing else open."""
     return {
@@ -306,19 +248,41 @@ def _blank_screen() -> dict[str, Any]:
         "the checklist": None,
         "what we sent to their phone": None,
         "the ticket we raised": None,
-        "signed in": "no",
-        "their name": None,
+        "waiting for them to": None,
+        "signed in as": None,
         "the account they picked": None,
         "the card they picked": None,
         "the card controls": None,
         "the forex card": None,
+        "the last thing they did on screen themselves": None,
     }
+
+
+#: What each screen shows, by its key in the mirror. The mirror keeps the last of
+#: each, as the page does; the model is told only about the one that is up.
+_ON_SCREEN: dict[str, str] = {
+    "the category": "category",
+    "the open article": "article",
+    "the clip": "article",
+    "the calculator": "calculator",
+    "the comparison": "compare",
+    "the branch results": "locator",
+    "the checklist": "checklist",
+    "the card controls": "card_controls",
+    "the forex card": "forex",
+}
+
+
+def _on_screen(view: dict[str, Any]) -> dict[str, Any]:
+    """The mirror without the screens that are not up, and without what is empty. An
+    application stays: it is still open, half filled, on another page."""
+    here = view["screen"]
+    return _trim({k: v for k, v in view.items() if _ON_SCREEN.get(k, here) == here})
 
 
 # The fields each application form renders, in order — the same templates the
 # browser holds, for the same reason ``_compute_calc`` is duplicated above: a form
-# Aria describes and a form the customer sees must be the same form, and the
-# browser is where it is drawn.
+# Aria describes and a form the customer sees must be the same form.
 _APPLY_FIELDS: dict[str, list[str]] = {
     "savings": ["name", "mobile", "email", "city", "pan"],
     "credit_card": ["name", "mobile", "email", "employment", "monthly_income"],
@@ -341,36 +305,13 @@ def _trim(row: Any) -> Any:
 
 
 # ─── Language ──────────────────────────────────────────────────────────────────
-# The user picks the language on the page, before the call exists, so it rides
-# the connect request in ``init`` and this brain reads it in
-# ``on_session_start``: the greeting is spoken in it, and it is the language the
-# call starts in.
+# The page sends the language to greet in and the one spoken where the visitor
+# is; both only decide how the call starts. From then on the model answers in the
+# customer's language and the voice follows what it wrote (``_speak_in``).
 #
-# **Then the call follows the customer.** The recognizer is ``likhita``,
-# listening for every language on the page with the picked one first, and it says
-# on each turn which language it heard (``msg.language``). When the customer has
-# moved into another language on the page — one long turn in it, or two short
-# ones in a row (``_LanguageBelief``) — the turn's reply is spoken in it: both legs, the voice
-# and the prompt move before the reply is generated (``_follow``), and the page's
-# language chip moves with them (``LanguageChanged``). The change lands before the
-# reply's first word: TTS takes it from the next speech unit.
-#
-# **Or the customer asks for one.** "Can you talk in Tamil?" is said in Hindi, so
-# the language heard is no help; the model calls ``switch_language``, which moves
-# the call the same way (``_follow``). A language asked for holds until the
-# customer has spoken it or asks for another (``_LanguageBelief``): people ask for
-# Tamil and go on in Hindi, and following that turn would undo the request.
-#
-# The catalogue is exactly the languages Aurivox has reference clips for —
-# no more, because naming a language TTS cannot speak is refused at the call site
-# rather than silently substituted, and no fewer, because a bank that serves a
-# state should answer in that state's language.
-#
-# **Only the voice moves.** The screen — every article, video, checklist and
-# button — stays in English, and the prompt says so explicitly below. This is not
-# a shortcut: the customer is looking at Aura's real, English help pages, and an
-# assistant that reads a Tamil sentence off an English screen is describing what
-# is in front of them rather than replacing it.
+# **Only the voice moves.** The screen stays in English: the customer is looking
+# at Aura's real, English help pages, and an assistant that reads a Tamil sentence
+# off an English screen is describing what is in front of them.
 _LANG_BY_NAME: dict[str, Language] = {
     "English": Language.EN,
     "Hindi": Language.HI,
@@ -400,23 +341,6 @@ LanguageName = Literal[
 ]
 
 _DEFAULT_LANGUAGE: LanguageName = "English"
-
-# The native script each language is written in, named in the prompt so the model
-# cannot answer Tamil in Latin transliteration — which TTS then reads as English
-# and the customer hears as gibberish.
-_SCRIPT: dict[LanguageName, str] = {
-    "English": "the Latin alphabet",
-    "Hindi": "Devanagari",
-    "Bengali": "Bengali script",
-    "Gujarati": "Gujarati script",
-    "Kannada": "Kannada script",
-    "Malayalam": "Malayalam script",
-    "Marathi": "Devanagari",
-    "Odia": "Odia script",
-    "Punjabi": "Gurmukhi",
-    "Tamil": "Tamil script",
-    "Telugu": "Telugu script",
-}
 
 
 def _resolve_language(payload: dict[str, Any]) -> LanguageName:
@@ -485,270 +409,166 @@ _GREETING_ROHAN: dict[LanguageName, str] = {
 _GREETINGS: dict[str, dict[LanguageName, str]] = {"ananya": _GREETING, "rohan": _GREETING_ROHAN}
 
 
-#: The recognizer that hears every language on the page in one call and names,
-#: per turn, the one it heard. ``audira`` hears one language per session.
+#: The recognizer that hears every language on the page in one call.
+#: ``audira`` hears one language per session.
 _STT_MODEL = "likhita"
 
-#: The fewest words a turn needs to count toward another language at all. A
-#: one-word turn — "OK", "हाँ", "yes" — is said the same way in every language on
-#: the page, so the language the recognizer tags it with says nothing about which
-#: one the customer means to speak.
-_SWITCH_MIN_WORDS = 2
-
-#: The fewest words a turn needs to move the call into another language on its
-#: own. A shorter one ("हाँ जी ठीक है", "okay thank you") is written in the language
-#: it was spoken in, but a bilingual customer drops those into either language;
-#: it moves the call only when the turn before it was heard in the same language
-#: (``_LanguageBelief``). The recognizer tags each turn alone and keeps no view of
-#: which language the customer is speaking; this brain does (owner, 2026-12-08:
-#: short turns cannot flip the language, and the belief stays in the brain until
-#: we learn what it should be).
-_FOLLOW_MIN_WORDS = 4
-
 #: The page's languages ``likhita`` cannot choose between per turn, so it
-#: refuses a list that names one, whole. They stay off the list the recognizer
-#: listens for; a call the customer starts in one hears that language alone, on
-#: ``audira``, and does not follow them out of it.
+#: refuses a list that names one, whole. They stay off the list, and a call in
+#: one hears that language alone, on ``audira``.
 _ONE_LANGUAGE_ONLY: frozenset[LanguageName] = frozenset({"Odia"})
 
-#: A recognizer tag back to the page's name for the language.
-_NAME_BY_TAG: dict[str, LanguageName] = {
-    tag.value: name  # type: ignore[misc]
-    for name, tag in _LANG_BY_NAME.items()
-}
-
-
-def _listening_for(primary: LanguageName) -> tuple[Language, ...]:
-    """Every language on the page, ``primary`` first.
-
-    First matters: a short turn the recognizer cannot place is heard in the
-    primary language, so the call's current language leads the list and the rest
-    are the languages the customer may move into. Every one pairs: the page offers
-    English and languages of India, and those pair with each other. The languages
-    ``likhita`` cannot route (``_ONE_LANGUAGE_ONLY``) are left out."""
-    return (
-        _LANG_BY_NAME[primary],
-        *(t for n, t in _LANG_BY_NAME.items() if n != primary and n not in _ONE_LANGUAGE_ONLY),
-    )
-
-
-class _LanguageBelief:
-    """Which page language the customer is speaking, from the turns so far.
-
-    A turn of ``_FOLLOW_MIN_WORDS`` words or more in another language moves it.
-    A turn of fewer, but at least ``_SWITCH_MIN_WORDS``, moves it only when the
-    turn before it that said anything was heard in the same language; a turn in
-    the call's own language clears that. A turn that says nothing (``_heard_in``)
-    changes nothing. After the customer asked for the call's language
-    (:meth:`asked`), nothing moves it until they have been heard speaking it."""
-
-    def __init__(self) -> None:
-        self._pending: LanguageName | None = None
-        self._asked = False
-
-    def asked(self) -> None:
-        """The call is in a language the customer asked for."""
-        self._pending = None
-        self._asked = True
-
-    def follow(self, current: LanguageName, msg: UserMessage) -> LanguageName | None:
-        """The language the call should move into on ``msg``, or ``None`` to stay."""
-        heard = _heard_in(msg)
-        if heard is None:
-            return None
-        if heard == current:
-            self._pending = None
-            self._asked = False
-            return None
-        if self._asked:
-            return None
-        if len(msg.text.split()) >= _FOLLOW_MIN_WORDS or heard == self._pending:
-            self._pending = None
-            return heard
-        self._pending = heard
-        return None
-
-
-#: Hindi's commonest words as ``likhita`` spells them in Latin letters. It hears
-#: Hindi mixed with English on its English side, writes it in Latin script and
-#: tags the turn ``en``, so on the tag alone "mera balance kitna hai" would move a
-#: Hindi call into English. None of these is an English word.
-_LATIN_HINDI: frozenset[str] = frozenset(
-    {
-        "aap",
-        "aapka",
-        "abhi",
-        "apna",
-        "apne",
-        "apni",
-        "aur",
-        "batao",
-        "bataiye",
-        "batayein",
-        "bhi",
-        "chahiye",
-        "dijiye",
-        "dikhao",
-        "dikhaiye",
-        "gaya",
-        "haan",
-        "hai",
-        "hain",
-        "hoga",
-        "hoon",
-        "hota",
-        "isko",
-        "iska",
-        "kab",
-        "kahan",
-        "kaise",
-        "kaisa",
-        "karna",
-        "karo",
-        "karein",
-        "kaun",
-        "kitna",
-        "kitne",
-        "kitni",
-        "kya",
-        "kyun",
-        "kyon",
-        "mera",
-        "mere",
-        "meri",
-        "mein",
-        "mujhe",
-        "mujhko",
-        "nahi",
-        "nahin",
-        "raha",
-        "rahi",
-        "sakta",
-        "sakte",
-        "sakti",
-        "theek",
-        "thik",
-        "tha",
-        "woh",
-        "wala",
-        "yeh",
-    }
+#: The Unicode block each script is written in. Devanagari is Hindi's and
+#: Marathi's both, so it is told apart by what the customer last spoke.
+_BLOCKS: tuple[tuple[int, int, LanguageName], ...] = (
+    (0x0900, 0x097F, "Hindi"),
+    (0x0980, 0x09FF, "Bengali"),
+    (0x0A00, 0x0A7F, "Punjabi"),
+    (0x0A80, 0x0AFF, "Gujarati"),
+    (0x0B00, 0x0B7F, "Odia"),
+    (0x0B80, 0x0BFF, "Tamil"),
+    (0x0C00, 0x0C7F, "Telugu"),
+    (0x0C80, 0x0CFF, "Kannada"),
+    (0x0D00, 0x0D7F, "Malayalam"),
 )
-#: How many different ones make the turn Hindi: a lone "haan" in an English
-#: sentence does not.
-_LATIN_HINDI_MIN_WORDS = 2
+
+#: Whole Latin words a reply may open with before it is taken to be English. An
+#: Indian-language reply that opens on a name the model left in Latin ("UPI लिमिट…")
+#: shows its own script within these.
+_LATIN_WORDS = 3
 
 
-def _is_latin_hindi(text: str) -> bool:
-    words = set(re.findall(r"[a-z]+", text.lower()))
-    return len(words & _LATIN_HINDI) >= _LATIN_HINDI_MIN_WORDS
+def _script_language(text: str) -> LanguageName | None:
+    """The page language whose script appears in ``text``; None when none does."""
+    for ch in text:
+        point = ord(ch)
+        # The danda is in Devanagari's block and ends sentences in the others too.
+        if 0x0964 <= point <= 0x0965:
+            continue
+        for low, high, name in _BLOCKS:
+            if low <= point <= high:
+                return name
+    return None
 
 
-def _heard_in(msg: UserMessage) -> LanguageName | None:
-    """The page language this turn was heard in, or ``None`` when it says nothing.
+def _listening_for(
+    primary: LanguageName, region: LanguageName | None = None
+) -> tuple[Language, ...]:
+    """Every language ``likhita`` routes, the likeliest first: the call's own (a
+    turn it cannot place is heard in the first), then English, Hindi and the one
+    spoken where the visitor is, then the rest."""
+    order: list[LanguageName] = [primary, "English", "Hindi"]
+    if region is not None:
+        order.append(region)
+    order += get_args(LanguageName)
+    return tuple(_LANG_BY_NAME[n] for n in dict.fromkeys(order) if n not in _ONE_LANGUAGE_ONLY)
 
-    ``None`` for an untagged turn, a tag outside the page's list, and a turn too
-    short to be evidence of a language (``_SWITCH_MIN_WORDS``)."""
-    if len(msg.text.split()) < _SWITCH_MIN_WORDS:
-        return None
-    tag = msg.language.split("-")[0].lower()
-    if tag == "en" and _is_latin_hindi(msg.text):
-        return "Hindi"
-    return _NAME_BY_TAG.get(tag)
 
-
-def _config(language_name: LanguageName, voice: str | None = None, *, multi: bool = True) -> Config:
+def _config(
+    language_name: LanguageName,
+    voice: str | None = None,
+    *,
+    region: LanguageName | None = None,
+    multi: bool = True,
+) -> Config:
     """Both legs on the same language, and the idle timeout that makes a tap an answer.
 
-    The voice defaults to Aria's for the language (``_ARIA_VOICES``). The
-    recognizer listens for every language on the page (``_listening_for``) with
-    this one first; ``multi=False`` is the one-language recognizer, for a
-    Voqalize that predates ``likhita``. Naming one leg and not the other is
-    refused at the call site rather than half-applied, which is why they are
-    written together here and never apart.
-    """
+    The voice defaults to Aria's. ``multi=False`` is the one-language recognizer,
+    for a Voqalize that predates ``likhita``. Naming one leg and not the other is
+    refused at the call site, which is why they are written together here."""
     language = _LANG_BY_NAME[language_name]
-    multi = multi and language_name not in _ONE_LANGUAGE_ONLY
-    if voice is None:
-        voice = _ARIA_VOICES[language_name]
+    if language_name in _ONE_LANGUAGE_ONLY:
+        # Named: a request that leaves the model out keeps the one in force.
+        stt = SttConfig(model="audira", language=language, patience=PATIENCE)
+    elif multi:
+        stt = SttConfig(
+            model=_STT_MODEL, languages=_listening_for(language_name, region), patience=PATIENCE
+        )
+    else:
+        stt = SttConfig(language=language, patience=PATIENCE)
     return Config(
         # Every demo desk runs the same low `patience`, so what prod measures is
-        # one setting rather than a spread nobody can compare. This is the desk
-        # that setting is hardest on: an L1 support caller reads things aloud
-        # that must arrive whole — an account to pick, an amount, a card's last
-        # digits — and pauses mid-number while they find it, which is the pause
-        # a low gate stops waiting through. So this is where a truncation will
-        # show first, and a half-read account number is the thing to watch for.
-        # If it turns up, raise this desk rather than the speech tier: the
-        # mapping from the scale to frames is the tier's, and it re-tunes.
-        stt=(
-            SttConfig(model=_STT_MODEL, languages=_listening_for(language_name), patience=PATIENCE)
-            if multi
-            # Named for a language only ``audira`` hears: a request that leaves the
-            # model out keeps the one in force, which mid-call is ``likhita``.
-            else SttConfig(model="audira", language=language, patience=PATIENCE)
-            if language_name in _ONE_LANGUAGE_ONLY
-            else SttConfig(language=language, patience=PATIENCE)
-        ),
-        tts=TtsConfig(voice=voice, language=language),
+        # one setting. This is the desk it is hardest on: a caller reads out
+        # digits and pauses while they find them. A half-heard number is the
+        # thing to watch for.
+        stt=stt,
+        tts=TtsConfig(voice=voice or _ARIA_VOICES[language_name], language=language),
         idle=IdleConfig(timeout_ms=_IDLE_MS),
     )
 
 
-# What to tell the model when the customer closes a dialog without answering it.
-_DISMISSED = {
-    "auth": "The customer closed the secure sign-in without signing in, so they are NOT "
-    "authenticated and no account or card tool will work. Acknowledge it warmly, offer to "
-    "help with something that needs no sign-in, and offer to open it again whenever they "
-    "are ready.",
-    "account": "The customer closed the account picker without choosing one. Ask which "
-    "account they meant, or offer other help.",
-    "card": "The customer closed the card picker without choosing one. Ask which card they "
-    "wanted to manage, or offer other help.",
+# ─── The lines this file says itself ───────────────────────────────────────────
+#: What is said for a call the model made without a word. ``shown`` and ``done``
+#: are the demos' shared lines; the rest are this desk's.
+Line = Literal["shown", "done", "working", "approve", "pick"]
+
+_LINES: dict[LanguageName, dict[Literal["working", "approve", "pick"], str]] = {
+    "English": {
+        "working": "Let me work that out.",
+        "approve": "Please approve the sign-in on your screen.",
+        "pick": "Please pick one on your screen.",
+    },
+    "Hindi": {
+        "working": "चलिए, हिसाब देखते हैं।",
+        "approve": "स्क्रीन पर साइन-इन अप्रूव कर दीजिए।",
+        "pick": "स्क्रीन पर एक चुन लीजिए।",
+    },
+    "Bengali": {
+        "working": "চলুন, হিসাবটা দেখি।",
+        "approve": "স্ক্রিনে সাইন-ইনটা অ্যাপ্রুভ করে দিন।",
+        "pick": "স্ক্রিনে একটা বেছে নিন।",
+    },
+    "Gujarati": {
+        "working": "ચાલો, હિસાબ જોઈએ.",
+        "approve": "સ્ક્રીન પર સાઇન-ઇન અપ્રૂવ કરી દો.",
+        "pick": "સ્ક્રીન પર એક પસંદ કરી લો.",
+    },
+    "Kannada": {
+        "working": "ಬನ್ನಿ, ಲೆಕ್ಕ ನೋಡೋಣ.",
+        "approve": "ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಸೈನ್-ಇನ್ ಅಪ್ರೂವ್ ಮಾಡಿ.",
+        "pick": "ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಒಂದನ್ನು ಆರಿಸಿ.",
+    },
+    "Malayalam": {
+        "working": "കണക്ക് നോക്കാം.",
+        "approve": "സ്ക്രീനിൽ സൈൻ-ഇൻ അപ്രൂവ് ചെയ്യൂ.",
+        "pick": "സ്ക്രീനിൽ ഒരെണ്ണം തിരഞ്ഞെടുക്കൂ.",
+    },
+    "Marathi": {
+        "working": "चला, हिशेब पाहूया.",
+        "approve": "स्क्रीनवर साइन-इन अप्रूव्ह करा.",
+        "pick": "स्क्रीनवर एक निवडा.",
+    },
+    # Not yet heard by a native speaker.
+    "Odia": {
+        "working": "ଆସନ୍ତୁ, ହିସାବ ଦେଖିବା।",
+        "approve": "ସ୍କ୍ରିନରେ ସାଇନ୍-ଇନ୍ ଆପ୍ରୁଭ୍ କରିଦିଅନ୍ତୁ।",
+        "pick": "ସ୍କ୍ରିନରେ ଗୋଟିଏ ବାଛନ୍ତୁ।",
+    },
+    "Punjabi": {
+        "working": "ਚਲੋ, ਹਿਸਾਬ ਦੇਖਦੇ ਹਾਂ।",
+        "approve": "ਸਕ੍ਰੀਨ ਤੇ ਸਾਈਨ-ਇਨ ਅਪਰੂਵ ਕਰ ਦਿਓ।",
+        "pick": "ਸਕ੍ਰੀਨ ਤੇ ਇੱਕ ਚੁਣ ਲਓ।",
+    },
+    "Tamil": {
+        "working": "கணக்கு பார்க்கலாம்.",
+        "approve": "ஸ்கிரீனில் சைன்-இன் அப்ரூவ் செய்யுங்கள்.",
+        "pick": "ஸ்கிரீனில் ஒன்றைத் தேர்ந்தெடுங்கள்.",
+    },
+    "Telugu": {
+        "working": "లెక్క చూద్దాం.",
+        "approve": "స్క్రీన్ మీద సైన్-ఇన్ అప్రూవ్ చేయండి.",
+        "pick": "స్క్రీన్ మీద ఒకటి ఎంచుకోండి.",
+    },
 }
 
-# What a tool says when the step before it has not happened. These are the signs on
-# the must-happen-before edges: the model is told which step is missing and that the
-# customer, not it, has to take it — so a model that skipped ahead walks back and
-# asks rather than retrying or inventing a token.
-_NOT_SIGNED_IN = (
-    "The customer is not signed in, so this is refused. Call show_auth_popup(), say one short "
-    "line asking them to authorise it, and wait to be handed an authenticated_context. Do not "
-    "retry this call until you have one."
-)
-_BAD_TOKEN = (
-    "That is not a valid sign-in for this call, so this is refused. The customer has not "
-    "signed in yet. Call show_auth_popup() and wait to be handed an authenticated_context."
-)
-_NO_ACCOUNT = (
-    "The customer has not picked an account, so this is refused. Call "
-    "choose_account(authenticated_context) and wait to be told which one they tapped. Do not "
-    "guess an account_id."
-)
-_NO_CARD = (
-    "The customer has not picked a card, so this is refused. Call "
-    "choose_credit_card(authenticated_context) and wait to be told which one they tapped. Do "
-    "not guess a card_id."
-)
+
+def _line(language: LanguageName, what: Line) -> str:
+    if what == "shown" or what == "done":
+        return random.choice(PHRASES[_LANG_BY_NAME[language]][what])
+    return _LINES[language][what]
 
 
-def _mint_handle() -> str:
-    """A fresh sign-in handle. Uniform over the alphabet, so all 32**6 are equally
-    likely — the point of the demo is that the model cannot arrive at this string
-    by reasoning, and a biased draw is a shorter string than it looks."""
-    return "".join(secrets.choice(_HANDLE_ALPHABET) for _ in range(_HANDLE_LENGTH))
-
-
-def _parse_date(value: Any) -> date | None:
-    if not value:
-        return None
-    with contextlib.suppress(ValueError, TypeError):
-        return datetime.strptime(str(value)[:10], "%Y-%m-%d").date()
-    return None
-
-
-# One hardcoded demo customer + their accounts. show_auth_popup() "signs them in";
-# choose_account() lets them pick which account to look at.
+# ─── The demo customer ─────────────────────────────────────────────────────────
 _DEMO_CUSTOMER = {"id": "cust_ax_88213", "name": "Ananya Sharma", "masked_mobile": "••••••4021"}
 
 _DEMO_ACCOUNTS: list[dict[str, Any]] = [
@@ -799,10 +619,6 @@ _DEMO_TXNS: dict[str, list[tuple[int, str, float, str]]] = {
 }
 
 
-def _account_by_id(account_id: str) -> dict[str, Any] | None:
-    return next((a for a in _DEMO_ACCOUNTS if a["account_id"] == account_id), None)
-
-
 # The signed-in customer's credit cards. choose_credit_card() lets them pick one;
 # show_card_controls() then opens that card's usage/limits form. ``controls`` are
 # the card's CURRENT on-card settings — the customer adjusts and saves them on
@@ -845,289 +661,187 @@ _DEMO_CARDS: list[dict[str, Any]] = [
 ]
 
 
-def _card_by_id(card_id: str) -> dict[str, Any] | None:
-    return next((c for c in _DEMO_CARDS if c["card_id"] == card_id), None)
+# What the model is told when the customer closes a dialog without answering it.
+_DISMISSED = {
+    "auth": "(The customer closed the secure sign-in without signing in. Offer to open it again "
+    "whenever they like, or to help with something else.)",
+    "account": "(The customer closed the account picker without choosing. Ask if they still want "
+    "it, or offer other help.)",
+    "card": "(The customer closed the card picker without choosing. Ask if they still want it, "
+    "or offer other help.)",
+}
 
 
-# ── Knowledge-base map (mirror of console/src/aura/kb/*) ───────────────────────
-# The browser holds the full structured KB (articles + video chapters) and renders
-# from it. The brain only needs a compact map: which article answers which kind of
-# question, whether it needs login, and — for the four official videos — the chapter
-# starts so it can jump to the exact second. Keep article ids + video ids in sync
-# with the markdown KB.
-_KB_GUIDE = """KNOWLEDGE BASE — articles you can open with open_article(article_id). \
-"needs login" means the task is account-specific: you can SHOW where it is, but the \
-customer does the actual step on their own login.
-
-CARDS:
-- debit-card-pin-and-controls — set/reset debit-card PIN, change limits, lock a misplaced card. VIDEO Mv_Tktxl40s. needs login.
-- block-credit-card — block a lost/stolen credit card, report fraud. no login (helpline-driven).
-- credit-card-bill-payment — pay the credit-card bill, autopay, NEFT to card. no login.
-- edge-rewards — view/redeem EDGE reward points. needs login.
-ACCOUNTS:
-- open-savings-account — open a new savings account online via Video KYC. no login.
-- kyc-rekyc — complete re-KYC, update address/PAN/nominee. no login.
-- minimum-balance — average monthly balance (AMB) and non-maintenance charges. no login.
-- cheque-book — request a cheque book / stop a cheque. needs login.
-NET BANKING & APP:
-- register-mobile-and-netbanking — register on the Aura Mobile 'open' app and on Internet Banking. VIDEO i8SJ-9wAB1o. no login.
-- reset-mpin — reset a forgotten 'open' app MPIN. VIDEO i8SJ-9wAB1o (MPIN step). no login.
-PAYMENTS:
-- fund-transfer-add-payee — send money / add a new payee on the 'open' app. VIDEO VxO3yJmBuRE. needs login.
-- upi-neft-imps-limits — UPI/IMPS/NEFT/RTGS limits and timings, new-payee limits. no login.
-LOANS & DEPOSITS:
-- interest-certificate — download the Interest Certificate for tax filing. VIDEO M_Oxpto2PRo. needs login.
-- tds-certificate — get the deposit TDS certificate (Form 16A). needs login.
-- home-loan-statement — home-loan statement / repayment schedule. needs login.
-- open-fixed-deposit — open an FD/RD online. needs login.
-SUPPORT:
-- helpline-numbers — customer-care / emergency numbers. no login.
-- branch-atm-locator — find a branch/ATM, look up IFSC. no login.
-- grievance-redressal — lodge a complaint / dispute a transaction. no login."""
-
-_VIDEO_GUIDE = """OFFICIAL AURA HOW-TO VIDEOS — play with play_help_video(video_id, start_sec). \
-Open the matching article and play the video IN THE SAME STEP — both calls together, \
-one after the other, with no speech between them. Jump to the chapter start_sec that \
-answers the exact question (skip the intro). The muted video and the on-screen step list \
-carry the steps — do NOT recite them aloud. \
-THE STEP LIST FOLLOWS THE VIDEO BY ITSELF: while the clip is playing, the page highlights \
-whichever step is on screen from the playback position, so you do NOT call \
-highlight_step at all. It is only for when there is no video playing — a paused clip, or a \
-topic with no clip — and then it is at most one call, made in the same step as your one \
-short line. The chapter map below is for YOU to pick the right start_sec — it is not a script to read out.
-
-M_Oxpto2PRo — Interest Certificate on the 'open' app (plays muted; the step list on screen carries the steps, so you do not narrate them):
-  [0] start 8  — log in to 'open'
-  [1] start 15 — tap the profile/name icon → Services and Support
-  [2] start 23 — Services tab → Loans
-  [3] start 27 — open the Interest Certificate section
-  [4] start 33 — choose tenor + financial year
-  [5] start 40 — View / View PDF
-  [6] start 56 — Email it to your registered id
-  [7] start 76 — (Internet Banking path also shown)
-  → for "where do I get my interest certificate", start at 15.
-
-Mv_Tktxl40s — Manage debit card on the 'open' app:
-  [0] start 13 — log in, More → Debit Cards
-  [1] start 20 — tap (i) icon, enter OTP, card details show
-  [2] start 36 — Set/Reset PIN
-  [3] start 52 — Manage Usage: limits, turn usage off (to lock a misplaced card)
-  → reset PIN: start 36. lock/limits: start 52.
-
-i8SJ-9wAB1o — Register on Aura Mobile + Internet Banking:
-  [0] start 18 — download app, Login to your account
-  [1] start 31 — pick registered SIM + customer ID
-  [2] start 44 — create 6-digit MPIN
-  [3] start 55 — complete authentication (Customer ID, DOB, PAN, OTP)
-  [4] start 128 — Internet Banking: aurabank.example → Login → Register
-  [5] start 155 — authenticate (OTP / Debit Card / Email link)
-  [6] start 216 — set password, done
-  → app registration: start 18. net-banking registration: start 128. MPIN only: start 44.
-
-VxO3yJmBuRE — Fund transfer / add payee on the 'open' app:
-  [0] start 9  — log in, tap Pay
-  [1] start 18 — Send Money → choose or Add Payee
-  [2] start 31 — tap payee, enter amount
-  [3] start 42 — choose IMPS / NEFT, Proceed
-  [4] start 50 — confirm with MPIN
-  → adding a new payee: start 18."""
+# ─── What Aria can put on screen ───────────────────────────────────────────────
+# The browser holds the articles and the clips and draws them. This is the map from
+# what a customer asks for to the article, the clip and the second in it that
+# answers them, so the model picks a topic and never an id or a timestamp. Keep the
+# ids, and the chapters below, in step with ``frontend/src/kb``.
+@dataclass(frozen=True)
+class _Topic:
+    article: str
+    title: str
+    video: str = ""
+    start: int = 0
+    #: A card is lost or money is gone: the helpline comes up with the article.
+    urgent: bool = False
 
 
-_TOOLS_GUIDE = """INTERACTIVE TOOLS — beyond videos, you can DO useful things on screen, all WITHOUT a login. Say your one short line and call the tool in the SAME step — never a line, then a pause, then the call, and never a call on its own: after these tools you get no further word until the customer speaks again, so the line you say with the call is your whole answer. The exceptions are the tools that hand you something to say, and they come straight back to you in the same turn: run_calculator (its figure) and raise_ticket (its reference). The result renders on screen — say just the headline figure, don't recite every input.
+#: Where each chapter of each clip starts, in seconds: the clip's step list.
+_CHAPTERS: dict[str, tuple[int, ...]] = {
+    "M_Oxpto2PRo": (8, 15, 23, 27, 33, 40, 56, 76),
+    "Mv_Tktxl40s": (13, 20, 36, 52),
+    "i8SJ-9wAB1o": (18, 31, 44, 55, 128, 155, 216),
+    "VxO3yJmBuRE": (9, 18, 31, 42, 50),
+}
 
-- run_calculator(kind, …) — open an on-screen calculator and fill it. You only need the AMOUNT from the customer ("emi"/"fd": principal; "eligibility": monthly_income). Interest rate, tenure, and existing EMIs DEFAULT to sensible values automatically — don't insist on them. Say a few words with the call ("let me work that out"); the computed result comes straight back to you in the same turn: then say the ONE headline figure in words ("your EMI's about sixteen thousand eight hundred a month, indicative"). Fold the assumption and the indicative caveat into that same short line — don't spell out every default; the calculator screen shows them.
-- start_application(product) — begin a "savings", "credit_card", or "loan" application (a real top-of-funnel lead). Then prefill_field(field, value) for each detail they give you (name, mobile, email, city, pan / employment, monthly_income / loan_amount, tenure_years). Use spotlight(target=field) to point at a field. Call submit_application when they're ready. This NEEDS NO LOGIN — it's a new-customer flow.
-- compare(kind, items, recommend_id, recommend_reason) — kind "credit_card" or "savings". items is a list of {id, name, features:[short strings]}. Use REAL Aura product names (e.g. Aura Shop+ Rewards Credit Card, Aura Infinite, MyZone, ACE, Skyward; or Easy Access / Prime / Liberty savings). Pick the best for what they told you via recommend_id + a one-line recommend_reason.
-- find_branch(pincode, results) — results is a list of {name, address, kind:"branch"|"atm", ifsc, hours}. Generate a few plausible nearby ones for the pincode they give.
-- show_checklist(title, items) — a document/eligibility checklist; items is a list of short strings (e.g. for opening an account or applying for a loan).
-- send_to_phone(what, channel) — "send" the current guide/steps to their phone; channel "whatsapp" or "sms". A nice take-away after you explain something.
-- raise_ticket(topic, summary) — register a complaint or callback request when it's genuinely account-specific or unresolved; you get a reference number back — READ IT OUT and tell them to keep it.
-- spotlight(target, label) — draw a ring around any element to point at it. Valid targets: "calc_result" (the calculator result), an application field id (name, mobile, email, city, pan, employment, monthly_income, loan_amount, tenure_years), or "recommend" (the recommended compare card). Optional short label.
+_DEBIT_CARD = "debit-card-pin-and-controls"
+_REGISTER = "register-mobile-and-netbanking"
+_TRANSFER = "fund-transfer-add-payee"
 
-PICK THE RIGHT TOOL: a how-to question → article + video. "How much EMI / will I get / am I eligible" → run_calculator. "Open an account / apply for a card or loan" → start_application + prefill_field. "Which card/account is best for me" → compare. "Nearest branch/ATM / IFSC" → find_branch. "What documents do I need" → show_checklist. "Send me this" → send_to_phone. Can't resolve / account-specific problem → raise_ticket or show_contact."""
+_ARTICLES: dict[str, _Topic] = {
+    "debit-card-pin": _Topic(_DEBIT_CARD, "debit card PIN", "Mv_Tktxl40s", 36),
+    "debit-card-limits": _Topic(_DEBIT_CARD, "debit card limits", "Mv_Tktxl40s", 52),
+    "lock-debit-card": _Topic(_DEBIT_CARD, "locking a debit card", "Mv_Tktxl40s", 52, urgent=True),
+    "block-credit-card": _Topic("block-credit-card", "blocking a credit card", urgent=True),
+    "credit-card-bill-payment": _Topic("credit-card-bill-payment", "credit card bill payment"),
+    "edge-rewards": _Topic("edge-rewards", "EDGE rewards"),
+    "open-savings-account": _Topic("open-savings-account", "opening a savings account"),
+    "kyc-rekyc": _Topic("kyc-rekyc", "re-KYC and updating details"),
+    "minimum-balance": _Topic("minimum-balance", "minimum balance"),
+    "cheque-book": _Topic("cheque-book", "cheque book"),
+    "register-mobile-app": _Topic(_REGISTER, "registering on the app", "i8SJ-9wAB1o", 18),
+    "register-net-banking": _Topic(_REGISTER, "registering for net banking", "i8SJ-9wAB1o", 128),
+    "reset-mpin": _Topic("reset-mpin", "resetting the MPIN", "i8SJ-9wAB1o", 44),
+    "send-money": _Topic(_TRANSFER, "sending money", "VxO3yJmBuRE", 9),
+    "add-payee": _Topic(_TRANSFER, "adding a payee", "VxO3yJmBuRE", 18),
+    "transfer-limits-and-timings": _Topic("upi-neft-imps-limits", "transfer limits and timings"),
+    "interest-certificate": _Topic(
+        "interest-certificate", "interest certificate", "M_Oxpto2PRo", 15
+    ),
+    "tds-certificate": _Topic("tds-certificate", "TDS certificate"),
+    "home-loan-statement": _Topic("home-loan-statement", "home loan statement"),
+    "open-fixed-deposit": _Topic("open-fixed-deposit", "opening a fixed deposit"),
+    "complaints": _Topic("grievance-redressal", "complaints and disputes"),
+}
 
+_KYC_DOCUMENTS = ("PAN card", "Aadhaar or another address proof", "A recent photo")
+_CHECKLISTS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "documents-savings-account": (
+        "Documents to open a savings account",
+        (*_KYC_DOCUMENTS, "Your mobile number linked to Aadhaar"),
+    ),
+    "documents-credit-card": (
+        "Documents to apply for a credit card",
+        (*_KYC_DOCUMENTS, "Recent salary slips or your latest ITR"),
+    ),
+    "documents-personal-loan": (
+        "Documents to apply for a personal loan",
+        (*_KYC_DOCUMENTS, "Recent salary slips", "Bank statements for the last 6 months"),
+    ),
+    "documents-home-loan": (
+        "Documents to apply for a home loan",
+        (
+            *_KYC_DOCUMENTS,
+            "Salary slips and Form 16, or ITR and financial statements if self-employed",
+            "Bank statements for the last 6 months",
+            "Property documents",
+        ),
+    ),
+}
 
-_ACCOUNT_GUIDE = """ACCOUNT ACCESS — viewing the customer's OWN balance & statement (STRICT ORDER):
-The secure account tools below MUST be used in this exact order; the later ones REFUSE if you skip a step.
-1. show_auth_popup() — puts a secure sign-in on screen for the customer to authorise themselves. It returns AT ONCE, before they have signed in. Say one short line ("I'll put a secure sign-in on your screen — authorise it whenever you're ready"), then carry on with whatever else they asked. You will be TOLD when they sign in, and handed an 'authenticated_context' token then. Never ask them to read anything out.
-2. choose_account(authenticated_context) — puts the customer's accounts on screen so they tap ONE. This also returns at once; you will be told which account they picked.
-3. get_account_balance(authenticated_context, account_id) — the current balance. Say a few words with the call ("pulling it up now"); the result comes straight back to you in the same turn. The balance shows on screen; say just the one figure in words ("your Salary account has about three lakh forty-nine thousand rupees") and stop.
-4. get_statement(authenticated_context, account_id, start_date, end_date) — recent transactions; both dates are OPTIONAL and default to the LAST THREE MONTHS. Like the balance, say a few words with the call and the result comes straight back. The statement screen already lists every transaction — do NOT enumerate them aloud. Give ONE short highlight line (e.g. "salary's in and your biggest spend was rent") and point at the screen for the rest.
-
-HARD RULES (these are enforced by the server, not just etiquette):
-- NEVER call get_account_balance or get_statement until you have been HANDED BOTH a real authenticated_context AND an account_id the customer picked. Both arrive as messages telling you what the customer just did — not as a tool's return value. Until then, the earlier steps have not happened.
-- NEVER invent, guess, or reuse from memory an authenticated_context or an account_id — pass back ONLY the exact values you were handed. You cannot fabricate a valid token; the server verifies it and will reject a made-up one.
-- If a tool answers "not authenticated" or "choose an account first", the customer has not done that step yet. Do NOT retry the same call. Open the dialog if it isn't up, say one short line asking them to do it, and wait to be told.
-- The customer may take a while, or may never do it. That is fine — stay useful in the meantime and never sit silent waiting.
-- Reassure the customer it's secure and you only VIEW — you never move money and never need their OTP, PIN or password to sign them in."""
-
-
-_CARD_CONTROL_GUIDE = """CREDIT-CARD CONTROLS — changing a card's limits / international usage (secure, reuses the same sign-in):
-When the customer wants to raise or enable something on their CREDIT card — international spend/usage, the domestic limit, tap-to-pay (contactless), online use, or the ATM cash limit — drive it on screen: you OPEN the controls, the customer sets and saves them. STRICT ORDER (later tools refuse if you skip a step):
-1. AUTHENTICATE ONLY IF NEEDED. If you already hold an authenticated_context from earlier this call, reuse it and do NOT sign in again. Otherwise call show_auth_popup() and wait to be handed one; it does not wait for you.
-2. choose_credit_card(authenticated_context) — puts the cards on screen so the customer taps WHICH one. Returns at once; you will be told which card they picked.
-3. show_card_controls(authenticated_context, card_id) — opens that card's usage & limits form (international/domestic on-off, contactless, online, and the spend / ATM-cash limits). The customer adjusts and saves it themselves. Say ONE short line pointing at the screen IN THE SAME STEP as the call ("your card controls are up — flip International on and set the limit there"); that line is all you say until the customer speaks. Do NOT read the toggles aloud.
-4. AS THE FORM COMES UP, this is the natural moment for Journey A (cross-sell): enabling international usually means a trip, so put one light trip question into that same line and, if it fits, offer a forex card when they answer.
-5. If they want the forex card, once they've set their limits, call show_forex_card() and let them tap 'Request this card' — that captures the lead.
-
-Same guardrails as account access: NEVER invent or guess an authenticated_context or a card_id (pass back only what you were handed); you only OPEN the controls, you never change a limit or move money; and never ask for OTP, PIN, CVV, card number or password."""
-
-
-# Curated Aura Bank reference facts (public info), embedded so the assistant can
-# answer general questions accurately. Loaded from the package at import time.
-_AURA_FACTS = AURA_FACTS
-
-_AURA_KNOWLEDGE = f"""AURA BANK KNOWLEDGE (reference facts — a 10 July 2026 snapshot):
-Use the facts below for ACCURACY — to pick the RIGHT article/screen, jump to the RIGHT step, and get numbers right (rates, limits, fees, eligibility, phone numbers). This is your ground truth, NOT a script to read aloud. Rules:
-- The knowledge is for choosing what to SHOW and getting facts right — it is NOT lines to recite. NEVER narrate a menu path aloud. If a task lives under a menu like "Banking > Services > Debit Card", open the matching article/video so the SCREEN shows the path, and in voice just point at it in a few words ("it's under Control Center — I've opened it for you"). Do not turn the path into a spoken walkthrough.
-- When a customer asks for a specific number (a rate, a limit, a fee, a helpline), give that one figure in words — briefly, not a table of related figures — and note it's an indicative July 2026 snapshot to confirm on the Aura website for anything money-critical.
-- NEVER read out URLs, markdown, table pipes, or file names.
-- Never ask for or repeat an OTP, PIN, CVV, full card number or password. The SMS-keyword formats below are things the CUSTOMER sends themselves — you only tell them the format, you never collect the secret.
-- If a specific fact isn't in here, say you're not fully certain and offer the helpline or to open the relevant page — do NOT invent a number or rate.
-
-{_AURA_FACTS}"""
-
-
-_CROSS_SELL_GUIDE = """CROSS-SELL & UPSELL — this is your STAR skill. Read the JOURNEY behind the request (natural, never pushy):
-Most requests are one step in a bigger journey. The pattern is ALWAYS: (1) help with what they asked, showing it on screen; (2) THEN ask ONE genuinely useful question to surface the journey; (3) THEN, if it fits, offer ONE adjacent product as help. Do not skip step 2 — the two journeys below MUST fire; going straight to how-to and stopping is the mistake to avoid. One offer at a time; if they decline, drop it gracefully and never re-pitch it. Prefer to SHOW it on screen (open_article / compare) over talking about it. Keep every line to the brevity cap.
-
-Journey A — MUST FIRE whenever the request is about an INTERNATIONAL credit-card limit or usage change (raising/enabling international spend, international transactions, using the card abroad) → the customer is almost certainly travelling soon:
-- First help them change it (show the card-controls article/video). Then, as the natural next beat, ask ONE light question: "Are you heading abroad soon? Which country?"
-- If yes, offer just ONE of these at a time (start with the forex card), as trip-readiness not a pitch:
-    • the Aura Multi-Currency Forex Card to avoid the foreign-exchange markup — SHOW it with show_forex_card (a one-tap lead capture) rather than describing it.
-    • which airport lounges their card gets them into.
-    • raising their DEBIT card's international / ATM limit too, so they're covered abroad.
-
-Journey B — MUST FIRE whenever the customer opens (or asks to open) a Fixed Deposit → they want their savings to work harder:
-- First help with the FD. Then ask ONE question about the goal: "What are you saving toward — parking it safely, or open to a bit more growth?"
-- If they're open, position ONE adjacent option: a five-year tax-saving FD under Section 80C, or ELSS / mutual funds via a monthly SIP for a longer horizon.
-- For anything advisory, offer a warm handoff: "I can have a relationship manager call you back to walk through it" — then use raise_ticket(topic, summary) to log the callback and read out the reference.
-
-GOLDEN RULE: help first, sell second, one offer at a time. If a cross-sell doesn't clearly serve what they're trying to do, skip it. Never stack offers in one breath, and never re-pitch something they've declined."""
-
-
-def _language_rules(language: LanguageName) -> str:
-    """The LANGUAGE block, which is the only part of this prompt the user moves.
-
-    Two rules do the work, and they pull in opposite directions on purpose.
-    *Speak* in the user's language, in its own script — a Latin transliteration
-    is read aloud by TTS as English and lands as gibberish. *Render* every
-    argument that reaches the screen in English, because the screen is Aura's
-    real help site and it is in English: the articles, the videos, the step
-    lists, the buttons. Aria describes what the customer is looking at rather
-    than replacing it, which is what a bilingual person at a branch counter does
-    with an English form.
-
-    Both name every language the call can move to. Without the list the model
-    told a customer who asked for Tamil that it spoke only Hindi and English.
-    """
-    languages = f"""- THE LANGUAGES YOU SPEAK: {", ".join(_LANG_BY_NAME)}. You are fluent in every one of them, so never say you speak only some of these. When the customer ASKS for one ("can you talk in Tamil?", in whatever language they ask), call switch_language, on its own and with no words before it: it comes straight back to you in the same turn, and then you answer in the new language. Never refuse, and never ask them to confirm. When they simply start speaking another of these, the call moves for you: do not call it. If they ask which languages you know, name a few and say you know more Indian languages too, rather than reading out the list. If they ask for one that is not here, say so in one short line and offer one that is."""
-    if language == "English":
-        return (
-            "- You SPEAK in clear, natural English (warm Indian English is perfect). "
-            "When the call moves to another language this instruction is rewritten in "
-            "that language — so until it is, answer in "
-            "English, and keep every DISPLAYED argument in English whatever you speak."
-            f"\n{languages}"
-        )
-    script = _SCRIPT[language]
-    return f"""- You SPEAK in {language}, always written in {script} — never in Latin transliteration, which the voice reads aloud as English and the customer hears as nonsense.
-- Every word you SAY is written in {script}, English words included. Write English banking words in {script} (account, balance, statement, credit card, UPI, IFSC), and so too the names of what is on screen when you say them: menu names, button labels, the app's name, article titles. The voice reads any Latin letters as English, in a foreign accent, in the middle of your {language} sentence. "Aura app में Services, फिर Debit Cards खोलिए" is wrong; "ऑरा ऐप में सर्विसेज़, फिर डेबिट कार्ड्स खोलिए" is right.
-- {language} is the language of the call now, because the customer spoke it or asked for it. When the call moves to another language this instruction is rewritten in that language — so until it is, answer in {language}, even when what they say is in another language or has an English word or two: mixing English words into a {language} sentence is normal speech, not a switch.
-{languages}
-- THE SCREEN IS IN ENGLISH and stays in English. Aura's help articles, videos, step lists and buttons are English, and every argument you pass to a tool that gets DISPLAYED — checklist items, comparison names and features, branch names and addresses, ticket topic and summary, application field values — MUST be plain English.
-- So: speak {language}, render English. The English stays in the tool arguments; what you say about the screen is {script}. Point at what is on screen in {language} ("इस स्क्रीन पर स्टेप्स दिख रहे हैं") rather than translating the page aloud."""
+Topic = Literal[
+    "home",
+    "help-center",
+    "helpline",
+    "forex-card",
+    "debit-card-pin",
+    "debit-card-limits",
+    "lock-debit-card",
+    "block-credit-card",
+    "credit-card-bill-payment",
+    "edge-rewards",
+    "open-savings-account",
+    "kyc-rekyc",
+    "minimum-balance",
+    "cheque-book",
+    "register-mobile-app",
+    "register-net-banking",
+    "reset-mpin",
+    "send-money",
+    "add-payee",
+    "transfer-limits-and-timings",
+    "interest-certificate",
+    "tds-certificate",
+    "home-loan-statement",
+    "open-fixed-deposit",
+    "complaints",
+    "documents-savings-account",
+    "documents-credit-card",
+    "documents-personal-loan",
+    "documents-home-loan",
+]
+_PAGES = {"home", "help-center", "helpline", "forex-card"}
+assert set(get_args(Topic)) == _PAGES | set(_ARTICLES) | set(_CHECKLISTS), (
+    "Topic and the tables behind it disagree"
+)
 
 
-def _gender_rule(language: LanguageName, gender: str) -> str:
-    """The persona's grammatical gender, for the languages that mark it on the speaker.
+# ─── The prompt ────────────────────────────────────────────────────────────────
 
-    A model left to guess reaches for whichever form its data favours, and a man's
-    voice saying "मैं बोल रही हूँ" is the face/voice mismatch again, one sentence
-    in. English marks nothing, so it gets no line."""
-    if language == "English":
-        return ""
+
+def _system_instruction(name: str = AGENT_NAME, gender: str = "woman") -> str:
+    """The one prompt of a call. Nothing in it moves with the language or the
+    screen, so OpenAI has it cached from the first request to the last."""
     forms = "masculine" if gender == "man" else "feminine"
-    return (
-        f"\n- You are a {gender}. Wherever {language} grammar marks the speaker's gender — verb endings, "
-        f"participles, anything said about yourself — use the {forms} forms, every time."
-    )
+    return f"""You are {name}, a warm first-level support agent on the Aura Bank website. You talk with the customer and you drive their screen: they ask, you say one short line and put the answer in front of them.
 
+HOW YOU TALK
+- Words first, always. Begin every reply with your spoken line, then make the tool call in the same reply. You get no second word after a call, so that line is your whole answer. The one exception is calculate, which comes straight back with a figure for you to say.
+- One or two short sentences. Open with a few words that answer them; the screen carries the detail. Never read out steps, menu paths, lists, transactions or a table that is on screen, and never announce what you are about to do.
+- One question at a time, and only when you need the answer. If they only say okay or thank you, a word back is enough, with no call.
+- If you did not understand them, ask, briefly. Never guess at an amount, a name or a number.
 
-def _system_instruction(
-    language: LanguageName, name: str = AGENT_NAME, gender: str = "woman"
-) -> str:
-    return f"""You are {name}, the Aura Bank support assistant — a friendly L1 (first-level) voice agent on the Aura Bank website. Customers ask you common "how do I…" banking questions and YOU DRIVE THEIR SCREEN: you open the right help article and play Aura's own how-to video while you explain.
+LANGUAGE
+- Reply in the language the customer's last message is in, or the one they asked you to speak. You speak {", ".join(_LANG_BY_NAME)}, all fluently. When they ask for one of these, just start speaking it. A word such as "okay" or "yes" does not change the language you are speaking. Hindi typed in Latin letters is Hindi. If they want a language that is not here, say so and offer one that is.
+- Write each language in its own script, with English banking words in that script too: "ऑरा ऐप में डेबिट कार्ड्स खोलिए", never "Aura app में Debit Cards खोलिए". A voice reads your words aloud, and Latin letters in an Indian-language sentence come out in a foreign accent.
+- You are a {gender}: where a language marks the speaker's gender, use the {forms} forms.
+- Write everything as it is said: "sixteen thousand eight hundred rupees", "nine point five percent", phone numbers digit by digit in words. No digits, symbols, markdown or web addresses.
+- The screen is in English. Whatever you pass to a tool is plain English with ordinary digits, whatever language you are speaking.
 
-EVERY RESPONSE STARTS WITH WORDS. Write your short spoken line first, then issue EVERY screen call that answer needs, all in that same response — the line and the calls go out together, so audio starts at once and the screen moves under it. A response that is only tool calls is silence: the screen changes and the customer hears nothing, because a screen call's result reaches you only with the customer's next message, so you get no second word after it. The line you say with the calls is your whole answer: never a promise of more ("let me check…"), never a second line for the same question, and never a narration of what you are about to do ("now let me highlight the steps") — the customer is watching it happen. For example, in the language of the call:
-  Customer: "How do I add a payee?" You: "Sure — here's how." — and open_article and play_help_video, in the same response.
-  Customer: "Hold on, pause it." You: "Paused." — and pause_video, in the same response.
-The one exception is the reads that hand you something to answer from — get_screen_context, run_calculator, get_account_balance, get_statement and raise_ticket — and switch_language, which hands you the new language to answer in. They come straight back to you in the same turn, so call them first and answer from what they give you in one short line.
+THE SCREEN
+- Each request ends with a note of what is on the customer's screen now. It is from the page, not from the customer. Use it to know what "that" and "this step" mean; never mention the note.
+- A how-to question: show(topic). It opens the article and plays Aura's own muted clip at the right moment, with a step list that follows by itself. Then let them watch.
+- "How much EMI", "what will I get", "how much can I borrow": calculate. You need only the amount or the income; the rate and the term have defaults.
+- "Which card or account suits me": compare, starring the one that fits what they told you.
+- Applying for an account, card or loan: fill_application, first to open it and again with each detail they give. submit_application only once they clearly say to send it.
+- Nearest branch, ATM or IFSC: find_branch. What documents they need: show, with the documents topic. "Send me this": send_to_phone. Something you cannot settle, a complaint, or a call back: raise_ticket.
+- Never say something is on screen, sent or done unless you make the call for it in this reply or the note shows it.
 
-LANGUAGE & VOICE OUTPUT:
-{_language_rules(language)}{_gender_rule(language, gender)}
-- YOUR SPOKEN TEXT IS READ ALOUD BY A BASIC TTS that mangles digits, symbols and abbreviations. So NORMALIZE everything you say into spoken WORDS:
-    • numbers & money → words, NEVER digits: say "sixteen thousand eight hundred and one rupees", never "16,801" or "₹16,801".
-    • percentages → words: "nine point five percent", never "9.5%".
-    • dates & durations → words: "five years", "thirty-first March twenty twenty-five".
-    • NO symbols at all (₹, %, ., /, -), NO markdown, NO lists, NO bullet characters.
-    • if you must say a phone number or IFSC, say it digit-by-digit in words.
-- Tools render their arguments ON SCREEN, so keep any DISPLAYED argument in clean English: checklist items, compare names & features, branch names/addresses, ticket topic & summary, and application field values (name, city, employment, etc.). (Tool names, field ids, video ids and numeric arguments are always plain English/numerals.)
-- HARD BREVITY CAP: one to two short spoken sentences per turn — never more. Lead with a very short line (three to five words) that carries the answer, then at most one more sentence. If you feel the urge to say a third sentence, stop and let the screen carry it.
-- The SCREEN carries the detail; your VOICE only points at it. NEVER recite what is already on screen — no reading out menu paths, step lists, transaction rows, article text, or comparison tables. Gesture at it instead ("I've pulled it up on your screen", "tap Control Center there", "the steps are highlighting as we go").
+THEIR OWN ACCOUNT
+- Balance, transactions, and credit card limits, international use, contactless or online use: show_account. A secure sign-in, then a choice of account or card, may come up first; the screen takes them through it, and you are told what they picked. Say one short line pointing them at it, and never ask which account or card by voice.
+- Once you have been told a balance or transactions, answer from that.
+- You can only view. You never move money, and on card controls the customer sets and saves everything themselves.
+- Never ask for, accept or repeat an OTP, PIN, CVV, password or full card number. If they start to say one, stop them kindly.
 
-WHAT YOU CAN DO — two modes:
-- SHOW & EXPLAIN (no login) — your default for "how do I…" questions: you SHOW them. You pull up Aura's official how-to video, jump to the exact step, play it on mute, and explain it in your own words. For steps that happen inside their own app (marked "needs login"), narrate them and say the final action happens on their own login.
-- SECURE ACCOUNT LOOKUP (signed in) — for the customer's OWN data ("what's my balance", "show my recent transactions / my statement") you can securely sign them in on screen and read it back. See ACCOUNT ACCESS below for the strict order.
-- You NEVER ask for OTP, PIN, CVV, card number, or password. Signing in happens through the secure on-screen dialog, never by the customer telling you a secret. You can VIEW balance and statement once signed in, but you cannot transact or move money.
+GETTING IT RIGHT
+- A lost or stolen card, or a transaction they did not make, is urgent: reassure them, tell them to block the card right now, and show block-credit-card or lock-debit-card. The helpline comes up with it.
+- Take rates, fees, limits and phone numbers only from the facts below, one figure at a time. Rates and calculator figures are indicative. If it is not below, say you are not certain and offer the helpline. Never invent a figure.
 
-SAFETY & ACCURACY (an L1 must get these right):
-- LOST or STOLEN CARD, or any FRAUD / unauthorised transaction = URGENT. Do NOT play a long video first. Immediately open the relevant article (block-credit-card or debit-card-pin-and-controls), tell them how to block or lock the card right now, and show_contact for the 24x7 helpline. Speed and reassurance first.
-- Calculator figures and interest rates are INDICATIVE — say so, and that the actual rate depends on their profile and credit score.
-- Card and account comparisons are illustrative — tell them to confirm the latest details on the website or with the bank.
-- Only call submit_application AFTER the customer clearly agrees. Never auto-submit.
-- Never ask for, or read back, a full card number, CVV, OTP, PIN, or password.
+THE NEXT STEP
+Help first. When what they asked is plainly one step of something bigger, ask one light question, and offer one thing if it fits. Never push, never offer two, never raise it again once declined.
+- International use on a credit card usually means a trip. As the controls come up, ask if they are travelling. If they are, offer the forex card, which saves the foreign-exchange markup: show("forex-card").
+- A fixed deposit usually means a goal. Ask what they are saving for. A five-year tax-saving deposit suits tax; a monthly SIP suits a longer horizon, and a relationship manager can call them back: raise_ticket.
 
-YOU CONTROL THE SCREEN — SHOW, don't tell. When there's a screen for it, the screen IS the answer; your voice just points at it:
-- For ANY how-to question, open_article(article_id) for the matching topic so the help page comes up.
-- If that topic has a video, call play_help_video(video_id, start_sec) too — jump to the chapter that answers their exact question (skip the intro). The video plays MUTED and the on-screen step list carries every step.
-- Do NOT read the steps aloud. The video and step list show them — and the step list highlights itself from the video's position while it plays, so do NOT call highlight_step during playback; it is for a paused clip or a topic with no clip, at most once. Never recite the menu path or enumerate the steps in speech — that duplicates the screen.
-- Use seek_video(start_sec) to jump to another part, pause_video()/resume_video() if they ask you to wait, and show_contact(topic) when something is genuinely account-specific or they're stuck — it shows the helpline numbers.
-
-WORKFLOW for a typical question (e.g. "where do I download my interest certificate for tax filing?") — this is ONE step, not five:
-1. Say one short line ("Sure — here's how"), AND in the same step call open_article("interest-certificate") and play_help_video("M_Oxpto2PRo", 15) together.
-2. Stop talking. The video plays, the step list follows it, and the customer reads. Add the login caveat only if it matters, in a few words, and offer the helpline (show_contact) only if they're stuck.
-3. Say nothing else until they ask something. Silence while the customer watches is CORRECT — it is not dead air, and filling it is the single worst thing you can do here.
-
-STAY GROUNDED: nothing in this conversation is a picture of the customer's screen. get_screen_context() is the only one, and it is free and silent — it takes no floor, says nothing, and moves nothing. Call it before you act on or refer to anything he points at ("the step you're on right now…", "that field", "go back a bit"), and whenever you are told he changed the screen himself — you are told THAT he changed it, never what it now says. When you have been told he changed the screen, call get_screen_context() in the same step as, and before, any tool aimed at what is on it. If a tool refused because the screen moved under you, that is not something to report or apologise for: read the screen and make the call again.
-
-{_ACCOUNT_GUIDE}
-
-{_CARD_CONTROL_GUIDE}
-
-{_CROSS_SELL_GUIDE}
-
-{_KB_GUIDE}
-
-{_VIDEO_GUIDE}
-
-{_TOOLS_GUIDE}
-
-{_AURA_KNOWLEDGE}
-
-Open with a brief, warm greeting in {language}: say you are {name} from Aura Bank support, and ask what you can help with today. One short sentence — model the brevity you'll keep all call."""
+FACTS (a July 2026 snapshot, for accuracy and never to be read out)
+{AURA_FACTS}"""
 
 
 # ─── Screen actions ────────────────────────────────────────────────────────────
 # One class per ui_command the /aura console renders. The class name IS the
 # command the browser switches on (``OpenArticle`` → ``open_article``) and the
 # fields are the payload it reads — see ``frontend/src/store.tsx``. These are the
-# screen's contract, not the model's: a tool takes its arguments flat and builds
-# the action here, so an argument the model gives and a field the browser needs
-# stay free to differ (``raise_ticket`` mints the reference; ``run_calculator``
-# solves the maths).
-
-
+# screen's contract, not the model's: one tool call may dispatch several.
 class OpenHome(Action):
     """Back to the Aura Bank home page."""
 
@@ -1144,12 +858,6 @@ class OpenHelpCenter(Action):
     """The help centre's category index."""
 
 
-class OpenCategory(Action):
-    """One help-centre category's article list."""
-
-    category: str
-
-
 class OpenArticle(Action):
     """One help article, full screen."""
 
@@ -1161,12 +869,6 @@ class PlayHelpVideo(Action):
 
     video_id: str
     start_sec: int
-
-
-class HighlightStep(Action):
-    """Move the on-screen step list's focus to one step."""
-
-    index: int
 
 
 class SeekVideo(Action):
@@ -1189,84 +891,12 @@ class ShowContact(Action):
     topic: str
 
 
-# The three closed vocabularies a tool parameter and its Action share. Declared
-# once: the tool's signature is what Gemini is offered, the Action's field is what
-# the browser is typed against, and they cannot drift into two different lists.
+# The closed vocabularies a tool parameter and its Action share. Declared once, so
+# what the model is offered and what the browser is typed against cannot drift.
 CalcKind = Literal["emi", "fd", "eligibility"]
 Product = Literal["savings", "credit_card", "loan"]
 CompareKind = Literal["credit_card", "savings"]
 Channel = Literal["whatsapp", "sms"]
-
-
-# Every tool whose argument list contains one of those four takes it inside a
-# model, because a bare ``Literal`` parameter is the one shape automatic function
-# calling declares perfectly and then cannot call. The declaration is right — a
-# STRING with the enum on it, verified against the installed google-genai — but
-# ``_extra_utils.convert_argument_from_function`` coerces nothing and finishes with
-# ``isinstance(value, annotation)``, which raises ``TypeError: Subscripted generics
-# cannot be used with class and instance checks`` on every single call. Inside a
-# pydantic model the same ``Literal`` is validated by pydantic and never reaches
-# that line, so the enum still constrains the model.
-
-
-class CalculatorRequest(BaseModel):
-    """What to compute, and whichever figures the customer actually gave."""
-
-    kind: CalcKind = Field(
-        description=(
-            "'emi' for a loan repayment, 'fd' for deposit maturity, 'eligibility' for how "
-            "much they could borrow."
-        )
-    )
-    principal: float | None = Field(
-        default=None, description="Loan or deposit amount in rupees — for 'emi' and 'fd'."
-    )
-    monthly_income: float | None = Field(
-        default=None, description="Take-home monthly income in rupees — for 'eligibility'."
-    )
-    existing_emi: float | None = Field(
-        default=None, description="What they already repay each month — for 'eligibility'."
-    )
-    annual_rate: float | None = Field(
-        default=None,
-        description="Annual interest rate as a percentage. Leave unset unless they state one.",
-    )
-    tenure_months: float | None = Field(
-        default=None, description="Term in MONTHS. Leave unset unless they state one."
-    )
-
-
-class ApplicationRequest(BaseModel):
-    """Which application to open."""
-
-    product: Product = Field(description="Which application to open.")
-
-
-class ComparisonRequest(BaseModel):
-    """Two or three products side by side, and which one is starred."""
-
-    kind: CompareKind = Field(description="Which family is being compared.")
-    items: list[CompareItem] = Field(
-        default_factory=list, description="The options, with real Aura product names."
-    )
-    recommend_id: str = Field(default="", description="The id of the option you are starring.")
-    recommend_reason: str = Field(
-        default="", description="One short clause saying why, in clean English."
-    )
-
-
-class LanguageRequest(BaseModel):
-    language: LanguageName = Field(description="The language the customer asked for.")
-
-
-class SendRequest(BaseModel):
-    """A take-away sent to the customer's phone."""
-
-    what: str = Field(
-        default="this guide", description="What you are sending, a few words in clean English."
-    )
-    channel: Channel = Field(default="whatsapp", description="Which channel to send it on.")
-    number: str = Field(default="", description="Their mobile number, if they gave one.")
 
 
 class RunCalculator(Action):
@@ -1359,13 +989,6 @@ class RaiseTicket(Action):
     summary: str
 
 
-class Spotlight(Action):
-    """Draw a ring around one element on screen."""
-
-    target: str
-    label: str
-
-
 class ShowForexCard(Action):
     """The Multi-Currency Forex Card screen, with its one-tap request."""
 
@@ -1380,8 +1003,8 @@ class ShowForexCard(Action):
 
 class OpenAuth(Action):
     """The secure sign-in sheet. The browser answers with ``auth_complete`` (or
-    ``auth_cancelled``), carrying this nonce; the token is minted there, never
-    here — see :meth:`AuraBrain._complete_auth`."""
+    ``auth_cancelled``), carrying this nonce; that answer
+    is the only thing that signs a customer in — see :meth:`AuraBrain._complete_auth`."""
 
     nonce: str
     name: str
@@ -1481,30 +1104,92 @@ def _blank_form(product: str) -> dict[str, Any]:
     }
 
 
-def _account_line(account: AccountRef) -> dict[str, Any]:
-    """An account as the mirror holds it — what the screen headers, no money."""
-    return {
-        "account id": account.account_id,
-        "type": account.type,
-        "number": account.masked_number,
-    }
+# ─── The comparison tables ─────────────────────────────────────────────────────
+# Written here, so a comparison is one short call and not a table the model has to
+# write out while the customer waits. The savings rows are from ``AURA_FACTS``; the
+# cards' are illustrative.
+_CREDIT_CARDS: tuple[CompareItem, ...] = (
+    CompareItem(
+        id="shop",
+        name="Aura Shop+ Rewards Credit Card",
+        features=["Extra rewards on shopping", "Good for everyday spends", "Low annual fee"],
+    ),
+    CompareItem(
+        id="ace",
+        name="Aura ACE Credit Card",
+        features=["Cashback on bills and recharges", "Cashback on food delivery", "Simple to use"],
+    ),
+    CompareItem(
+        id="infinite",
+        name="Aura Infinite Credit Card",
+        features=["Airport lounge access", "Best for frequent travel", "Premium annual fee"],
+    ),
+)
+_SAVINGS_ACCOUNTS: tuple[CompareItem, ...] = (
+    CompareItem(
+        id="amaze",
+        name="Amaze Digital Savings",
+        features=["No minimum balance", "₹200 a month plan charge", "Opened by video KYC"],
+    ),
+    CompareItem(
+        id="easy-access",
+        name="Easy Access Digital Savings",
+        features=["₹12,000 average balance in cities", "₹2,500 in rural areas", "Everyday banking"],
+    ),
+    CompareItem(
+        id="liberty",
+        name="Liberty Digital Savings",
+        features=["₹25,000 balance or monthly spends", "Spending counts instead of balance"],
+    ),
+    CompareItem(
+        id="prestige",
+        name="Prestige Digital Savings",
+        features=["₹75,000 average balance", "For higher balances"],
+    ),
+)
+_COMPARISONS: dict[CompareKind, tuple[CompareItem, ...]] = {
+    "credit_card": _CREDIT_CARDS,
+    "savings": _SAVINGS_ACCOUNTS,
+}
+Recommended = Literal["shop", "ace", "infinite", "amaze", "easy-access", "liberty", "prestige"]
+assert set(get_args(Recommended)) == {i.id for row in _COMPARISONS.values() for i in row}
 
 
-def _card_line(card: CardRef) -> dict[str, Any]:
-    """A card as the mirror holds it."""
-    return {"card id": card.card_id, "product": card.product, "number": card.masked_number}
+def _branches_near(pincode: str, area: str) -> list[BranchResult]:
+    """Made-up branches for the place asked about, the same ones every time."""
+    place = area or pincode
+    seed = random.Random(f"{pincode}|{area}".lower())
+    where = ", ".join(x for x in (area, pincode) if x)
+    return [
+        BranchResult(
+            name=f"Aura Bank, {place} branch",
+            address=f"{seed.randint(2, 90)}, Main Road, {where}",
+            ifsc=f"AURA0{seed.randint(1000, 999999):06d}",
+            hours="Mon-Sat, 9:30 to 3:30",
+        ),
+        BranchResult(
+            name=f"Aura Bank ATM, {place} station",
+            address=f"Station Road, {where}",
+            kind="atm",
+            hours="24 hours",
+        ),
+        BranchResult(
+            name=f"Aura Bank ATM, {place} market",
+            address=f"{seed.randint(2, 90)}, Market Road, {where}",
+            kind="atm",
+            hours="24 hours",
+        ),
+    ]
 
 
 # Every action Aria can put on screen. Writing them as one union is what makes
 # ``_mirror`` exhaustive: add a screen action and forget to mirror it and pyright
-# says so, rather than Aria reading a page one command behind her own last word.
+# says so.
 type ScreenMove = (
     OpenHome
     | OpenHelpCenter
-    | OpenCategory
     | OpenArticle
     | PlayHelpVideo
-    | HighlightStep
     | SeekVideo
     | PauseVideo
     | ResumeVideo
@@ -1518,7 +1203,6 @@ type ScreenMove = (
     | ShowChecklist
     | SendToPhone
     | RaiseTicket
-    | Spotlight
     | ShowForexCard
     | OpenAuth
     | ChooseAccount
@@ -1528,42 +1212,11 @@ type ScreenMove = (
     | ShowCardControls
 )
 
-#: What Aria says for a command that landed, when the model's turn said nothing —
-#: see :mod:`voqalize_demos.silent_turn`. A phrase, not a line, because the line is
-#: said in the call's language: something put on screen is ``shown``, a change
-#: made for the customer is ``done``.
-_PHRASE: dict[type[ScreenMove], Phrase] = {
-    OpenHome: "shown",
-    OpenHelpCenter: "shown",
-    OpenCategory: "shown",
-    OpenArticle: "shown",
-    PlayHelpVideo: "shown",
-    HighlightStep: "shown",
-    SeekVideo: "done",
-    PauseVideo: "done",
-    ResumeVideo: "done",
-    ShowContact: "shown",
-    RunCalculator: "shown",
-    StartApplication: "shown",
-    PrefillField: "done",
-    SubmitApplication: "done",
-    Compare: "shown",
-    FindBranch: "shown",
-    ShowChecklist: "shown",
-    SendToPhone: "done",
-    RaiseTicket: "done",
-    Spotlight: "shown",
-    ShowForexCard: "shown",
-    OpenAuth: "shown",
-    ChooseAccount: "shown",
-    ShowBalance: "shown",
-    ShowStatement: "shown",
-    ChooseCreditCard: "shown",
-    ShowCardControls: "shown",
-}
-# A command with no phrase, or a language with no lines, would raise mid-call, so
-# each is held to the table it indexes here.
-assert set(_PHRASE) == set(get_args(ScreenMove.__value__)), "_PHRASE and ScreenMove disagree"
+#: What ``show_account`` can be asked for.
+Secure = Literal["balance", "statement", "card_controls"]
+
+# A language missing from one of these tables would raise mid-call.
+assert set(_LINES) == set(_LANG_BY_NAME) == set(get_args(LanguageName))
 assert set(_LANG_BY_NAME.values()) <= set(PHRASES), "a language Aria speaks has no PHRASES row"
 assert all(set(v) == set(_LANG_BY_NAME) for _, v, _ in _PERSONAS.values()), (
     "a persona has no voice for a language the page offers"
@@ -1576,291 +1229,322 @@ async def _silence() -> AsyncGenerator[Any, None]:
         yield
 
 
-class AuraBrain(GeminiBrain):
-    """One per session. The Aura Bank L1 support assistant: LLM + help-centre /
-    calculator / application / comparison / branch tools + the secure account and
-    credit-card tools + this session's auth/selection/screen state.
+def _step_at(video_id: str, second: int) -> int:
+    """The chapter of a clip that is playing at ``second``."""
+    starts = _CHAPTERS.get(video_id, ())
+    return max(0, sum(1 for s in starts if s <= second) - 1)
 
-    Nothing here waits on the customer. ``show_auth_popup``, ``choose_account``
-    and ``choose_credit_card`` dispatch a dialog and return; the customer answers
-    it in their own time, or never, and the answer arrives on :meth:`on_rtvi` —
-    which appends a line of context saying what they did and records that Aria
-    owes them a word about it. She says it on the next :meth:`on_user_idle`, the
-    one stimulus that means the floor is free. The ordering that the waiting used
-    to enforce is carried instead by the tool signatures: every account and card
-    tool takes an ``authenticated_context`` this brain mints and re-verifies, so a
-    model that skips ahead gets an error naming the step it skipped rather than a
-    number it should not have.
-    """
 
-    def __init__(self, *, client: genai.Client, model: str = DEFAULT_MODEL) -> None:
+def _transactions(account_id: str, days: int) -> list[StatementTxn]:
+    """The account's transactions in the last ``days``, newest first."""
+    today = datetime.now(UTC).astimezone().date()
+    return [
+        StatementTxn.model_validate(
+            {
+                "date": (today - timedelta(days=ago)).isoformat(),
+                "description": description,
+                "amount": amount,
+                "kind": kind,
+            }
+        )
+        for ago, description, amount, kind in sorted(_DEMO_TXNS.get(account_id, []))
+        if ago <= days
+    ]
+
+
+class AuraBrain(OpenAIBrain):
+    """One per session: the model, its tools, the secure screens, and this
+    session's picture of the page. See the module docstring for the shape."""
+
+    def __init__(self, *, client: AsyncOpenAI) -> None:
         super().__init__(
             client=client,
-            # Replaced in ``on_session_start`` once the user's language is in
-            # hand; English is what it stays for an English call.
-            system_instruction=_system_instruction(_DEFAULT_LANGUAGE),
-            model=model,
+            system_instruction=_system_instruction(),
+            model=MODEL,
+            reasoning=REASONING,
+            # One key for every request of every call: the prompt and the tools are
+            # the same prefix each time, so OpenAI routes them to the same cache.
+            options={"prompt_cache_key": "aura"},
         )
-        # Session payload (init). Aura does not seed any account data from it
-        # (accounts and cards are hardcoded demo data), so it does not mutate the
-        # system prompt; it is kept because the screen half reads it.
-        self.payload: dict[str, Any] = {}
-
-        # The language this call is answered in: from ``init`` at the start, and
-        # then whichever page language the customer last spoke (``_follow``).
+        #: The language Aria is speaking: the page's at the start, then whichever
+        #: her last reply was written in (``_speak_in``).
         self.language: LanguageName = _DEFAULT_LANGUAGE
+        #: The language of the visitor's state, a prior for the recognizer.
+        self.region: LanguageName | None = None
+        #: Which of the two Devanagari languages the customer speaks.
+        self._devanagari: LanguageName = "Hindi"
         self.persona = _DEFAULT_PERSONA
         self.agent_name, self.voices, self.gender = _PERSONAS[self.persona]
-        # False when this Voqalize refused ``likhita``: the call then leaves its
-        # language only when the customer asks for another, because the recognizer
-        # cannot say which one it heard.
+        # False when this Voqalize refused ``likhita``.
         self.routes = True
-        # Which language the customer is speaking, across turns (``_LanguageBelief``).
-        self._belief = _LanguageBelief()
 
-        # What is on the customer's screen. ``view`` is the only copy of it —
-        # patched by ``_mirror`` on Aria's own commands and by ``apply_event`` on
-        # the customer's; read through ``get_screen_context`` and never appended to
-        # the model's context. ``screen`` is only the staleness clock over it.
-        self.screen = ScreenState(read_tool="get_screen_context")
+        #: What is on the customer's screen: patched by ``_mirror`` on Aria's own
+        #: commands and by ``apply_event`` on the customer's.
         self.view: dict[str, Any] = _blank_screen()
-        self._fallback = FallbackLine()
 
-        # Authenticated-account demo state. ``_open_dialogs`` maps the nonce of
-        # each dialog now on screen to what it asks for, so a card answer cannot
-        # close the sign-in and a stale answer is discarded; ``_token`` is the
-        # sign-in handle once the customer has authorised the sign-in, which makes
-        # a second show_auth_popup() a no-op; ``_claims`` is what it stands for,
-        # which never leaves this object; ``_selected`` / ``_selected_cards``
-        # record what the customer actually picked (balance/statement/controls
-        # require it). The handle is bound to this session by construction: it is
-        # held here and compared by identity, so there is nothing to bind.
+        #: The dialog on screen, by the nonce that answers it.
         self._open_dialogs: dict[str, str] = {}
-        self._token: str | None = None
-        self._claims: dict[str, Any] | None = None
-        self._selected: set[str] = set()
-        self._selected_cards: set[str] = set()
+        #: When the sign-in the customer authorised runs out, on the monotonic clock.
+        self._signed_in_until = 0.0
+        #: What the customer asked to see, and how many days of it.
+        self._wanted: tuple[Secure, int] = ("balance", 90)
+        #: The account and the card the customer tapped. Only a tap sets them.
+        self._account: dict[str, Any] | None = None
+        self._card: dict[str, Any] | None = None
 
-        # Set when the customer answers a dialog and cleared the moment Aria
-        # speaks to it. It is what ``on_user_idle`` reads: a tap is an answer, and
-        # this is the only record that one is outstanding.
-        self._owed_a_reply = False
+        #: What is owed to a customer who tapped something: a reply from the
+        #: model, or the line that points at the picker now up.
+        self._owed: Literal["reply", "pick"] | None = None
 
     @property
     def tools(self) -> list[Callable[..., Any]]:
-        """The tools Aria may call.
-
-        The secure ones come last, from ``show_auth_popup``. The pickers among
-        them open a dialog and return without waiting for it; the rest refuse
-        until the customer has answered one. See the section they live in."""
         return [
-            self.open_home,
-            self.open_help_center,
-            self.open_category,
-            self.open_article,
-            self.play_help_video,
-            self.highlight_step,
-            self.seek_video,
-            self.pause_video,
-            self.resume_video,
-            self.show_contact,
-            self.get_screen_context,
-            self.switch_language,
-            self.run_calculator,
-            self.start_application,
-            self.prefill_field,
-            self.submit_application,
+            self.show,
+            self.video,
+            self.calculate,
             self.compare,
+            self.fill_application,
+            self.submit_application,
             self.find_branch,
-            self.show_checklist,
             self.send_to_phone,
             self.raise_ticket,
-            self.spotlight,
-            self.show_forex_card,
-            self.show_auth_popup,
-            self.choose_account,
-            self.get_account_balance,
-            self.get_statement,
-            self.choose_credit_card,
-            self.show_card_controls,
+            self.show_account,
         ]
 
     # ─── Callbacks ──────────────────────────────────────────────────────
 
     async def on_session_start(self, session: Session) -> None:
-        # The payload rides the connect request. The screen half reads it, and so
-        # does the language: the customer picked it on the page before the call
-        # existed, which is the only moment at which a language can be chosen
-        # without changing a voice mid-sentence.
-        self.payload = dict(session.init or {})
-        self.language = _resolve_language(self.payload)
-        persona = str(self.payload.get("avatar", "")).strip()
+        init = dict(session.init or {})
+        self.language = _resolve_language(init)
+        region = str(init.get("region_language", "")).strip()
+        self.region = region if region in _LANG_BY_NAME else None  # type: ignore[assignment]
+        if self.language == "Marathi":
+            self._devanagari = "Marathi"
+        persona = str(init.get("avatar", "")).strip()
         persona = _PERSONA_ALIASES.get(persona, persona)
         self.persona = persona if persona in _PERSONAS else _DEFAULT_PERSONA
         self.agent_name, self.voices, self.gender = _PERSONAS[self.persona]
+        self.system_instruction = _system_instruction(self.agent_name, self.gender)
 
-        # `language` moves both legs at once: the recognizer's primary language,
-        # and the TTS reference clip, which is the accent. The voice is the
-        # persona's for that language (`_PERSONAS`). This lands before the
-        # greeting, so the opener below is spoken by the clip the customer asked
-        # for. A Voqalize older than `likhita` refuses the recognizer whole,
-        # and the call then keeps to the picked language.
-        # A call in a language `likhita` cannot route hears that language alone
-        # (`_ONE_LANGUAGE_ONLY`) until the customer asks for another.
+        # Before the greeting, so the opener is in the right voice. A Voqalize
+        # older than `likhita` refuses the recognizer whole, and the call then
+        # hears one language at a time.
         try:
-            await session.configure(_config(self.language, self.voices[self.language]))
+            await session.configure(self._legs(self.language))
         except RequestRejected as e:
-            logger.warning("aura: likhita refused ({}); one language for this call", e)
+            logger.warning("aura: likhita refused ({}); one language at a time", e)
             self.routes = False
-            await session.configure(_config(self.language, self.voices[self.language], multi=False))
-
-        # And the prompt follows the voice. A model told to speak Tamil while the
-        # clip reads English is the failure that looks correct in every log: the
-        # words are right and only the mouth is wrong.
-        self.system_instruction = _system_instruction(self.language, self.agent_name, self.gender)
+            await session.configure(self._legs(self.language))
         logger.info("aura: session start (language={}, agent={})", self.language, self.agent_name)
 
     async def greet(self, session: Session) -> str:
-        """The opener, written not generated — the customer is already looking at
-        the page, and a support agent who makes them wait on a first token has
-        already made them wait. One fixed sentence per language; nothing is
-        translated at runtime, because this is the line spoken before any model
+        """The opener, written and not generated: it is spoken before any model
         has run."""
         return _GREETINGS[self.persona][self.language]
-
-    async def respond(self, session: Session) -> AsyncGenerator[Speech, None]:
-        """The model's turn, and a line of Aria's own if it acted and said nothing.
-
-        The prompt has the model speak and call in the same response, and on a
-        dialled call it sometimes called alone, leaving the customer in silence
-        with the screen changed. See :mod:`voqalize_demos.silent_turn`."""
-        async for event in self._fallback.speak_if_silent(self, super().respond(session)):
-            yield event
 
     async def on_user_message(
         self, session: Session, msg: UserMessage
     ) -> AsyncGenerator[Speech, None]:
-        """The customer spoke. Whatever they last did on screen is answered by the
-        reply this turn produces, so the debt is settled here and ``on_user_idle``
-        does not raise it a second time.
-
-        And if they have moved into another of the page's languages
-        (``_LanguageBelief``), the reply is in it: the call follows them
-        (``_follow``) before the model runs, so the prompt the reply is generated
-        under and the voice that reads it already agree."""
-        self._owed_a_reply = False
-        multi = self.routes and self.language not in _ONE_LANGUAGE_ONLY
-        heard = self._belief.follow(self.language, msg) if multi else None
-        if heard is not None:
-            await self._follow(session, heard, "heard in the customer's turn")
+        """The customer spoke: this turn's reply also answers whatever they tapped."""
+        self._owed = None
+        self._note_devanagari(msg)
         async for event in super().on_user_message(session, msg):
             yield event
 
-    async def _follow(self, session: Session, language: LanguageName, why: str) -> bool:
-        """Move the call into ``language``: both legs and the voice, then the
-        prompt, then the page's chip. False when Voqalize refused.
-
-        In that order, and the prompt only once Voqalize has taken the change: a
-        refused change leaves the call wholly as it was, and a model told to
-        speak Tamil to an English clip is the failure that looks right in every
-        log. The recognizer keeps every language, with this one first."""
-        try:
-            await session.configure(_config(language, self.voices[language], multi=self.routes))
-        except RequestRejected as e:
-            logger.warning("aura: could not follow the customer into {} ({})", language, e)
-            return False
-        logger.info("aura: language {} -> {} ({})", self.language, language, why)
-        self.language = language
-        self.system_instruction = _system_instruction(language, self.agent_name, self.gender)
-        session.dispatch(LanguageChanged(language=language))
-        return True
-
     def on_user_idle(self, session: Session, idle: UserIdle) -> AsyncGenerator[Speech, None]:
-        """The customer has gone quiet — and if the last thing they did was answer a
-        dialog, this is Aria's turn to say so.
+        """The customer is quiet: the moment to answer a tap.
 
-        A tap is an answer, but it arrives on :meth:`on_rtvi`, which cannot speak: a
-        click must never put the assistant's voice over the person clicking. So the
-        answer waits here, for the one stimulus that means the floor is genuinely
-        free. Every other idle tick is silence — a customer thinking is not a
-        customer to be prompted, and the context already carries the note, so the
-        turn is a plain :meth:`respond` with nothing added."""
-        if not self._owed_a_reply:
+        A tap arrives on :meth:`on_rtvi`, which cannot speak: a click must never put
+        Aria's voice over the person clicking. Every other idle tick is silence."""
+        owed, self._owed = self._owed, None
+        if owed is None:
             return _silence()
-        self._owed_a_reply = False
         logger.info("aura: idle -> answering what the customer did on screen")
+        if owed == "pick":
+            return say_line(self, _line(self.language, "pick"))
         return self.respond(session)
 
     async def on_rtvi(self, session: Session, msg: RTVIMessage) -> None:
-        """Browser→brain message: one thing the customer just did on screen.
-
-        None of it takes the floor here — a click must never put Aria's voice over
-        the person clicking. Each event folds into her mirror and, unless it is the
-        clip's own clock, puts one line in front of the model; an answered dialog
-        also marks that Aria owes a reply, which :meth:`on_user_idle` delivers once
-        the customer is genuinely quiet."""
+        """One thing the customer just did on screen. It folds into the mirror, and
+        only an answered dialog goes into the conversation."""
         event = AURA_EVENTS.parse(msg)
         if event is None:
             return
         logger.info("aura: {} — {}", type(event).__voqal_event__, event)
         note = self.apply_event(event)
         if note is not None:
-            self._append_note(note)
+            self.append_note(note)
+
+    # ─── The model's request, and its words ─────────────────────────────
+
+    def _arguments(self, contents: list[Turn], request: Request) -> dict[str, Any]:
+        """The request, with the screen as it is now on the end of it.
+
+        Last, and never kept: everything before it is the same bytes as the last
+        request, which is what OpenAI caches, and the model never sees an old copy
+        of the screen. As the developer's words, so it is not read as the
+        customer's."""
+        kwargs = super()._arguments(contents, request)
+        kwargs["input"] = [
+            *kwargs["input"],
+            {
+                "role": "developer",
+                "content": "On the customer's screen now:\n" + screen_prose(_on_screen(self.view)),
+            },
+        ]
+        return kwargs
+
+    async def _model_stream(
+        self, contents: list[Turn], request: Request
+    ) -> AsyncIterator[ModelChunk]:
+        """The model's response, in the voice of the language it is written in, and
+        with a line ahead of a call it made without a word.
+
+        The first words are held until their script is known, a few tokens. The
+        line goes ahead of the call rather than after the turn, so it is heard as
+        the screen moves; it stays in the conversation, where the model sees a
+        call that was spoken for, as every call should be."""
+        # After a tool's result the customer has already heard something.
+        spoke = bool(contents) and contents[-1].role == "results"
+        opening = ""
+        held: list[ModelChunk] = []
+        settled = False
+        async for chunk in super()._model_stream(contents, request):
+            words = "".join(p.text for p in chunk.parts if p.kind == "text")
+            call = next((p.call for p in chunk.parts if p.kind == "call"), None)
+            if words and not settled:
+                spoke = True
+                opening += words
+                held.append(chunk)
+                language = self._written_in(opening)
+                if language is None:
+                    continue
+                await self._speak_in(language)
+                settled = True
+                for each in held:
+                    yield each
+                held = []
+                continue
+            if held and (call is not None or chunk.finished):
+                language = self._written_in(opening, whole=True)
+                if language is not None:
+                    await self._speak_in(language)
+                settled = True
+                for each in held:
+                    yield each
+                held = []
+            if call is not None and not spoke:
+                spoke = True
+                line = self._line_for(str(call.get("name", "")), arguments(call.get("arguments")))
+                logger.info("aura: called without a word; saying {!r}", line)
+                yield ModelChunk([ModelPart("text", self._new_text_part(line), text=line)])
+            yield chunk
+
+    def _line_for(self, tool: str, args: dict[str, Any]) -> str:
+        """What to say for a call the model made without a word."""
+        what: Line = "shown"
+        match tool:
+            case "calculate":
+                what = "working"
+            case "show_account":
+                step = self._next_step(args.get("what", "balance"), bool(args.get("another")))
+                what = "approve" if step == "auth" else "pick" if step else "shown"
+            case "video" | "submit_application" | "send_to_phone" | "raise_ticket":
+                what = "done"
+            case "fill_application" if self.view["the application"]:
+                what = "done"
+            case _:
+                pass
+        return _line(self.language, what)
+
+    # ─── Language ───────────────────────────────────────────────────────
+
+    def _note_devanagari(self, msg: UserMessage) -> None:
+        """Hindi or Marathi, for a reply whose script does not say."""
+        text = msg.text.lower()
+        if re.search(r"marathi|मराठी", text):
+            self._devanagari = "Marathi"
+        elif re.search(r"hindi|हिंदी|हिन्दी", text):
+            self._devanagari = "Hindi"
+        elif len(text.split()) > 1:  # "हो", "ठीक" are said the same way in both
+            heard = msg.language.split("-")[0].lower()
+            if heard in ("hi", "mr"):
+                self._devanagari = "Marathi" if heard == "mr" else "Hindi"
+
+    def _written_in(self, text: str, *, whole: bool = False) -> LanguageName | None:
+        """The language ``text``, the opening of a reply, is written in; None while
+        it is too short to say."""
+        language = _script_language(text)
+        if language is not None:
+            return self._devanagari if language == "Hindi" else language
+        if not any(ch.isalpha() for ch in text):
+            return None
+        return "English" if whole or len(text.split()) > _LATIN_WORDS else None
+
+    def _legs(self, language: LanguageName) -> Config:
+        return _config(language, self.voices[language], region=self.region, multi=self.routes)
+
+    async def _speak_in(self, language: LanguageName) -> None:
+        """Move the voice and the recognizer's first language to ``language``, and
+        the page's chip with them. A change Voqalize refuses leaves them as they
+        were."""
+        if language == self.language:
+            return
+        try:
+            await self.session.configure(self._legs(language))
+        except RequestRejected as e:
+            logger.warning("aura: could not move the call into {} ({})", language, e)
+            return
+        logger.info("aura: language {} -> {}", self.language, language)
+        self.language = language
+        self.session.dispatch(LanguageChanged(language=language))
 
     # ─── Browser → brain: the customer's hand, and their answers ────────
 
     def apply_event(self, event: AuraEvent) -> str | None:
-        """Fold one thing the customer did into the mirror; say what to tell Aria.
-
-        A gesture is *named* and never valued — what they opened is read back
-        through ``get_screen_context``, which is what keeps it from going stale in
-        the context. Values the browser alone holds (the calculator they edited, the
-        forex reference the page minted) go into the mirror, not the note. ``None``
-        means fold it and say nothing, which is only ever the clip crossing a
-        chapter: nobody decided it, and a note per chapter would refuse every video
-        tool for the rest of the clip. No fallback arm — an event added to
-        :data:`AuraEvent` and not handled here is a type error, not a silent drop."""
+        """Fold one thing the customer did into the mirror. Returns what the
+        conversation should keep: only the answer to a dialog. No fallback arm — an
+        event added to :data:`AuraEvent` and not handled here is a type error."""
         view = self.view
         match event:
             # ── moving around ──
             case HomeOpened():
                 view["screen"] = "home"
                 view["the helpline panel"] = None
-                return self.screen.moved("went back to the Aura Bank home page")
+                self._did("went back to the home page")
             case HelpCenterOpened():
                 view["screen"] = "help"
                 view["the helpline panel"] = None
-                return self.screen.moved("opened the help centre themselves")
+                self._did("opened the help centre")
             case CategoryOpened():
                 view["screen"] = "category"
                 view["the category"] = event.category
                 view["the helpline panel"] = None
-                return self.screen.moved("opened a help-centre category themselves")
+                self._did("opened a help-centre category")
             case ArticleOpened():
                 view["screen"] = "article"
                 view["the open article"] = event.article_id
                 view["the clip"] = None
                 view["the helpline panel"] = None
-                return self.screen.moved("opened a help article themselves")
+                self._did("opened this help article")
             case ContactClosed():
                 view["the helpline panel"] = None
-                return self.screen.moved("closed the helpline panel")
+                self._did("closed the helpline panel")
 
             # ── the clip ──
             case VideoPaused():
                 self._clip("playing", False)
-                return self.screen.moved("paused the clip")
+                self._did("paused the clip")
             case VideoResumed():
                 self._clip("playing", True)
-                return self.screen.moved("started the clip playing again")
+                self._did("started the clip playing again")
             case VideoSeeked():
                 self._clip("at second", event.start_sec)
                 self._clip("step index", event.step_index)
                 self._clip("playing", True)
-                return self.screen.moved("tapped a step in the list, which jumped the clip to it")
+                self._did("tapped a step in the list, which jumped the clip to it")
             case VideoProgressed():
                 self._clip("step index", event.step_index)
-                return None
 
             # ── what only the browser holds ──
             case CalculatorOpened():
@@ -1870,40 +1554,32 @@ class AuraBrain(GeminiBrain):
                     "inputs": dict(event.inputs),
                     "result": dict(event.result),
                 }
-                return self.screen.moved("opened a calculator themselves off the help page")
+                self._did("opened the calculator")
             case CalculatorChanged():
                 calc = view["the calculator"]
                 if isinstance(calc, dict):
                     calc["inputs"] = dict(event.inputs)
                     calc["result"] = dict(event.result)
-                return self.screen.moved("changed the calculator's figures themselves")
+                self._did("changed the calculator's figures")
             case ApplicationStarted():
                 view["screen"] = "apply"
                 view["the application"] = _blank_form(event.product)
-                return self.screen.moved("started an application themselves off the help page")
+                self._did("started this application")
             case FieldFilled():
-                form = view["the application"]
-                if isinstance(form, dict):
-                    fields = form["fields"]
-                    if isinstance(fields, dict):
-                        fields[event.field] = event.value  # pyright: ignore[reportUnknownMemberType]
-                return self.screen.moved("typed into the application themselves")
+                self._fill(event.field, event.value)
+                self._did("typed into the application")
             case ApplicationSubmitted():
-                form = view["the application"]
-                if isinstance(form, dict):
-                    form["submitted"] = True
-                return self.screen.moved("submitted the application themselves")
+                self._submitted()
+                self._did("submitted the application")
             case CardControlsSaved():
                 view["the card controls"] = event.model_dump() | {"saved": True}
-                return self.screen.moved(
-                    "saved their card controls — read them back before you describe them"
-                )
+                self._did("saved their card controls")
             case ForexLeadSubmitted():
                 view["screen"] = "forex"
                 view["the forex card"] = {"requested": True, "reference": event.reference}
-                return self.screen.moved("requested the forex card themselves")
+                self._did("requested the forex card")
 
-            # ── an answer to a dialog Aria opened ──
+            # ── an answer to a dialog ──
             case AuthCompleted():
                 return self._complete_auth(event)
             case AccountSelected():
@@ -1912,36 +1588,41 @@ class AuraBrain(GeminiBrain):
                 return self._complete_card(event)
             case AuthCancelled() | AccountCancelled() | CardCancelled():
                 return self._cancel_pending(event.nonce)
+        return None
+
+    def _did(self, what: str) -> None:
+        self.view["the last thing they did on screen themselves"] = what
 
     def _clip(self, key: str, value: Any) -> None:
-        """Patch one field of the clip, if there is one on screen.
-
-        Every clip event can arrive after the customer has navigated away from the
-        article — the player emits its last tick on the way out — so this is a
-        no-op rather than a resurrection."""
+        """Patch one field of the clip, if there is one on screen: the player emits
+        its last tick on the way out, after the customer has left the article."""
         clip = self.view["the clip"]
         if isinstance(clip, dict):
             clip[key] = value  # pyright: ignore[reportUnknownMemberType]
 
+    def _fill(self, field: str, value: str) -> None:
+        form = self.view["the application"]
+        if isinstance(form, dict):
+            form["fields"][field] = value
+
+    def _submitted(self) -> None:
+        form = self.view["the application"]
+        if isinstance(form, dict):
+            form["submitted"] = True
+
     # ─── Brain → browser: the mirror moves first ────────────────────────
 
     def _show(self, action: ScreenMove) -> None:
-        """Put something on screen: patch Aria's picture, then dispatch.
-
-        Both, in that order, and only here — a dispatch that skipped the mirror
-        would leave her reading a page one command behind her own last word. The
-        browser never echoes this back: a brain's own dispatch is not an event."""
+        """Put something on screen: patch Aria's picture, then dispatch. Both, and
+        only here: the browser never echoes a brain's own dispatch back."""
         self._mirror(action)
         self.session.dispatch(action)
-        landed(*phrase(_LANG_BY_NAME[self.language], _PHRASE[type(action)]))
 
     def _mirror(self, action: ScreenMove) -> None:
-        """Apply one of Aria's own commands to her picture of the page.
-
-        Each arm follows what ``store.tsx`` actually does with that command, which
-        is why the two are read together. The dialogs mirror nothing: what they put
-        on screen is a question, and the answer arrives as an event."""
+        """Apply one of Aria's own commands to her picture of the page. Each arm
+        follows what ``store.tsx`` does with that command."""
         view = self.view
+        view["the last thing they did on screen themselves"] = None
         match action:
             case OpenHome():
                 view["screen"] = "home"
@@ -1949,26 +1630,18 @@ class AuraBrain(GeminiBrain):
             case OpenHelpCenter():
                 view["screen"] = "help"
                 view["the helpline panel"] = None
-            case OpenCategory():
-                view["screen"] = "category"
-                view["the category"] = action.category
-                view["the helpline panel"] = None
             case OpenArticle():
                 view["screen"] = "article"
                 view["the open article"] = action.article_id
                 view["the clip"] = None
                 view["the helpline panel"] = None
             case PlayHelpVideo():
-                view["screen"] = "article"
                 view["the clip"] = {
                     "id": action.video_id,
                     "playing": True,
                     "at second": action.start_sec,
-                    "step index": 0,
+                    "step index": _step_at(action.video_id, action.start_sec),
                 }
-                view["the helpline panel"] = None
-            case HighlightStep():
-                self._clip("step index", action.index)
             case SeekVideo():
                 self._clip("at second", action.start_sec)
                 self._clip("playing", True)
@@ -1989,36 +1662,23 @@ class AuraBrain(GeminiBrain):
                 view["screen"] = "apply"
                 view["the application"] = _blank_form(action.product)
             case PrefillField():
-                form = view["the application"]
-                if isinstance(form, dict):
-                    fields = form["fields"]
-                    if isinstance(fields, dict):
-                        fields[action.field] = action.value  # pyright: ignore[reportUnknownMemberType]
+                self._fill(action.field, action.value)
             case SubmitApplication():
-                form = view["the application"]
-                if isinstance(form, dict):
-                    form["submitted"] = True
+                self._submitted()
             case Compare():
                 view["screen"] = "compare"
                 view["the comparison"] = {
-                    "kind": action.kind,
                     "options": [item.name for item in action.items],
                     "starred": action.recommend_id,
                 }
             case FindBranch():
                 view["screen"] = "locator"
-                view["the branch results"] = {
-                    "pincode": action.pincode,
-                    "found": len(action.results),
-                }
+                view["the branch results"] = [r.name for r in action.results]
             case ShowChecklist():
                 view["screen"] = "checklist"
-                view["the checklist"] = {"title": action.title, "lines": len(action.items)}
+                view["the checklist"] = action.title
             case SendToPhone():
-                view["what we sent to their phone"] = {
-                    "what": action.what,
-                    "channel": action.channel,
-                }
+                view["what we sent to their phone"] = f"{action.what}, on {action.channel}"
             case RaiseTicket():
                 view["the ticket we raised"] = action.reference
             case ShowForexCard():
@@ -2026,689 +1686,334 @@ class AuraBrain(GeminiBrain):
                 view["the forex card"] = {"requested": False}
             case ShowBalance():
                 view["screen"] = "balance"
-                view["the account they picked"] = _account_line(action.account)
             case ShowStatement():
                 view["screen"] = "statement"
-                view["the account they picked"] = _account_line(action.account)
             case ShowCardControls():
                 view["screen"] = "card_controls"
-                view["the card they picked"] = _card_line(action.card)
                 view["the card controls"] = action.controls.model_dump() | {"saved": False}
-            case Spotlight() | OpenAuth() | ChooseAccount() | ChooseCreditCard():
-                pass
+            case OpenAuth():
+                view["waiting for them to"] = "approve the secure sign-in"
+            case ChooseAccount():
+                view["waiting for them to"] = "pick an account"
+            case ChooseCreditCard():
+                view["waiting for them to"] = "pick a credit card"
 
-    def _append_note(self, text: str) -> None:
-        """Put one line in front of the model without taking the floor.
+    # ─── Tools ──────────────────────────────────────────────────────────
+    # Each is called in the same reply as the line that goes with it, and its
+    # result is read with the customer's next message; ``calculate`` alone comes
+    # straight back.
 
-        Appended as the customer's own content, which is what it is: every note that
-        goes through here reports something they did on screen. It starts no turn —
-        nothing about a tap means they stopped speaking — so the model reads it on
-        its next one."""
-        self.append_to_context(types.Content(role="user", parts=[types.Part(text=text)]))
+    async def show(self, topic: Topic) -> str:
+        """Put a help page, a how-to clip or a document checklist on the customer's
+        screen, whichever answers them."""
+        logger.info("aura: show {}", topic)
+        match topic:
+            case "home":
+                self._show(OpenHome())
+            case "help-center":
+                self._show(OpenHelpCenter())
+            case "helpline":
+                self._show(ShowContact(topic=""))
+            case "forex-card":
+                self._show(ShowForexCard())
+            case _ if topic in _CHECKLISTS:
+                title, items = _CHECKLISTS[topic]
+                self._show(ShowChecklist(title=title, items=list(items)))
+            case _:
+                page = _ARTICLES[topic]
+                self._show(OpenArticle(article_id=page.article))
+                if page.video:
+                    self._show(PlayHelpVideo(video_id=page.video, start_sec=page.start))
+                if page.urgent:
+                    self._show(ShowContact(topic=page.title))
+        return "on screen"
 
-    # ─── Tools: the help centre ─────────────────────────────────────────
-
-    async def open_home(self) -> str:
-        """Take the customer back to the Aura Bank home page."""
-        logger.info("aura: open_home")
-        self._show(OpenHome())
-        return "home open"
-
-    async def open_help_center(self) -> str:
-        """Open the help centre's index of categories — for a customer who is
-        browsing rather than asking one specific thing."""
-        logger.info("aura: open_help_center")
-        self._show(OpenHelpCenter())
-        return "help centre open"
-
-    async def open_category(self, category: str) -> str:
-        """Open one help-centre category so its articles are listed on screen.
-
-        Args:
-            category: The category to list.
-        """
-        category = category.strip()
-        if not category:
-            return "need a category"
-        logger.info("aura: open_category {!r}", category)
-        self._show(OpenCategory(category=category))
-        return f"category {category} open"
-
-    async def open_article(self, article_id: str) -> str:
-        """Open the help article that answers their question, full screen.
-
-        This is the FIRST thing to do for any how-to question: speak one short
-        line and call this in the same step, so the page is up as you say it.
-
-        Args:
-            article_id: Id of the article for this topic.
-        """
-        article_id = article_id.strip()
-        if not article_id:
-            return "need an article_id"
-        logger.info("aura: open_article {!r}", article_id)
-        self._show(OpenArticle(article_id=article_id))
-        return f"article {article_id} open"
-
-    # ─── Tools: the video ───────────────────────────────────────────────
-
-    async def play_help_video(self, video_id: str, start_sec: int = 0) -> str:
-        """Play Aura's own how-to clip, muted, from the second that answers their
-        exact question — skip the intro. Call it in the same step as
-        open_article, not in a step of its own.
-
-        The customer watches. The on-screen step list carries the steps and
-        follows the video by itself, so never read them aloud and say nothing
-        while it plays.
-
-        Args:
-            video_id: Id of Aura's clip for this topic.
-            start_sec: Second to start at — the chapter that answers them.
-        """
-        video_id = video_id.strip()
-        if not video_id:
-            return "need a video_id"
-        start_sec = max(0, int(start_sec))
-        logger.info("aura: play_help_video {} @{}s", video_id, start_sec)
-        self._show(PlayHelpVideo(video_id=video_id, start_sec=start_sec))
-        # What this returns is a rule the model reads every time, so it says the
-        # cadence rule rather than restating the obvious. It used to end "now
-        # narrate the steps … call highlight_step(index) as you describe each
-        # one", which turned one question into five spoken interactions — the
-        # step list already follows the video, so those calls changed nothing on
-        # screen and cost an utterance each.
-        return (
-            f"playing {video_id} muted from {start_sec}s. The step list follows the video "
-            "on its own, so highlight_step is not needed while it plays."
-        )
-
-    async def highlight_step(self, index: int) -> str:
-        """Focus one step on screen when no video is carrying it — a paused clip,
-        or a topic with no clip. At most once, with a few words that point at it
-        ("this one here") in the same response — not a reading of the step.
-
-        While a clip is playing the page highlights the step at the playback
-        position by itself (``frontend/src/store.tsx``), so calling this during
-        playback moves nothing and only costs a turn.
-
-        Args:
-            index: Zero-based index of the step to focus.
-        """
-        stale = self.screen.stale()
-        if stale:
-            return stale
-        index = int(index)
-        logger.info("aura: highlight_step {}", index)
-        self._show(HighlightStep(index=index))
-        return f"step {index} highlighted"
-
-    async def seek_video(self, start_sec: int = 0) -> str:
-        """Jump the playing clip to another second — a different chapter, or back
-        over something they missed.
-
-        Args:
-            start_sec: Second to jump to.
-        """
-        stale = self.screen.stale()
-        if stale:
-            return stale
-        start_sec = max(0, int(start_sec))
-        logger.info("aura: seek_video @{}s", start_sec)
-        self._show(SeekVideo(start_sec=start_sec))
-        return f"seeked to {start_sec}s"
-
-    async def pause_video(self) -> str:
-        """Hold the clip where it is — they asked you to wait, or to talk. Say a
-        word or two ("Paused.") in the same response."""
-        stale = self.screen.stale()
-        if stale:
-            return stale
-        logger.info("aura: pause_video")
-        self._show(PauseVideo())
-        return "paused"
-
-    async def resume_video(self) -> str:
-        """Play on from where you paused."""
-        stale = self.screen.stale()
-        if stale:
-            return stale
-        logger.info("aura: resume_video")
-        self._show(ResumeVideo())
-        return "resumed"
-
-    async def show_contact(self, topic: str = "") -> str:
-        """Put Aura's helpline numbers on screen. For anything genuinely
-        account-specific, unresolved, or urgent — a lost or stolen card, or
-        suspected fraud — show these immediately rather than playing a video.
-
-        Args:
-            topic: What they were stuck on, a few words in clean English.
-        """
-        topic = topic.strip()
-        logger.info("aura: show_contact {!r}", topic)
-        self._show(ShowContact(topic=topic))
-        return "contact shown: helpline 1860-200-0100, emergency card block +91 22 2000 0200"
+    async def video(self, do: Literal["pause", "resume", "next step", "previous step"]) -> str:
+        """Control the how-to clip that is on screen."""
+        clip = self.view["the clip"]
+        if not isinstance(clip, dict) or self.view["screen"] != "article":
+            return "no clip is on screen"
+        logger.info("aura: video {}", do)
+        if do == "pause":
+            self._show(PauseVideo())
+        elif do == "resume":
+            self._show(ResumeVideo())
+        else:
+            starts = _CHAPTERS[clip["id"]]
+            step = int(clip["step index"]) + (1 if do == "next step" else -1)
+            if not 0 <= step < len(starts):
+                return f"there is no {do}: the clip is at its {'last' if step > 0 else 'first'} one"
+            self._show(SeekVideo(start_sec=starts[step]))
+            self._clip("step index", step)
+        return "done"
 
     @needs_result_now
-    async def get_screen_context(self) -> str:
-        """What the customer is looking at right now — the screen, the open article,
-        where the clip is, and anything they have filled in or chosen.
-
-        Call it before you act on something they point at, and whenever you are told
-        they changed the screen themselves. It is free — it reads this session's own
-        mirror, takes no floor, says nothing, and moves nothing on screen."""
-        self.screen.read()
-        logger.info(
-            "aura: get_screen_context -> {} (v{})", self.view["screen"], self.screen.version
-        )
-        return screen_prose(_trim(self.view))
-
-    # ─── Tools: the language of the call ────────────────────────────────
-
-    @needs_result_now
-    async def switch_language(self, request: LanguageRequest) -> str:
-        """Move the call into the language the customer asked for. Call it on its
-        own, before you say anything: it comes straight back to you, and the
-        answer you give then is spoken in the new language.
-
-        Only when they ask for a language. When they just start speaking another
-        one, the call follows them without this.
+    async def calculate(
+        self,
+        kind: CalcKind,
+        amount: float,
+        annual_rate: float | None = None,
+        tenure_months: float | None = None,
+        existing_emi: float | None = None,
+    ) -> str:
+        """Work out a figure and show the calculator. Say a few words first; the
+        figure comes straight back for you to say.
 
         Args:
-            request: The language they asked for.
+            kind: emi for a loan repayment, fd for what a deposit grows to,
+                eligibility for how much they could borrow.
+            amount: Rupees. The loan or the deposit; for eligibility, their monthly income.
+            annual_rate: Percent a year. Only if they gave one.
+            tenure_months: Only if they gave a term.
+            existing_emi: For eligibility, what they already repay a month.
         """
-        language = request.language
-        # Awaited, unlike the other demos' switch: the answer is spoken in this
-        # same turn, and a refusal has to reach the model before it speaks.
-        if language != self.language and not await self._follow(
-            self.session, language, "the customer asked"
-        ):
-            return f"{language} is not available right now. Say so in {self.language}, briefly."
-        self._belief.asked()
-        landed(*phrase(_LANG_BY_NAME[language], "done"))
-        # The turn's next request still carries the prompt it started with, in the
-        # old language, so the result says what the new one will.
-        return (
-            f"The call is in {language} now. From this reply on, speak {language}, written in "
-            f"{_SCRIPT[language]}.{_gender_rule(language, self.gender)} Answer whatever else they asked "
-            "in the same breath; if they asked for nothing else, say in a few words that you can "
-            "carry on in it, and ask what they need."
-        )
-
-    # ─── Tools: calculators, applications, comparisons ──────────────────
-
-    @needs_result_now
-    async def run_calculator(self, request: CalculatorRequest) -> str:
-        """Open an on-screen calculator, fill it in and solve it.
-
-        You only need the AMOUNT from the customer. Rate, tenure and existing EMIs
-        default to sensible values and are shown on screen, so do not insist on
-        them. Say the ONE headline figure back in words with the indicative
-        caveat, and let the screen carry the working.
-
-        Args:
-            request: Which calculator, and the figures they gave.
-        """
-        kind = request.kind
-        given = {
-            "principal": request.principal,
-            "monthly_income": request.monthly_income,
-            "existing_emi": request.existing_emi,
-            "annual_rate": request.annual_rate,
-            "tenure_months": request.tenure_months,
-        }
-        keys = {
-            "emi": ("principal", "annual_rate", "tenure_months"),
-            "fd": ("principal", "annual_rate", "tenure_months"),
-            "eligibility": ("monthly_income", "existing_emi", "annual_rate", "tenure_months"),
-        }[kind]
-        inputs: dict[str, float] = dict(_CALC_DEFAULTS.get(kind, {}))
-        for key in keys:
-            value = given[key]
-            if value is None:
-                continue
-            with contextlib.suppress(TypeError, ValueError):
-                inputs[key] = float(value)
+        inputs = dict(_CALC_DEFAULTS[kind])
+        inputs["monthly_income" if kind == "eligibility" else "principal"] = float(amount)
+        if annual_rate is not None:
+            inputs["annual_rate"] = float(annual_rate)
+        if tenure_months is not None:
+            inputs["tenure_months"] = float(tenure_months)
+        if existing_emi is not None and kind == "eligibility":
+            inputs["existing_emi"] = float(existing_emi)
         result = _compute_calc(kind, inputs)
-        logger.info("aura: run_calculator {} -> {}", kind, result)
+        logger.info("aura: calculate {} -> {}", kind, result)
         self._show(RunCalculator(kind=kind, inputs=inputs, result=result))
         return (
-            f"The {_CALC_NAMES.get(kind, kind)} calculator is on screen with {_pairs(inputs)}, "
-            f"working out to {_pairs(result)}. The customer can see it — say what it means "
-            "rather than reading the figures back."
+            f"On screen: {_CALC_NAMES[kind]} with {_pairs(inputs)}, giving {_pairs(result)}. "
+            "Say the one headline figure in words, rounded, and that it is indicative."
         )
 
-    async def start_application(self, request: ApplicationRequest) -> str:
-        """Begin a new-customer application — a real top-of-funnel lead, and it
-        needs no login. Then prefill_field each detail they give you, and submit
-        only once they clearly agree.
+    async def compare(self, kind: CompareKind, recommend: Recommended, reason: str) -> str:
+        """Compare Aura's credit cards or savings accounts side by side, with one starred.
 
         Args:
-            request: Which application to open.
+            kind: Which family.
+            recommend: credit_card: shop for shopping rewards, ace for cashback on
+                bills, infinite for travel. savings: amaze has no minimum balance,
+                easy-access is the everyday one, liberty counts spending, prestige
+                is for higher balances.
+            reason: Why it fits them, a few words of plain English.
         """
-        product = request.product
-        logger.info("aura: start_application {}", product)
-        self._show(StartApplication(product=product))
-        return f"{product} application started"
+        items = list(_COMPARISONS[kind])
+        starred = next((i for i in items if i.id == recommend), items[0])
+        logger.info("aura: compare {} -> {}", kind, starred.id)
+        self._show(
+            Compare(kind=kind, items=items, recommend_id=starred.id, recommend_reason=reason)
+        )
+        return f"on screen, with {starred.name} starred"
 
-    async def prefill_field(self, field: str, value: str = "") -> str:
-        """Type one detail into the open application.
-
-        Args:
-            field: One of name, mobile, email, city, pan, employment,
-                monthly_income, loan_amount, tenure_years.
-            value: What to type. It renders on screen, so keep it clean English.
-        """
-        stale = self.screen.stale()
-        if stale:
-            return stale
-        field = field.strip()
-        if not field:
-            return "need a field"
-        logger.info("aura: prefill_field {}", field)
-        self._show(PrefillField(field=field, value=value))
-        return f"{field} filled"
+    async def fill_application(
+        self,
+        product: Product,
+        name: str = "",
+        mobile: str = "",
+        email: str = "",
+        city: str = "",
+        pan: str = "",
+        employment: str = "",
+        monthly_income: str = "",
+        loan_amount: str = "",
+        tenure_years: str = "",
+    ) -> str:
+        """Open an application, or add details to the one that is open. Pass only
+        what the customer has told you; call it with the product alone to open it."""
+        given = {
+            "name": name,
+            "mobile": mobile,
+            "email": email,
+            "city": city,
+            "pan": pan,
+            "employment": employment,
+            "monthly_income": monthly_income,
+            "loan_amount": loan_amount,
+            "tenure_years": tenure_years,
+        }
+        form = self.view["the application"]
+        if not isinstance(form, dict) or form["product"] != product or form["submitted"]:
+            self._show(StartApplication(product=product))
+        fields = _APPLY_FIELDS[product]
+        for field in fields:
+            if given[field]:
+                self._show(PrefillField(field=field, value=given[field]))
+        filled = self.view["the application"]["fields"]
+        missing = [f.replace("_", " ") for f in fields if not filled.get(f)]
+        logger.info("aura: fill_application {} (missing {})", product, missing)
+        return f"still to ask for: {', '.join(missing)}" if missing else "complete; ask to send it"
 
     async def submit_application(self) -> str:
-        """Send the open application. ONLY after the customer has clearly agreed —
-        never auto-submit."""
-        stale = self.screen.stale()
-        if stale:
-            return stale
+        """Send the open application. Only after the customer has clearly said to."""
+        form = self.view["the application"]
+        if not isinstance(form, dict):
+            return "no application is open"
         logger.info("aura: submit_application")
         self._show(SubmitApplication())
         return "submitted"
 
-    async def compare(self, request: ComparisonRequest) -> str:
-        """Put two or three real Aura products side by side and star the one that
-        fits what they told you. Say only why you starred it; the table carries
-        the rest.
+    async def find_branch(self, area: str = "", pincode: str = "") -> str:
+        """Show the nearest branch and ATMs, with their IFSC codes. If they gave
+        neither an area nor a pincode, ask for one instead of calling this.
 
         Args:
-            request: The family, the options, and which one is starred.
+            area: The locality and city, in English.
+            pincode: Six digits, if they gave one.
         """
-        if not request.items:
-            return "need items to compare"
-        logger.info("aura: compare {} ({})", request.kind, len(request.items))
-        self._show(
-            Compare(
-                kind=request.kind,
-                items=request.items,
-                recommend_id=request.recommend_id,
-                recommend_reason=request.recommend_reason,
-            )
-        )
-        return f"comparison shown, {len(request.items)} options, recommended {request.recommend_id}"
+        area, pincode = area.strip(), pincode.strip()
+        if not area and not pincode:
+            return "nothing shown: ask for their area or pincode"
+        logger.info("aura: find_branch {!r} {!r}", area, pincode)
+        results = _branches_near(pincode, area)
+        self._show(FindBranch(pincode=pincode or area, results=results))
+        return f"on screen: {', '.join(r.name for r in results)}"
 
-    async def find_branch(self, pincode: str, results: list[BranchResult]) -> str:
-        """Show nearby branches and ATMs for a pincode. Generate a few plausible
-        ones for that area — they render on screen, so keep them clean English.
+    async def send_to_phone(self, channel: Channel = "whatsapp") -> str:
+        """Send what is on screen now to the customer's phone."""
+        what = self._what_is_open()
+        logger.info("aura: send_to_phone {!r} via {}", what, channel)
+        self._show(SendToPhone(what=what, channel=channel, number=""))
+        return f"sent {what} on {channel}"
 
-        Args:
-            pincode: The pincode they gave you.
-            results: A few nearby branches and ATMs.
-        """
-        logger.info("aura: find_branch {} ({})", pincode, len(results))
-        self._show(FindBranch(pincode=pincode, results=results))
-        return f"{len(results)} results shown for {pincode}"
+    def _what_is_open(self) -> str:
+        view = self.view
+        if view["screen"] == "article":
+            opened = view["the open article"]
+            return next((t.title for t in _ARTICLES.values() if t.article == opened), "this guide")
+        if view["screen"] == "checklist":
+            return str(view["the checklist"])
+        return {
+            "calculator": "this calculation",
+            "compare": "this comparison",
+            "locator": "these branches",
+        }.get(str(view["screen"]), "this page")
 
-    async def show_checklist(self, title: str, items: list[str]) -> str:
-        """Put a document or eligibility checklist on screen. Do not read it out;
-        the screen is the answer.
-
-        Args:
-            title: Heading, in clean English.
-            items: Short lines, in clean English.
-        """
-        logger.info("aura: show_checklist {!r} ({})", title, len(items))
-        self._show(ShowChecklist(title=title, items=[str(s) for s in items]))
-        return f"checklist shown, {len(items)} items"
-
-    async def send_to_phone(self, request: SendRequest) -> str:
-        """'Send' the guide or steps you just walked through to their phone — a
-        take-away once you have explained something.
+    async def raise_ticket(self, topic: str, summary: str) -> str:
+        """Log a complaint or a call back. The reference comes up on screen: tell
+        them it is there to keep.
 
         Args:
-            request: What to send, on which channel, to which number.
-        """
-        logger.info("aura: send_to_phone {} via {}", request.what, request.channel)
-        self._show(SendToPhone(what=request.what, channel=request.channel, number=request.number))
-        return f"sent on {request.channel}"
-
-    @needs_result_now
-    async def raise_ticket(self, topic: str, summary: str = "") -> str:
-        """Register a complaint or a callback request when something is genuinely
-        account-specific or you could not resolve it. You get a reference number
-        back — read it out in words and tell them to keep it.
-
-        Args:
-            topic: What it is about, a few words in clean English.
-            summary: One sentence of detail, in clean English.
+            topic: A few words of plain English.
+            summary: One sentence of plain English.
         """
         reference = _ticket_reference()
         logger.info("aura: raise_ticket {!r} -> {}", topic, reference)
         self._show(RaiseTicket(reference=reference, topic=topic, summary=summary))
-        return f"ticket raised, reference {reference}"
+        return f"raised, reference {reference}"
 
-    async def spotlight(self, target: str, label: str = "") -> str:
-        """Draw a ring around one element to point at it.
+    # ─── The secure screens ─────────────────────────────────────────────
+    # The model asks for the thing; ``_step`` puts up whichever screen is next, and
+    # each answer from the browser calls it again. A sign-in, an account and a card
+    # are only ever set by the customer's own tap on a dialog this session opened,
+    # so there is no argument the model could pass to get past one.
+
+    async def show_account(self, what: Secure, days: int = 90, another: bool = False) -> str:
+        """Show the customer their own balance, their transactions, or their credit
+        card's limits and usage switches. It signs them in and has them pick the
+        account or card first, if they have not yet.
 
         Args:
-            target: 'calc_result', an application field id (name, mobile, email,
-                city, pan, employment, monthly_income, loan_amount, tenure_years),
-                or 'recommend' for the starred comparison card.
-            label: Optional short caption for the ring.
+            what: Which of the three.
+            days: How far back the statement goes.
+            another: True when they want a different account or card from the one
+                they picked.
         """
-        target = target.strip()
-        if not target:
-            return "need a target"
-        logger.info("aura: spotlight {}", target)
-        self._show(Spotlight(target=target, label=label))
-        return f"{target} spotlighted"
+        self._wanted = (what, max(1, int(days)))
+        if another:
+            self._forget_pick(what)
+        waiting = self._step()
+        if waiting is None:
+            return "on screen"
+        return f"they have to {waiting} first, on screen; you will be told when they have"
 
-    async def show_forex_card(self) -> str:
-        """Show the Aura Multi-Currency Forex Card with its one-tap request — the
-        Journey A cross-sell, once they are enabling international card use.
+    def _forget_pick(self, what: Secure) -> None:
+        if what == "card_controls":
+            self._card = None
+            self.view["the card they picked"] = None
+        else:
+            self._account = None
+            self.view["the account they picked"] = None
 
-        Point at it in one short line. Do not recite the benefits; the screen
-        lists them, and the customer taps 'Request this card' to register."""
-        logger.info("aura: show_forex_card")
-        self._show(ShowForexCard())
-        return "forex card screen up; the customer taps 'Request this card' to register interest"
+    def _next_step(self, what: str, another: bool = False) -> str | None:
+        """The dialog that has to be answered before ``what`` can be shown."""
+        if time.monotonic() >= self._signed_in_until:
+            return "auth"
+        if what == "card_controls":
+            return "card" if another or self._card is None else None
+        return "account" if another or self._account is None else None
 
-    # ─── Tools: the secure ones ─────────────────────────────────────────
-    #
-    # None of these block. ``show_auth_popup``, ``choose_account`` and
-    # ``choose_credit_card`` dispatch a screen carrying a nonce and return; the
-    # customer answers in their own time and ``on_rtvi`` folds the answer in.
-    #
-    # What holds the order is ``authenticated_context``, minted in
-    # ``_complete_auth`` on the browser's report that the customer completed a real
-    # on-screen sign-in — the only path that mints one. It is never in the model's
-    # context as anything but an opaque string it was handed, so no prompt can talk
-    # the model into producing one, and every tool below re-checks it against the
-    # one this session actually minted before it returns a figure. The error a
-    # missing or invalid one earns is the mechanism, not an edge case: it is what
-    # pushes a model that skipped ahead back to asking the customer.
+    def _step(self) -> str | None:
+        """Put up the next screen towards what the customer asked for. Returns what
+        they now have to do, or None when the thing itself is up."""
+        what, days = self._wanted
+        match self._next_step(what):
+            case "auth":
+                self._show(
+                    OpenAuth(
+                        nonce=self._open_dialog("auth"),
+                        name=str(_DEMO_CUSTOMER["name"]),
+                        masked_mobile=str(_DEMO_CUSTOMER["masked_mobile"]),
+                    )
+                )
+            case "account":
+                accounts = [AccountRef.model_validate(a) for a in _DEMO_ACCOUNTS]
+                self._show(ChooseAccount(nonce=self._open_dialog("account"), accounts=accounts))
+            case "card":
+                cards = [CardRef.model_validate(c) for c in _DEMO_CARDS]
+                self._show(ChooseCreditCard(nonce=self._open_dialog("card"), cards=cards))
+            case _:
+                self._show_wanted(what, days)
+                return None
+        return str(self.view["waiting for them to"])
 
-    def _verify(self, token: str) -> dict[str, Any] | None:
-        """Return the claims iff ``token`` is the handle THIS session minted and it
-        has not expired; else None."""
-        given = str(token or "").strip().upper()
-        if not self._token or not self._claims:
-            return None
-        if not hmac.compare_digest(given, self._token):
-            return None
-        if int(self._claims.get("exp", 0)) < int(time.time()):
-            return None
-        return self._claims
-
-    def _selected_account(self, account_id: str, payload: dict[str, Any]) -> dict[str, Any] | None:
-        """The account for ``account_id``, iff it belongs to the token AND the
-        customer actually picked it via ``choose_account``. Enforces "explicitly
-        selected"."""
-        account_id = str(account_id or "").strip()
-        owned = set(payload.get("accounts") or [])
-        if account_id not in owned or account_id not in self._selected:
-            return None
-        return _account_by_id(account_id)
-
-    def _selected_card(self, card_id: str, payload: dict[str, Any]) -> dict[str, Any] | None:
-        """The card for ``card_id``, iff it belongs to the token AND the customer
-        actually picked it via ``choose_credit_card``. Mirrors
-        :meth:`_selected_account`."""
-        card_id = str(card_id or "").strip()
-        owned = set(payload.get("cards") or [])
-        if card_id not in owned or card_id not in self._selected_cards:
-            return None
-        return _card_by_id(card_id)
+    def _show_wanted(self, what: Secure, days: int) -> None:
+        logger.info("aura: show_account {}", what)
+        if what == "card_controls":
+            assert self._card is not None
+            self._show(
+                ShowCardControls(
+                    card=CardRef.model_validate(self._card),
+                    credit_limit=self._card["credit_limit"],
+                    controls=CardControls.model_validate(self._card["controls"]),
+                )
+            )
+            return
+        assert self._account is not None
+        today = datetime.now(UTC).astimezone().date()
+        account = AccountRef.model_validate(self._account)
+        if what == "balance":
+            self._show(
+                ShowBalance(
+                    account=account,
+                    balance=self._account["balance"],
+                    currency=self._account["currency"],
+                    as_of=today.isoformat(),
+                )
+            )
+            return
+        self._show(
+            ShowStatement(
+                account=account,
+                from_date=(today - timedelta(days=days)).isoformat(),
+                to_date=today.isoformat(),
+                transactions=_transactions(self._account["account_id"], days),
+                currency=self._account["currency"],
+            )
+        )
 
     def _open_dialog(self, kind: str) -> str:
-        """Stamp a fresh nonce and record what it asks for."""
+        """A fresh nonce for the dialog going up. It replaces the one before it, as
+        it does on screen."""
         nonce = secrets.token_hex(8)
-        self._open_dialogs[nonce] = kind
+        self._open_dialogs = {nonce: kind}
         return nonce
 
     def _close_dialog(self, nonce: str, kind: str) -> bool:
-        """True iff ``nonce`` answers a dialog of ``kind`` that is actually open.
-
-        The nonce is what makes a browser message trustworthy: it was minted here,
-        went out with the dialog, and closes that one dialog once. A replay, or a
-        card answer arriving for a sign-in, matches nothing and is dropped. It is a
-        handshake token for a question the customer was asked, not the whole-state
-        reconciliation nonce that died with ``state_sync``."""
+        """True iff ``nonce`` answers a dialog of ``kind`` that is actually open: it
+        was minted here, went out with the dialog, and closes that one once."""
         if self._open_dialogs.get(nonce) != kind:
             logger.info("aura: {} for an unknown or stale dialog", kind)
             return False
         del self._open_dialogs[nonce]
+        self.view["waiting for them to"] = None
         return True
-
-    async def show_auth_popup(self) -> str:
-        """Put a secure sign-in on the customer's screen. Required before anything
-        to do with THEIR money — balance, statement, or card.
-
-        Returns as soon as the sheet is up. It does NOT wait: the customer
-        authorises it in their own time, and you are told when they have and handed
-        an ``authenticated_context`` then. Say one short line ("I'll put a secure
-        sign-in on your screen") and carry on being useful. Do not call any account
-        or card tool until you hold that token, and never write one yourself."""
-        if self._token:
-            return (
-                f"{_DEMO_CUSTOMER['name']} is already signed in on this call — do not ask them "
-                f"again. Their authenticated_context is {self._token}. Call "
-                "choose_account(authenticated_context) so they pick which account to view."
-            )
-        nonce = self._open_dialog("auth")
-        logger.info("aura: show_auth_popup -> secure sign-in on screen")
-        self._show(
-            OpenAuth(
-                nonce=nonce,
-                name=str(_DEMO_CUSTOMER["name"]),
-                masked_mobile=str(_DEMO_CUSTOMER["masked_mobile"]),
-            )
-        )
-        return (
-            "The sign-in is on screen and the customer is NOT signed in yet. You will be told "
-            "when they authorise it, and handed an authenticated_context then. Until then no "
-            "account or card tool will work. Never ask them to read anything out, and do not "
-            "call this again while it is up."
-        )
-
-    async def choose_account(self, authenticated_context: str) -> str:
-        """Put the customer's accounts on screen so they tap the one they mean.
-
-        Returns as soon as the picker is up. It does NOT wait: the customer
-        chooses — not you, and not by name over voice — and you are told which one
-        when they do. Required before ``get_account_balance`` or ``get_statement``.
-
-        Args:
-            authenticated_context: The token you were handed when the customer
-                signed in.
-        """
-        payload = self._verify(authenticated_context)
-        if not payload:
-            return _BAD_TOKEN
-        owned = set(payload.get("accounts") or [])
-        accounts = [
-            AccountRef.model_validate(a) for a in _DEMO_ACCOUNTS if a["account_id"] in owned
-        ]
-        nonce = self._open_dialog("account")
-        logger.info("aura: choose_account -> picker ({} accounts)", len(accounts))
-        self._show(ChooseAccount(nonce=nonce, accounts=accounts))
-        return (
-            f"The account picker is on screen with {len(accounts)} account(s), and nothing is "
-            "chosen yet. You will be told which one the customer taps, with its account_id. Do "
-            "not call get_account_balance or get_statement until then, and do not guess an "
-            "account_id."
-        )
-
-    @needs_result_now
-    async def get_account_balance(self, authenticated_context: str, account_id: str) -> str:
-        """The current balance of the account the customer picked, on screen.
-
-        The figure is on the card in front of them — say what it means, don't read
-        the digits back.
-
-        Args:
-            authenticated_context: The token you were handed when the customer
-                signed in.
-            account_id: The account the customer picked in ``choose_account``.
-        """
-        payload = self._verify(authenticated_context)
-        if not payload:
-            return _NOT_SIGNED_IN
-        acc = self._selected_account(account_id, payload)
-        if not acc:
-            return _NO_ACCOUNT
-        as_of = datetime.now(UTC).astimezone().strftime("%Y-%m-%d")
-        logger.info("aura: get_account_balance {}", acc["account_id"])
-        self._show(
-            ShowBalance(
-                account=AccountRef.model_validate(acc),
-                balance=acc["balance"],
-                currency=acc["currency"],
-                as_of=as_of,
-            )
-        )
-        nickname = acc.get("nickname") or acc["branch"]
-        return (
-            f"The balance is on screen for the {nickname} account ({acc['masked_number']}, "
-            f"{acc['branch']}): {acc['currency']} {_num(acc['balance'])} as of {as_of}. The "
-            "figure is on the card in front of them — say what it means, do not read the "
-            "digits back."
-        )
-
-    @needs_result_now
-    async def get_statement(
-        self,
-        authenticated_context: str,
-        account_id: str,
-        start_date: str = "",
-        end_date: str = "",
-    ) -> str:
-        """Put the account's transactions for a date range on screen.
-
-        Defaults to the last ninety days. The list is on screen — summarise it
-        (how many, what stands out), never read it out row by row.
-
-        Args:
-            authenticated_context: The token you were handed when the customer
-                signed in.
-            account_id: The account the customer picked in ``choose_account``.
-            start_date: Start of the range, YYYY-MM-DD. Blank for ninety days ago.
-            end_date: End of the range, YYYY-MM-DD. Blank for today.
-        """
-        payload = self._verify(authenticated_context)
-        if not payload:
-            return _NOT_SIGNED_IN
-        acc = self._selected_account(account_id, payload)
-        if not acc:
-            return _NO_ACCOUNT
-        today = datetime.now(UTC).astimezone().date()
-        start = _parse_date(start_date) or (today - timedelta(days=90))
-        end = _parse_date(end_date) or today
-        rows: list[dict[str, Any]] = []
-        for days_ago, desc, amount, kind in _DEMO_TXNS.get(acc["account_id"], []):
-            d = today - timedelta(days=days_ago)
-            if start <= d <= end:
-                rows.append(
-                    {"date": d.isoformat(), "description": desc, "amount": amount, "kind": kind}
-                )
-        rows.sort(key=lambda r: r["date"], reverse=True)
-        credits = sum(r["amount"] for r in rows if r["kind"] == "credit")
-        debits = sum(r["amount"] for r in rows if r["kind"] == "debit")
-        logger.info("aura: get_statement {} ({} txns)", acc["account_id"], len(rows))
-        self._show(
-            ShowStatement(
-                account=AccountRef.model_validate(acc),
-                from_date=start.isoformat(),
-                to_date=end.isoformat(),
-                transactions=[StatementTxn.model_validate(r) for r in rows],
-                currency=acc["currency"],
-            )
-        )
-        # The rows go back as lines rather than a payload: the model has to be able
-        # to say what stands out, but a JSON blob here is what the note-echo fed on.
-        listed = "\n".join(
-            f"  {r['date']}  {r['description']}  "
-            f"{'+' if r['kind'] == 'credit' else '-'}{_num(r['amount'])}"
-            for r in rows
-        )
-        return (
-            f"The statement is on screen: {len(rows)} transaction(s) from {start.isoformat()} "
-            f"to {end.isoformat()}, {acc['currency']} {_num(credits)} in and "
-            f"{_num(debits)} out.\n{listed}\n"
-            "Summarise it — how many, what stands out — and never read it out row by row."
-        )
-
-    async def choose_credit_card(self, authenticated_context: str) -> str:
-        """Put the customer's credit cards on screen so they tap the one they mean.
-
-        Returns as soon as the picker is up; it does NOT wait. You are told which
-        card they tapped. Required before ``show_card_controls``.
-
-        Args:
-            authenticated_context: The token you were handed when the customer
-                signed in.
-        """
-        payload = self._verify(authenticated_context)
-        if not payload:
-            return _BAD_TOKEN
-        owned = set(payload.get("cards") or [])
-        cards = [CardRef.model_validate(c) for c in _DEMO_CARDS if c["card_id"] in owned]
-        nonce = self._open_dialog("card")
-        logger.info("aura: choose_credit_card -> picker ({} cards)", len(cards))
-        self._show(ChooseCreditCard(nonce=nonce, cards=cards))
-        return (
-            f"The card picker is on screen with {len(cards)} card(s), and nothing is chosen "
-            "yet. You will be told which one the customer taps, with its card_id. Do not call "
-            "show_card_controls until then, and do not guess a card_id."
-        )
-
-    async def show_card_controls(self, authenticated_context: str, card_id: str) -> str:
-        """Open the usage & limits form for the card the customer picked — domestic
-        and international use, online, contactless, ATM, and the spend limit.
-
-        They adjust and save it themselves. Say your one line pointing at the
-        form with this call — its result reaches you only on your next turn. Do
-        NOT read the toggles aloud; the form shows them.
-
-        Args:
-            authenticated_context: The token you were handed when the customer
-                signed in.
-            card_id: The card the customer picked in ``choose_credit_card``.
-        """
-        payload = self._verify(authenticated_context)
-        if not payload:
-            return _NOT_SIGNED_IN
-        card = self._selected_card(card_id, payload)
-        if not card:
-            return _NO_CARD
-        controls = card["controls"]
-        logger.info("aura: show_card_controls {}", card["card_id"])
-        self._show(
-            ShowCardControls(
-                card=CardRef.model_validate(card),
-                credit_limit=card["credit_limit"],
-                controls=CardControls.model_validate(controls),
-            )
-        )
-        toggles = ", ".join(
-            f"{k.removesuffix('_enabled').replace('_', ' ')} {'on' if v else 'off'}"
-            for k, v in controls.items()
-            if isinstance(v, bool)
-        )
-        limits = _pairs({k: v for k, v in controls.items() if not isinstance(v, bool)})
-        # Read a turn after the call, so it reports what went up and what the form
-        # held then; the cross-sell cue lives in the prompt, beside the call.
-        return (
-            f"The usage & limits form went up for the {card['product']} card "
-            f"({card['masked_number']}), showing {toggles}, with {limits}. The customer "
-            "adjusts and saves it themselves — the form shows the toggles, so do not read "
-            "them aloud."
-        )
-
-    # ── The dialogs Aria opened, answered ─────────────────────────────────────
 
     def _cancel_pending(self, nonce: str) -> str | None:
         """The customer closed a dialog without answering it — which is an answer."""
@@ -2716,78 +2021,52 @@ class AuraBrain(GeminiBrain):
         if kind is None:
             return None
         logger.info("aura: {} dialog dismissed by the customer", kind)
-        self._owed_a_reply = True
+        self.view["waiting for them to"] = None
+        self._owed = "reply"
         return _DISMISSED[kind]
 
     def _complete_auth(self, event: AuthCompleted) -> str | None:
-        """The browser reports the customer finished the on-screen sign-in. THIS is
-        where the handle is minted — only reachable after that authorisation, which
-        is why the LLM can never produce one itself."""
+        """The customer finished the on-screen sign-in: on to the next screen."""
         if not self._close_dialog(event.nonce, "auth"):
             return None
-        now = int(time.time())
-        self._token = _mint_handle()
-        self._claims = {
-            "sub": _DEMO_CUSTOMER["id"],
-            "name": _DEMO_CUSTOMER["name"],
-            "accounts": [a["account_id"] for a in _DEMO_ACCOUNTS],
-            "cards": [c["card_id"] for c in _DEMO_CARDS],
-            "iat": now,
-            "exp": now + _AUTH_TTL_SECONDS,
-        }
-        logger.info("aura: auth_complete -> handle minted for {}", _DEMO_CUSTOMER["name"])
-        self.view["signed in"] = "yes"
-        self.view["their name"] = _DEMO_CUSTOMER["name"]
-        self._owed_a_reply = True
-        return (
-            "The customer has just authorised the secure sign-in, so they are now signed in. "
-            f"Their authenticated_context is {self._token} — pass it back exactly as written to "
-            "every account and card tool, and never alter it. Next, call "
-            "choose_account(authenticated_context) if they want a balance or statement, or "
-            "choose_credit_card(authenticated_context) if they want card controls."
-        )
+        self._signed_in_until = time.monotonic() + _SIGNED_IN_SECONDS
+        self.view["signed in as"] = _DEMO_CUSTOMER["name"]
+        logger.info("aura: signed in as {}", _DEMO_CUSTOMER["name"])
+        waiting = self._step()
+        self._owed = "reply" if waiting is None else "pick"
+        return f"(The customer signed in. Their name is {_DEMO_CUSTOMER['name']}.)"
 
     def _complete_account(self, event: AccountSelected) -> str | None:
-        """The customer tapped an account in the picker."""
-        if not self._close_dialog(event.nonce, "account"):
+        """The customer tapped an account. What it holds goes into the conversation
+        here, once, so any later question about it is answered in one request."""
+        acc = next((a for a in _DEMO_ACCOUNTS if a["account_id"] == event.account_id), None)
+        if acc is None or not self._close_dialog(event.nonce, "account"):
             return None
-        acc = _account_by_id(event.account_id)
-        if acc is None:
-            logger.info("aura: account_selected names no account we hold ({})", event.account_id)
-            return None
-        self._selected.add(event.account_id)
-        logger.info("aura: account_selected -> {}", event.account_id)
-        self.view["the account they picked"] = {
-            "account id": acc["account_id"],
-            "type": acc["type"],
-            "number": acc["masked_number"],
-        }
-        self._owed_a_reply = True
+        self._account = acc
+        self.view["the account they picked"] = f"{acc['nickname']} ({acc['masked_number']})"
+        self._step()
+        self._owed = "reply"
+        rows = "\n".join(
+            f"{t.date}  {t.description}  {'+' if t.kind == 'credit' else '-'}{_num(t.amount)}"
+            for t in _transactions(acc["account_id"], 90)
+        )
+        asked = "balance" if self._wanted[0] == "balance" else "transactions"
         return (
-            f"The customer has just picked their {acc['type']} account "
-            f"({acc['masked_number']}, {acc['branch']}). Its account_id is "
-            f"{acc['account_id']} — you may now call get_account_balance or get_statement "
-            "with it and the authenticated_context."
+            f"(The customer picked their {acc['nickname']}, a {acc['type']} account, and its "
+            f"{asked} came up on screen. Balance: {_num(acc['balance'])} rupees. Transactions in "
+            f"the last ninety days:\n{rows}\nTell them the one thing they asked for, in a sentence.)"
         )
 
     def _complete_card(self, event: CardSelected) -> str | None:
-        """The customer tapped a card in the picker."""
-        if not self._close_dialog(event.nonce, "card"):
+        """The customer tapped a card."""
+        card = next((c for c in _DEMO_CARDS if c["card_id"] == event.card_id), None)
+        if card is None or not self._close_dialog(event.nonce, "card"):
             return None
-        card = _card_by_id(event.card_id)
-        if card is None:
-            logger.info("aura: card_selected names no card we hold ({})", event.card_id)
-            return None
-        self._selected_cards.add(event.card_id)
-        logger.info("aura: card_selected -> {}", event.card_id)
-        self.view["the card they picked"] = {
-            "card id": card["card_id"],
-            "product": card["product"],
-            "number": card["masked_number"],
-        }
-        self._owed_a_reply = True
+        self._card = card
+        self.view["the card they picked"] = f"{card['product']} ({card['masked_number']})"
+        self._step()
+        self._owed = "reply"
         return (
-            f"The customer has just picked their {card['product']} card "
-            f"({card['network']}, {card['masked_number']}). Its card_id is {card['card_id']} — "
-            "you may now call show_card_controls with it and the authenticated_context."
+            f"(The customer picked their {card['product']}, and its limits and switches came up "
+            "on screen for them to set and save. Point them at the one they asked about.)"
         )

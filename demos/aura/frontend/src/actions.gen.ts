@@ -19,11 +19,6 @@ export interface LanguageChanged {
 /** The help centre's category index. */
 export type OpenHelpCenter = Record<string, never>;
 
-/** One help-centre category's article list. */
-export interface OpenCategory {
-  category: string;
-}
-
 /** One help article, full screen. */
 export interface OpenArticle {
   article_id: string;
@@ -34,11 +29,6 @@ export interface PlayHelpVideo {
   video_id: string;
 
   start_sec: number;
-}
-
-/** Move the on-screen step list's focus to one step. */
-export interface HighlightStep {
-  index: number;
 }
 
 /** Jump the playing clip to another second. */
@@ -130,20 +120,13 @@ export interface RaiseTicket {
   summary: string;
 }
 
-/** Draw a ring around one element on screen. */
-export interface Spotlight {
-  target: string;
-
-  label: string;
-}
-
 /** The Multi-Currency Forex Card screen, with its one-tap request. */
 export type ShowForexCard = Record<string, never>;
 
 /**
  * The secure sign-in sheet. The browser answers with `auth_complete` (or
- * `auth_cancelled`), carrying this nonce; the token is minted there, never
- * here — see `AuraBrain._complete_auth`.
+ * `auth_cancelled`), carrying this nonce; that answer
+ * is the only thing that signs a customer in — see `AuraBrain._complete_auth`.
  */
 export interface OpenAuth {
   nonce: string;
@@ -438,10 +421,8 @@ export type UiAction =
   | { command: 'open_home'; payload: OpenHome }
   | { command: 'language_changed'; payload: LanguageChanged }
   | { command: 'open_help_center'; payload: OpenHelpCenter }
-  | { command: 'open_category'; payload: OpenCategory }
   | { command: 'open_article'; payload: OpenArticle }
   | { command: 'play_help_video'; payload: PlayHelpVideo }
-  | { command: 'highlight_step'; payload: HighlightStep }
   | { command: 'seek_video'; payload: SeekVideo }
   | { command: 'pause_video'; payload: PauseVideo }
   | { command: 'resume_video'; payload: ResumeVideo }
@@ -455,7 +436,6 @@ export type UiAction =
   | { command: 'show_checklist'; payload: ShowChecklist }
   | { command: 'send_to_phone'; payload: SendToPhone }
   | { command: 'raise_ticket'; payload: RaiseTicket }
-  | { command: 'spotlight'; payload: Spotlight }
   | { command: 'show_forex_card'; payload: ShowForexCard }
   | { command: 'open_auth'; payload: OpenAuth }
   | { command: 'choose_account'; payload: ChooseAccount }
@@ -470,10 +450,8 @@ export const UI_ACTION_COMMANDS: readonly UiActionCommand[] = [
   'open_home',
   'language_changed',
   'open_help_center',
-  'open_category',
   'open_article',
   'play_help_video',
-  'highlight_step',
   'seek_video',
   'pause_video',
   'resume_video',
@@ -487,7 +465,6 @@ export const UI_ACTION_COMMANDS: readonly UiActionCommand[] = [
   'show_checklist',
   'send_to_phone',
   'raise_ticket',
-  'spotlight',
   'show_forex_card',
   'open_auth',
   'choose_account',

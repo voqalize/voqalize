@@ -122,10 +122,9 @@ Markdown renders the id rather than 17. -->
 19. **Never block on the UI — a human decision included.** A tool announces and
     returns: it puts the sheet up and says so. The human's answer arrives as an
     event (`on_rtvi` → `append_to_context`), never as the tool's return value. A
-    step that depends on it takes a parameter only that answer can supply — a
-    token the brain minted when the answer came — so the model cannot fabricate
-    it, and the dependent tool refuses with an error naming the missing step.
-    `aura`'s `show_auth_popup` is the reference. — *agreed, 2026-08-26. This
+    step that depends on it checks what the brain recorded when the answer came,
+    never an argument the model could fill in.
+    `aura`'s `show_account` is the reference. — *agreed, 2026-08-26. This
     reverses the rule it replaces, which made a human decision the one thing
     worth blocking on and `aura`'s `authenticate` its sanctioned exception.*
 
@@ -326,7 +325,7 @@ who put each row there, and `pending()` reading the mirror alone so the agent sa
 answered. **Echo suppression died by construction**: a brain's own dispatch is not
 a gesture, so it produces no event and there is nothing to suppress. The same
 shape appears smaller in `servicing` (`get_advisor_context`), `aura`
-(`get_screen_context`) and `forge`, whose `ScreenState.happened` carries a test
+(its screen rides on every request) and `forge`, whose `ScreenState.happened` carries a test
 run finishing — the browser's computation rather than anybody's decision.
 
 ## The tiers

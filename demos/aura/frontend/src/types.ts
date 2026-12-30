@@ -9,7 +9,7 @@
  *
  * The voice agent drives the on-screen state through `ui-command` RTVI messages,
  * and the customer's own gestures leave as typed `ui-event`s. Neither direction
- * carries the screen: the agent reads it back with `get_screen_context`.
+ * carries the screen: the brain keeps its own copy of it.
  *
  * **What the agent puts on screen is not declared here.** `actions.gen.ts` is
  * generated from the brain's `Action` classes by `voqalize types`, and the
@@ -33,7 +33,6 @@ import type {
   ShowCardControls,
   ShowChecklist,
   ShowStatement,
-  Spotlight,
   StartApplication,
 } from './actions.gen';
 
@@ -156,12 +155,6 @@ export type SentToPhone = SendToPhone & {
 
 /** A raised complaint / callback request with a reference number. */
 export type Ticket = RaiseTicket;
-
-/** General-purpose spotlight — rings the element with [data-aura-spotlight=target]. */
-export type SpotlightState = Spotlight & {
-  /** Bumped per call, so ringing the same element twice re-runs the animation. */
-  nonce: number;
-};
 
 // ── Authenticated account access ──────────────────────────────────────────────
 

@@ -108,7 +108,7 @@ DEMOS: dict[str, Expected] = {
     # Aria takes the language from the connect request's ``init`` and configures
     # both legs from it, so the brain still owns the answer — nothing in the
     # payload ⇒ English. The per-user case is asserted below.
-    "aura": Expected(voice="aurivox-1/ananya", language="en"),
+    "aura": Expected(voice="aurivox-1/ananya", language="en", provider="openai"),
     # Javier, Cannon Home's guide on cannonhome.cl, opens in Spanish (the
     # store's language) unless the page's toggle said English, and moves both
     # legs for the toggle or for English heard — javier in both. Not a gallery
@@ -348,12 +348,10 @@ async def test_aura_answers_in_the_language_the_page_offered() -> None:
 
     Unlike sugar — where the page sends the ``config`` itself and the brain
     configures nothing — aura sends only the *name* and the brain resolves it,
-    because the same choice also has to move the prompt: a model told to speak
-    Tamil while the reference clip reads English is the failure that is green in
-    every log, correct on paper and wrong in the ear. One layer owns it, and it
-    is this one.
+    because the brain goes on moving the voice through the call, with the language
+    of each reply. One layer owns it, and it is this one.
     """
-    async with demo("aura", ScriptedGemini()) as rig:
+    async with demo("aura", ScriptedOpenAI()) as rig:
         await rig.driver.start_session(init={"language": "Tamil"})
         check_voice_pair(rig, voice="aurivox-1/meera", language="ta")
 
@@ -365,7 +363,7 @@ async def test_an_unknown_language_falls_back_rather_than_refusing() -> None:
     than a user's choice. A demo that greets in the wrong language is
     recoverable in front of a room; one that refuses to connect is not.
     """
-    async with demo("aura", ScriptedGemini()) as rig:
+    async with demo("aura", ScriptedOpenAI()) as rig:
         await rig.driver.start_session(init={"language": "Klingon"})
         check_voice_pair(rig, voice="aurivox-1/ananya", language="en")
 

@@ -17,8 +17,8 @@
  * a thing here: an emit lives at the call site a person actually reaches, never
  * inside the mutation Aria shares with them. What only the browser holds — the
  * calculator it re-solved, the forex reference it minted — rides along; what is
- * merely on screen does not, because Aria reads that back with
- * `get_screen_context`.
+ * merely on screen does not: the brain keeps its own copy, and the model gets
+ * that with every request.
  */
 
 import {
@@ -53,7 +53,6 @@ import type {
   Product,
   Screen,
   SentToPhone,
-  SpotlightState,
   StatementView,
   Ticket,
   VideoCommand,
@@ -131,7 +130,6 @@ export interface AuraActions {
   openCategory: (category: string) => void;
   openArticle: (articleId: string) => void;
   playVideo: (videoId: string, startSec: number) => void;
-  highlightStep: (index: number) => void;
   seekVideo: (startSec: number) => void;
   pauseVideo: () => void;
   resumeVideo: () => void;
@@ -152,7 +150,6 @@ export interface AuraActions {
   closeSentToPhone: () => void;
   raiseTicket: (reference: string, topic: string, summary: string) => void;
   closeTicket: () => void;
-  spotlight: (target: string, label: string) => void;
   // ── authenticated account access ──
   openAuth: (prompt: AuthPrompt) => void;
   /** Customer taps "Authorise": tells the server (auth_complete) + shows the badge. */
@@ -202,7 +199,6 @@ export interface AuraStore extends AuraActions {
   checklist: { title: string; items: string[] } | null;
   sentToPhone: SentToPhone | null;
   ticket: Ticket | null;
-  spotlightState: SpotlightState | null;
   // authenticated account access (null unless active)
   authSession: AuthSession | null;
   authPrompt: AuthPrompt | null;
@@ -224,8 +220,8 @@ export interface AuraStore extends AuraActions {
 /**
  * The customer's own hand, on everything Aria can drive too. Each one does what
  * her twin does and then says so — one gesture, one event. She is told *that*
- * they moved the screen, never what it now says: she reads that back with
- * `get_screen_context`.
+ * they moved the screen, never what it now says: the brain keeps its own copy of
+ * that.
  *
  * The gestures only a person can make — closing the helpline panel, answering a
  * sign-in, saving card controls — emit from the action itself, since there is no
@@ -266,7 +262,6 @@ export function AuraProvider({ children }: { children: ReactNode }) {
   const [checklist, setChecklist] = useState<{ title: string; items: string[] } | null>(null);
   const [sentToPhone, setSentToPhone] = useState<SentToPhone | null>(null);
   const [ticket, setTicket] = useState<Ticket | null>(null);
-  const [spotlightState, setSpotlightState] = useState<SpotlightState | null>(null);
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [authPrompt, setAuthPrompt] = useState<AuthPrompt | null>(null);
   const [accountPicker, setAccountPicker] = useState<AccountPicker | null>(null);
@@ -359,13 +354,6 @@ export function AuraProvider({ children }: { children: ReactNode }) {
       setVideoCmd({ action: 'seek', startSec, nonce: nextNonce() });
     },
     [videoId],
-  );
-
-  const highlightStep = useCallback(
-    (index: number) => {
-      setExplicitStep(index);
-    },
-    [],
   );
 
   const pauseVideo = useCallback(() => {
@@ -473,13 +461,6 @@ export function AuraProvider({ children }: { children: ReactNode }) {
     [],
   );
   const closeTicket = useCallback(() => setTicket(null), []);
-
-  const spotlight = useCallback(
-    (target: string, label: string) => {
-      setSpotlightState({ target, label, nonce: nextNonce() });
-    },
-    [],
-  );
 
   // ── authenticated account access ────────────────────────────────────────────
   const openAuth = useCallback(
@@ -707,17 +688,11 @@ export function AuraProvider({ children }: { children: ReactNode }) {
         case 'open_help_center':
           openHelpCenter();
           break;
-        case 'open_category':
-          openCategory(action.payload.category);
-          break;
         case 'open_article':
           openArticle(action.payload.article_id);
           break;
         case 'play_help_video':
           playVideo(action.payload.video_id, action.payload.start_sec);
-          break;
-        case 'highlight_step':
-          highlightStep(action.payload.index);
           break;
         case 'seek_video':
           seekVideo(action.payload.start_sec);
@@ -764,9 +739,6 @@ export function AuraProvider({ children }: { children: ReactNode }) {
           raiseTicket(reference, topic, summary);
           break;
         }
-        case 'spotlight':
-          spotlight(action.payload.target, action.payload.label);
-          break;
         case 'open_auth':
           openAuth(action.payload);
           break;
@@ -801,7 +773,6 @@ export function AuraProvider({ children }: { children: ReactNode }) {
       openCategory,
       openArticle,
       playVideo,
-      highlightStep,
       seekVideo,
       pauseVideo,
       resumeVideo,
@@ -815,7 +786,6 @@ export function AuraProvider({ children }: { children: ReactNode }) {
       sendToPhone,
       raiseTicket,
       showChecklist,
-      spotlight,
       openAuth,
       openAccountPicker,
       showBalance,
@@ -844,7 +814,6 @@ export function AuraProvider({ children }: { children: ReactNode }) {
     checklist,
     sentToPhone,
     ticket,
-    spotlightState,
     authSession,
     authPrompt,
     accountPicker,
@@ -864,7 +833,6 @@ export function AuraProvider({ children }: { children: ReactNode }) {
     openCategory,
     openArticle,
     playVideo,
-    highlightStep,
     seekVideo,
     pauseVideo,
     resumeVideo,
@@ -883,7 +851,6 @@ export function AuraProvider({ children }: { children: ReactNode }) {
     closeSentToPhone,
     raiseTicket,
     closeTicket,
-    spotlight,
     openAuth,
     confirmAuth,
     cancelAuth,
