@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import random
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any
 
-from pytable import Call, Step, call, idle, message, redial, say, tool
+from openai import AsyncOpenAI
+from pytable import Call, Step, around, call, idle, message, redial, say, texts, tool
+from voqalize_demos._loaded.belmonte import brain, hotel
 from voqalize_demos.testing import Reply
 
 
@@ -778,4 +783,365 @@ CALLS: list[Call] = [
         changed("stay.scenario", scenario="departure", label="Check-out day"),
         say("Hm."),
     ),
+    # Limits: the last minute, guest and charge that counts, and what is next to it.
+    flow(
+        *each(
+            "book_activity",
+            {"activity": "kayak", "date": "tomorrow", "time": "10 am", "guests": 10},
+            {"activity": "golf", "date": "tomorrow", "time": "7:30 am", "guests": 4},
+            {"activity": "tennis", "date": "today", "time": "3 pm"},
+            {"activity": "golf", "date": "Nov 28", "time": "1:20 pm", "guests": 3},
+        ),
+        No(
+            *each(
+                "book_activity",
+                {"activity": "kayak", "date": "tomorrow", "time": "10 am", "guests": 11},
+                {"activity": "golf", "date": "Nov 29", "time": "7:30 am"},
+                {"activity": "golf", "date": "Nov 24", "time": "7:30 am"},
+            ),
+        ),
+        *each(
+            "expect_visitor",
+            {"name": "Sam", "from_time": "9:59 pm", "to_time": "10 pm"},
+        ),
+        No(
+            *each(
+                "expect_visitor",
+                {"name": "Sam", "from_time": "9 pm", "to_time": "10:01 pm"},
+                {"name": "Sam", "from_time": "5:01 pm", "to_time": "5 pm"},
+                {"name": "\x1c", "from_time": "5 pm", "to_time": "6 pm"},
+            ),
+        ),
+        *each(
+            "front_desk_request",
+            {"kind": "wakeup", "time": "2:39 pm"},
+            {"kind": "wakeup", "time": "2:41 pm"},
+            {"kind": "wakeup", "time": "midnight"},
+            {"kind": "lost_found", "details": "\x1c"},
+            {"kind": "housekeeping", "items": ["towels", "robes"], "details": " ", "send": True},
+        ),
+        init=HERE,
+    ),
+    # Quotes, a backslash and a line end in what the guest is told, for repr to write.
+    flow(
+        No(
+            *(
+                tool("add_to_order", outlet="dining", item=item)
+                for item in ("it's", 'a "soup"', 'it\'s a "soup"', "a\\b", "a\nb", "ढ़\u200bé")
+            ),
+        ),
+        init=HERE,
+    ),
+    # The early check-in that a later arrival takes back, and four o'clock is late enough.
+    call(
+        changed("checkin.prefs", field="arrival", value="15:00", label="arrival: 3:00 PM"),
+        changed("checkin.early", value="yes"),
+        changed("checkin.prefs", field="arrival", value="now", label="arrival: I'm here now"),
+        say("Hm."),
+        changed("checkin.prefs", field="arrival", value="16:00", label="arrival: 4:00 PM"),
+        say("Hm."),
+        changed("checkin.prefs", field="arrival", value="now", label="arrival: I'm here now"),
+        changed("checkin.early", value="yes"),
+        changed("checkin.prefs", field="quiet", value=True, label="quiet: yes"),
+        changed("checkin.done", room="", label=""),
+        idle(1),
+        say("Hm."),
+        tool("open_bill"),
+        init=ARRIVING,
+    ),
+    # Two lines of one item: the app names the item, and the first of them is changed.
+    call(
+        *(
+            changed("cart.changed", outlet="bar", id="pinot-noir", qty=1, choices=of, label="added")
+            for of in (["size:glass"], ["size:bottle"], ["size:bottle", "size:glass"])
+        ),
+        changed("cart.changed", outlet="bar", id="pinot-noir", qty=5, label="changed to 5"),
+        say("Hm."),
+        changed("cart.changed", outlet="bar", id="pinot-noir", qty=0, label="removed"),
+        changed("cart.changed", outlet="bar", id="pinot-noir", qty=-1, label="Added"),
+        changed("cart.changed", outlet="bar", id="bay-mule", qty=-3, label="added"),
+        changed("cart.changed", outlet="bar", id="bay-mule", qty=2.0, label="added"),
+        say("Hm."),
+        tool("review_order", outlet="bar", tip_percent=20, deliver_to="room"),
+        answered(1),
+        changed("order.placed", outlet="bar", id="o1", total=0.005, time="soon", label="Wine"),
+        idle(1),
+        changed("order.placed", outlet="bar", total=1234567.895, time="", label="Wine"),
+        idle(1),
+        changed("order.placed", outlet="bar", id="o2", total=0, label="Wine"),
+        idle(1),
+        changed("spa.booked", id="credit", total=-0.01, label="A credit"),
+        idle(1),
+        tool("open_bill"),
+        answered(2),
+        tool("question_charge", charge="credit", reason="?"),
+        tool("question_charge", charge="o2", reason="?"),
+        tool("question_charge", charge="the drinks", reason="?"),
+        init=HERE,
+    ),
 ]
+
+
+# ─── Where the answers change ────────────────────────────────────────────────
+
+
+def edges() -> dict[str, Any]:
+    """The rules and the matching of words, for ``edges.json``."""
+    return cases(1)
+
+
+def cases(n: int) -> dict[str, Any]:
+    """The tables of :func:`edges`, with ``n`` times the random cases."""
+    rng = random.Random(7)
+    return {
+        "money": money(rng, 150 * n),
+        "orders": orders(rng, 120 * n),
+        "choices": choices(rng, 150 * n),
+        "balances": balances(rng, 60 * n),
+        "quotes": quotes(rng, 120 * n),
+        "hours": hours(),
+        "ahead": ahead(),
+        "spans": spans(rng, 150 * n),
+        "stays": stays(),
+        "early": early(),
+        "arrivals": arrivals(),
+        "words": words(rng, 450 * n),
+    }
+
+
+def hhmm(*limits: int) -> list[str]:
+    """Each minute of the day, the one before it and the one after."""
+    near = {m + d for m in limits for d in (-1, 0, 1)}
+    return [hotel.hhmm(m) for m in sorted(near) if 0 <= m <= 24 * 60]
+
+
+@contextmanager
+def time_is(now: str) -> Iterator[None]:
+    """The arrival's clock, which the data has at 14:40, stands at ``now``."""
+    before, hotel.SCENARIOS["arrival"]["now"] = hotel.SCENARIOS["arrival"]["now"], now
+    try:
+        yield
+    finally:
+        hotel.SCENARIOS["arrival"]["now"] = before
+
+
+def money(rng: random.Random, n: int) -> list[Any]:
+    """Half a cent, a hair to each side of it, thousands, and more than a double holds."""
+    of = [*around(999.995, 999.99, 1000, 999_999.995, 1_000_000, 123_456_789_012.345, 2**53)]
+    of += [-0.0, 0.0049999, 1e-9, -1e-9, 1e16, 1e17, 123_456_789_012_345_678.0, -1e20]
+    for _ in range(n):
+        half = rng.randrange(1, 10 ** rng.randint(1, 8), 2) * 0.005
+        of += [rng.choice((1, -1)) * (half + rng.choice((0, 0, 1e-9, -1e-9, 1e-11, -1e-11, 1e-12)))]
+    return [[x, hotel.cents(x), hotel.money(x)] for x in map(float, of)]
+
+
+def orders(rng: random.Random, n: int) -> list[Any]:
+    """Orders of many lines, and what each comes to."""
+    out: list[Any] = []
+    for i in range(n):
+        outlet = brain.OUTLETS[i % 2]
+        items = list(hotel.ITEMS[outlet].values())
+        lines: list[hotel.Line] = []
+        if i % 6 == 0:  # the one price with cents: a share of it ends in half a cent
+            lines.append(
+                hotel.Line("latte", rng.choice((1, 3, 5, 7, 11, 19)), ["milk:oat"][: i % 4])
+            )
+        for _ in range(rng.choice((0, 1, 1, 2, 3, 6))):
+            item = rng.choice(items)
+            refs = [f"{g}:{c[0]}" for g, of in hotel.groups_of(item) for c in of["choices"]]
+            chosen = rng.sample(refs, rng.randint(0, min(4, len(refs))))
+            qty = rng.choice((1, 2, 3, 7, 20, 20, 0, -1, 999_999_999_999))
+            lines.append(hotel.Line(item["id"], qty, chosen))
+        tip = rng.choice((0, 10, 15, 20))
+        t = hotel.order_totals(outlet, lines, tip)
+        got = [t.subtotal, t.service, t.delivery, t.tax, t.tip, t.total]
+        of = [
+            [ln.item_id, ln.qty, ln.choices, hotel.unit_price(outlet, ln), hotel.choice_labels(outlet, ln)]
+            for ln in lines
+        ]  # fmt: skip
+        out.append([outlet, of, tip, got])
+    return out
+
+
+def choices(rng: random.Random, n: int) -> list[Any]:
+    """What the guest chose of an item: labels and ids, odd letters, twice, and too many."""
+    out: list[Any] = []
+    for _ in range(n):
+        outlet = rng.choice(brain.OUTLETS)
+        item = rng.choice([i for i in hotel.ITEMS[outlet].values() if hotel.groups_of(i)])
+        of = [(g, *c[:2]) for g, x in hotel.groups_of(item) for c in x["choices"]]
+        known = [w for g, cid, label in of for w in (cid, label, f"{g}:{cid}", f"{g}:{label}")]
+        known += [cid.replace("_", " ") for _, cid, _ in of]
+        said = [rng.choice(known) for _ in range(rng.randint(0, 3))]
+        if rng.random() < 0.5:
+            said.append(rng.choice(texts(rng, [rng.choice(known)], 60)))
+        if rng.random() < 0.3:  # Python's own lower() and strip()
+            w = rng.choice(known)
+            said.append(
+                rng.choice((f"\x1c{w}\x1f", w.replace("i", "\u0130"), w.replace("k", "\u212a")))
+            )
+        got, problems = hotel.check_choices(outlet, item["id"], said)
+        out.append([outlet, item["id"], said, got, problems])
+    return out
+
+
+def balances(rng: random.Random, n: int) -> list[Any]:
+    """Many small amounts, credits, and some of them in dispute."""
+    out: list[Any] = [[[], [], hotel.balance([], set())]]
+    for _ in range(n):
+        lines = [
+            {"id": f"x{i % 9}", "amount": rng.choice((0.1, 0.7, 33.33, -389.0, rng.randint(1, 10**6) / 100))}
+            for i in range(rng.choice((1, 2, 10, 40)))
+        ]  # fmt: skip
+        disputed = sorted({f"x{rng.randint(0, 9)}" for _ in range(rng.randint(0, 3))})
+        amounts = [[ln["id"], ln["amount"]] for ln in lines]
+        out.append([amounts, disputed, hotel.balance(lines, set(disputed))])
+    return out
+
+
+def quotes(rng: random.Random, n: int) -> list[Any]:
+    """Every block and room, with no hours, no guests, fewer than none, and very many."""
+    out: list[Any] = []
+    blocks = ["morning", "afternoon", "full", "hours"]
+    for i in range(n):
+        room = rng.choice(list(hotel.ROOMS))
+        of = (
+            blocks[i % 4],
+            rng.choice((None, 0, 1, 3, 14, -2)),
+            rng.choice((0, 1, 7, 13, 60, 299, 300, -3, 10**12)),
+            rng.sample([c["id"] for c in hotel.MEETINGS["catering"]], rng.randint(0, 4)),
+            rng.sample([a["id"] for a in hotel.MEETINGS["av_addons"]], rng.randint(0, 3)),
+        )
+        q = hotel.meeting_quote(room, *of)
+        out.append([room, *of, [q.room, q.catering, q.fb_service, q.tax, q.av, q.total]])
+    return out
+
+
+def hours() -> list[Any]:
+    """What is served, each minute that it changes."""
+    limits = [0, 120, 360, 390, 660, 1080, 1320]
+    return [
+        [now, hotel.open_period(now), served, hotel.alcohol_served(now), hotel.cabana_open(now)]
+        for now in hhmm(*limits)
+        for served in [
+            [k for k, p in hotel.SECTIONS["dining"].items() if hotel.period_open(p, now)]
+        ]
+        if now != "24:00"
+    ]
+
+
+def ahead() -> list[Any]:
+    """The starts that are left of a treatment and of an activity, half an hour ahead of each."""
+    out: list[Any] = []
+    for now in hhmm(0, 420, 430, 510, 570, 750, 810, 870, 930, 990, 1050, 1110, 1409, 1440):
+        for day in ("2026-11-24", "2026-11-25", "2026-11-26"):
+            st = hotel.Stay("arrival", "2026-11-25", now, "2026-11-25", "2026-11-28")
+            starts = [[a, hotel.activity_times(st, a, day)] for a in ("golf", "tennis")]
+            times = [hotel.spa_slots(st, t, day, None) for t in ("mani-pedi-75", "couples-80")]
+            out.append([now, day, starts, times])
+    return out
+
+
+def spans(rng: random.Random, n: int) -> list[Any]:
+    """The rooms that are free, beside what is taken and the hours the center keeps."""
+    limits = [m * 60 for m in (7, 8, 9, 11, 12, 13, 15, 17, 21)]
+    out: list[Any] = [
+        [block, start, hours, hotel.block_span(block, start, hours), None, []]
+        for block in ("morning", "full", "hours")
+        for start in (None, "09:00", "24:00")
+        for hours in (None, 0, 1, -1, -40)
+    ]
+    for _ in range(n):
+        start, hours = rng.choice(hhmm(*limits)), rng.choice((1, 1, 2, 3, 4, 14, -1))
+        span = hotel.block_span("hours", start, hours)
+        assert span is not None
+        day = rng.choice(hotel.MEETINGS["dates"][:5])
+        free = [r for r in hotel.ROOMS if hotel.room_free(r, day, span)]
+        out.append(["hours", start, hours, span, day, free])
+    return out
+
+
+def stays() -> list[Any]:
+    """Nights and days over the end of a month, of a year and of February."""
+    return [
+        [a, b, hotel.Stay("arrival", a, "14:40", a, b).nights, hotel.dates_between(a, b)]
+        for a, b in (
+            ("2026-11-28", "2026-12-02"),
+            ("2026-12-30", "2027-01-02"),
+            ("2027-02-27", "2027-03-01"),
+            ("2028-02-27", "2028-03-01"),
+            ("2027-03-13", "2027-03-15"),
+            ("2027-03-01", "2027-03-01"),
+            ("2027-03-02", "2027-03-01"),
+        )
+    ]
+
+
+def early() -> list[Any]:
+    """Whether they come early, and which rooms are ready then."""
+    return [
+        [arrival, now, hotel.early_offered(arrival, now), ready]
+        for arrival in ("now", *hhmm(930, 960, 1020))
+        for now in hhmm(0, 880, 930, 960)
+        for ready in [[r["room"] for r in hotel.CHECKIN["rooms"] if hotel.early_available(r, arrival, now)]]
+    ]  # fmt: skip
+
+
+def new_brain() -> brain.BelmonteBrain:
+    return brain.BelmonteBrain(client=AsyncOpenAI(api_key="none"))
+
+
+def arrivals() -> list[Any]:
+    """The arrival time of the app that each minute goes to, at three times of the day."""
+    b, out = new_brain(), list[Any]()
+    for now in ("08:15", "14:40", "18:55"):
+        with time_is(now):
+            at = hhmm(0, hotel.minutes(now), hotel.minutes(now) + 10, 900, 960, 1020, 1140, 1440)
+            said = [*at, "right away", "there", "NOW", "nowhere", "asap", "midnight", "9"]
+            out += [[s, now, b._arrival_option(s)] for s in said]
+    return out
+
+
+def words(rng: random.Random, n: int) -> list[Any]:
+    """What the hotel has that each text means: see TestWordsAtTheirEdges for the order."""
+    b, known = new_brain(), list[str]()
+    of: list[Any] = [
+        hotel.ITEMS["dining"], hotel.ITEMS["bar"], hotel.TREATMENTS, hotel.ACTIVITIES, hotel.ROOMS,
+        hotel.PLACES, hotel.THERAPISTS,
+    ]  # fmt: skip
+    for rows in of:
+        known += [w for i, x in rows.items() for w in (i, x["name"])]
+    known += [w for x in hotel.VISITORS["pending"] for w in (x["id"], x["name"])]
+    known += [w for keys in brain._TOPICS.values() for w in keys]
+    known += [w for keys in brain._FLOORS.values() for w in keys]
+    known += [
+        "U-shape",
+        "theater",
+        "boardroom",
+        "drinks",
+        "lost & found",
+        "wake-up",
+        "A man",
+        "guy",
+    ]
+    known += ["swedish 50", "80 deep tissue", "couples 80", "towels", "breakfast", "zero_proof"]
+    out: list[Any] = []
+    every = texts(rng, known, 6 * n)
+    treatment = hotel.TREATMENTS["swedish-50"]
+
+    def key(x: dict[str, Any] | None) -> str | None:
+        return x and x["id"]
+
+    for said in rng.sample(every, min(n, len(every))):
+        try:
+            spa = key(b._treatment(said))
+        except ValueError:
+            continue  # Known bug of Python's: "²" is a digit to it, and no number
+        out.append([
+            said, brain._fold(said), brain.resolve_topic(said), brain.resolve_outlet(said),
+            key(b._item("dining", said)), key(b._item("bar", said)),
+            b._section("dining", said), b._section("bar", said),
+            spa, b._therapist_pref(said, treatment), key(b._activity(said)), key(b._meeting_room(said)),
+            key(b._visitor(said)), b._kind(said), b._layout(said), brain._choice(said, brain._FLOORS),
+        ])  # fmt: skip
+    return out

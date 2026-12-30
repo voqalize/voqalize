@@ -1,10 +1,12 @@
-// Package phrases reads testdata/phrases.json for the tests of the brain's packages: what
-// the Python modules answered. testdata/phrases.py wrote it, and says what is in a row.
+// Package phrases reads testdata/phrases.json and testdata/edges.json for the tests of the
+// brain's packages: what the Python modules answered. testdata/phrases.py wrote the one and
+// edges() in testdata/inputs.py the other, and they say what is in a row.
 package phrases
 
 import (
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -12,10 +14,15 @@ import (
 type Row []json.RawMessage
 
 // Rows are those of a table, which must have at least so many. The file is the committed
-// one, or the one that BELMONTE_TABLE names.
+// one, or a larger one: BELMONTE_TABLE names it for phrases.json, BELMONTE_EDGES for
+// edges.json.
 func Rows(t *testing.T, file, table string, atLeast int) []Row {
 	t.Helper()
-	if other := os.Getenv("BELMONTE_TABLE"); other != "" {
+	env := "BELMONTE_TABLE"
+	if strings.HasSuffix(file, "edges.json") {
+		env = "BELMONTE_EDGES"
+	}
+	if other := os.Getenv(env); other != "" {
 		file = other
 	}
 	data, err := os.ReadFile(file)

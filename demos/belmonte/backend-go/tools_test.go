@@ -43,10 +43,16 @@ type done struct {
 
 // Whole calls with random arguments: what each tool returned, the moves it made, the lines
 // of the brain's own and the note on the stay after it.
-func TestToolsAnswerAsPythonsDo(t *testing.T) {
+func TestToolsAnswerAsPythonsDo(t *testing.T) { playCalls(t, "calls", 100) }
+
+// The same at the hours when a menu, the alcohol and the pool bar begin and end. The demo's
+// days have none of them.
+func TestToolsAnswerAsPythonsDoAtNight(t *testing.T) { playCalls(t, "night", 57) }
+
+func playCalls(t *testing.T, table string, atLeast int) {
 	deps := host.NewDeps(host.Config{OpenAIAPIKey: "test"})
 	failed := 0
-	for _, row := range phrases.Rows(t, "testdata/phrases.json", "calls", 100) {
+	for _, row := range phrases.Rows(t, "testdata/phrases.json", table, atLeast) {
 		made, err := newBrain(t.Context(), deps, voqalize.Identity{})
 		if err != nil {
 			t.Fatal(err)
@@ -62,6 +68,11 @@ func TestToolsAnswerAsPythonsDo(t *testing.T) {
 		}
 		sent, _ := asFields(init)
 		c.stay = stayFrom(sent)
+		if now := sent.text("now"); now != "" {
+			another := *c.stay.scenario // the hotel's own is shared
+			another.Now = *timeOf(now)
+			c.stay.scenario = &another
+		}
 		for _, step := range phrases.Read[[]phrases.Row](t, row[1]) {
 			name := phrases.Read[string](t, step[0])
 			lines := phrases.Read[phrases.Row](t, step[4])

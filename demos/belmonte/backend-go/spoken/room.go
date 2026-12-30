@@ -49,11 +49,14 @@ func twoDigits(n int) string {
 }
 
 // roomWords is a room's number as it is said: 1412 is fourteen twelve, 1108 eleven oh
-// eight and 0516 five sixteen. It has four digits at most.
-func roomWords(number int) string {
+// eight and 0516 five sixteen. It has four digits at most, of any script, but as in Python
+// only an ASCII zero in front goes unsaid.
+func roomWords(digits string) string {
+	digits = strings.TrimLeft(digits, "0")
+	number := Number(digits)
 	floor, room := number/100, number%100
 	switch {
-	case floor == 0:
+	case utf8.RuneCountInString(digits) <= 2:
 		return twoDigits(room)
 	case room == 0:
 		return twoDigits(floor) + " hundred"
@@ -77,7 +80,7 @@ func Text(text string) string {
 		if isWordChar(before) || isWordChar(after) { // "bathroom 304", "room 14123"
 			continue
 		}
-		out.WriteString(text[written:at[3]] + " " + roomWords(Number(text[at[4]:at[5]])))
+		out.WriteString(text[written:at[3]] + " " + roomWords(text[at[4]:at[5]]))
 		written = at[1]
 	}
 	return out.String() + text[written:]
