@@ -113,30 +113,40 @@ func TestTheReturnIsTheCallsOwn(t *testing.T) {
 }
 
 // The page keeps the form it was sent last, and a photo has to be held against that item.
+// Between the turns that begin a return, others look: each has the page say what the brain
+// believes.
 func TestReturnsAtOnceLeaveOneItem(t *testing.T) {
-	c, b := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) (starts []func()) {
-		for range 5 {
-			for _, it := range items {
-				starts = append(starts, func() {
-					_, _ = b.startReturn(ctx, s, StartReturn{OrderID: orders[0].ID, ItemID: it.ID})
-				}, func() {
-					_, _ = b.startDiagnostics(ctx, s, StartDiagnostics{OrderID: orders[0].ID, ItemID: it.ID, Steps: []string{"Charged"}})
-				})
+	const believed = "believed"
+	c, _ := demotest.AtOnce(t, demo, func(ctx context.Context, b *brain, s *voqalize.Session) []func() {
+		look := func() {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			if b.returning != "" {
+				_ = s.Dispatch(StartReturn{ItemID: b.returning, Reason: believed})
 			}
 		}
-		return starts
+		work := []func(){demotest.Contend(&b.mu)}
+		for _, it := range items {
+			work = append(work, func() {
+				_, _ = b.startReturn(ctx, s, StartReturn{OrderID: orders[0].ID, ItemID: it.ID})
+			}, look, func() {
+				_, _ = b.startDiagnostics(ctx, s, StartDiagnostics{OrderID: orders[0].ID, ItemID: it.ID, Steps: []string{"Charged"}})
+			}, look)
+		}
+		return work
 	})
-	for range 100 { // the wrong order is rare
-		shown := c.Says("Go.").Shown
-		if len(shown) != 10*len(items) {
-			t.Fatalf("%d actions, want %d", len(shown), 10*len(items))
+	var last any
+	for range 20 {
+		for _, action := range c.Says("Go.").Shown {
+			item := action.Payload["item_id"]
+			if action.Payload["reason"] == believed && item != last {
+				t.Fatalf("the page shows %v, and the brain believes %v", last, item)
+			}
+			last = item
 		}
-		b.mu.Lock()
-		believed := b.returning
-		b.mu.Unlock()
-		if last := shown[len(shown)-1].Payload["item_id"]; last != believed {
-			t.Fatalf("the page shows %v, and the brain believes %s", last, believed)
-		}
+	}
+	if last == nil {
+		t.Error("nothing was shown")
 	}
 }
 
