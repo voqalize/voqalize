@@ -40,31 +40,7 @@ var tables struct {
 	Route []routeCase
 }
 
-var python = asWritten(demotest.Load(pythonJSON, &tables))
-
-// asWritten puts the app's messages back as they are in the file. demotest reads their
-// numbers as floats and sends 40000 as 40000.0, which this brain, like Python's, says as
-// "40,000.0".
-func asWritten(p demotest.Python) demotest.Python {
-	var file struct {
-		Calls []struct {
-			Steps []struct {
-				Message struct{ Data json.RawMessage }
-			}
-		}
-	}
-	if err := json.Unmarshal(pythonJSON, &file); err != nil {
-		panic(err)
-	}
-	for i, call := range p.Calls {
-		for j, step := range call.Steps {
-			if step.Message != nil {
-				step.Message.Data = file.Calls[i].Steps[j].Message.Data
-			}
-		}
-	}
-	return p
-}
+var python = demotest.Load(pythonJSON, &tables)
 
 // Every tool with every kind of argument it tells apart, every event with every state it
 // finds, the calls of the phone and the languages. With them go the greeting, the voice,

@@ -35,10 +35,7 @@ type PythonStep struct {
 	Say, Language string
 	Idle          int
 	Redial        bool
-	Message       *struct {
-		Type wire.RTVIType
-		Data any
-	}
+	Message       *Message
 	// Replies are the model's, one for each request the brain made.
 	Replies scripted.Script
 
@@ -49,6 +46,30 @@ type PythonStep struct {
 	Read []string
 	// Results are what the step's calls returned; nil when no later request says.
 	Results []any
+}
+
+// Message is a message from the page.
+type Message struct {
+	Type wire.RTVIType
+	// Data is a json.RawMessage in a recording, so that the brain gets the numbers as they
+	// are written there: 40000 and 40000.0 are two things to Stage, and to Python.
+	Data any
+}
+
+// UnmarshalJSON reads a message, and leaves its data as it is written.
+func (m *Message) UnmarshalJSON(b []byte) error {
+	var raw struct {
+		Type wire.RTVIType
+		Data json.RawMessage
+	}
+	if err := json.Unmarshal(b, &raw); err != nil {
+		return err
+	}
+	*m = Message{Type: raw.Type}
+	if raw.Data != nil {
+		m.Data = raw.Data
+	}
+	return nil
 }
 
 type pythonTurn struct {
@@ -295,6 +316,20 @@ func clone(v any) (out any) {
 	raw, err := json.Marshal(v)
 	if err == nil {
 		err = json.Unmarshal(raw, &out)
+	}
+	if err != nil {
+		panic(err)
+	}
+	return out
+}
+
+// asWritten is v as the JSON it is written as, its numbers as they are in it.
+func asWritten(v any) (out any) {
+	raw, err := json.Marshal(v)
+	if err == nil {
+		d := json.NewDecoder(bytes.NewReader(raw))
+		d.UseNumber()
+		err = d.Decode(&out)
 	}
 	if err != nil {
 		panic(err)
