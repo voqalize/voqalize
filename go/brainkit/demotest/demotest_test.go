@@ -352,6 +352,29 @@ func TestReplayFindsEveryDifference(t *testing.T) {
 	})
 }
 
+// The page's numbers reach the brain as the recording has them. The toy tells the model the
+// data it got.
+func TestReplaySendsNumbersAsTheyAreWritten(t *testing.T) {
+	const data = `{"price": 40000, "rate": 90.0, "list": [1, 2.5], "id": 9007199254740993}`
+	quoted, _ := json.Marshal("[The page said " + data + "]")
+	file := `{"calls": [{"opening": {"spoken": ["Hello."]}, "steps": [
+		{"message": {"type": "ui-event", "data": ` + data + `}, "replies": [],
+			"configured": [{"tts": {"language": "hi"}, "stt": {"language": "hi", "languages": ["hi"]}}]},
+		{"say": "Hi.", "replies": [{"text": "Hi."}], "spoken": ["Hi."], "read": [` + string(quoted) + `, "Hi."]}
+	]}]}`
+	each(t, nil, func(t *testing.T, d Demo) {
+		call := Load([]byte(file), nil).Calls[0]
+		c := d.Dial(t, Reply("Hi."))
+		c.Says("Hi.")
+		call.Declarations = Declarations(c.Requests()[0])
+		call.replay(t, d)
+	})
+	changed := asWritten(json.RawMessage(data))
+	if raw, _ := json.Marshal(changed); string(raw) != `{"id":9007199254740993,"list":[1,2.5],"price":40000,"rate":90.0}` {
+		t.Errorf("the log check would send %s", raw)
+	}
+}
+
 func TestRefusals(t *testing.T) {
 	const theirs = "1 validation error for LampSet\n  see https://errors.pydantic.dev/2.13/v/missing"
 	inText := func(text string) string { b, _ := json.Marshal(map[string]string{"error": text}); return string(b) }

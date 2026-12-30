@@ -225,7 +225,7 @@ func (w *wordless) changed(s PythonStep, tools []any) (all []PythonStep) {
 		return !played
 	}
 	if s.Message != nil {
-		data := clone(s.Message.Data)
+		data := asWritten(s.Message.Data)
 		of := fmt.Sprint(s.Message.Type, object(data)["event"], object(data)["t"])
 		for _, c := range spoiled(data, "") {
 			if fresh(of, c) {
@@ -257,7 +257,7 @@ func (w *wordless) changed(s PythonStep, tools []any) (all []PythonStep) {
 			with(func(r *scripted.Reply) { r.Text, r.Chunks = "Noted for "+private+".", nil })
 		}
 		for j, call := range reply.Calls {
-			args, _ := clone(call.Args).(map[string]any)
+			args, _ := asWritten(call.Args).(map[string]any)
 			if args == nil {
 				args = map[string]any{}
 			}

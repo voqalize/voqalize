@@ -26,37 +26,7 @@ var tables struct {
 	Titles      [][3]string
 }
 
-var python = withInts(demotest.Load(pythonJSON, &tables))
-
-// withInts makes the whole numbers in the page's messages ints again. demotest reads them
-// as float64 and would send 30 as 30.0, which Stage refuses for a field that is an
-// integer, as Python does.
-func withInts(p demotest.Python) demotest.Python {
-	var ints func(v any) any
-	ints = func(v any) any {
-		switch v := v.(type) {
-		case float64:
-			return int(v)
-		case map[string]any:
-			for k := range v {
-				v[k] = ints(v[k])
-			}
-		case []any:
-			for i := range v {
-				v[i] = ints(v[i])
-			}
-		}
-		return v
-	}
-	for _, c := range p.Calls {
-		for _, step := range c.Steps {
-			if step.Message != nil {
-				step.Message.Data = ints(step.Message.Data)
-			}
-		}
-	}
-	return p
-}
+var python = demotest.Load(pythonJSON, &tables)
 
 // Every tool with every kind of argument it tells apart, every message of the page, a
 // booking to each of its ends, both languages, and redials. With them go the prompt and
