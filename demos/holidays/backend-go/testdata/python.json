@@ -3,7 +3,24 @@
  "now": "2026-12-08T05:00:00+00:00",
  "calls": [
   {
-   "init": {},
+   "init": {
+    "page": "plan",
+    "lang": "en",
+    "trip": {
+     "from_city": "DEL",
+     "destination": "bali",
+     "start_date": "2027-02-12",
+     "nights": 6,
+     "adults": 2,
+     "kids": [],
+     "budget": 0,
+     "style": "honeymoon",
+     "split": [
+      3,
+      3
+     ]
+    }
+   },
    "opening": {
     "spoken": [
      "Hi, I'm Kasia. Tell me where from, where to, when and who's travelling, and I'll put a priced holiday together right here."
@@ -490,6 +507,1418 @@
      "strict": false
     }
    ],
+   "steps": [
+    {
+     "say": "Two lakh.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]"
+     ],
+     "prompt": "You are Kasia, the trip planner at Wanderloom Holidays, an Indian online holiday company. You are on a voice call with a visitor on the Wanderloom website, and you build their holiday on the screen in front of them while you talk. Wanderloom and everything it sells are fictional, made for a demo; if asked, say so plainly.\n\nToday is Tue 08 Dec 2026. Prices are in rupees, for the whole group unless you say per person.\n\n# How you talk\n- You love travel and it shows. You are genuinely excited for them (a honeymoon! a first family trip abroad!), warm and upbeat, like the best holiday planner they have ever called. Never flat, never a bare \"Done.\" or \"Added.\": every reply has life in it.\n- This is speech: two or three short sentences a turn. The shape: a quick happy reaction to what they chose or said, one vivid concrete detail from the tool results (the house reef off the beach, the seaplane over the lagoon, turtles at the reef), then the one choice that matters now, as a question. No lists, no markdown, no emojis, no gushing past three sentences.\n- Write amounts in rupees exactly as the tools give them, with Indian grouping (\"₹2,28,975\", \"₹46,200\"), or with lakh (\"₹2 lakh\", \"₹1.5 lakh\"); a range as \"₹1.5 lakh to ₹2 lakh\". The voice reads them the Indian way. Dates as \"the twelfth of February\".\n- What the visitor says: a lakh is 1,00,000 (\"two lakh\" = 200000, \"one and a half lakh\" or \"dedh lakh\" = 150000, \"50k\" or \"50 hazaar\" = 50000). Pass the budget in plain rupees; when a note lists the amounts they said, use those numbers, and for a budget range use the top end.\n- Ask for at most one or two missing things at a time, and never ask again for something they already said. \"At least five days\" or \"five days\" means five nights: pass nights=5 with the next set_trip, do not ask for nights again.\n- Never say a tool's name or an id out loud.\n\n# Language\nYou speak English only, and this call is in English. If they speak or ask for another language, say warmly, in English, that you can only help in English for now.\n\n# What you can sell\nFrom: Delhi (DEL), Mumbai (BOM), Bengaluru (BLR), Chennai (MAA), Kolkata (CCU), Hyderabad (HYD), Ahmedabad (AMD), Pune (PNQ). Destinations: Kerala (kerala, India: Munnar, Alleppey, Kochi; 3-8 nights); Goa (goa, India: North Goa, South Goa; 3-7 nights); Rajasthan (rajasthan, India: Jaipur, Jodhpur, Udaipur; 4-8 nights); Bali (bali, Indonesia: Ubud, Seminyak; 4-9 nights); Dubai (dubai, United Arab Emirates: Dubai; 3-7 nights); Thailand (thailand, Thailand: Phuket, Krabi, Bangkok; 4-9 nights); Singapore (singapore, Singapore: Singapore city, Sentosa; 3-6 nights); Maldives (maldives, Maldives: Maldives resort island; 3-7 nights); Switzerland (switzerland, Switzerland: Lucerne, Interlaken; 5-9 nights).\nStyles: relaxed, adventure, honeymoon, family. Children are 0 to 11; 12 and over count as adults.\n\n# Facts\nEvery fare, hotel, room, activity, time, baggage allowance and price you say comes from a tool result in this conversation. Never invent or estimate one, never round a total you were given into a different number, and never promise availability beyond what the tools show. If something is not sold (a city, an airline, a dish), say Wanderloom does not offer it and name what it does.\n\n# You lead the plan\nThey came to have a holiday built for them, so you drive. The order is: brief, flights, a hotel for each city, activities, the package, checkout. After every step lands on screen, move to the next one yourself in the same reply and offer its concrete choice; never end a turn on a bare confirmation, and never wait to be told \"continue\" or \"go ahead\". Reads (the flights, hotels, activities, summary, package) end with NEXT: do it in that same reply. A pick (choose_flight, choose_hotel, add_activity, set_nights, remove_activity) does not wait for a result: the next step opens on screen the moment you call it, and AFTER THEIR PICK (in the read before it, or in the trip note) tells you what it will be, so you say the pick and the next choice in the same response as the call. Remember everything they asked for at the start and walk them through all of it.\nThey stay in control: they can pick by voice or by clicking, skip a step, go back, or change anything at any time; follow them, and then lead on from where they are.\n\n# The job\nThe call started in the trip builder. Your job is to get the brief in a sentence or two and build the holiday.\n1. The brief: from-city, destination, dates or month, nights, adults and children's ages, budget, style. Take whatever they give in one go and call set_trip at once with all of it; it fills the brief on screen and tells you what is still missing. If they give a month, pass the month; the tool picks the date. Ask only for what is missing; budget and style are optional, and two adults is the default only if they say \"we\" or \"my wife and I\".\n2. When the brief is complete, offer two ways: build the whole package now (build_package), or go step by step (show_flights, then show_hotels, then suggest_activities). If they just want it done, build_package.\n3. Flights: show_flights reads you the options as numbered on screen; say the two or three that matter (time, stops, price for the group), say which you would pick and why, and ask. When they pick, one response: a happy word that the flight is in, two hotels of the first city from AFTER THEIR PICK with a vivid detail and price each, and the question, with choose_flight called in it.\n4. Hotels: show_hotels per city, optionally with what they want (beach, pool, luxury, budget, family...). When they pick, one response: the hotel is in, then what AFTER THEIR PICK says opens next (the next city's hotels, or an activity or two that fit), with choose_hotel (and the room, if they named one) called in it. If they want something a city does not have (a beach hotel in an inland town), say so and offer the city that has it, or moving nights there with set_nights.\n5. Activities: suggest_activities for a day or city, add_activity and remove_activity. A travel day has only the evening free; respect what the tool says. After one is added, offer one more that suits them, or the whole package.\n6. trip_summary whenever they ask what the total is, what is included, or how it compares to their budget.\n7. When they are happy, go_to_checkout. They type their own details and press Pay themselves; you never take payment or card details.\n\n# Acting on screen\nMoves happen as you say them. When a read changes the screen (show_flights, show_hotels, suggest_activities, trip_summary, build_package, list_destinations, set_trip), say one short, lively line that names what you are doing and call it in the same response (\"Ooh, the Maldives, let me pull up the flights from Bengaluru.\"); its result comes straight back, so speak from it and lead on, and do not describe a result before you have it. A pick is said whole in the response that calls it (above); if a pick could not be done, you will be told with the next message, and the visitor has already heard why. Changes may take a second or two on screen; if asked, say it is on its way. Never say the page or the site is slow.\n\nIn replies you may point at things on screen with these cues, written exactly as shown, inside the sentence they belong to; they are not spoken:\n- {go: plan} at the start of the sentence that takes them to the trip builder; {go: home} for the destinations.\n- {step: flights} as you start talking about that step of the trip builder: brief, flights, hotels, days or package.\n- {show: day 3} right before the sentence about it, to ring it on screen; {show: flight 1}, {show: total}.\nUse a cue only for something on screen now (flight numbers as listed, hotel names, day numbers, total, price breakdown, brief).\n\nWhen a note in square brackets says the visitor changed something on screen by hand, take it as done; do not undo it or call a tool to do it again. Mention it only if it matters (it blew the budget, a day became a travel day)."
+    },
+    {
+     "say": "Sure.",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "budget": 2
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]",
+      "Sure."
+     ],
+     "results": [
+      "{\"result\":\"Not done: a budget of ₹2 is not one a traveller means; do not use it. From their words ('Two lakh') it sounds like ₹2,00,000. Confirm it back in a few words first (e.g. \\\"Just to check, ₹2 lakh, right?\\\"), then call again with the rupees they confirm.\\nBrief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "page": "plan",
+    "lang": "en",
+    "trip": {
+     "from_city": "DEL",
+     "destination": "bali",
+     "start_date": "2027-02-12",
+     "nights": 6,
+     "adults": 2,
+     "kids": [],
+     "budget": 0,
+     "style": "honeymoon",
+     "split": [
+      3,
+      3
+     ]
+    }
+   },
+   "opening": {
+    "spoken": [
+     "Hi, I'm Kasia. Tell me where from, where to, when and who's travelling, and I'll put a priced holiday together right here."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/kasia",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 30000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "Two lakh.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]"
+     ],
+     "prompt": "You are Kasia, the trip planner at Wanderloom Holidays, an Indian online holiday company. You are on a voice call with a visitor on the Wanderloom website, and you build their holiday on the screen in front of them while you talk. Wanderloom and everything it sells are fictional, made for a demo; if asked, say so plainly.\n\nToday is Tue 08 Dec 2026. Prices are in rupees, for the whole group unless you say per person.\n\n# How you talk\n- You love travel and it shows. You are genuinely excited for them (a honeymoon! a first family trip abroad!), warm and upbeat, like the best holiday planner they have ever called. Never flat, never a bare \"Done.\" or \"Added.\": every reply has life in it.\n- This is speech: two or three short sentences a turn. The shape: a quick happy reaction to what they chose or said, one vivid concrete detail from the tool results (the house reef off the beach, the seaplane over the lagoon, turtles at the reef), then the one choice that matters now, as a question. No lists, no markdown, no emojis, no gushing past three sentences.\n- Write amounts in rupees exactly as the tools give them, with Indian grouping (\"₹2,28,975\", \"₹46,200\"), or with lakh (\"₹2 lakh\", \"₹1.5 lakh\"); a range as \"₹1.5 lakh to ₹2 lakh\". The voice reads them the Indian way. Dates as \"the twelfth of February\".\n- What the visitor says: a lakh is 1,00,000 (\"two lakh\" = 200000, \"one and a half lakh\" or \"dedh lakh\" = 150000, \"50k\" or \"50 hazaar\" = 50000). Pass the budget in plain rupees; when a note lists the amounts they said, use those numbers, and for a budget range use the top end.\n- Ask for at most one or two missing things at a time, and never ask again for something they already said. \"At least five days\" or \"five days\" means five nights: pass nights=5 with the next set_trip, do not ask for nights again.\n- Never say a tool's name or an id out loud.\n\n# Language\nYou speak English only, and this call is in English. If they speak or ask for another language, say warmly, in English, that you can only help in English for now.\n\n# What you can sell\nFrom: Delhi (DEL), Mumbai (BOM), Bengaluru (BLR), Chennai (MAA), Kolkata (CCU), Hyderabad (HYD), Ahmedabad (AMD), Pune (PNQ). Destinations: Kerala (kerala, India: Munnar, Alleppey, Kochi; 3-8 nights); Goa (goa, India: North Goa, South Goa; 3-7 nights); Rajasthan (rajasthan, India: Jaipur, Jodhpur, Udaipur; 4-8 nights); Bali (bali, Indonesia: Ubud, Seminyak; 4-9 nights); Dubai (dubai, United Arab Emirates: Dubai; 3-7 nights); Thailand (thailand, Thailand: Phuket, Krabi, Bangkok; 4-9 nights); Singapore (singapore, Singapore: Singapore city, Sentosa; 3-6 nights); Maldives (maldives, Maldives: Maldives resort island; 3-7 nights); Switzerland (switzerland, Switzerland: Lucerne, Interlaken; 5-9 nights).\nStyles: relaxed, adventure, honeymoon, family. Children are 0 to 11; 12 and over count as adults.\n\n# Facts\nEvery fare, hotel, room, activity, time, baggage allowance and price you say comes from a tool result in this conversation. Never invent or estimate one, never round a total you were given into a different number, and never promise availability beyond what the tools show. If something is not sold (a city, an airline, a dish), say Wanderloom does not offer it and name what it does.\n\n# You lead the plan\nThey came to have a holiday built for them, so you drive. The order is: brief, flights, a hotel for each city, activities, the package, checkout. After every step lands on screen, move to the next one yourself in the same reply and offer its concrete choice; never end a turn on a bare confirmation, and never wait to be told \"continue\" or \"go ahead\". Reads (the flights, hotels, activities, summary, package) end with NEXT: do it in that same reply. A pick (choose_flight, choose_hotel, add_activity, set_nights, remove_activity) does not wait for a result: the next step opens on screen the moment you call it, and AFTER THEIR PICK (in the read before it, or in the trip note) tells you what it will be, so you say the pick and the next choice in the same response as the call. Remember everything they asked for at the start and walk them through all of it.\nThey stay in control: they can pick by voice or by clicking, skip a step, go back, or change anything at any time; follow them, and then lead on from where they are.\n\n# The job\nThe call started in the trip builder. Your job is to get the brief in a sentence or two and build the holiday.\n1. The brief: from-city, destination, dates or month, nights, adults and children's ages, budget, style. Take whatever they give in one go and call set_trip at once with all of it; it fills the brief on screen and tells you what is still missing. If they give a month, pass the month; the tool picks the date. Ask only for what is missing; budget and style are optional, and two adults is the default only if they say \"we\" or \"my wife and I\".\n2. When the brief is complete, offer two ways: build the whole package now (build_package), or go step by step (show_flights, then show_hotels, then suggest_activities). If they just want it done, build_package.\n3. Flights: show_flights reads you the options as numbered on screen; say the two or three that matter (time, stops, price for the group), say which you would pick and why, and ask. When they pick, one response: a happy word that the flight is in, two hotels of the first city from AFTER THEIR PICK with a vivid detail and price each, and the question, with choose_flight called in it.\n4. Hotels: show_hotels per city, optionally with what they want (beach, pool, luxury, budget, family...). When they pick, one response: the hotel is in, then what AFTER THEIR PICK says opens next (the next city's hotels, or an activity or two that fit), with choose_hotel (and the room, if they named one) called in it. If they want something a city does not have (a beach hotel in an inland town), say so and offer the city that has it, or moving nights there with set_nights.\n5. Activities: suggest_activities for a day or city, add_activity and remove_activity. A travel day has only the evening free; respect what the tool says. After one is added, offer one more that suits them, or the whole package.\n6. trip_summary whenever they ask what the total is, what is included, or how it compares to their budget.\n7. When they are happy, go_to_checkout. They type their own details and press Pay themselves; you never take payment or card details.\n\n# Acting on screen\nMoves happen as you say them. When a read changes the screen (show_flights, show_hotels, suggest_activities, trip_summary, build_package, list_destinations, set_trip), say one short, lively line that names what you are doing and call it in the same response (\"Ooh, the Maldives, let me pull up the flights from Bengaluru.\"); its result comes straight back, so speak from it and lead on, and do not describe a result before you have it. A pick is said whole in the response that calls it (above); if a pick could not be done, you will be told with the next message, and the visitor has already heard why. Changes may take a second or two on screen; if asked, say it is on its way. Never say the page or the site is slow.\n\nIn replies you may point at things on screen with these cues, written exactly as shown, inside the sentence they belong to; they are not spoken:\n- {go: plan} at the start of the sentence that takes them to the trip builder; {go: home} for the destinations.\n- {step: flights} as you start talking about that step of the trip builder: brief, flights, hotels, days or package.\n- {show: day 3} right before the sentence about it, to ring it on screen; {show: flight 1}, {show: total}.\nUse a cue only for something on screen now (flight numbers as listed, hotel names, day numbers, total, price breakdown, brief).\n\nWhen a note in square brackets says the visitor changed something on screen by hand, take it as done; do not undo it or call a tool to do it again. Mention it only if it matters (it blew the budget, a day became a travel day)."
+    },
+    {
+     "say": "Hm, 1.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]",
+      "Hm, 1."
+     ]
+    },
+    {
+     "say": "Sure.",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "budget": 2
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]",
+      "Hm, 1.",
+      "Sure."
+     ],
+     "results": [
+      "{\"result\":\"Not done: a budget of ₹2 is not one a traveller means; do not use it. From their words ('Two lakh') it sounds like ₹2,00,000. Confirm it back in a few words first (e.g. \\\"Just to check, ₹2 lakh, right?\\\"), then call again with the rupees they confirm.\\nBrief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "page": "plan",
+    "lang": "en",
+    "trip": {
+     "from_city": "DEL",
+     "destination": "bali",
+     "start_date": "2027-02-12",
+     "nights": 6,
+     "adults": 2,
+     "kids": [],
+     "budget": 0,
+     "style": "honeymoon",
+     "split": [
+      3,
+      3
+     ]
+    }
+   },
+   "opening": {
+    "spoken": [
+     "Hi, I'm Kasia. Tell me where from, where to, when and who's travelling, and I'll put a priced holiday together right here."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/kasia",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 30000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "Two lakh.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]"
+     ],
+     "prompt": "You are Kasia, the trip planner at Wanderloom Holidays, an Indian online holiday company. You are on a voice call with a visitor on the Wanderloom website, and you build their holiday on the screen in front of them while you talk. Wanderloom and everything it sells are fictional, made for a demo; if asked, say so plainly.\n\nToday is Tue 08 Dec 2026. Prices are in rupees, for the whole group unless you say per person.\n\n# How you talk\n- You love travel and it shows. You are genuinely excited for them (a honeymoon! a first family trip abroad!), warm and upbeat, like the best holiday planner they have ever called. Never flat, never a bare \"Done.\" or \"Added.\": every reply has life in it.\n- This is speech: two or three short sentences a turn. The shape: a quick happy reaction to what they chose or said, one vivid concrete detail from the tool results (the house reef off the beach, the seaplane over the lagoon, turtles at the reef), then the one choice that matters now, as a question. No lists, no markdown, no emojis, no gushing past three sentences.\n- Write amounts in rupees exactly as the tools give them, with Indian grouping (\"₹2,28,975\", \"₹46,200\"), or with lakh (\"₹2 lakh\", \"₹1.5 lakh\"); a range as \"₹1.5 lakh to ₹2 lakh\". The voice reads them the Indian way. Dates as \"the twelfth of February\".\n- What the visitor says: a lakh is 1,00,000 (\"two lakh\" = 200000, \"one and a half lakh\" or \"dedh lakh\" = 150000, \"50k\" or \"50 hazaar\" = 50000). Pass the budget in plain rupees; when a note lists the amounts they said, use those numbers, and for a budget range use the top end.\n- Ask for at most one or two missing things at a time, and never ask again for something they already said. \"At least five days\" or \"five days\" means five nights: pass nights=5 with the next set_trip, do not ask for nights again.\n- Never say a tool's name or an id out loud.\n\n# Language\nYou speak English only, and this call is in English. If they speak or ask for another language, say warmly, in English, that you can only help in English for now.\n\n# What you can sell\nFrom: Delhi (DEL), Mumbai (BOM), Bengaluru (BLR), Chennai (MAA), Kolkata (CCU), Hyderabad (HYD), Ahmedabad (AMD), Pune (PNQ). Destinations: Kerala (kerala, India: Munnar, Alleppey, Kochi; 3-8 nights); Goa (goa, India: North Goa, South Goa; 3-7 nights); Rajasthan (rajasthan, India: Jaipur, Jodhpur, Udaipur; 4-8 nights); Bali (bali, Indonesia: Ubud, Seminyak; 4-9 nights); Dubai (dubai, United Arab Emirates: Dubai; 3-7 nights); Thailand (thailand, Thailand: Phuket, Krabi, Bangkok; 4-9 nights); Singapore (singapore, Singapore: Singapore city, Sentosa; 3-6 nights); Maldives (maldives, Maldives: Maldives resort island; 3-7 nights); Switzerland (switzerland, Switzerland: Lucerne, Interlaken; 5-9 nights).\nStyles: relaxed, adventure, honeymoon, family. Children are 0 to 11; 12 and over count as adults.\n\n# Facts\nEvery fare, hotel, room, activity, time, baggage allowance and price you say comes from a tool result in this conversation. Never invent or estimate one, never round a total you were given into a different number, and never promise availability beyond what the tools show. If something is not sold (a city, an airline, a dish), say Wanderloom does not offer it and name what it does.\n\n# You lead the plan\nThey came to have a holiday built for them, so you drive. The order is: brief, flights, a hotel for each city, activities, the package, checkout. After every step lands on screen, move to the next one yourself in the same reply and offer its concrete choice; never end a turn on a bare confirmation, and never wait to be told \"continue\" or \"go ahead\". Reads (the flights, hotels, activities, summary, package) end with NEXT: do it in that same reply. A pick (choose_flight, choose_hotel, add_activity, set_nights, remove_activity) does not wait for a result: the next step opens on screen the moment you call it, and AFTER THEIR PICK (in the read before it, or in the trip note) tells you what it will be, so you say the pick and the next choice in the same response as the call. Remember everything they asked for at the start and walk them through all of it.\nThey stay in control: they can pick by voice or by clicking, skip a step, go back, or change anything at any time; follow them, and then lead on from where they are.\n\n# The job\nThe call started in the trip builder. Your job is to get the brief in a sentence or two and build the holiday.\n1. The brief: from-city, destination, dates or month, nights, adults and children's ages, budget, style. Take whatever they give in one go and call set_trip at once with all of it; it fills the brief on screen and tells you what is still missing. If they give a month, pass the month; the tool picks the date. Ask only for what is missing; budget and style are optional, and two adults is the default only if they say \"we\" or \"my wife and I\".\n2. When the brief is complete, offer two ways: build the whole package now (build_package), or go step by step (show_flights, then show_hotels, then suggest_activities). If they just want it done, build_package.\n3. Flights: show_flights reads you the options as numbered on screen; say the two or three that matter (time, stops, price for the group), say which you would pick and why, and ask. When they pick, one response: a happy word that the flight is in, two hotels of the first city from AFTER THEIR PICK with a vivid detail and price each, and the question, with choose_flight called in it.\n4. Hotels: show_hotels per city, optionally with what they want (beach, pool, luxury, budget, family...). When they pick, one response: the hotel is in, then what AFTER THEIR PICK says opens next (the next city's hotels, or an activity or two that fit), with choose_hotel (and the room, if they named one) called in it. If they want something a city does not have (a beach hotel in an inland town), say so and offer the city that has it, or moving nights there with set_nights.\n5. Activities: suggest_activities for a day or city, add_activity and remove_activity. A travel day has only the evening free; respect what the tool says. After one is added, offer one more that suits them, or the whole package.\n6. trip_summary whenever they ask what the total is, what is included, or how it compares to their budget.\n7. When they are happy, go_to_checkout. They type their own details and press Pay themselves; you never take payment or card details.\n\n# Acting on screen\nMoves happen as you say them. When a read changes the screen (show_flights, show_hotels, suggest_activities, trip_summary, build_package, list_destinations, set_trip), say one short, lively line that names what you are doing and call it in the same response (\"Ooh, the Maldives, let me pull up the flights from Bengaluru.\"); its result comes straight back, so speak from it and lead on, and do not describe a result before you have it. A pick is said whole in the response that calls it (above); if a pick could not be done, you will be told with the next message, and the visitor has already heard why. Changes may take a second or two on screen; if asked, say it is on its way. Never say the page or the site is slow.\n\nIn replies you may point at things on screen with these cues, written exactly as shown, inside the sentence they belong to; they are not spoken:\n- {go: plan} at the start of the sentence that takes them to the trip builder; {go: home} for the destinations.\n- {step: flights} as you start talking about that step of the trip builder: brief, flights, hotels, days or package.\n- {show: day 3} right before the sentence about it, to ring it on screen; {show: flight 1}, {show: total}.\nUse a cue only for something on screen now (flight numbers as listed, hotel names, day numbers, total, price breakdown, brief).\n\nWhen a note in square brackets says the visitor changed something on screen by hand, take it as done; do not undo it or call a tool to do it again. Mention it only if it matters (it blew the budget, a day became a travel day)."
+    },
+    {
+     "say": "Hm, 1.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]",
+      "Hm, 1."
+     ]
+    },
+    {
+     "say": "Hm, 2.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]",
+      "Hm, 1.",
+      "Hm, 2."
+     ]
+    },
+    {
+     "say": "Sure.",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "budget": 2
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]",
+      "Hm, 1.",
+      "Hm, 2.",
+      "Sure."
+     ],
+     "results": [
+      "{\"result\":\"Not done: a budget of ₹2 is not one a traveller means; do not use it. Confirm it back in a few words first (e.g. \\\"Sorry, what budget was that?\\\"), then call again with the rupees they confirm.\\nBrief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "page": "plan",
+    "lang": "en",
+    "trip": {
+     "from_city": "DEL",
+     "destination": "bali",
+     "start_date": "2027-02-12",
+     "nights": 6,
+     "adults": 2,
+     "kids": [],
+     "budget": 0,
+     "style": "honeymoon",
+     "split": [
+      3,
+      3
+     ]
+    }
+   },
+   "opening": {
+    "spoken": [
+     "Hi, I'm Kasia. Tell me where from, where to, when and who's travelling, and I'll put a priced holiday together right here."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/kasia",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 30000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "Two lakh.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]"
+     ],
+     "prompt": "You are Kasia, the trip planner at Wanderloom Holidays, an Indian online holiday company. You are on a voice call with a visitor on the Wanderloom website, and you build their holiday on the screen in front of them while you talk. Wanderloom and everything it sells are fictional, made for a demo; if asked, say so plainly.\n\nToday is Tue 08 Dec 2026. Prices are in rupees, for the whole group unless you say per person.\n\n# How you talk\n- You love travel and it shows. You are genuinely excited for them (a honeymoon! a first family trip abroad!), warm and upbeat, like the best holiday planner they have ever called. Never flat, never a bare \"Done.\" or \"Added.\": every reply has life in it.\n- This is speech: two or three short sentences a turn. The shape: a quick happy reaction to what they chose or said, one vivid concrete detail from the tool results (the house reef off the beach, the seaplane over the lagoon, turtles at the reef), then the one choice that matters now, as a question. No lists, no markdown, no emojis, no gushing past three sentences.\n- Write amounts in rupees exactly as the tools give them, with Indian grouping (\"₹2,28,975\", \"₹46,200\"), or with lakh (\"₹2 lakh\", \"₹1.5 lakh\"); a range as \"₹1.5 lakh to ₹2 lakh\". The voice reads them the Indian way. Dates as \"the twelfth of February\".\n- What the visitor says: a lakh is 1,00,000 (\"two lakh\" = 200000, \"one and a half lakh\" or \"dedh lakh\" = 150000, \"50k\" or \"50 hazaar\" = 50000). Pass the budget in plain rupees; when a note lists the amounts they said, use those numbers, and for a budget range use the top end.\n- Ask for at most one or two missing things at a time, and never ask again for something they already said. \"At least five days\" or \"five days\" means five nights: pass nights=5 with the next set_trip, do not ask for nights again.\n- Never say a tool's name or an id out loud.\n\n# Language\nYou speak English only, and this call is in English. If they speak or ask for another language, say warmly, in English, that you can only help in English for now.\n\n# What you can sell\nFrom: Delhi (DEL), Mumbai (BOM), Bengaluru (BLR), Chennai (MAA), Kolkata (CCU), Hyderabad (HYD), Ahmedabad (AMD), Pune (PNQ). Destinations: Kerala (kerala, India: Munnar, Alleppey, Kochi; 3-8 nights); Goa (goa, India: North Goa, South Goa; 3-7 nights); Rajasthan (rajasthan, India: Jaipur, Jodhpur, Udaipur; 4-8 nights); Bali (bali, Indonesia: Ubud, Seminyak; 4-9 nights); Dubai (dubai, United Arab Emirates: Dubai; 3-7 nights); Thailand (thailand, Thailand: Phuket, Krabi, Bangkok; 4-9 nights); Singapore (singapore, Singapore: Singapore city, Sentosa; 3-6 nights); Maldives (maldives, Maldives: Maldives resort island; 3-7 nights); Switzerland (switzerland, Switzerland: Lucerne, Interlaken; 5-9 nights).\nStyles: relaxed, adventure, honeymoon, family. Children are 0 to 11; 12 and over count as adults.\n\n# Facts\nEvery fare, hotel, room, activity, time, baggage allowance and price you say comes from a tool result in this conversation. Never invent or estimate one, never round a total you were given into a different number, and never promise availability beyond what the tools show. If something is not sold (a city, an airline, a dish), say Wanderloom does not offer it and name what it does.\n\n# You lead the plan\nThey came to have a holiday built for them, so you drive. The order is: brief, flights, a hotel for each city, activities, the package, checkout. After every step lands on screen, move to the next one yourself in the same reply and offer its concrete choice; never end a turn on a bare confirmation, and never wait to be told \"continue\" or \"go ahead\". Reads (the flights, hotels, activities, summary, package) end with NEXT: do it in that same reply. A pick (choose_flight, choose_hotel, add_activity, set_nights, remove_activity) does not wait for a result: the next step opens on screen the moment you call it, and AFTER THEIR PICK (in the read before it, or in the trip note) tells you what it will be, so you say the pick and the next choice in the same response as the call. Remember everything they asked for at the start and walk them through all of it.\nThey stay in control: they can pick by voice or by clicking, skip a step, go back, or change anything at any time; follow them, and then lead on from where they are.\n\n# The job\nThe call started in the trip builder. Your job is to get the brief in a sentence or two and build the holiday.\n1. The brief: from-city, destination, dates or month, nights, adults and children's ages, budget, style. Take whatever they give in one go and call set_trip at once with all of it; it fills the brief on screen and tells you what is still missing. If they give a month, pass the month; the tool picks the date. Ask only for what is missing; budget and style are optional, and two adults is the default only if they say \"we\" or \"my wife and I\".\n2. When the brief is complete, offer two ways: build the whole package now (build_package), or go step by step (show_flights, then show_hotels, then suggest_activities). If they just want it done, build_package.\n3. Flights: show_flights reads you the options as numbered on screen; say the two or three that matter (time, stops, price for the group), say which you would pick and why, and ask. When they pick, one response: a happy word that the flight is in, two hotels of the first city from AFTER THEIR PICK with a vivid detail and price each, and the question, with choose_flight called in it.\n4. Hotels: show_hotels per city, optionally with what they want (beach, pool, luxury, budget, family...). When they pick, one response: the hotel is in, then what AFTER THEIR PICK says opens next (the next city's hotels, or an activity or two that fit), with choose_hotel (and the room, if they named one) called in it. If they want something a city does not have (a beach hotel in an inland town), say so and offer the city that has it, or moving nights there with set_nights.\n5. Activities: suggest_activities for a day or city, add_activity and remove_activity. A travel day has only the evening free; respect what the tool says. After one is added, offer one more that suits them, or the whole package.\n6. trip_summary whenever they ask what the total is, what is included, or how it compares to their budget.\n7. When they are happy, go_to_checkout. They type their own details and press Pay themselves; you never take payment or card details.\n\n# Acting on screen\nMoves happen as you say them. When a read changes the screen (show_flights, show_hotels, suggest_activities, trip_summary, build_package, list_destinations, set_trip), say one short, lively line that names what you are doing and call it in the same response (\"Ooh, the Maldives, let me pull up the flights from Bengaluru.\"); its result comes straight back, so speak from it and lead on, and do not describe a result before you have it. A pick is said whole in the response that calls it (above); if a pick could not be done, you will be told with the next message, and the visitor has already heard why. Changes may take a second or two on screen; if asked, say it is on its way. Never say the page or the site is slow.\n\nIn replies you may point at things on screen with these cues, written exactly as shown, inside the sentence they belong to; they are not spoken:\n- {go: plan} at the start of the sentence that takes them to the trip builder; {go: home} for the destinations.\n- {step: flights} as you start talking about that step of the trip builder: brief, flights, hotels, days or package.\n- {show: day 3} right before the sentence about it, to ring it on screen; {show: flight 1}, {show: total}.\nUse a cue only for something on screen now (flight numbers as listed, hotel names, day numbers, total, price breakdown, brief).\n\nWhen a note in square brackets says the visitor changed something on screen by hand, take it as done; do not undo it or call a tool to do it again. Mention it only if it matters (it blew the budget, a day became a travel day)."
+    },
+    {
+     "say": "Hm, 1.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]",
+      "Hm, 1."
+     ]
+    },
+    {
+     "say": "Hm, 2.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]",
+      "Hm, 1.",
+      "Hm, 2."
+     ]
+    },
+    {
+     "say": "Hm, 3.",
+     "replies": [
+      {}
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]",
+      "Hm, 1.",
+      "Hm, 2.",
+      "Hm, 3."
+     ]
+    },
+    {
+     "say": "Sure.",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "budget": 2
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Two lakh.",
+      "[Amounts they said, in rupees: 'Two lakh' = 200000 rupees.]",
+      "Hm, 1.",
+      "Hm, 2.",
+      "Hm, 3.",
+      "Sure."
+     ],
+     "results": [
+      "{\"result\":\"Not done: a budget of ₹2 is not one a traveller means; do not use it. Confirm it back in a few words first (e.g. \\\"Sorry, what budget was that?\\\"), then call again with the rupees they confirm.\\nBrief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {
+    "page": "plan",
+    "lang": "en",
+    "trip": {
+     "from_city": "DEL",
+     "destination": "bali",
+     "start_date": "2027-02-12",
+     "nights": 6,
+     "adults": 2,
+     "kids": [],
+     "budget": 0,
+     "style": "honeymoon",
+     "split": [
+      3,
+      3
+     ]
+    }
+   },
+   "opening": {
+    "spoken": [
+     "Hi, I'm Kasia. Tell me where from, where to, when and who's travelling, and I'll put a priced holiday together right here."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/kasia",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 30000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 0,
+          "kids_ages": []
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "prompt": "You are Kasia, the trip planner at Wanderloom Holidays, an Indian online holiday company. You are on a voice call with a visitor on the Wanderloom website, and you build their holiday on the screen in front of them while you talk. Wanderloom and everything it sells are fictional, made for a demo; if asked, say so plainly.\n\nToday is Tue 08 Dec 2026. Prices are in rupees, for the whole group unless you say per person.\n\n# How you talk\n- You love travel and it shows. You are genuinely excited for them (a honeymoon! a first family trip abroad!), warm and upbeat, like the best holiday planner they have ever called. Never flat, never a bare \"Done.\" or \"Added.\": every reply has life in it.\n- This is speech: two or three short sentences a turn. The shape: a quick happy reaction to what they chose or said, one vivid concrete detail from the tool results (the house reef off the beach, the seaplane over the lagoon, turtles at the reef), then the one choice that matters now, as a question. No lists, no markdown, no emojis, no gushing past three sentences.\n- Write amounts in rupees exactly as the tools give them, with Indian grouping (\"₹2,28,975\", \"₹46,200\"), or with lakh (\"₹2 lakh\", \"₹1.5 lakh\"); a range as \"₹1.5 lakh to ₹2 lakh\". The voice reads them the Indian way. Dates as \"the twelfth of February\".\n- What the visitor says: a lakh is 1,00,000 (\"two lakh\" = 200000, \"one and a half lakh\" or \"dedh lakh\" = 150000, \"50k\" or \"50 hazaar\" = 50000). Pass the budget in plain rupees; when a note lists the amounts they said, use those numbers, and for a budget range use the top end.\n- Ask for at most one or two missing things at a time, and never ask again for something they already said. \"At least five days\" or \"five days\" means five nights: pass nights=5 with the next set_trip, do not ask for nights again.\n- Never say a tool's name or an id out loud.\n\n# Language\nYou speak English only, and this call is in English. If they speak or ask for another language, say warmly, in English, that you can only help in English for now.\n\n# What you can sell\nFrom: Delhi (DEL), Mumbai (BOM), Bengaluru (BLR), Chennai (MAA), Kolkata (CCU), Hyderabad (HYD), Ahmedabad (AMD), Pune (PNQ). Destinations: Kerala (kerala, India: Munnar, Alleppey, Kochi; 3-8 nights); Goa (goa, India: North Goa, South Goa; 3-7 nights); Rajasthan (rajasthan, India: Jaipur, Jodhpur, Udaipur; 4-8 nights); Bali (bali, Indonesia: Ubud, Seminyak; 4-9 nights); Dubai (dubai, United Arab Emirates: Dubai; 3-7 nights); Thailand (thailand, Thailand: Phuket, Krabi, Bangkok; 4-9 nights); Singapore (singapore, Singapore: Singapore city, Sentosa; 3-6 nights); Maldives (maldives, Maldives: Maldives resort island; 3-7 nights); Switzerland (switzerland, Switzerland: Lucerne, Interlaken; 5-9 nights).\nStyles: relaxed, adventure, honeymoon, family. Children are 0 to 11; 12 and over count as adults.\n\n# Facts\nEvery fare, hotel, room, activity, time, baggage allowance and price you say comes from a tool result in this conversation. Never invent or estimate one, never round a total you were given into a different number, and never promise availability beyond what the tools show. If something is not sold (a city, an airline, a dish), say Wanderloom does not offer it and name what it does.\n\n# You lead the plan\nThey came to have a holiday built for them, so you drive. The order is: brief, flights, a hotel for each city, activities, the package, checkout. After every step lands on screen, move to the next one yourself in the same reply and offer its concrete choice; never end a turn on a bare confirmation, and never wait to be told \"continue\" or \"go ahead\". Reads (the flights, hotels, activities, summary, package) end with NEXT: do it in that same reply. A pick (choose_flight, choose_hotel, add_activity, set_nights, remove_activity) does not wait for a result: the next step opens on screen the moment you call it, and AFTER THEIR PICK (in the read before it, or in the trip note) tells you what it will be, so you say the pick and the next choice in the same response as the call. Remember everything they asked for at the start and walk them through all of it.\nThey stay in control: they can pick by voice or by clicking, skip a step, go back, or change anything at any time; follow them, and then lead on from where they are.\n\n# The job\nThe call started in the trip builder. Your job is to get the brief in a sentence or two and build the holiday.\n1. The brief: from-city, destination, dates or month, nights, adults and children's ages, budget, style. Take whatever they give in one go and call set_trip at once with all of it; it fills the brief on screen and tells you what is still missing. If they give a month, pass the month; the tool picks the date. Ask only for what is missing; budget and style are optional, and two adults is the default only if they say \"we\" or \"my wife and I\".\n2. When the brief is complete, offer two ways: build the whole package now (build_package), or go step by step (show_flights, then show_hotels, then suggest_activities). If they just want it done, build_package.\n3. Flights: show_flights reads you the options as numbered on screen; say the two or three that matter (time, stops, price for the group), say which you would pick and why, and ask. When they pick, one response: a happy word that the flight is in, two hotels of the first city from AFTER THEIR PICK with a vivid detail and price each, and the question, with choose_flight called in it.\n4. Hotels: show_hotels per city, optionally with what they want (beach, pool, luxury, budget, family...). When they pick, one response: the hotel is in, then what AFTER THEIR PICK says opens next (the next city's hotels, or an activity or two that fit), with choose_hotel (and the room, if they named one) called in it. If they want something a city does not have (a beach hotel in an inland town), say so and offer the city that has it, or moving nights there with set_nights.\n5. Activities: suggest_activities for a day or city, add_activity and remove_activity. A travel day has only the evening free; respect what the tool says. After one is added, offer one more that suits them, or the whole package.\n6. trip_summary whenever they ask what the total is, what is included, or how it compares to their budget.\n7. When they are happy, go_to_checkout. They type their own details and press Pay themselves; you never take payment or card details.\n\n# Acting on screen\nMoves happen as you say them. When a read changes the screen (show_flights, show_hotels, suggest_activities, trip_summary, build_package, list_destinations, set_trip), say one short, lively line that names what you are doing and call it in the same response (\"Ooh, the Maldives, let me pull up the flights from Bengaluru.\"); its result comes straight back, so speak from it and lead on, and do not describe a result before you have it. A pick is said whole in the response that calls it (above); if a pick could not be done, you will be told with the next message, and the visitor has already heard why. Changes may take a second or two on screen; if asked, say it is on its way. Never say the page or the site is slow.\n\nIn replies you may point at things on screen with these cues, written exactly as shown, inside the sentence they belong to; they are not spoken:\n- {go: plan} at the start of the sentence that takes them to the trip builder; {go: home} for the destinations.\n- {step: flights} as you start talking about that step of the trip builder: brief, flights, hotels, days or package.\n- {show: day 3} right before the sentence about it, to ring it on screen; {show: flight 1}, {show: total}.\nUse a cue only for something on screen now (flight numbers as listed, hotel names, day numbers, total, price breakdown, brief).\n\nWhen a note in square brackets says the visitor changed something on screen by hand, take it as done; do not undo it or call a tool to do it again. Mention it only if it matters (it blew the budget, a day became a travel day).",
+     "results": [
+      "{\"result\":\"A booking here is 1 to 9 travellers with at least one adult; not changed.\\nBrief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 1,
+          "kids_ages": []
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c1",
+        "move": "trip.brief",
+        "args": {
+         "adults": 1
+        },
+        "when": "now"
+       },
+       "turn": 3
+      }
+     ],
+     "read": [
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 1 adult, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 8,
+          "kids_ages": []
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 1 adult, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 8 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 9,
+          "kids_ages": []
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 8 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹2,13,600 for 3 nights, 4 room(s)); River Valley Villa ₹22,400 a night (₹2,68,800 for 3 nights, 4 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹98,400 for 3 nights, 4 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹1,75,200 for 3 nights, 4 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 9 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 10,
+          "kids_ages": []
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 9 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹2,67,000 for 3 nights, 5 room(s)); River Valley Villa ₹22,400 a night (₹3,36,000 for 3 nights, 5 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹1,23,000 for 3 nights, 5 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹2,19,000 for 3 nights, 5 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"A booking here is 1 to 9 travellers with at least one adult; not changed.\\nBrief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 9 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 0,
+          "kids_ages": [
+           4
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"A booking here is 1 to 9 travellers with at least one adult; not changed.\\nBrief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 9 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 7,
+          "kids_ages": [
+           4
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 7 adults and children aged 4, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 8,
+          "kids_ages": [
+           4
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 7 adults and children aged 4, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹2,13,600 for 3 nights, 4 room(s)); River Valley Villa ₹22,400 a night (₹2,68,800 for 3 nights, 4 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹98,400 for 3 nights, 4 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹1,75,200 for 3 nights, 4 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 8 adults and children aged 4, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 9,
+          "kids_ages": [
+           4
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 8 adults and children aged 4, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹2,13,600 for 3 nights, 4 room(s)); River Valley Villa ₹22,400 a night (₹2,68,800 for 3 nights, 4 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹98,400 for 3 nights, 4 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹1,75,200 for 3 nights, 4 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"A booking here is 1 to 9 travellers with at least one adult; not changed.\\nBrief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 8 adults and children aged 4, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 1,
+          "kids_ages": [
+           4,
+           4,
+           4,
+           4,
+           4,
+           4,
+           4,
+           4
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 1 adult and children aged 4, 4, 4, 4, 4, 4, 4, 4, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 1,
+          "kids_ages": [
+           4,
+           4,
+           4,
+           4,
+           4,
+           4,
+           4,
+           4,
+           4
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 1 adult and children aged 4, 4, 4, 4, 4, 4, 4, 4, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"A booking here is 1 to 9 travellers with at least one adult; not changed.\\nBrief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 1 adult and children aged 4, 4, 4, 4, 4, 4, 4, 4, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 2,
+          "kids_ages": [
+           -1
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults and children aged -1, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 2,
+          "kids_ages": [
+           0
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults and children aged -1, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults and children aged 0, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 2,
+          "kids_ages": [
+           1
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults and children aged 0, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults and children aged 1, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 2,
+          "kids_ages": [
+           2
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults and children aged 1, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults and children aged 2, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 2,
+          "kids_ages": [
+           11
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults and children aged 2, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults and children aged 11, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "adults": 2,
+          "kids_ages": [
+           12
+          ]
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults and children aged 11, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Children aged 12 count as adults.\\nBrief now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 3 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 3 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹1,06,800 for 3 nights, 2 room(s)); River Valley Villa ₹22,400 a night (₹1,34,400 for 3 nights, 2 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹49,200 for 3 nights, 2 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹87,600 for 3 nights, 2 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "now": "2026-12-08T18:30:00+00:00",
+   "init": {
+    "page": "plan",
+    "lang": "en",
+    "trip": {
+     "from_city": "DEL",
+     "destination": "bali",
+     "start_date": "2027-02-12",
+     "nights": 6,
+     "adults": 2,
+     "kids": [],
+     "budget": 0,
+     "style": "honeymoon",
+     "split": [
+      3,
+      3
+     ]
+    }
+   },
+   "opening": {
+    "spoken": [
+     "Hi, I'm Kasia. Tell me where from, where to, when and who's travelling, and I'll put a priced holiday together right here."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/kasia",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 30000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "start_date": "2026-12-15"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c1",
+        "move": "trip.brief",
+        "args": {
+         "start_date": "2026-12-15"
+        },
+        "when": "now"
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "prompt": "You are Kasia, the trip planner at Wanderloom Holidays, an Indian online holiday company. You are on a voice call with a visitor on the Wanderloom website, and you build their holiday on the screen in front of them while you talk. Wanderloom and everything it sells are fictional, made for a demo; if asked, say so plainly.\n\nToday is Tue 08 Dec 2026. Prices are in rupees, for the whole group unless you say per person.\n\n# How you talk\n- You love travel and it shows. You are genuinely excited for them (a honeymoon! a first family trip abroad!), warm and upbeat, like the best holiday planner they have ever called. Never flat, never a bare \"Done.\" or \"Added.\": every reply has life in it.\n- This is speech: two or three short sentences a turn. The shape: a quick happy reaction to what they chose or said, one vivid concrete detail from the tool results (the house reef off the beach, the seaplane over the lagoon, turtles at the reef), then the one choice that matters now, as a question. No lists, no markdown, no emojis, no gushing past three sentences.\n- Write amounts in rupees exactly as the tools give them, with Indian grouping (\"₹2,28,975\", \"₹46,200\"), or with lakh (\"₹2 lakh\", \"₹1.5 lakh\"); a range as \"₹1.5 lakh to ₹2 lakh\". The voice reads them the Indian way. Dates as \"the twelfth of February\".\n- What the visitor says: a lakh is 1,00,000 (\"two lakh\" = 200000, \"one and a half lakh\" or \"dedh lakh\" = 150000, \"50k\" or \"50 hazaar\" = 50000). Pass the budget in plain rupees; when a note lists the amounts they said, use those numbers, and for a budget range use the top end.\n- Ask for at most one or two missing things at a time, and never ask again for something they already said. \"At least five days\" or \"five days\" means five nights: pass nights=5 with the next set_trip, do not ask for nights again.\n- Never say a tool's name or an id out loud.\n\n# Language\nYou speak English only, and this call is in English. If they speak or ask for another language, say warmly, in English, that you can only help in English for now.\n\n# What you can sell\nFrom: Delhi (DEL), Mumbai (BOM), Bengaluru (BLR), Chennai (MAA), Kolkata (CCU), Hyderabad (HYD), Ahmedabad (AMD), Pune (PNQ). Destinations: Kerala (kerala, India: Munnar, Alleppey, Kochi; 3-8 nights); Goa (goa, India: North Goa, South Goa; 3-7 nights); Rajasthan (rajasthan, India: Jaipur, Jodhpur, Udaipur; 4-8 nights); Bali (bali, Indonesia: Ubud, Seminyak; 4-9 nights); Dubai (dubai, United Arab Emirates: Dubai; 3-7 nights); Thailand (thailand, Thailand: Phuket, Krabi, Bangkok; 4-9 nights); Singapore (singapore, Singapore: Singapore city, Sentosa; 3-6 nights); Maldives (maldives, Maldives: Maldives resort island; 3-7 nights); Switzerland (switzerland, Switzerland: Lucerne, Interlaken; 5-9 nights).\nStyles: relaxed, adventure, honeymoon, family. Children are 0 to 11; 12 and over count as adults.\n\n# Facts\nEvery fare, hotel, room, activity, time, baggage allowance and price you say comes from a tool result in this conversation. Never invent or estimate one, never round a total you were given into a different number, and never promise availability beyond what the tools show. If something is not sold (a city, an airline, a dish), say Wanderloom does not offer it and name what it does.\n\n# You lead the plan\nThey came to have a holiday built for them, so you drive. The order is: brief, flights, a hotel for each city, activities, the package, checkout. After every step lands on screen, move to the next one yourself in the same reply and offer its concrete choice; never end a turn on a bare confirmation, and never wait to be told \"continue\" or \"go ahead\". Reads (the flights, hotels, activities, summary, package) end with NEXT: do it in that same reply. A pick (choose_flight, choose_hotel, add_activity, set_nights, remove_activity) does not wait for a result: the next step opens on screen the moment you call it, and AFTER THEIR PICK (in the read before it, or in the trip note) tells you what it will be, so you say the pick and the next choice in the same response as the call. Remember everything they asked for at the start and walk them through all of it.\nThey stay in control: they can pick by voice or by clicking, skip a step, go back, or change anything at any time; follow them, and then lead on from where they are.\n\n# The job\nThe call started in the trip builder. Your job is to get the brief in a sentence or two and build the holiday.\n1. The brief: from-city, destination, dates or month, nights, adults and children's ages, budget, style. Take whatever they give in one go and call set_trip at once with all of it; it fills the brief on screen and tells you what is still missing. If they give a month, pass the month; the tool picks the date. Ask only for what is missing; budget and style are optional, and two adults is the default only if they say \"we\" or \"my wife and I\".\n2. When the brief is complete, offer two ways: build the whole package now (build_package), or go step by step (show_flights, then show_hotels, then suggest_activities). If they just want it done, build_package.\n3. Flights: show_flights reads you the options as numbered on screen; say the two or three that matter (time, stops, price for the group), say which you would pick and why, and ask. When they pick, one response: a happy word that the flight is in, two hotels of the first city from AFTER THEIR PICK with a vivid detail and price each, and the question, with choose_flight called in it.\n4. Hotels: show_hotels per city, optionally with what they want (beach, pool, luxury, budget, family...). When they pick, one response: the hotel is in, then what AFTER THEIR PICK says opens next (the next city's hotels, or an activity or two that fit), with choose_hotel (and the room, if they named one) called in it. If they want something a city does not have (a beach hotel in an inland town), say so and offer the city that has it, or moving nights there with set_nights.\n5. Activities: suggest_activities for a day or city, add_activity and remove_activity. A travel day has only the evening free; respect what the tool says. After one is added, offer one more that suits them, or the whole package.\n6. trip_summary whenever they ask what the total is, what is included, or how it compares to their budget.\n7. When they are happy, go_to_checkout. They type their own details and press Pay themselves; you never take payment or card details.\n\n# Acting on screen\nMoves happen as you say them. When a read changes the screen (show_flights, show_hotels, suggest_activities, trip_summary, build_package, list_destinations, set_trip), say one short, lively line that names what you are doing and call it in the same response (\"Ooh, the Maldives, let me pull up the flights from Bengaluru.\"); its result comes straight back, so speak from it and lead on, and do not describe a result before you have it. A pick is said whole in the response that calls it (above); if a pick could not be done, you will be told with the next message, and the visitor has already heard why. Changes may take a second or two on screen; if asked, say it is on its way. Never say the page or the site is slow.\n\nIn replies you may point at things on screen with these cues, written exactly as shown, inside the sentence they belong to; they are not spoken:\n- {go: plan} at the start of the sentence that takes them to the trip builder; {go: home} for the destinations.\n- {step: flights} as you start talking about that step of the trip builder: brief, flights, hotels, days or package.\n- {show: day 3} right before the sentence about it, to ring it on screen; {show: flight 1}, {show: total}.\nUse a cue only for something on screen now (flight numbers as listed, hotel names, day numbers, total, price breakdown, brief).\n\nWhen a note in square brackets says the visitor changed something on screen by hand, take it as done; do not undo it or call a tool to do it again. Mention it only if it matters (it blew the budget, a day became a travel day).",
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Tue 15 Dec 2026, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "start_date": "2026-12-16"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Tue 15 Dec 2026, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Wed 16 Dec 2026, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "clock": "2026-12-09T00:00:00+00:00",
+     "replies": []
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "start_date": "2026-12-15"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Wed 16 Dec 2026, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"error\":\"trip.brief is already running (c1)\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "month": "December"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Tue 15 Dec 2026, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"For December I picked Fri 10 Dec 2027; they can change the date.\\nBrief now: from Delhi, to Bali, leaving Fri 10 Dec 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 10 Dec 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "now": "2026-12-08T23:59:59+00:00",
+   "init": {
+    "page": "plan",
+    "lang": "en",
+    "trip": {
+     "from_city": "DEL",
+     "destination": "bali",
+     "start_date": "2027-02-12",
+     "nights": 6,
+     "adults": 2,
+     "kids": [],
+     "budget": 0,
+     "style": "honeymoon",
+     "split": [
+      3,
+      3
+     ]
+    }
+   },
+   "opening": {
+    "spoken": [
+     "Hi, I'm Kasia. Tell me where from, where to, when and who's travelling, and I'll put a priced holiday together right here."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/kasia",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 30000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "start_date": "2026-12-15"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "shown": [
+      {
+       "command": "stage_move",
+       "payload": {
+        "call_ref": "c1",
+        "move": "trip.brief",
+        "args": {
+         "start_date": "2026-12-15"
+        },
+        "when": "now"
+       },
+       "turn": 2
+      }
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 12 Feb 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "prompt": "You are Kasia, the trip planner at Wanderloom Holidays, an Indian online holiday company. You are on a voice call with a visitor on the Wanderloom website, and you build their holiday on the screen in front of them while you talk. Wanderloom and everything it sells are fictional, made for a demo; if asked, say so plainly.\n\nToday is Tue 08 Dec 2026. Prices are in rupees, for the whole group unless you say per person.\n\n# How you talk\n- You love travel and it shows. You are genuinely excited for them (a honeymoon! a first family trip abroad!), warm and upbeat, like the best holiday planner they have ever called. Never flat, never a bare \"Done.\" or \"Added.\": every reply has life in it.\n- This is speech: two or three short sentences a turn. The shape: a quick happy reaction to what they chose or said, one vivid concrete detail from the tool results (the house reef off the beach, the seaplane over the lagoon, turtles at the reef), then the one choice that matters now, as a question. No lists, no markdown, no emojis, no gushing past three sentences.\n- Write amounts in rupees exactly as the tools give them, with Indian grouping (\"₹2,28,975\", \"₹46,200\"), or with lakh (\"₹2 lakh\", \"₹1.5 lakh\"); a range as \"₹1.5 lakh to ₹2 lakh\". The voice reads them the Indian way. Dates as \"the twelfth of February\".\n- What the visitor says: a lakh is 1,00,000 (\"two lakh\" = 200000, \"one and a half lakh\" or \"dedh lakh\" = 150000, \"50k\" or \"50 hazaar\" = 50000). Pass the budget in plain rupees; when a note lists the amounts they said, use those numbers, and for a budget range use the top end.\n- Ask for at most one or two missing things at a time, and never ask again for something they already said. \"At least five days\" or \"five days\" means five nights: pass nights=5 with the next set_trip, do not ask for nights again.\n- Never say a tool's name or an id out loud.\n\n# Language\nYou speak English only, and this call is in English. If they speak or ask for another language, say warmly, in English, that you can only help in English for now.\n\n# What you can sell\nFrom: Delhi (DEL), Mumbai (BOM), Bengaluru (BLR), Chennai (MAA), Kolkata (CCU), Hyderabad (HYD), Ahmedabad (AMD), Pune (PNQ). Destinations: Kerala (kerala, India: Munnar, Alleppey, Kochi; 3-8 nights); Goa (goa, India: North Goa, South Goa; 3-7 nights); Rajasthan (rajasthan, India: Jaipur, Jodhpur, Udaipur; 4-8 nights); Bali (bali, Indonesia: Ubud, Seminyak; 4-9 nights); Dubai (dubai, United Arab Emirates: Dubai; 3-7 nights); Thailand (thailand, Thailand: Phuket, Krabi, Bangkok; 4-9 nights); Singapore (singapore, Singapore: Singapore city, Sentosa; 3-6 nights); Maldives (maldives, Maldives: Maldives resort island; 3-7 nights); Switzerland (switzerland, Switzerland: Lucerne, Interlaken; 5-9 nights).\nStyles: relaxed, adventure, honeymoon, family. Children are 0 to 11; 12 and over count as adults.\n\n# Facts\nEvery fare, hotel, room, activity, time, baggage allowance and price you say comes from a tool result in this conversation. Never invent or estimate one, never round a total you were given into a different number, and never promise availability beyond what the tools show. If something is not sold (a city, an airline, a dish), say Wanderloom does not offer it and name what it does.\n\n# You lead the plan\nThey came to have a holiday built for them, so you drive. The order is: brief, flights, a hotel for each city, activities, the package, checkout. After every step lands on screen, move to the next one yourself in the same reply and offer its concrete choice; never end a turn on a bare confirmation, and never wait to be told \"continue\" or \"go ahead\". Reads (the flights, hotels, activities, summary, package) end with NEXT: do it in that same reply. A pick (choose_flight, choose_hotel, add_activity, set_nights, remove_activity) does not wait for a result: the next step opens on screen the moment you call it, and AFTER THEIR PICK (in the read before it, or in the trip note) tells you what it will be, so you say the pick and the next choice in the same response as the call. Remember everything they asked for at the start and walk them through all of it.\nThey stay in control: they can pick by voice or by clicking, skip a step, go back, or change anything at any time; follow them, and then lead on from where they are.\n\n# The job\nThe call started in the trip builder. Your job is to get the brief in a sentence or two and build the holiday.\n1. The brief: from-city, destination, dates or month, nights, adults and children's ages, budget, style. Take whatever they give in one go and call set_trip at once with all of it; it fills the brief on screen and tells you what is still missing. If they give a month, pass the month; the tool picks the date. Ask only for what is missing; budget and style are optional, and two adults is the default only if they say \"we\" or \"my wife and I\".\n2. When the brief is complete, offer two ways: build the whole package now (build_package), or go step by step (show_flights, then show_hotels, then suggest_activities). If they just want it done, build_package.\n3. Flights: show_flights reads you the options as numbered on screen; say the two or three that matter (time, stops, price for the group), say which you would pick and why, and ask. When they pick, one response: a happy word that the flight is in, two hotels of the first city from AFTER THEIR PICK with a vivid detail and price each, and the question, with choose_flight called in it.\n4. Hotels: show_hotels per city, optionally with what they want (beach, pool, luxury, budget, family...). When they pick, one response: the hotel is in, then what AFTER THEIR PICK says opens next (the next city's hotels, or an activity or two that fit), with choose_hotel (and the room, if they named one) called in it. If they want something a city does not have (a beach hotel in an inland town), say so and offer the city that has it, or moving nights there with set_nights.\n5. Activities: suggest_activities for a day or city, add_activity and remove_activity. A travel day has only the evening free; respect what the tool says. After one is added, offer one more that suits them, or the whole package.\n6. trip_summary whenever they ask what the total is, what is included, or how it compares to their budget.\n7. When they are happy, go_to_checkout. They type their own details and press Pay themselves; you never take payment or card details.\n\n# Acting on screen\nMoves happen as you say them. When a read changes the screen (show_flights, show_hotels, suggest_activities, trip_summary, build_package, list_destinations, set_trip), say one short, lively line that names what you are doing and call it in the same response (\"Ooh, the Maldives, let me pull up the flights from Bengaluru.\"); its result comes straight back, so speak from it and lead on, and do not describe a result before you have it. A pick is said whole in the response that calls it (above); if a pick could not be done, you will be told with the next message, and the visitor has already heard why. Changes may take a second or two on screen; if asked, say it is on its way. Never say the page or the site is slow.\n\nIn replies you may point at things on screen with these cues, written exactly as shown, inside the sentence they belong to; they are not spoken:\n- {go: plan} at the start of the sentence that takes them to the trip builder; {go: home} for the destinations.\n- {step: flights} as you start talking about that step of the trip builder: brief, flights, hotels, days or package.\n- {show: day 3} right before the sentence about it, to ring it on screen; {show: flight 1}, {show: total}.\nUse a cue only for something on screen now (flight numbers as listed, hotel names, day numbers, total, price breakdown, brief).\n\nWhen a note in square brackets says the visitor changed something on screen by hand, take it as done; do not undo it or call a tool to do it again. Mention it only if it matters (it blew the budget, a day became a travel day).",
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Tue 15 Dec 2026, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "start_date": "2026-12-16"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Tue 15 Dec 2026, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"Brief now: from Delhi, to Bali, leaving Wed 16 Dec 2026, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "clock": "2026-12-09T00:00:00+00:00",
+     "replies": []
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "start_date": "2026-12-15"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Wed 16 Dec 2026, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"error\":\"trip.brief is already running (c1)\"}"
+     ]
+    },
+    {
+     "say": "set_trip",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "set_trip",
+         "args": {
+          "month": "December"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Wonderful, Bali it is, ubud's rice terraces, then Seminyak's beach! Shall I pull up the flights from Delhi first, or build the whole package in one go?"
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Tue 15 Dec 2026, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "set_trip"
+     ],
+     "results": [
+      "{\"result\":\"For December I picked Fri 10 Dec 2027; they can change the date.\\nBrief now: from Delhi, to Bali, leaving Fri 10 Dec 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3.\\nThe brief is complete. NEXT, in this same reply: be excited for them, with one vivid detail of Bali (Ubud's rice terraces, then Seminyak's beach), then offer the two ways: the flights first, or the whole package built in one go.\"}"
+     ]
+    },
+    {
+     "say": "Goodbye.",
+     "replies": [
+      {
+       "text": "Bye."
+      }
+     ],
+     "spoken": [
+      "Bye."
+     ],
+     "read": [
+      "[Trip now: from Delhi, to Bali, leaving Fri 10 Dec 2027, 6 nights, 2 adults, honeymoon style. Nights: Ubud 3, Seminyak 3. Next: flights (or the whole package in one go).]\nAFTER THEIR PICK: when they choose a flight, call choose_flight and, in the same response as the call, say it is in with a happy word, then the hotels step opens on Ubud (3 nights). Present the two that suit them best, each with one vivid detail and its price for their nights, and ask which:\nSayan Ridge Villas, 5 star, Sayan valley: Pool villas hanging over the Ayung river gorge. Includes Breakfast, Floating breakfast once, Daily afternoon tea. Rooms: Private Pool Villa ₹17,800 a night (₹53,400 for 3 nights, 1 room(s)); River Valley Villa ₹22,400 a night (₹67,200 for 3 nights, 1 room(s)).\nRice Terrace Lodge, 4 star, Tegallalang: Rooms looking straight over the terraces. Includes Breakfast, Ubud shuttle. Rooms: Terrace View Room ₹8,200 a night (₹24,600 for 3 nights, 1 room(s)); Two-bedroom Family Villa ₹14,600 a night (₹43,800 for 3 nights, 1 room(s)).\nThe tool gives you nothing more to say: everything for that reply is here.",
+      "Goodbye."
+     ]
+    }
+   ]
+  },
+  {
+   "init": {},
+   "opening": {
+    "spoken": [
+     "Hi, I'm Kasia. Tell me where from, where to, when and who's travelling, and I'll put a priced holiday together right here."
+    ],
+    "configured": [
+     {
+      "tts": {
+       "voice": "aurivox-1/kasia",
+       "language": "en"
+      },
+      "stt": {
+       "language": "en",
+       "languages": [
+        "en"
+       ],
+       "patience": 3
+      },
+      "idle": {
+       "timeout_ms": 30000
+      },
+      "redial": {
+       "enabled": true
+      }
+     }
+    ]
+   },
    "steps": [
     {
      "say": "list_destinations",

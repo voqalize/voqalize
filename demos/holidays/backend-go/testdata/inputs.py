@@ -5,11 +5,12 @@ configured, and what the model reads."""
 
 from __future__ import annotations
 
+import random
 from datetime import date
 from typing import Any
 
-from pytable import Call, Step, call, idle, message, redial, say, tool
-from voqalize_demos._loaded.holidays import brain, persona, prompt
+from pytable import MOMENTS, Call, Step, at, call, clock, idle, message, redial, say, texts, tool
+from voqalize_demos._loaded.holidays import brain, engine, persona, prompt
 from voqalize_demos.testing import Reply
 
 # Now is Tuesday 8 December 2026.
@@ -57,7 +58,46 @@ def read(text: str, name: str, /, **fields: Any) -> Step:
     return say("Go on.", Reply("Let me look.", calls=((name, fields),)), Reply(text))
 
 
+def after(turns: int) -> Call:
+    """A budget said so many turns before the model sets another by mistake: what the visitor
+    said in their last three turns counts, this one with them."""
+    since = [say(f"Hm, {n}.") for n in range(turns)]
+    wrong = Reply(calls=(("set_trip", {"budget": 2}),))
+    return call(say("Two lakh."), *since[1:], *([say("Sure.", wrong)] if turns else []), init=PLAN)
+
+
+def group(adults: int, *ages: int) -> Step:
+    """How many go. Nine is the most, and a child of eleven still one."""
+    return tool("set_trip", adults=adults, kids_ages=list(ages))
+
+
 CALLS: list[Call] = [
+    after(1),
+    after(2),
+    after(3),
+    after(4),
+    call(
+        *(group(n) for n in (0, 1, 8, 9, 10)),
+        *(group(n, 4) for n in (0, 7, 8, 9)),
+        group(1, *[4] * 8),
+        group(1, *[4] * 9),
+        *(group(2, age) for age in (-1, 0, 1, 2, 11, 12)),
+        init=PLAN,
+    ),
+    # Midnight in India, and then in UTC, whose day the brain takes. The day of a call is the
+    # one it began on.
+    *(
+        call(
+            tool("set_trip", start_date="2026-12-15"),
+            tool("set_trip", start_date="2026-12-16"),
+            clock("2026-12-09T00:00:00+00:00"),
+            tool("set_trip", start_date="2026-12-15"),
+            tool("set_trip", month="December"),
+            init=PLAN,
+            at=moment,
+        )
+        for moment in ("2026-12-08T18:30:00+00:00", "2026-12-08T23:59:59+00:00")
+    ),
     # Every tool, before there is a brief and after it.
     call(
         tool("list_destinations"),
@@ -337,3 +377,22 @@ def tables() -> dict[str, Any]:
         "tags": tags,
         "set_language": brain.HolidaysBrain.set_language.__doc__,
     }
+
+
+def edges() -> dict[str, list[Any]]:
+    rng = random.Random(7)
+    months = ["January", "may 2027", "2027-02", "2026 12", "12", "february 2028", "Dec"]
+    said = texts(rng, months, 250)
+    today: list[Any] = []
+    months_at: list[Any] = []
+    for moment in MOMENTS:
+        with at(moment):
+            now = brain.HolidaysBrain(client=None).today  # type: ignore[arg-type]
+        today.append([moment, str(now), str(engine.earliest(now))])
+        for text in [*months, *(said if moment == MOMENTS[0] else [])]:
+            try:
+                start = brain.resolve_month(text, now)
+            except ValueError:
+                continue  # trips.json has what Python raises for
+            months_at.append([str(now), text, start and str(start)])
+    return {"today": today, "months": months_at}
