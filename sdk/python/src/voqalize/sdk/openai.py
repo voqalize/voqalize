@@ -126,10 +126,14 @@ class OpenAIBrain(PortableBrain):
         self, contents: list[Turn], request: Request
     ) -> AsyncIterator[ModelChunk]:
         stream = await self._client.responses.create(**self._arguments(contents, request))
+        messages = _Messages()
         async for event in stream:
             match event.type:
                 case "response.output_text.delta" | "response.refusal.delta":
-                    delta: str = event.delta  # pyright: ignore[reportAttributeAccessIssue]
+                    delta = messages.heard(
+                        getattr(event, "output_index", 0),
+                        event.delta,  # pyright: ignore[reportAttributeAccessIssue]
+                    )
                     if delta:
                         part = {"type": "text", "text": delta}
                         yield ModelChunk([ModelPart("text", part, text=delta)])
@@ -157,6 +161,37 @@ class OpenAIBrain(PortableBrain):
                     raise RuntimeError(f"OpenAI stream error: {event.message}")  # pyright: ignore[reportAttributeAccessIssue]
                 case _:
                     pass
+
+
+class _Messages:
+    """The text of one response, without a message that only says an earlier one
+    again.
+
+    A response can hold more than one message, and gpt-6-luna has written the same
+    reply twice that way, which the caller then hears twice. A later message is
+    held while it is still the earlier one's words, and spoken from where it
+    differs; one that never does is dropped."""
+
+    def __init__(self) -> None:
+        self._index: int | None = None
+        self._said: list[str] = []
+        self._text = ""
+        self._held = False
+
+    def heard(self, index: int, delta: str) -> str:
+        """What to speak for ``delta``, a piece of the message at ``index``."""
+        if index != self._index:
+            if self._text.strip():
+                self._said.append(self._text.strip())
+            self._index, self._text, self._held = index, "", bool(self._said)
+        self._text += delta
+        if not self._held:
+            return delta
+        if any(said.startswith(self._text.strip()) for said in self._said):
+            return ""
+        self._held = False
+        # Two messages arrive with nothing between them, and are one speech.
+        return " " + self._text.lstrip()
 
 
 def _choice(choice: ToolChoice) -> Any:

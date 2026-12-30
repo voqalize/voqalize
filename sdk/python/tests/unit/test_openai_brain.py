@@ -28,6 +28,10 @@ def _say(*pieces: str) -> list[SimpleNamespace]:
     return [_ev("response.output_text.delta", delta=p) for p in pieces]
 
 
+def _message(index: int, *pieces: str) -> list[SimpleNamespace]:
+    return [_ev("response.output_text.delta", delta=p, output_index=index) for p in pieces]
+
+
 def _call(name: str, arguments: str = "{}", call_id: str = "c1") -> SimpleNamespace:
     item = SimpleNamespace(type="function_call", call_id=call_id, name=name, arguments=arguments)
     return _ev("response.output_item.done", item=item)
@@ -322,3 +326,23 @@ async def test_a_failed_response_raises() -> None:
     client = _Client([[failed]])
     with pytest.raises(RuntimeError, match="server_error"):
         await _drain(_Guide(client))
+
+
+async def test_a_reply_written_twice_in_one_response_is_spoken_once() -> None:
+    script = [
+        *_message(0, "Yes, of course. ", "How can I help?"),
+        *_message(1, "Yes, of", " course. How can I help?"),
+        _done(),
+    ]
+    spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
+    assert spoken == "[Yes, of course. How can I help?]"
+
+
+async def test_a_second_message_that_says_something_else_is_spoken_whole() -> None:
+    script = [
+        *_message(0, "Yes, of course."),
+        *_message(1, "Yes, ", "and it is free."),
+        _done(),
+    ]
+    spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
+    assert spoken == "[Yes, of course. Yes, and it is free.]"

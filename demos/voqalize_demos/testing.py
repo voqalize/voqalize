@@ -503,6 +503,9 @@ class ScriptedOpenAI(_Script):
         #: Every ``responses.create`` call's arguments, in call order, copied as
         #: the API would serialise them (the brain goes on editing its context).
         self.requests: list[dict[str, Any]] = []
+        #: Requests sent ahead of the call only to fill the prompt cache: not
+        #: streamed, and nobody reads the answer.
+        self.warmups: list[dict[str, Any]] = []
         self.responses = _Responses(self)
 
     @property
@@ -529,6 +532,9 @@ class ScriptedOpenAI(_Script):
     def answer(self, request: dict[str, Any]) -> AsyncIterator[ResponseStreamEvent]:
         """Record the request and return its reply as an event stream."""
         request = copy.deepcopy(request)
+        if request.get("stream") is False and "max_output_tokens" in request:
+            self.warmups.append(request)
+            return _openai_events(reply(""), (), model=str(request.get("model", "")))
         self.requests.append(request)
         if request.get("stream") is not True:
             raise AssertionError("OpenAIBrain streams every request; this one did not")

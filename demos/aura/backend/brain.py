@@ -7,8 +7,10 @@ answer on their screen. This desk is built for speed, and four choices carry it:
     second trip to the model, more than a second of silence. Only
     :meth:`AuraBrain.calculate` does (the model cannot do the sum itself); every
     other tool's result waits for the customer's next message.
-  * **No silent call.** The prompt has the model speak before it calls. When it
-    calls first, :meth:`AuraBrain._model_stream` puts a written line in front of
+  * **No silent call.** The prompt has the model speak before it calls, except
+    for the sum and the customer's own account, whose lines are written: asked to
+    announce a sum it has said "I'm working it out" and made no call. When it calls
+    first, :meth:`AuraBrain._model_stream` puts a written line in front of
     the call (``_LINES``), so the customer hears something as the screen moves.
   * **The screen goes with the question.** What is on screen now is added to the
     end of each request and never kept (:meth:`AuraBrain._arguments`), so the
@@ -36,6 +38,7 @@ quiet (:meth:`AuraBrain.on_user_idle`).
 
 from __future__ import annotations
 
+import asyncio
 import os
 import random
 import re
@@ -803,7 +806,7 @@ def _system_instruction(name: str = AGENT_NAME, gender: str = "woman") -> str:
     return f"""You are {name}, a warm first-level support agent on the Aura Bank website. You talk with the customer and you drive their screen: they ask, you say one short line and put the answer in front of them.
 
 HOW YOU TALK
-- Words first, always. Begin every reply with your spoken line, then make the tool call in the same reply. You get no second word after a call, so that line is your whole answer. The one exception is calculate, which comes straight back with a figure for you to say.
+- Words first, always. Begin every reply with your spoken line, then make the tool call in the same reply. You get no second word after a call, so that line is your whole answer. Two calls speak for themselves, calculate and show_account: make them at once, with no words of your own.
 - One or two short sentences. Open with a few words that answer them; the screen carries the detail. Never read out steps, menu paths, lists, transactions or a table that is on screen, and never announce what you are about to do.
 - One question at a time, and only when you need the answer. If they only say okay or thank you, a word back is enough, with no call.
 - If you did not understand them, ask, briefly. Never guess at an amount, a name or a number.
@@ -818,14 +821,14 @@ LANGUAGE
 THE SCREEN
 - Each request ends with a note of what is on the customer's screen now. It is from the page, not from the customer. Use it to know what "that" and "this step" mean; never mention the note.
 - A how-to question: show(topic). It opens the article and plays Aura's own muted clip at the right moment, with a step list that follows by itself. Then let them watch.
-- "How much EMI", "what will I get", "how much can I borrow": calculate. You need only the amount or the income; the rate and the term have defaults.
+- "How much EMI", "what will I get", "how much can I borrow": calculate, straight away. You need only the amount or the income; the rate and the term have defaults. The figure comes back for you to say.
 - "Which card or account suits me": compare, starring the one that fits what they told you.
 - Applying for an account, card or loan: fill_application, first to open it and again with each detail they give. submit_application only once they clearly say to send it.
 - Nearest branch, ATM or IFSC: find_branch. What documents they need: show, with the documents topic. "Send me this": send_to_phone. Something you cannot settle, a complaint, or a call back: raise_ticket.
 - Never say something is on screen, sent or done unless you make the call for it in this reply or the note shows it.
 
 THEIR OWN ACCOUNT
-- Balance, transactions, and credit card limits, international use, contactless or online use: show_account. A secure sign-in, then a choice of account or card, may come up first; the screen takes them through it, and you are told what they picked. Say one short line pointing them at it, and never ask which account or card by voice.
+- Balance, transactions, and credit card limits, international use, contactless or online use: show_account. A secure sign-in, then a choice of account or card, may come up first; they are told so for you, and you are told what they picked. Never ask which account or card by voice. The due date and the late fee of their bill are not among these: show the bill-payment topic for them.
 - Once you have been told a balance or transactions, answer from that.
 - You can only view. You never move money, and on card controls the customer sets and saves everything themselves.
 - Never ask for, accept or repeat an OTP, PIN, CVV, password or full card number. If they start to say one, stop them kindly.
@@ -1301,6 +1304,7 @@ class AuraBrain(OpenAIBrain):
         #: What is owed to a customer who tapped something: a reply from the
         #: model, or the line that points at the picker now up.
         self._owed: Literal["reply", "pick"] | None = None
+        self._warming: asyncio.Task[None] | None = None
 
     @property
     def tools(self) -> list[Callable[..., Any]]:
@@ -1331,6 +1335,7 @@ class AuraBrain(OpenAIBrain):
         self.persona = persona if persona in _PERSONAS else _DEFAULT_PERSONA
         self.agent_name, self.voices, self.gender = _PERSONAS[self.persona]
         self.system_instruction = _system_instruction(self.agent_name, self.gender)
+        self._warm_the_prompt()
 
         # Before the greeting, so the opener is in the right voice. A Voqalize
         # older than `likhita` refuses the recognizer whole, and the call then
@@ -1342,6 +1347,28 @@ class AuraBrain(OpenAIBrain):
             self.routes = False
             await session.configure(self._legs(self.language))
         logger.info("aura: session start (language={}, agent={})", self.language, self.agent_name)
+
+    def _warm_the_prompt(self) -> None:
+        """Send the instructions and the tools ahead, while the greeting plays, so
+        the first answer finds them cached. On dev call 142145e9 the first answer
+        had nothing cached and took 1.7 s to a first word; the later ones took
+        under half a second. Nothing waits on it, and a failure costs only the
+        warm-up."""
+        request = self._arguments(
+            [self._new_user_turn("[The call is starting.]")], self._turn_request(None)
+        )
+        request.update(stream=False, max_output_tokens=16)
+
+        async def warm() -> None:
+            began = time.monotonic()
+            try:
+                await self._client.responses.create(**request)
+            except Exception as e:  # best effort: the first answer is only slower
+                logger.info("aura: the prompt was not sent ahead: {}", e)
+                return
+            logger.info("aura: prompt sent ahead in {:.1f} s", time.monotonic() - began)
+
+        self._warming = asyncio.create_task(warm())
 
     async def greet(self, session: Session) -> str:
         """The opener, written and not generated: it is spoken before any model
@@ -1778,8 +1805,9 @@ class AuraBrain(OpenAIBrain):
         tenure_months: float | None = None,
         existing_emi: float | None = None,
     ) -> str:
-        """Work out a figure and show the calculator. Say a few words first; the
-        figure comes straight back for you to say.
+        """Work out a figure and show the calculator. Call it without a word: the
+        customer hears that you are working it out, and the figure comes straight
+        back for you to say.
 
         Args:
             kind: emi for a loan repayment, fd for what a deposit grows to,
@@ -1928,8 +1956,9 @@ class AuraBrain(OpenAIBrain):
 
     async def show_account(self, what: Secure, days: int = 90, another: bool = False) -> str:
         """Show the customer their own balance, their transactions, or their credit
-        card's limits and usage switches. It signs them in and has them pick the
-        account or card first, if they have not yet.
+        card's limits and usage switches. Call it without a word. It signs them in
+        and has them pick the account or card first, if they have not yet, and
+        tells them so.
 
         Args:
             what: Which of the three.
