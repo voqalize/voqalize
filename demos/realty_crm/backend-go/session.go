@@ -106,6 +106,7 @@ func startSession(w http.ResponseWriter, r *http.Request, limit *callerLimit) {
 	}
 	var compact bytes.Buffer
 	if json.Compact(&compact, body) != nil {
+		// With Voqalize's own status, so with a 200 too (suspected bug, kept from Python).
 		compact.Reset()
 		compact.WriteString(`{"error":"upstream_not_json"}`)
 	}

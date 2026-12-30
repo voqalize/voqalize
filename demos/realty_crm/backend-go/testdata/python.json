@@ -6373,6 +6373,78 @@
         {
          "name": "find_properties",
          "args": {
+          "text": "banar"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "These are on your screen."
+     ],
+     "shown": [
+      {
+       "command": "show_properties",
+       "payload": {
+        "ids": [
+         "P-7"
+        ],
+        "label": "properties “banar”"
+       },
+       "turn": 82
+      }
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"result\":\"On screen now, properties “banar”: 1 found.\\nP-7: 3 BHK apartment in Baner, ₹1.64 crore, pune, available\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
+          "text": "bner"
+         }
+        }
+       ]
+      },
+      {}
+     ],
+     "spoken": [
+      "Here they are."
+     ],
+     "shown": [
+      {
+       "command": "show_properties",
+       "payload": {
+        "ids": [],
+        "label": "properties “bner”"
+       },
+       "turn": 83
+      }
+     ],
+     "read": [
+      "find_properties"
+     ],
+     "results": [
+      "{\"result\":\"No propertys match properties “bner”. The list on screen is empty.\"}"
+     ]
+    },
+    {
+     "say": "find_properties",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "find_properties",
+         "args": {
           "listing": "sale",
           "city": "kolkata"
          }
@@ -6391,7 +6463,7 @@
         "ids": [],
         "label": "properties for sale in kolkata"
        },
-       "turn": 82
+       "turn": 84
       }
      ],
      "read": [
@@ -6513,7 +6585,7 @@
         ],
         "label": "matches for Priya Sharma"
        },
-       "turn": 87
+       "turn": 89
       }
      ],
      "read": [
@@ -6550,7 +6622,7 @@
         ],
         "label": "matches for Arjun Nair"
        },
-       "turn": 88
+       "turn": 90
       }
      ],
      "read": [
@@ -6589,7 +6661,7 @@
         ],
         "label": "matches for Sneha Kulkarni"
        },
-       "turn": 89
+       "turn": 91
       }
      ],
      "read": [
@@ -6627,7 +6699,7 @@
         ],
         "label": "matches for Rahul Desai"
        },
-       "turn": 90
+       "turn": 92
       }
      ],
      "read": [
@@ -6662,7 +6734,7 @@
         "ids": [],
         "label": "matches for Farah Khan"
        },
-       "turn": 91
+       "turn": 93
       }
      ],
      "read": [
@@ -6699,7 +6771,7 @@
         ],
         "label": "matches for Dev Mehta"
        },
-       "turn": 92
+       "turn": 94
       }
      ],
      "read": [
@@ -6734,7 +6806,7 @@
         "ids": [],
         "label": "matches for 7"
        },
-       "turn": 93
+       "turn": 95
       }
      ],
      "read": [
@@ -6778,7 +6850,7 @@
         ],
         "label": "matches for Zoya"
        },
-       "turn": 94
+       "turn": 96
       }
      ],
      "read": [
@@ -6811,7 +6883,7 @@
        "payload": {
         "screen": "leads"
        },
-       "turn": 95
+       "turn": 97
       }
      ],
      "read": [
@@ -6864,7 +6936,7 @@
        "payload": {
         "screen": "properties"
        },
-       "turn": 97
+       "turn": 99
       }
      ],
      "read": [
@@ -6892,6 +6964,80 @@
      ],
      "results": [
       "{\"result\":\"The sales agent is on the properties list screen.\\nfilter: none, the whole list\\ntop rows:\\n  1: P-1: 2 BHK apartment in Prestige Lakeside, ₹95 lakh, 1180 sq ft, bengaluru, available\\n  2: P-2: 2 BHK apartment in Bellandur, ₹85 lakh, bengaluru, available\\n  3: P-3: 2 BHK apartment in Sobha Dream, ₹99 lakh, bengaluru, available\\n  4: P-4: 2 BHK apartment in Brigade Heights, ₹35,000 a month, bengaluru, available\\n  5: P-5: 2 BHK apartment in Bellandur, ₹90 lakh, bengaluru, sold\\n  6: P-6: 5+ BHK villa in Palm Meadows, ₹12.5 crore, bengaluru, on hold\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "records_loaded",
+       "payload": {
+        "leads": [],
+        "properties": [
+         {
+          "id": "P-11",
+          "locality": "WHITEFIELD"
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "new_property",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "new_property",
+         "args": {
+          "locality": "whitefield"
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I've started it."
+     ],
+     "shown": [
+      {
+       "command": "new_record",
+       "payload": {
+        "kind": "property",
+        "values": {
+         "locality": "Whitefield"
+        }
+       },
+       "turn": 101
+      }
+     ],
+     "read": [
+      "new_property"
+     ],
+     "results": [
+      "{\"result\":\"The property form is filled in as said. To save it still needs whether it is for sale or rent, the property type, the city.\"}"
+     ]
+    },
+    {
+     "say": "read_screen",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "read_screen",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "read_screen"
+     ],
+     "results": [
+      "{\"result\":\"The sales agent is on the property form screen.\\nrecord: new, not saved yet\\nunsaved changes: yes\\nfields:\\n  locality: Whitefield\\n  status: available\\nstill needed to save: whether it is for sale or rent, the property type, the city\"}"
      ]
     },
     {
@@ -7116,14 +7262,14 @@
         ],
         "label": "leads in pune"
        },
-       "turn": 108
+       "turn": 112
       }
      ],
      "read": [
       "find_leads"
      ],
      "results": [
-      "{\"result\":\"On screen now, leads in pune: 2 found.\\nL-4: Rahul Desai, in pune, booked, follow up 2026-12-01\\nL-1: Priya Sharma, wants 3 BHK apartment, in Baner, Aundh, budget ₹1.2 crore to ₹1.5 crore, contacted, follow up 2026-12-04\"}"
+      "{\"result\":\"On screen now, leads in pune: 2 found.\\nL-4: Rahul Desai, in pune, booked, follow up 2026-12-01\\nL-1: Priya Sharma, wants 3 BHK apartment, in Baner, Aundh, budget ₹1.2 crore to ₹1.5 crore, contacted, follow up 2026-12-04 The open form's unsaved changes were dropped.\"}"
      ]
     },
     {
@@ -7154,7 +7300,7 @@
          "home_loan": true
         }
        },
-       "turn": 109
+       "turn": 113
       }
      ],
      "read": [
@@ -7941,11 +8087,7 @@
         {
          "name": "fill_lead",
          "args": {
-          "clear": [
-           "budget_min",
-           "nothing_like_it",
-           "name"
-          ]
+          "budget_min": 8000000
          }
         }
        ]
@@ -7960,12 +8102,52 @@
        "payload": {
         "kind": "lead",
         "values": {
+         "budget_min": 8000000
+        }
+       },
+       "turn": 20
+      }
+     ],
+     "read": [
+      "fill_lead"
+     ],
+     "results": [
+      "{\"result\":\"The lead form is filled in as said. It can be saved.\"}"
+     ]
+    },
+    {
+     "say": "fill_lead",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "fill_lead",
+         "args": {
+          "clear": [
+           "budget_min",
+           "nothing_like_it",
+           "name"
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "Done."
+     ],
+     "shown": [
+      {
+       "command": "set_fields",
+       "payload": {
+        "kind": "lead",
+        "values": {
          "budget_min": null,
          "nothing_like_it": null,
          "name": null
         }
        },
-       "turn": 20
+       "turn": 21
       }
      ],
      "read": [
@@ -7991,7 +8173,7 @@
       }
      ],
      "spoken": [
-      "Done."
+      "Updated."
      ],
      "shown": [
       {
@@ -8003,7 +8185,7 @@
          "notes": ""
         }
        },
-       "turn": 21
+       "turn": 22
       }
      ],
      "read": [
@@ -8051,7 +8233,7 @@
       }
      ],
      "spoken": [
-      "Updated."
+      "Done."
      ],
      "shown": [
       {
@@ -8062,7 +8244,7 @@
          "name": null
         }
        },
-       "turn": 23
+       "turn": 24
       }
      ],
      "read": [
@@ -8087,7 +8269,7 @@
       }
      ],
      "spoken": [
-      "Done."
+      "Updated."
      ],
      "shown": [
       {
@@ -8098,7 +8280,7 @@
          "name": "Rahul V"
         }
        },
-       "turn": 24
+       "turn": 25
       }
      ],
      "read": [
@@ -8170,7 +8352,7 @@
        "payload": {
         "kind": "lead"
        },
-       "turn": 27
+       "turn": 28
       }
      ],
      "read": [
@@ -8206,7 +8388,7 @@
         ],
         "label": "matches for Rahul V"
        },
-       "turn": 28
+       "turn": 29
       }
      ],
      "read": [
@@ -8274,7 +8456,7 @@
          "notes": "Two lines,\nand “quotes” & <tags>."
         }
        },
-       "turn": 29
+       "turn": 30
       }
      ],
      "read": [
@@ -8327,7 +8509,7 @@
         "ids": [],
         "label": "matches for Rahul Verma"
        },
-       "turn": 31
+       "turn": 32
       }
      ],
      "read": [
@@ -8395,7 +8577,7 @@
          "notes": "Two lines,\nand “quotes” & <tags>."
         }
        },
-       "turn": 32
+       "turn": 33
       }
      ],
      "read": [
@@ -8428,7 +8610,7 @@
         "ids": [],
         "label": "matches for Rahul Verma"
        },
-       "turn": 33
+       "turn": 34
       }
      ],
      "read": [
@@ -8486,7 +8668,7 @@
          "localities": ""
         }
        },
-       "turn": 35
+       "turn": 36
       }
      ],
      "read": [
@@ -8538,7 +8720,7 @@
         "kind": "property",
         "values": {}
        },
-       "turn": 37
+       "turn": 38
       }
      ],
      "read": [
@@ -8616,7 +8798,7 @@
          "property_type": "plot"
         }
        },
-       "turn": 40
+       "turn": 41
       }
      ],
      "read": [
@@ -8656,7 +8838,7 @@
          "owner_phone": "99"
         }
        },
-       "turn": 41
+       "turn": 42
       }
      ],
      "read": [
@@ -8714,7 +8896,7 @@
          "owner_phone": ""
         }
        },
-       "turn": 43
+       "turn": 44
       }
      ],
      "read": [
@@ -8746,7 +8928,7 @@
        "payload": {
         "kind": "property"
        },
-       "turn": 44
+       "turn": 45
       }
      ],
      "read": [
@@ -8784,7 +8966,7 @@
          "amenities": []
         }
        },
-       "turn": 45
+       "turn": 46
       }
      ],
      "read": [
@@ -8906,7 +9088,7 @@
          "status": "on_hold"
         }
        },
-       "turn": 48
+       "turn": 49
       }
      ],
      "read": [
@@ -8959,7 +9141,7 @@
        "payload": {
         "screen": "properties"
        },
-       "turn": 50
+       "turn": 51
       }
      ],
      "read": [
@@ -9044,7 +9226,7 @@
          "status": "on_hold"
         }
        },
-       "turn": 51
+       "turn": 52
       }
      ],
      "read": [
@@ -9100,7 +9282,7 @@
          "name": "Asha"
         }
        },
-       "turn": 53
+       "turn": 54
       }
      ],
      "read": [
@@ -9158,7 +9340,7 @@
         ],
         "label": "leads new"
        },
-       "turn": 55
+       "turn": 56
       }
      ],
      "read": [
@@ -9194,7 +9376,7 @@
          "bhk": "2bhk"
         }
        },
-       "turn": 56
+       "turn": 57
       }
      ],
      "read": [
@@ -9229,7 +9411,7 @@
         "kind": "property",
         "id": "P-4"
        },
-       "turn": 57
+       "turn": 58
       }
      ],
      "read": [
@@ -9265,7 +9447,7 @@
          "rent": 36000
         }
        },
-       "turn": 58
+       "turn": 59
       }
      ],
      "read": [
@@ -9300,7 +9482,7 @@
         "kind": "property",
         "id": "P-4"
        },
-       "turn": 59
+       "turn": 60
       }
      ],
      "read": [
@@ -10858,6 +11040,26 @@
      "replies": []
     },
     {
+     "say": "read_screen",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "read_screen",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "read_screen"
+     ],
+     "results": [
+      "{\"result\":\"The sales agent is on the lead form screen.\\nrecord: new, not saved yet\\nunsaved changes: yes\\nfields:\\n  name: Meena\\n  phone: 9845012345\\n  status: new\\nstill needed to save: nothing\"}"
+     ]
+    },
+    {
      "say": "save",
      "replies": [
       {
@@ -10879,7 +11081,7 @@
        "payload": {
         "kind": "lead"
        },
-       "turn": 3
+       "turn": 4
       }
      ],
      "read": [
@@ -10907,6 +11109,42 @@
      ],
      "results": [
       "{\"result\":\"The sales agent is on the lead form screen.\\nrecord: new, not saved yet\\nunsaved changes: no\\nfields:\\n  name: Meena\\n  phone: 9845012345\\n  status: new\\nstill needed to save: nothing\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "save_refused",
+       "payload": {
+        "kind": "lead",
+        "missing": [
+         "the city"
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "read_screen",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "read_screen",
+         "args": {}
+        }
+       ]
+      },
+      {}
+     ],
+     "read": [
+      "The lead did not save. It still needs: the city.",
+      "read_screen"
+     ],
+     "results": [
+      "{\"result\":\"The sales agent is on the lead form screen.\\nrecord: new, not saved yet\\nunsaved changes: yes\\nfields:\\n  name: Meena\\n  phone: 9845012345\\n  status: new\\nstill needed to save: nothing\"}"
      ]
     },
     {
@@ -13012,6 +13250,69 @@
        "payload": {
         "calls": [
          {
+          "phone": "+919811122233",
+          "name": null,
+          "direction": "missed",
+          "at": "2026-12-07T20:15:00",
+          "seconds": 0
+         },
+         {
+          "phone": "+91 99001 22334",
+          "name": "Meena Iyer",
+          "direction": "incoming",
+          "at": "2026-12-08T10:05:00",
+          "seconds": 150
+         }
+        ]
+       }
+      }
+     },
+     "replies": []
+    },
+    {
+     "say": "add_caller",
+     "replies": [
+      {
+       "calls": [
+        {
+         "name": "add_caller",
+         "args": {}
+        }
+       ]
+      }
+     ],
+     "spoken": [
+      "I've started it."
+     ],
+     "shown": [
+      {
+       "command": "new_record",
+       "payload": {
+        "kind": "lead",
+        "values": {
+         "name": "Meena Iyer",
+         "phone": "9900122334",
+         "notes": "First call 08 Dec, incoming."
+        }
+       },
+       "turn": 45
+      }
+     ],
+     "read": [
+      "add_caller"
+     ],
+     "results": [
+      "{\"result\":\"New lead from the call today 10:05, incoming, 2 min: 99001 22334, in contacts as Meena Iyer, not a lead. The name is from the phone's contacts. The lead form is filled in as said. It can be saved. The open form's unsaved changes were dropped.\"}"
+     ]
+    },
+    {
+     "message": {
+      "type": "ui-event",
+      "data": {
+       "event": "calls_loaded",
+       "payload": {
+        "calls": [
+         {
           "phone": "9988776655",
           "seconds": 0
          }
@@ -13044,7 +13345,7 @@
        "payload": {
         "screen": "leads"
        },
-       "turn": 45
+       "turn": 46
       }
      ],
      "read": [
@@ -13081,7 +13382,7 @@
          "notes": "08 Dec, missed call: Rang back.\n08 Dec, missed call: \n08 Dec: Later\n08 Dec, missed call: With the latest.\n08 Dec, call call: A call without a direction."
         }
        },
-       "turn": 46
+       "turn": 47
       }
      ],
      "read": [
@@ -13135,7 +13436,7 @@
         "kind": "lead",
         "id": "L-3"
        },
-       "turn": 48
+       "turn": 49
       }
      ],
      "read": [
@@ -13189,7 +13490,7 @@
          "notes": "First call 08 Dec, call."
         }
        },
-       "turn": 49
+       "turn": 50
       }
      ],
      "read": [
@@ -13257,7 +13558,7 @@
          "notes": "First call 08 Dec, call."
         }
        },
-       "turn": 51
+       "turn": 52
       }
      ],
      "read": [
@@ -24875,12 +25176,12 @@
    "found": [
     [
      "lead",
-     "{\"text\": \"gardan\", \"status\": \"new\", \"city\": \"delhi_ncr\"}",
-     "L-13 L-16"
+     "{\"text\": \"Kothrood\", \"status\": \"new\", \"city\": \"delhi_ncr\"}",
+     ""
     ],
     [
      "property",
-     "{\"text\": \"gardan\", \"bhk\": \"2bhk\", \"city\": \"pune\", \"min_amount\": 30000, \"max_amount\": 0}",
+     "{\"text\": \"aundg\", \"bhk\": \"2bhk\", \"city\": \"pune\", \"min_amount\": 30000, \"max_amount\": 0}",
      ""
     ],
     [
@@ -24920,8 +25221,8 @@
     ],
     [
      "property",
-     "{\"text\": \"Kothrood\", \"amenities\": [\"lift\"]}",
-     "P-12 P-136 P-151 P-132 P-108 P-26 P-115 P-157 P-27 P-97 P-32 P-65 P-24 P-146 P-158 P-64 P-28"
+     "{\"text\": \"aundg\", \"amenities\": [\"lift\"]}",
+     "P-142 P-91 P-119 P-14 P-103 P-111 P-148 P-16 P-2 P-15"
     ],
     [
      "lead",
@@ -24930,7 +25231,7 @@
     ],
     [
      "property",
-     "{\"text\": \"priya\", \"min_amount\": 30000, \"amenities\": []}",
+     "{\"text\": \"Arjun\", \"min_amount\": 30000, \"amenities\": []}",
      ""
     ],
     [
@@ -24945,32 +25246,32 @@
     ],
     [
      "lead",
-     "{\"text\": \"4321\", \"status\": \"lost\"}",
+     "{\"text\": \"987\", \"status\": \"lost\"}",
      "L-84 L-6 L-55 L-10 L-18 L-43"
     ],
     [
      "property",
-     "{\"text\": \"gardan\", \"listing\": \"rent\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\"}",
+     "{\"text\": \"Kothrood\", \"listing\": \"rent\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\"}",
      ""
     ],
     [
      "lead",
-     "{\"text\": \"98450 98450\", \"bhk\": \"2bhk\"}",
-     ""
+     "{\"text\": \"\\u00c9\", \"bhk\": \"2bhk\"}",
+     "L-2 L-43 L-4 L-26 L-34 L-36"
     ],
     [
      "property",
-     "{\"text\": \"4321\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"amenities\": [\"gym\", \"lift\"]}",
+     "{\"text\": \"987\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"amenities\": [\"gym\", \"lift\"]}",
      ""
     ],
     [
      "lead",
-     "{\"text\": \"aundh baner\", \"deal\": \"rent\"}",
-     "L-87 L-23 L-5 L-89"
+     "{\"text\": \"4321\", \"deal\": \"rent\"}",
+     "L-77 L-45 L-5 L-10 L-48 L-18 L-33 L-44"
     ],
     [
      "property",
-     "{\"text\": \"garden\", \"status\": \"sold\"}",
+     "{\"text\": \"gardan\", \"status\": \"sold\"}",
      ""
     ],
     [
@@ -24980,13 +25281,13 @@
     ],
     [
      "property",
-     "{\"text\": \"1251\", \"status\": \"available\", \"max_amount\": 6600000}",
-     "P-132 P-57 P-31 P-35 P-43 P-58 P-68 P-8 P-149 P-63 P-89 P-159 P-146 P-150 P-23 P-42 P-46 P-70 P-73 P-51 P-92 P-28 P-3 P-93 P-15 P-19 P-78"
+     "{\"text\": \"rao\", \"status\": \"available\", \"max_amount\": 6600000}",
+     "P-113 P-114 P-120 P-132 P-53 P-57 P-108 P-35 P-8 P-95 P-10 P-149 P-63 P-69 P-89 P-24 P-124 P-23 P-42 P-45 P-46 P-70 P-11 P-158 P-9 P-94 P-3 P-93 P-137"
     ],
     [
      "lead",
-     "{\"text\": \"rao\", \"deal\": \"buy\", \"property_type\": \"villa\"}",
-     ""
+     "{\"text\": \"garden\", \"deal\": \"buy\", \"property_type\": \"villa\"}",
+     "L-51 L-8 L-54 L-22 L-76 L-4"
     ],
     [
      "property",
@@ -25000,7 +25301,7 @@
     ],
     [
      "property",
-     "{\"text\": \"garden\", \"furnishing\": \"unfurnished\", \"min_amount\": 30000}",
+     "{\"text\": \"gardan\", \"furnishing\": \"unfurnished\", \"min_amount\": 30000}",
      ""
     ],
     [
@@ -25010,12 +25311,12 @@
     ],
     [
      "property",
-     "{\"text\": \"Arjun\", \"property_type\": \"villa\", \"max_amount\": 6600000}",
-     ""
+     "{\"text\": \"banner\", \"property_type\": \"villa\", \"max_amount\": 6600000}",
+     "P-87 P-8 P-81 P-48 P-104 P-94"
     ],
     [
      "lead",
-     "{\"text\": \"1251\", \"city\": \"delhi_ncr\"}",
+     "{\"text\": \"rao\", \"city\": \"delhi_ncr\"}",
      ""
     ],
     [
@@ -25045,7 +25346,7 @@
     ],
     [
      "lead",
-     "{\"text\": \"4321\", \"property_type\": \"villa\", \"source\": \"housing\"}",
+     "{\"text\": \"987\", \"property_type\": \"villa\", \"source\": \"housing\"}",
      "L-77 L-10"
     ],
     [
@@ -25055,7 +25356,7 @@
     ],
     [
      "lead",
-     "{\"text\": \"garden\", \"deal\": \"rent\"}",
+     "{\"text\": \"gardan\", \"deal\": \"rent\"}",
      "L-15 L-77 L-17 L-87 L-45 L-5 L-12 L-48 L-18 L-33 L-24 L-19 L-67 L-81"
     ],
     [
@@ -25070,8 +25371,8 @@
     ],
     [
      "property",
-     "{\"text\": \"Kothrood\"}",
-     "P-12 P-136 P-151 P-49 P-132 P-57 P-108 P-26 P-68 P-10 P-149 P-63 P-115 P-157 P-27 P-82 P-97 P-32 P-65 P-24 P-146 P-66 P-70 P-158 P-64 P-28 P-19 P-41"
+     "{\"text\": \"aundg\"}",
+     "P-0 P-102 P-118 P-129 P-142 P-83 P-91 P-98 P-133 P-85 P-119 P-14 P-128 P-106 P-134 P-103 P-111 P-148 P-155 P-16 P-2 P-59 P-159 P-61 P-3 P-15 P-131"
     ],
     [
      "lead",
@@ -25080,8 +25381,8 @@
     ],
     [
      "property",
-     "{\"text\": \"1251\"}",
-     "P-0 P-100 P-118 P-129 P-143 P-151 P-154 P-49 P-74 P-75 P-132 P-57 P-77 P-119 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-68 P-8 P-128 P-149 P-153 P-63 P-1 P-106 P-112 P-144 P-44 P-5 P-103 P-105 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-155 P-18 P-25 P-29 P-34 P-55 P-59 P-60 P-82 P-97 P-99 P-156 P-65 P-89 P-159 P-56 P-61 P-146 P-150 P-23 P-42 P-46 P-70 P-73 P-101 P-51 P-72 P-92 P-28 P-3 P-93 P-15 P-19 P-78 P-21 P-41"
+     "{\"text\": \"rao\"}",
+     "P-12 P-126 P-135 P-136 P-138 P-141 P-142 P-143 P-17 P-75 P-88 P-113 P-114 P-120 P-132 P-53 P-57 P-7 P-108 P-119 P-14 P-152 P-26 P-35 P-8 P-95 P-10 P-128 P-149 P-153 P-63 P-69 P-112 P-134 P-144 P-22 P-37 P-6 P-107 P-115 P-116 P-122 P-13 P-139 P-155 P-16 P-20 P-27 P-29 P-38 P-40 P-50 P-67 P-82 P-84 P-96 P-97 P-156 P-89 P-24 P-56 P-61 P-81 P-124 P-127 P-23 P-42 P-45 P-46 P-70 P-11 P-158 P-64 P-90 P-72 P-9 P-94 P-3 P-93 P-130 P-137 P-41 P-76"
     ],
     [
      "lead",
@@ -25095,7 +25396,7 @@
     ],
     [
      "lead",
-     "{\"text\": \"garden\", \"property_type\": \"villa\", \"source\": \"referral\"}",
+     "{\"text\": \"gardan\", \"property_type\": \"villa\", \"source\": \"referral\"}",
      "L-12"
     ],
     [
@@ -25110,17 +25411,17 @@
     ],
     [
      "property",
-     "{\"text\": \"4321\", \"property_type\": \"villa\"}",
+     "{\"text\": \"987\", \"property_type\": \"villa\"}",
      ""
     ],
     [
      "lead",
-     "{\"text\": \"rao\"}",
-     ""
+     "{\"text\": \"garden\"}",
+     "L-15 L-51 L-74 L-77 L-17 L-87 L-6 L-7 L-8 L-13 L-57 L-45 L-5 L-12 L-37 L-54 L-48 L-18 L-16 L-33 L-41 L-21 L-22 L-24 L-19 L-83 L-67 L-76 L-4 L-36 L-56 L-81"
     ],
     [
      "property",
-     "{\"text\": \"garden\", \"property_type\": \"villa\", \"status\": \"available\"}",
+     "{\"text\": \"gardan\", \"property_type\": \"villa\", \"status\": \"available\"}",
      ""
     ],
     [
@@ -25130,8 +25431,8 @@
     ],
     [
      "property",
-     "{\"text\": \"987\", \"property_type\": \"villa\", \"max_amount\": 0}",
-     ""
+     "{\"text\": \"1251\", \"property_type\": \"villa\", \"max_amount\": 0}",
+     "P-0 P-129 P-143 P-154 P-75 P-152 P-26 P-54 P-8 P-128 P-63 P-144 P-109 P-110 P-116 P-121 P-122 P-123 P-18 P-55 P-99 P-23 P-72 P-92 P-19"
     ],
     [
      "lead",
@@ -25140,8 +25441,8 @@
     ],
     [
      "property",
-     "{\"text\": \"gardan\", \"property_type\": \"villa\", \"city\": \"pune\", \"status\": \"available\"}",
-     ""
+     "{\"text\": \"aundg\", \"property_type\": \"villa\", \"city\": \"pune\", \"status\": \"available\"}",
+     "P-0 P-129 P-2"
     ],
     [
      "lead",
@@ -25160,8 +25461,8 @@
     ],
     [
      "property",
-     "{\"text\": \"rao\", \"status\": \"sold\", \"max_amount\": 44000, \"amenities\": []}",
-     "P-56"
+     "{\"text\": \"garden\", \"status\": \"sold\", \"max_amount\": 44000, \"amenities\": []}",
+     ""
     ],
     [
      "lead",
@@ -25175,7 +25476,7 @@
     ],
     [
      "lead",
-     "{\"text\": \"rao\", \"status\": \"new\", \"city\": \"pune\", \"deal\": \"buy\", \"follow_up_by\": \"2026-12-05\"}",
+     "{\"text\": \"garden\", \"status\": \"new\", \"city\": \"pune\", \"deal\": \"buy\", \"follow_up_by\": \"2026-12-05\"}",
      ""
     ],
     [
@@ -25190,8 +25491,8 @@
     ],
     [
      "property",
-     "{\"text\": \"Kothrood\", \"city\": \"pune\"}",
-     "P-108 P-157 P-97 P-32 P-66 P-28 P-41"
+     "{\"text\": \"aundg\", \"city\": \"pune\"}",
+     "P-0 P-102 P-118 P-129 P-98 P-133 P-119 P-14 P-128 P-103 P-111 P-148 P-2 P-159 P-61 P-15"
     ],
     [
      "lead",
@@ -25220,8 +25521,8 @@
     ],
     [
      "property",
-     "{\"text\": \"rao\"}",
-     "P-12 P-126 P-135 P-136 P-138 P-141 P-142 P-143 P-17 P-75 P-88 P-113 P-114 P-120 P-132 P-53 P-57 P-7 P-108 P-119 P-14 P-152 P-26 P-35 P-8 P-95 P-10 P-128 P-149 P-153 P-63 P-69 P-112 P-134 P-144 P-22 P-37 P-6 P-107 P-115 P-116 P-122 P-13 P-139 P-155 P-16 P-20 P-27 P-29 P-38 P-40 P-50 P-67 P-82 P-84 P-96 P-97 P-156 P-89 P-24 P-56 P-61 P-81 P-124 P-127 P-23 P-42 P-45 P-46 P-70 P-11 P-158 P-64 P-90 P-72 P-9 P-94 P-3 P-93 P-130 P-137 P-41 P-76"
+     "{\"text\": \"garden\"}",
+     ""
     ],
     [
      "lead",
@@ -25235,8 +25536,8 @@
     ],
     [
      "lead",
-     "{\"text\": \"987\", \"status\": \"lost\", \"city\": \"delhi_ncr\", \"follow_up_by\": \"2026-12-08\"}",
-     "L-6"
+     "{\"text\": \"1251\", \"status\": \"lost\", \"city\": \"delhi_ncr\", \"follow_up_by\": \"2026-12-08\"}",
+     ""
     ],
     [
      "property",
@@ -25280,33 +25581,33 @@
     ],
     [
      "property",
-     "{\"listing\": \"sale\", \"amenities\": [\"lift\"]}",
-     "P-12 P-126 P-136 P-138 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-71 P-74 P-91 P-113 P-114 P-120 P-132 P-7 P-87 P-108 P-119 P-14 P-152 P-26 P-62 P-8 P-117 P-86 P-112 P-144 P-22 P-37 P-5 P-6"
+     "{\"text\": \"98450 98450\", \"max_amount\": 0, \"amenities\": [\"lift\"]}",
+     "P-74 P-14 P-117 P-37 P-110 P-111 P-125 P-157 P-16 P-2 P-27 P-34 P-38 P-50 P-156 P-65 P-64 P-52"
     ],
     [
      "lead",
-     "{\"text\": \"banner\", \"city\": \"pune\", \"deal\": \"rent\", \"bhk\": \"2bhk\"}",
-     "L-5 L-44"
+     "{\"status\": \"new\", \"city\": \"delhi_ncr\", \"deal\": \"buy\"}",
+     "L-64 L-16"
     ],
     [
      "property",
-     "{\"max_amount\": 44000}",
-     "P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73"
+     "{\"status\": \"available\"}",
+     "P-0 P-100 P-102 P-12 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-17 P-33 P-36 P-47 P-49 P-74 P-75 P-91 P-113 P-114 P-120 P-132 P-53 P-57 P-79 P-85 P-87 P-108 P-31 P-35 P-43 P-58 P-62 P-68 P-8 P-95 P-10 P-149 P-63 P-69 P-86 P-106 P-112 P-134 P-140 P-144 P-22 P-44 P-103 P-105 P-109 P-110 P-111 P-115 P-123 P-13 P-139 P-148 P-2 P-20 P-25 P-27 P-29 P-34 P-40 P-60 P-67 P-80 P-99 P-32 P-89 P-159 P-24 P-124 P-146 P-150 P-23 P-42 P-45 P-46 P-66 P-70 P-73 P-104 P-11 P-158 P-51 P-9 P-92 P-94 P-28 P-3 P-93 P-137 P-15 P-19 P-78 P-131 P-76"
     ],
     [
      "lead",
-     "{\"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
+     "{\"property_type\": \"villa\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-05\"}",
      "L-77"
     ],
     [
      "property",
-     "{\"city\": \"pune\", \"min_amount\": 0}",
-     "P-0 P-100 P-102 P-118 P-129 P-143 P-154 P-17 P-74 P-75 P-98 P-114 P-120 P-133 P-77 P-87 P-108 P-119 P-14 P-152 P-43 P-58 P-62 P-95 P-128 P-153 P-37 P-6 P-103 P-107 P-109 P-111 P-116 P-123 P-13 P-139 P-148 P-157 P-2 P-25 P-29 P-34 P-55 P-67 P-80 P-84 P-97 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11 P-72 P-92 P-94 P-28 P-137 P-15 P-41"
+     "{\"listing\": \"rent\", \"status\": \"available\"}",
+     "P-103 P-105 P-110 P-123 P-139 P-148 P-2 P-20 P-25 P-27 P-29 P-34 P-40 P-60 P-99 P-32 P-89 P-159 P-24 P-124 P-146 P-150 P-23 P-42 P-45 P-46 P-66 P-70 P-73 P-104 P-11 P-158"
     ],
     [
      "lead",
-     "{\"status\": \"new\", \"follow_up_by\": \"2026-12-05\"}",
-     "L-58 L-88 L-51 L-77"
+     "{\"text\": \"Arjun\", \"source\": \"referral\"}",
+     "L-49"
     ],
     [
      "property",
@@ -25320,8 +25621,8 @@
     ],
     [
      "property",
-     "{\"text\": \"rao\", \"city\": \"pune\", \"min_amount\": 5500000}",
-     "P-108 P-119 P-14 P-152 P-95 P-128 P-153 P-37 P-6 P-137 P-41"
+     "{\"text\": \"garden\", \"city\": \"pune\", \"min_amount\": 5500000}",
+     ""
     ],
     [
      "lead",
@@ -25335,7 +25636,7 @@
     ],
     [
      "lead",
-     "{\"text\": \"Kothrood\", \"bhk\": \"2bhk\", \"source\": \"housing\"}",
+     "{\"text\": \"wakd\", \"bhk\": \"2bhk\", \"source\": \"housing\"}",
      ""
     ],
     [
@@ -25375,7 +25676,7 @@
     ],
     [
      "lead",
-     "{\"text\": \"garden\", \"deal\": \"buy\", \"bhk\": \"2bhk\"}",
+     "{\"text\": \"gardan\", \"deal\": \"buy\", \"bhk\": \"2bhk\"}",
      "L-76 L-4 L-36"
     ],
     [
@@ -25390,8 +25691,158 @@
     ],
     [
      "property",
-     "{\"text\": \"Kothrood\", \"property_type\": \"villa\", \"min_amount\": 0, \"max_amount\": 6600000}",
-     "P-26 P-63 P-24 P-158 P-19"
+     "{\"text\": \"aundg\", \"property_type\": \"villa\", \"min_amount\": 0, \"max_amount\": 6600000}",
+     "P-133 P-128"
+    ],
+    [
+     "lead",
+     "{\"deal\": \"rent\", \"bhk\": \"2bhk\", \"source\": \"housing\"}",
+     "L-52"
+    ],
+    [
+     "property",
+     "{\"text\": \"98450 98450\", \"property_type\": \"villa\", \"city\": \"pune\", \"max_amount\": 0}",
+     "P-129 P-109 P-2 P-67"
+    ],
+    [
+     "lead",
+     "{\"city\": \"pune\", \"source\": \"referral\", \"follow_up_by\": \"2026-12-08\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"text\": \"gardan\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"deal\": \"rent\"}",
+     "L-42 L-15 L-53 L-61 L-77 L-17 L-87 L-14 L-80 L-0 L-23 L-45 L-5 L-10 L-12 L-85 L-48 L-18 L-33 L-89 L-1 L-24 L-28 L-44 L-52 L-71 L-19 L-59 L-67 L-81"
+    ],
+    [
+     "property",
+     "{\"text\": \"garden\", \"city\": \"pune\", \"status\": \"available\", \"amenities\": []}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"follow_up_by\": \"2026-12-08\"}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75"
+    ],
+    [
+     "property",
+     "{\"text\": \"rao\", \"listing\": \"rent\", \"max_amount\": 6600000}",
+     "P-156 P-89 P-24 P-56 P-61 P-81 P-124 P-127 P-23 P-42 P-45 P-46 P-70 P-11 P-158 P-64 P-90"
+    ],
+    [
+     "lead",
+     "{\"text\": \"987\", \"city\": \"delhi_ncr\", \"source\": \"housing\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"furnishing\": \"unfurnished\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"text\": \"\\u00c9\"}",
+     "L-84 L-75 L-2 L-43 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"text\": \"banner\"}",
+     "P-100 P-126 P-143 P-71 P-74 P-114 P-145 P-53 P-87 P-35 P-43 P-8 P-153 P-1 P-110 P-116 P-122 P-123 P-13 P-55 P-60 P-80 P-96 P-89 P-56 P-81 P-124 P-127 P-48 P-104 P-147 P-94 P-4 P-52 P-93 P-130"
+    ],
+    [
+     "lead",
+     "{\"city\": \"delhi_ncr\", \"deal\": \"buy\", \"bhk\": \"2bhk\", \"source\": \"housing\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\", \"status\": \"available\", \"max_amount\": 0}",
+     "P-0 P-129 P-135 P-142 P-143 P-75 P-91 P-87 P-8 P-63 P-69 P-86 P-140 P-144 P-109 P-110 P-123 P-13 P-2 P-20 P-67 P-99 P-24 P-23 P-45 P-104 P-11 P-158 P-92 P-94 P-137 P-19"
+    ],
+    [
+     "lead",
+     "{\"property_type\": \"villa\"}",
+     "L-11 L-35 L-51 L-61 L-68 L-77 L-84 L-63 L-0 L-8 L-82 L-46 L-10 L-12 L-29 L-54 L-85 L-43 L-89 L-1 L-22 L-9 L-59 L-62 L-76 L-4 L-34 L-50"
+    ],
+    [
+     "property",
+     "{\"max_amount\": 6600000}",
+     "P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78"
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\", \"bhk\": \"2bhk\", \"property_type\": \"villa\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"listing\": \"rent\", \"property_type\": \"villa\", \"status\": \"sold\", \"min_amount\": 5500000}",
+     ""
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"deal\": \"rent\", \"property_type\": \"villa\"}",
+     "L-61 L-77 L-0 L-10 L-12 L-85 L-89 L-1 L-59"
+    ],
+    [
+     "property",
+     "{\"min_amount\": 30000}",
+     "P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"listing\": \"rent\", \"status\": \"available\", \"amenities\": [\"lift\"]}",
+     "P-103 P-110 P-148 P-2 P-20 P-25 P-27 P-29 P-34 P-32 P-24 P-124 P-146 P-150 P-42 P-45 P-73 P-11 P-158"
+    ],
+    [
+     "lead",
+     "{\"text\": \"987\", \"deal\": \"buy\", \"source\": \"referral\"}",
+     "L-16"
+    ],
+    [
+     "property",
+     "{\"amenities\": [\"lift\"]}",
+     "P-12 P-126 P-136 P-138 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-71 P-74 P-91 P-113 P-114 P-120 P-132 P-7 P-87 P-108 P-119 P-14 P-152 P-26 P-62 P-8 P-117 P-86 P-112 P-144 P-22 P-37 P-5 P-6 P-103 P-107 P-110 P-111 P-115 P-116 P-121 P-122 P-125 P-148 P-157 P-16 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-50 P-55 P-84 P-97 P-156 P-32 P-65 P-24 P-56 P-81 P-124 P-146 P-150 P-42 P-45 P-73 P-11 P-158 P-64 P-90 P-101 P-72 P-28 P-52 P-93 P-130 P-15 P-78 P-21 P-76"
+    ],
+    [
+     "lead",
+     "{\"status\": \"lost\", \"bhk\": \"2bhk\", \"property_type\": \"villa\"}",
+     "L-43"
+    ],
+    [
+     "property",
+     "{\"status\": \"available\"}",
+     "P-0 P-100 P-102 P-12 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-17 P-33 P-36 P-47 P-49 P-74 P-75 P-91 P-113 P-114 P-120 P-132 P-53 P-57 P-79 P-85 P-87 P-108 P-31 P-35 P-43 P-58 P-62 P-68 P-8 P-95 P-10 P-149 P-63 P-69 P-86 P-106 P-112 P-134 P-140 P-144 P-22 P-44 P-103 P-105 P-109 P-110 P-111 P-115 P-123 P-13 P-139 P-148 P-2 P-20 P-25 P-27 P-29 P-34 P-40 P-60 P-67 P-80 P-99 P-32 P-89 P-159 P-24 P-124 P-146 P-150 P-23 P-42 P-45 P-46 P-66 P-70 P-73 P-104 P-11 P-158 P-51 P-9 P-92 P-94 P-28 P-3 P-93 P-137 P-15 P-19 P-78 P-131 P-76"
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"city\": \"pune\", \"max_amount\": 6600000, \"amenities\": [\"gym\", \"lift\"]}",
+     "P-87 P-14 P-156 P-42 P-72 P-28 P-15"
     ],
     [
      "lead",
@@ -25400,18 +25851,268 @@
     ],
     [
      "property",
-     "{\"text\": \"Kothrood\", \"bhk\": \"2bhk\", \"city\": \"pune\", \"min_amount\": 5500000, \"amenities\": []}",
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"city\": \"delhi_ncr\", \"property_type\": \"villa\"}",
+     "L-11 L-61 L-68 L-29 L-54 L-85 L-43 L-89 L-22 L-34"
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\", \"city\": \"pune\", \"status\": \"sold\", \"amenities\": [\"gym\", \"lift\"]}",
+     "P-55"
+    ],
+    [
+     "lead",
+     "{\"follow_up_by\": \"2026-12-05\"}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84"
+    ],
+    [
+     "property",
+     "{\"text\": \"wakd\", \"furnishing\": \"unfurnished\", \"max_amount\": 44000}",
      ""
     ],
     [
      "lead",
-     "{\"text\": \"\\u00c9\", \"bhk\": \"2bhk\"}",
-     "L-2 L-43 L-4 L-26 L-34 L-36"
+     "{\"follow_up_by\": \"2026-12-08\"}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75"
     ],
     [
      "property",
-     "{\"text\": \"aundh baner\", \"listing\": \"sale\", \"furnishing\": \"unfurnished\"}",
+     "{\"amenities\": []}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\", \"bhk\": \"2bhk\", \"source\": \"housing\"}",
      ""
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\"}",
+     "P-0 P-129 P-135 P-142 P-143 P-154 P-75 P-83 P-91 P-133 P-7 P-87 P-152 P-26 P-54 P-8 P-128 P-63 P-69 P-86 P-140 P-144 P-109 P-110 P-116 P-121 P-122 P-123 P-13 P-16 P-18 P-2 P-20 P-30 P-38 P-55 P-67 P-99 P-24 P-81 P-23 P-45 P-48 P-104 P-11 P-158 P-90 P-72 P-92 P-94 P-137 P-19"
+    ],
+    [
+     "lead",
+     "{\"source\": \"housing\"}",
+     "L-77 L-10 L-37 L-54 L-18 L-25 L-52 L-56"
+    ],
+    [
+     "property",
+     "{\"min_amount\": 30000, \"amenities\": []}",
+     "P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"status\": \"lost\"}",
+     "L-42 L-53 L-84 L-6 L-55 L-10 L-18 L-43 L-19 L-78 L-86 L-36"
+    ],
+    [
+     "property",
+     "{\"listing\": \"sale\", \"status\": \"available\", \"min_amount\": 30000, \"max_amount\": 6600000}",
+     "P-113 P-114 P-120 P-132 P-53 P-57 P-79 P-85 P-87 P-108 P-31 P-35 P-43 P-58 P-62 P-68 P-8 P-95 P-10 P-149 P-63 P-69 P-86"
+    ],
+    [
+     "lead",
+     "{\"follow_up_by\": \"2026-12-05\"}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84"
+    ],
+    [
+     "property",
+     "{\"text\": \"garden\", \"min_amount\": 30000, \"amenities\": [\"gym\", \"lift\"]}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\", \"source\": \"referral\"}",
+     "L-16"
+    ],
+    [
+     "property",
+     "{\"max_amount\": 0}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"text\": \"4321\", \"city\": \"pune\", \"deal\": \"buy\", \"bhk\": \"2bhk\"}",
+     "L-76"
+    ],
+    [
+     "property",
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"city\": \"delhi_ncr\", \"deal\": \"rent\", \"bhk\": \"2bhk\"}",
+     "L-61 L-45 L-85 L-52"
+    ],
+    [
+     "property",
+     "{\"text\": \"aundg\", \"listing\": \"sale\", \"status\": \"available\", \"max_amount\": 0}",
+     "P-0 P-102 P-129 P-142 P-91 P-85 P-106 P-134"
+    ],
+    [
+     "lead",
+     "{\"text\": \"987\", \"property_type\": \"villa\"}",
+     "L-11 L-68 L-77 L-84 L-10 L-43 L-22 L-9 L-76"
+    ],
+    [
+     "property",
+     "{\"min_amount\": 30000}",
+     "P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"source\": \"housing\"}",
+     "L-77 L-10 L-37 L-54 L-18 L-25 L-52 L-56"
+    ],
+    [
+     "property",
+     "{\"status\": \"available\", \"max_amount\": 0}",
+     "P-0 P-100 P-102 P-12 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-17 P-33 P-36 P-47 P-49 P-74 P-75 P-91 P-113 P-114 P-120 P-132 P-53 P-57 P-79 P-85 P-87 P-108 P-31 P-35 P-43 P-58 P-62 P-68 P-8 P-95 P-10 P-149 P-63 P-69 P-86 P-106 P-112 P-134 P-140 P-144 P-22 P-44 P-103 P-105 P-109 P-110 P-111 P-115 P-123 P-13 P-139 P-148 P-2 P-20 P-25 P-27 P-29 P-34 P-40 P-60 P-67 P-80 P-99 P-32 P-89 P-159 P-24 P-124 P-146 P-150 P-23 P-42 P-45 P-46 P-66 P-70 P-73 P-104 P-11 P-158 P-51 P-9 P-92 P-94 P-28 P-3 P-93 P-137 P-15 P-19 P-78 P-131 P-76"
+    ],
+    [
+     "lead",
+     "{\"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
+     "L-77"
+    ],
+    [
+     "property",
+     "{\"text\": \"banner\", \"listing\": \"sale\"}",
+     "P-100 P-126 P-143 P-71 P-74 P-114 P-145 P-53 P-87 P-35 P-43 P-8 P-153 P-1"
+    ],
+    [
+     "lead",
+     "{\"status\": \"lost\", \"city\": \"delhi_ncr\"}",
+     "L-42 L-6 L-43 L-36"
+    ],
+    [
+     "property",
+     "{\"city\": \"pune\", \"min_amount\": 5500000}",
+     "P-108 P-119 P-14 P-152 P-43 P-58 P-62 P-95 P-128 P-153 P-37 P-6 P-28 P-137 P-15 P-41"
+    ],
+    [
+     "lead",
+     "{\"source\": \"referral\", \"follow_up_by\": \"2026-12-08\"}",
+     "L-42"
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"min_amount\": 0}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"text\": \"987\", \"property_type\": \"villa\", \"source\": \"housing\"}",
+     "L-77 L-10"
+    ],
+    [
+     "property",
+     "{\"furnishing\": \"unfurnished\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"city\": \"pune\"}",
+     "P-0 P-100 P-102 P-118 P-129 P-143 P-154 P-17 P-74 P-75 P-98 P-114 P-120 P-133 P-77 P-87 P-108 P-119 P-14 P-152 P-43 P-58 P-62 P-95 P-128 P-153 P-37 P-6 P-103 P-107 P-109 P-111 P-116 P-123 P-13 P-139 P-148 P-157 P-2 P-25 P-29 P-34 P-55 P-67 P-80 P-84 P-97 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11 P-72 P-92 P-94 P-28 P-137 P-15 P-41"
+    ],
+    [
+     "lead",
+     "{\"text\": \"98450 98450\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"listing\": \"rent\", \"city\": \"pune\"}",
+     "P-103 P-107 P-123 P-139 P-148 P-157 P-2 P-25 P-29 P-34 P-55 P-84 P-97 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11"
+    ],
+    [
+     "lead",
+     "{\"bhk\": \"2bhk\"}",
+     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
+    ],
+    [
+     "property",
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"source\": \"referral\"}",
+     "L-42 L-46 L-12 L-2 L-16 L-27 L-62 L-49 L-50 L-81"
+    ],
+    [
+     "property",
+     "{\"amenities\": [\"lift\"]}",
+     "P-12 P-126 P-136 P-138 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-71 P-74 P-91 P-113 P-114 P-120 P-132 P-7 P-87 P-108 P-119 P-14 P-152 P-26 P-62 P-8 P-117 P-86 P-112 P-144 P-22 P-37 P-5 P-6 P-103 P-107 P-110 P-111 P-115 P-116 P-121 P-122 P-125 P-148 P-157 P-16 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-50 P-55 P-84 P-97 P-156 P-32 P-65 P-24 P-56 P-81 P-124 P-146 P-150 P-42 P-45 P-73 P-11 P-158 P-64 P-90 P-101 P-72 P-28 P-52 P-93 P-130 P-15 P-78 P-21 P-76"
+    ],
+    [
+     "lead",
+     "{\"city\": \"pune\"}",
+     "L-20 L-35 L-53 L-74 L-63 L-82 L-75 L-5 L-10 L-37 L-39 L-25 L-44 L-71 L-19 L-38 L-78 L-83 L-86 L-49 L-66 L-67 L-76 L-26 L-81"
+    ],
+    [
+     "property",
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"text\": \"banner\", \"status\": \"lost\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-05\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"city\": \"pune\"}",
+     "P-0 P-100 P-102 P-118 P-129 P-143 P-154 P-17 P-74 P-75 P-98 P-114 P-120 P-133 P-77 P-87 P-108 P-119 P-14 P-152 P-43 P-58 P-62 P-95 P-128 P-153 P-37 P-6 P-103 P-107 P-109 P-111 P-116 P-123 P-13 P-139 P-148 P-157 P-2 P-25 P-29 P-34 P-55 P-67 P-80 P-84 P-97 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11 P-72 P-92 P-94 P-28 P-137 P-15 P-41"
+    ],
+    [
+     "lead",
+     "{\"city\": \"delhi_ncr\", \"source\": \"referral\"}",
+     "L-42 L-16"
+    ],
+    [
+     "property",
+     "{\"min_amount\": 0}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\", \"city\": \"delhi_ncr\", \"property_type\": \"villa\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"text\": \"4321\", \"furnishing\": \"unfurnished\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"property_type\": \"villa\"}",
+     "L-11 L-35 L-51 L-61 L-68 L-77 L-84 L-63 L-0 L-8 L-82 L-46 L-10 L-12 L-29 L-54 L-85 L-43 L-89 L-1 L-22 L-9 L-59 L-62 L-76 L-4 L-34 L-50"
+    ],
+    [
+     "property",
+     "{\"furnishing\": \"unfurnished\", \"min_amount\": 30000}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"bhk\": \"2bhk\"}",
+     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
+    ],
+    [
+     "property",
+     "{\"bhk\": \"2bhk\", \"max_amount\": 44000, \"amenities\": [\"lift\"]}",
+     "P-65 P-146 P-73"
     ],
     [
      "lead",
@@ -25425,203 +26126,73 @@
     ],
     [
      "lead",
-     "{\"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
-     "L-77"
+     "{\"deal\": \"buy\", \"follow_up_by\": \"2026-12-08\"}",
+     "L-58 L-11 L-35 L-51 L-73 L-40 L-8 L-57 L-64 L-82 L-75"
     ],
     [
      "property",
-     "{\"listing\": \"rent\"}",
-     "P-103 P-105 P-107 P-110 P-121 P-123 P-125 P-139 P-148 P-157 P-16 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-40 P-50 P-55 P-60 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90"
+     "{\"status\": \"sold\"}",
+     "P-118 P-154 P-71 P-98 P-133 P-77 P-14 P-152 P-26 P-54 P-117 P-128 P-6 P-107 P-116 P-122 P-125 P-16 P-18 P-30 P-38 P-50 P-55 P-84 P-96 P-65 P-56 P-48 P-64 P-90 P-101 P-52 P-21 P-41"
     ],
     [
      "lead",
-     "{\"city\": \"delhi_ncr\", \"deal\": \"rent\", \"bhk\": \"2bhk\", \"source\": \"referral\"}",
+     "{\"text\": \"Kothrood\", \"status\": \"new\"}",
      ""
     ],
     [
      "property",
-     "{\"city\": \"pune\", \"max_amount\": 44000, \"amenities\": []}",
+     "{\"text\": \"wakd\", \"city\": \"pune\", \"furnishing\": \"unfurnished\", \"min_amount\": 30000}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"text\": \"\\u00c9\", \"source\": \"housing\"}",
+     "L-56"
+    ],
+    [
+     "property",
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"text\": \"gardan\", \"status\": \"lost\"}",
+     "L-6 L-18 L-19 L-36"
+    ],
+    [
+     "property",
+     "{\"text\": \"Arjun\", \"property_type\": \"villa\", \"bhk\": \"2bhk\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"text\": \"garden\", \"bhk\": \"2bhk\", \"furnishing\": \"unfurnished\", \"max_amount\": 6600000}",
+     ""
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"text\": \"1251\", \"max_amount\": 44000}",
+     "P-156 P-65 P-89 P-159 P-56 P-61 P-146 P-150 P-23 P-42 P-46 P-70 P-73"
+    ],
+    [
+     "lead",
+     "{\"deal\": \"buy\", \"bhk\": \"2bhk\", \"property_type\": \"villa\"}",
+     "L-35 L-29 L-43 L-76 L-4 L-34"
+    ],
+    [
+     "property",
+     "{\"city\": \"pune\", \"max_amount\": 44000}",
      "P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66"
-    ],
-    [
-     "lead",
-     "{\"bhk\": \"2bhk\", \"source\": \"referral\"}",
-     "L-2 L-27 L-49"
-    ],
-    [
-     "property",
-     "{\"min_amount\": 0}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"city\": \"delhi_ncr\", \"bhk\": \"2bhk\"}",
-     "L-61 L-13 L-64 L-45 L-29 L-85 L-3 L-43 L-65 L-52 L-34 L-36"
-    ],
-    [
-     "property",
-     "{\"city\": \"pune\", \"status\": \"available\", \"min_amount\": 5500000, \"max_amount\": 44000}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"Arjun\", \"source\": \"housing\"}",
-     "L-18"
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"text\": \"gardan\", \"follow_up_by\": \"2026-12-08\"}",
-     "L-15 L-51 L-74 L-77 L-17 L-87 L-6 L-7 L-8 L-13 L-57"
-    ],
-    [
-     "property",
-     "{\"city\": \"pune\"}",
-     "P-0 P-100 P-102 P-118 P-129 P-143 P-154 P-17 P-74 P-75 P-98 P-114 P-120 P-133 P-77 P-87 P-108 P-119 P-14 P-152 P-43 P-58 P-62 P-95 P-128 P-153 P-37 P-6 P-103 P-107 P-109 P-111 P-116 P-123 P-13 P-139 P-148 P-157 P-2 P-25 P-29 P-34 P-55 P-67 P-80 P-84 P-97 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11 P-72 P-92 P-94 P-28 P-137 P-15 P-41"
-    ],
-    [
-     "lead",
-     "{\"status\": \"new\", \"city\": \"pune\", \"follow_up_by\": \"2026-12-05\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"text\": \"priya\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"deal\": \"rent\"}",
-     "L-42 L-15 L-53 L-61 L-77 L-17 L-87 L-14 L-80 L-0 L-23 L-45 L-5 L-10 L-12 L-85 L-48 L-18 L-33 L-89 L-1 L-24 L-28 L-44 L-52 L-71 L-19 L-59 L-67 L-81"
-    ],
-    [
-     "property",
-     "{\"property_type\": \"villa\", \"min_amount\": 5500000}",
-     "P-152 P-26 P-54 P-8 P-128 P-63 P-69 P-86 P-140 P-144 P-137 P-19"
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"city\": \"delhi_ncr\", \"deal\": \"buy\"}",
-     "L-11 L-73 L-40 L-64 L-29 L-54 L-3 L-43 L-16 L-22 L-47 L-34 L-36"
-    ],
-    [
-     "property",
-     "{\"listing\": \"rent\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"min_amount\": 30000}",
-     ""
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{\"text\": \"banner\", \"bhk\": \"2bhk\", \"status\": \"available\"}",
-     "P-143 P-114 P-35 P-8 P-89"
-    ],
-    [
-     "lead",
-     "{\"city\": \"pune\", \"source\": \"housing\"}",
-     "L-10 L-37 L-25"
-    ],
-    [
-     "property",
-     "{\"status\": \"available\", \"furnishing\": \"unfurnished\", \"min_amount\": 30000, \"max_amount\": 6600000}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"98450 98450\", \"city\": \"delhi_ncr\", \"bhk\": \"2bhk\", \"follow_up_by\": \"2026-12-05\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"property_type\": \"villa\", \"city\": \"pune\", \"min_amount\": 5500000}",
-     "P-152 P-128 P-137"
-    ],
-    [
-     "lead",
-     "{\"deal\": \"rent\"}",
-     "L-42 L-15 L-53 L-61 L-77 L-17 L-87 L-14 L-80 L-0 L-23 L-45 L-5 L-10 L-12 L-85 L-48 L-18 L-33 L-89 L-1 L-24 L-28 L-44 L-52 L-71 L-19 L-59 L-67 L-81"
-    ],
-    [
-     "property",
-     "{\"text\": \"garden\", \"min_amount\": 30000}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"aundh baner\", \"status\": \"lost\", \"city\": \"delhi_ncr\", \"follow_up_by\": \"2026-12-08\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"text\": \"priya\", \"max_amount\": 44000}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"\\u00c9\", \"city\": \"pune\"}",
-     "L-75 L-26 L-81"
-    ],
-    [
-     "property",
-     "{\"listing\": \"rent\", \"city\": \"pune\"}",
-     "P-103 P-107 P-123 P-139 P-148 P-157 P-2 P-25 P-29 P-34 P-55 P-84 P-97 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11"
-    ],
-    [
-     "lead",
-     "{\"city\": \"pune\", \"source\": \"referral\"}",
-     "L-49 L-81"
-    ],
-    [
-     "property",
-     "{\"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"min_amount\": 0}",
-     ""
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{\"text\": \"\\u00c9\", \"property_type\": \"villa\", \"status\": \"available\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"source\": \"housing\", \"follow_up_by\": \"2026-12-05\"}",
-     "L-77"
-    ],
-    [
-     "property",
-     "{\"furnishing\": \"unfurnished\", \"amenities\": []}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"garden\", \"deal\": \"buy\"}",
-     "L-51 L-8 L-57 L-37 L-54 L-16 L-22 L-83 L-76 L-4 L-36 L-56"
-    ],
-    [
-     "property",
-     "{\"min_amount\": 5500000}",
-     "P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
     ],
     [
      "lead",
@@ -25630,7 +26201,17 @@
     ],
     [
      "property",
-     "{\"text\": \"priya\", \"furnishing\": \"unfurnished\", \"amenities\": [\"gym\", \"lift\"]}",
+     "{\"property_type\": \"villa\", \"min_amount\": 0, \"max_amount\": 0}",
+     "P-0 P-129 P-135 P-142 P-143 P-154 P-75 P-83 P-91 P-133 P-7 P-87 P-152 P-26 P-54 P-8 P-128 P-63 P-69 P-86 P-140 P-144 P-109 P-110 P-116 P-121 P-122 P-123 P-13 P-16 P-18 P-2 P-20 P-30 P-38 P-55 P-67 P-99 P-24 P-81 P-23 P-45 P-48 P-104 P-11 P-158 P-90 P-72 P-92 P-94 P-137 P-19"
+    ],
+    [
+     "lead",
+     "{\"text\": \"aundh baner\", \"follow_up_by\": \"2026-12-08\"}",
+     "L-68 L-87 L-7 L-8 L-23"
+    ],
+    [
+     "property",
+     "{\"text\": \"priya\", \"listing\": \"sale\", \"max_amount\": 0, \"amenities\": []}",
      ""
     ],
     [
@@ -25640,7 +26221,7 @@
     ],
     [
      "property",
-     "{\"text\": \"Arjun\", \"property_type\": \"villa\", \"bhk\": \"2bhk\", \"city\": \"pune\"}",
+     "{\"text\": \"Arjun\", \"furnishing\": \"unfurnished\", \"min_amount\": 5500000}",
      ""
     ],
     [
@@ -25650,247 +26231,27 @@
     ],
     [
      "property",
-     "{\"text\": \"rao\", \"listing\": \"rent\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\"}",
+     "{\"listing\": \"sale\", \"bhk\": \"2bhk\", \"city\": \"pune\", \"furnishing\": \"unfurnished\", \"min_amount\": 0}",
      ""
     ],
     [
      "lead",
-     "{\"bhk\": \"2bhk\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
+     "{\"status\": \"lost\", \"deal\": \"buy\", \"property_type\": \"villa\", \"follow_up_by\": \"2026-12-08\"}",
      ""
     ],
     [
      "property",
-     "{\"text\": \"Arjun\", \"min_amount\": 0}",
-     ""
+     "{\"amenities\": [\"lift\"]}",
+     "P-12 P-126 P-136 P-138 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-71 P-74 P-91 P-113 P-114 P-120 P-132 P-7 P-87 P-108 P-119 P-14 P-152 P-26 P-62 P-8 P-117 P-86 P-112 P-144 P-22 P-37 P-5 P-6 P-103 P-107 P-110 P-111 P-115 P-116 P-121 P-122 P-125 P-148 P-157 P-16 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-50 P-55 P-84 P-97 P-156 P-32 P-65 P-24 P-56 P-81 P-124 P-146 P-150 P-42 P-45 P-73 P-11 P-158 P-64 P-90 P-101 P-72 P-28 P-52 P-93 P-130 P-15 P-78 P-21 P-76"
     ],
     [
      "lead",
-     "{\"city\": \"delhi_ncr\"}",
-     "L-42 L-88 L-11 L-73 L-61 L-68 L-32 L-14 L-40 L-6 L-7 L-13 L-64 L-23 L-45 L-29 L-54 L-85 L-3 L-79 L-43 L-16 L-41 L-65 L-89 L-21 L-22 L-24 L-28 L-30 L-52 L-72 L-47 L-34 L-36"
-    ],
-    [
-     "property",
-     "{\"listing\": \"sale\", \"status\": \"sold\", \"amenities\": [\"gym\", \"lift\"]}",
-     "P-14 P-117"
-    ],
-    [
-     "lead",
-     "{\"city\": \"pune\", \"property_type\": \"villa\"}",
-     "L-35 L-63 L-82 L-10 L-76"
-    ],
-    [
-     "property",
-     "{\"bhk\": \"2bhk\", \"status\": \"sold\", \"furnishing\": \"unfurnished\", \"min_amount\": 30000, \"max_amount\": 6600000, \"amenities\": [\"gym\", \"lift\"]}",
-     ""
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{\"text\": \"aundh baner\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"priya\", \"deal\": \"rent\"}",
-     "L-42 L-14 L-80 L-45 L-33 L-89"
-    ],
-    [
-     "property",
      "{\"text\": \"98450 98450\"}",
-     "P-102 P-129 P-135 P-74 P-145 P-14 P-31 P-68 P-117 P-149 P-153 P-37 P-44 P-109 P-110 P-111 P-125 P-139 P-155 P-157 P-16 P-2 P-27 P-34 P-38 P-50 P-67 P-156 P-65 P-89 P-159 P-70 P-104 P-64 P-52 P-19"
-    ],
-    [
-     "lead",
-     "{\"text\": \"rao\", \"deal\": \"buy\", \"bhk\": \"2bhk\"}",
      ""
     ],
     [
      "property",
-     "{\"city\": \"pune\", \"status\": \"available\", \"amenities\": [\"lift\"]}",
-     "P-143 P-17 P-74 P-114 P-120 P-87 P-108 P-62 P-103 P-111 P-148 P-2 P-25 P-29 P-34 P-32 P-42 P-45 P-11 P-28 P-15"
-    ],
-    [
-     "lead",
-     "{\"property_type\": \"villa\"}",
-     "L-11 L-35 L-51 L-61 L-68 L-77 L-84 L-63 L-0 L-8 L-82 L-46 L-10 L-12 L-29 L-54 L-85 L-43 L-89 L-1 L-22 L-9 L-59 L-62 L-76 L-4 L-34 L-50"
-    ],
-    [
-     "property",
-     "{\"status\": \"sold\", \"max_amount\": 6600000}",
-     "P-133 P-77 P-14 P-152 P-26 P-54 P-117 P-128 P-65 P-56 P-48 P-64 P-90 P-101 P-52"
-    ],
-    [
-     "lead",
-     "{\"text\": \"priya\"}",
-     "L-42 L-58 L-88 L-14 L-40 L-63 L-80 L-45 L-46 L-60 L-16 L-33 L-39 L-41 L-65 L-70 L-89"
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"city\": \"pune\", \"property_type\": \"villa\"}",
-     "L-35 L-63 L-82 L-10 L-76"
-    ],
-    [
-     "property",
-     "{\"bhk\": \"2bhk\"}",
-     "P-102 P-118 P-126 P-142 P-143 P-154 P-33 P-49 P-75 P-83 P-98 P-114 P-120 P-77 P-31 P-35 P-54 P-62 P-8 P-95 P-10 P-117 P-149 P-86 P-106 P-22 P-37 P-103 P-121 P-139 P-155 P-2 P-20 P-29 P-30 P-38 P-40 P-50 P-82 P-84 P-97 P-65 P-89 P-146 P-48 P-73 P-101 P-147 P-51 P-21"
-    ],
-    [
-     "lead",
-     "{\"property_type\": \"villa\"}",
-     "L-11 L-35 L-51 L-61 L-68 L-77 L-84 L-63 L-0 L-8 L-82 L-46 L-10 L-12 L-29 L-54 L-85 L-43 L-89 L-1 L-22 L-9 L-59 L-62 L-76 L-4 L-34 L-50"
-    ],
-    [
-     "property",
-     "{\"text\": \"\\u00c9\", \"max_amount\": 0}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"deal\": \"rent\", \"bhk\": \"2bhk\", \"property_type\": \"villa\", \"source\": \"referral\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"text\": \"rao\", \"listing\": \"rent\", \"furnishing\": \"unfurnished\", \"max_amount\": 0}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"bhk\": \"2bhk\"}",
-     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
-    ],
-    [
-     "property",
-     "{\"listing\": \"rent\", \"bhk\": \"2bhk\", \"status\": \"available\", \"min_amount\": 0, \"max_amount\": 0}",
-     "P-103 P-139 P-2 P-20 P-29 P-40 P-89 P-146 P-73"
-    ],
-    [
-     "lead",
-     "{\"source\": \"referral\"}",
-     "L-42 L-46 L-12 L-2 L-16 L-27 L-62 L-49 L-50 L-81"
-    ],
-    [
-     "property",
-     "{\"property_type\": \"villa\", \"city\": \"pune\", \"max_amount\": 6600000}",
-     "P-133 P-87 P-152 P-128 P-45 P-48 P-11 P-72 P-92 P-94 P-137"
-    ],
-    [
-     "lead",
-     "{\"property_type\": \"villa\"}",
-     "L-11 L-35 L-51 L-61 L-68 L-77 L-84 L-63 L-0 L-8 L-82 L-46 L-10 L-12 L-29 L-54 L-85 L-43 L-89 L-1 L-22 L-9 L-59 L-62 L-76 L-4 L-34 L-50"
-    ],
-    [
-     "property",
-     "{\"text\": \"banner\", \"bhk\": \"2bhk\", \"furnishing\": \"unfurnished\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
-     "L-77"
-    ],
-    [
-     "property",
-     "{\"max_amount\": 6600000}",
-     "P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78"
-    ],
-    [
-     "lead",
-     "{\"text\": \"987\", \"status\": \"new\"}",
-     "L-77 L-75 L-16"
-    ],
-    [
-     "property",
-     "{\"text\": \"aundh baner\", \"city\": \"pune\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"status\": \"new\", \"source\": \"referral\", \"follow_up_by\": \"2026-12-05\"}",
-     ""
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"city\": \"delhi_ncr\", \"bhk\": \"2bhk\", \"property_type\": \"villa\", \"source\": \"housing\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"text\": \"1251\", \"property_type\": \"villa\", \"min_amount\": 5500000, \"amenities\": [\"gym\", \"lift\"]}",
-     "P-144"
-    ],
-    [
-     "lead",
-     "{\"bhk\": \"2bhk\"}",
-     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
-    ],
-    [
-     "property",
-     "{\"text\": \"\\u00c9\", \"listing\": \"rent\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"status\": \"lost\", \"property_type\": \"villa\", \"source\": \"referral\", \"follow_up_by\": \"2026-12-05\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"min_amount\": 30000}",
-     "P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{\"status\": \"available\", \"furnishing\": \"unfurnished\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"987\", \"city\": \"pune\", \"deal\": \"buy\", \"property_type\": \"villa\", \"source\": \"housing\"}",
-     ""
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"text\": \"\\u00c9\", \"bhk\": \"2bhk\", \"source\": \"referral\"}",
-     "L-2"
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"source\": \"housing\"}",
-     "L-77 L-10 L-37 L-54 L-18 L-25 L-52 L-56"
-    ],
-    [
-     "property",
-     "{\"text\": \"rao\", \"bhk\": \"2bhk\", \"status\": \"available\", \"furnishing\": \"unfurnished\", \"amenities\": [\"gym\", \"lift\"]}",
+     "{\"listing\": \"sale\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"min_amount\": 30000}",
      ""
     ],
     [
@@ -25900,32 +26261,52 @@
     ],
     [
      "property",
-     "{\"city\": \"pune\", \"max_amount\": 6600000, \"amenities\": []}",
-     "P-114 P-120 P-133 P-77 P-87 P-108 P-119 P-14 P-152 P-43 P-58 P-62 P-95 P-128 P-153 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11 P-72 P-92 P-94 P-28 P-137 P-15"
+     "{\"listing\": \"sale\", \"bhk\": \"2bhk\", \"min_amount\": 0}",
+     "P-102 P-118 P-126 P-142 P-143 P-154 P-33 P-49 P-75 P-83 P-98 P-114 P-120 P-77 P-31 P-35 P-54 P-62 P-8 P-95 P-10 P-117 P-149 P-86 P-106 P-22 P-37"
     ],
     [
      "lead",
-     "{\"follow_up_by\": \"2026-12-08\"}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75"
-    ],
-    [
-     "property",
-     "{\"text\": \"banner\", \"furnishing\": \"unfurnished\", \"max_amount\": 6600000, \"amenities\": [\"lift\"]}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"98450 98450\", \"bhk\": \"2bhk\", \"follow_up_by\": \"2026-12-08\"}",
+     "{\"status\": \"lost\", \"bhk\": \"2bhk\", \"source\": \"housing\"}",
      ""
     ],
     [
      "property",
-     "{\"min_amount\": 30000}",
+     "{\"listing\": \"rent\"}",
+     "P-103 P-105 P-107 P-110 P-121 P-123 P-125 P-139 P-148 P-157 P-16 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-40 P-50 P-55 P-60 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90"
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\"}",
+     "L-58 L-88 L-51 L-77 L-13 L-64 L-75 L-16 L-25 L-28 L-30"
+    ],
+    [
+     "property",
+     "{\"status\": \"available\", \"max_amount\": 6600000}",
+     "P-113 P-114 P-120 P-132 P-53 P-57 P-79 P-85 P-87 P-108 P-31 P-35 P-43 P-58 P-62 P-68 P-8 P-95 P-10 P-149 P-63 P-69 P-86 P-32 P-89 P-159 P-24 P-124 P-146 P-150 P-23 P-42 P-45 P-46 P-66 P-70 P-73 P-104 P-11 P-158 P-51 P-9 P-92 P-94 P-28 P-3 P-93 P-137 P-15 P-19 P-78"
+    ],
+    [
+     "lead",
+     "{\"city\": \"delhi_ncr\"}",
+     "L-42 L-88 L-11 L-73 L-61 L-68 L-32 L-14 L-40 L-6 L-7 L-13 L-64 L-23 L-45 L-29 L-54 L-85 L-3 L-79 L-43 L-16 L-41 L-65 L-89 L-21 L-22 L-24 L-28 L-30 L-52 L-72 L-47 L-34 L-36"
+    ],
+    [
+     "property",
+     "{\"min_amount\": 30000, \"amenities\": []}",
      "P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
     ],
     [
      "lead",
-     "{\"text\": \"98450 98450\", \"status\": \"new\"}",
+     "{\"text\": \"aundg\", \"deal\": \"rent\", \"follow_up_by\": \"2026-12-08\"}",
+     "L-42 L-87 L-23"
+    ],
+    [
+     "property",
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"bhk\": \"2bhk\", \"source\": \"referral\", \"follow_up_by\": \"2026-12-05\"}",
      ""
     ],
     [
@@ -25935,53 +26316,53 @@
     ],
     [
      "lead",
-     "{\"text\": \"banner\", \"deal\": \"rent\", \"property_type\": \"villa\", \"source\": \"housing\"}",
+     "{\"bhk\": \"2bhk\", \"source\": \"referral\", \"follow_up_by\": \"2026-12-08\"}",
      ""
     ],
     [
      "property",
-     "{\"text\": \"priya\", \"bhk\": \"2bhk\", \"city\": \"pune\", \"furnishing\": \"unfurnished\", \"amenities\": [\"gym\", \"lift\"]}",
+     "{\"max_amount\": 44000}",
+     "P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73"
+    ],
+    [
+     "lead",
+     "{\"text\": \"rao\", \"city\": \"pune\", \"deal\": \"rent\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\", \"bhk\": \"2bhk\", \"status\": \"sold\", \"furnishing\": \"unfurnished\", \"min_amount\": 0, \"max_amount\": 6600000, \"amenities\": []}",
      ""
     ],
     [
      "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+     "{\"text\": \"priya\", \"status\": \"new\"}",
+     "L-58 L-88 L-16"
     ],
     [
      "property",
-     "{\"text\": \"4321\", \"max_amount\": 44000}",
+     "{\"text\": \"priya\", \"city\": \"pune\", \"status\": \"sold\"}",
      ""
     ],
     [
      "lead",
-     "{\"city\": \"pune\", \"bhk\": \"2bhk\", \"follow_up_by\": \"2026-12-08\"}",
-     "L-35"
+     "{\"city\": \"delhi_ncr\"}",
+     "L-42 L-88 L-11 L-73 L-61 L-68 L-32 L-14 L-40 L-6 L-7 L-13 L-64 L-23 L-45 L-29 L-54 L-85 L-3 L-79 L-43 L-16 L-41 L-65 L-89 L-21 L-22 L-24 L-28 L-30 L-52 L-72 L-47 L-34 L-36"
     ],
     [
      "property",
-     "{\"furnishing\": \"unfurnished\", \"amenities\": [\"gym\", \"lift\"]}",
-     ""
+     "{\"text\": \"rao\", \"status\": \"available\", \"min_amount\": 0}",
+     "P-12 P-135 P-136 P-138 P-141 P-142 P-143 P-17 P-75 P-113 P-114 P-120 P-132 P-53 P-57 P-108 P-35 P-8 P-95 P-10 P-149 P-63 P-69 P-112 P-134 P-144 P-22 P-115 P-13 P-139 P-20 P-27 P-29 P-40 P-67 P-89 P-24 P-124 P-23 P-42 P-45 P-46 P-70 P-11 P-158 P-9 P-94 P-3 P-93 P-137 P-76"
     ],
     [
      "lead",
-     "{\"status\": \"lost\", \"city\": \"pune\", \"follow_up_by\": \"2026-12-08\"}",
-     "L-53"
+     "{\"text\": \"aundh baner\"}",
+     "L-68 L-87 L-7 L-8 L-23 L-60 L-5 L-65 L-70 L-89 L-21 L-38 L-56"
     ],
     [
      "property",
-     "{\"text\": \"1251\", \"city\": \"pune\", \"status\": \"sold\"}",
-     "P-118 P-154 P-77 P-152 P-128 P-116 P-55 P-41"
-    ],
-    [
-     "lead",
-     "{\"status\": \"new\"}",
-     "L-58 L-88 L-51 L-77 L-13 L-64 L-75 L-16 L-25 L-28 L-30"
-    ],
-    [
-     "property",
-     "{\"text\": \"987\", \"min_amount\": 30000, \"max_amount\": 6600000}",
-     ""
+     "{\"text\": \"Kothrood\"}",
+     "P-12 P-136 P-151 P-49 P-132 P-57 P-108 P-26 P-68 P-10 P-149 P-63 P-115 P-157 P-27 P-82 P-97 P-32 P-65 P-24 P-146 P-66 P-70 P-158 P-64 P-28 P-19 P-41"
     ],
     [
      "lead",
@@ -25990,227 +26371,47 @@
     ],
     [
      "property",
-     "{\"text\": \"aundh baner\"}",
+     "{\"text\": \"\\u00c9\", \"furnishing\": \"unfurnished\", \"amenities\": [\"gym\", \"lift\"]}",
      ""
     ],
     [
      "lead",
-     "{\"source\": \"referral\"}",
-     "L-42 L-46 L-12 L-2 L-16 L-27 L-62 L-49 L-50 L-81"
-    ],
-    [
-     "property",
-     "{\"text\": \"aundh baner\", \"min_amount\": 5500000}",
-     ""
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{\"text\": \"4321\", \"status\": \"available\", \"furnishing\": \"unfurnished\", \"min_amount\": 5500000, \"amenities\": [\"lift\"]}",
-     ""
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{\"property_type\": \"villa\", \"status\": \"available\", \"min_amount\": 5500000, \"max_amount\": 0}",
-     "P-8 P-63 P-69 P-86 P-140 P-144 P-137 P-19"
-    ],
-    [
-     "lead",
-     "{\"source\": \"referral\"}",
-     "L-42 L-46 L-12 L-2 L-16 L-27 L-62 L-49 L-50 L-81"
-    ],
-    [
-     "property",
-     "{\"text\": \"1251\", \"listing\": \"rent\", \"min_amount\": 30000, \"max_amount\": 44000}",
-     "P-159 P-56 P-61 P-146 P-150 P-23 P-42 P-46 P-70 P-73"
-    ],
-    [
-     "lead",
-     "{\"city\": \"delhi_ncr\", \"deal\": \"rent\", \"bhk\": \"2bhk\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-05\"}",
+     "{\"city\": \"delhi_ncr\", \"bhk\": \"2bhk\", \"source\": \"referral\"}",
      ""
     ],
     [
      "property",
-     "{\"text\": \"4321\", \"listing\": \"sale\", \"min_amount\": 5500000}",
+     "{\"text\": \"Arjun\", \"min_amount\": 5500000, \"max_amount\": 0}",
      ""
     ],
     [
      "lead",
-     "{\"status\": \"lost\", \"city\": \"delhi_ncr\"}",
-     "L-42 L-6 L-43 L-36"
+     "{\"text\": \"gardan\", \"bhk\": \"2bhk\"}",
+     "L-17 L-13 L-45 L-5 L-48 L-76 L-4 L-36"
     ],
     [
      "property",
-     "{\"amenities\": [\"gym\", \"lift\"]}",
-     "P-126 P-136 P-17 P-74 P-132 P-7 P-87 P-14 P-117 P-112 P-144 P-22 P-5 P-115 P-125 P-16 P-38 P-50 P-55 P-156 P-24 P-81 P-146 P-150 P-42 P-73 P-90 P-72 P-28 P-15 P-21"
-    ],
-    [
-     "lead",
-     "{\"text\": \"4321\", \"bhk\": \"2bhk\"}",
-     "L-55 L-45 L-60 L-5 L-48 L-43 L-44 L-76"
-    ],
-    [
-     "property",
-     "{\"property_type\": \"villa\", \"bhk\": \"2bhk\", \"status\": \"available\", \"furnishing\": \"unfurnished\"}",
+     "{\"text\": \"Arjun\", \"listing\": \"rent\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\"}",
      ""
     ],
     [
      "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+     "{\"text\": \"priya\", \"follow_up_by\": \"2026-12-05\"}",
+     "L-42 L-58 L-88"
     ],
     [
      "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+     "{\"property_type\": \"villa\", \"bhk\": \"2bhk\", \"min_amount\": 5500000}",
+     "P-54 P-8 P-86"
     ],
     [
      "lead",
-     "{\"text\": \"\\u00c9\", \"city\": \"pune\", \"bhk\": \"2bhk\"}",
-     "L-26"
+     "{\"text\": \"garden\", \"status\": \"lost\"}",
+     "L-6 L-18 L-19 L-36"
     ],
     [
      "property",
-     "{\"listing\": \"sale\", \"bhk\": \"2bhk\", \"status\": \"sold\"}",
-     "P-118 P-154 P-98 P-77 P-54 P-117"
-    ],
-    [
-     "lead",
-     "{\"follow_up_by\": \"2026-12-08\"}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75"
-    ],
-    [
-     "property",
-     "{\"text\": \"gardan\", \"property_type\": \"villa\", \"max_amount\": 6600000}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"deal\": \"buy\", \"follow_up_by\": \"2026-12-05\"}",
-     "L-58 L-11 L-35 L-51 L-73"
-    ],
-    [
-     "property",
-     "{\"status\": \"sold\", \"furnishing\": \"unfurnished\", \"max_amount\": 6600000}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"source\": \"housing\"}",
-     "L-77 L-10 L-37 L-54 L-18 L-25 L-52 L-56"
-    ],
-    [
-     "property",
-     "{\"text\": \"98450 98450\", \"listing\": \"rent\", \"bhk\": \"2bhk\", \"furnishing\": \"unfurnished\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"follow_up_by\": \"2026-12-08\"}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75"
-    ],
-    [
-     "property",
-     "{\"text\": \"987\", \"bhk\": \"2bhk\", \"amenities\": [\"gym\", \"lift\"]}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"city\": \"pune\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"text\": \"987\", \"property_type\": \"villa\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"property_type\": \"villa\"}",
-     "L-11 L-35 L-51 L-61 L-68 L-77 L-84 L-63 L-0 L-8 L-82 L-46 L-10 L-12 L-29 L-54 L-85 L-43 L-89 L-1 L-22 L-9 L-59 L-62 L-76 L-4 L-34 L-50"
-    ],
-    [
-     "property",
-     "{\"bhk\": \"2bhk\", \"city\": \"pune\", \"status\": \"available\", \"amenities\": []}",
-     "P-102 P-143 P-75 P-114 P-120 P-62 P-95 P-103 P-139 P-2 P-29"
-    ],
-    [
-     "lead",
-     "{\"text\": \"Kothrood\"}",
-     "L-17 L-84 L-0 L-41 L-1 L-19 L-59 L-76 L-50 L-81"
-    ],
-    [
-     "property",
-     "{\"furnishing\": \"unfurnished\", \"amenities\": [\"lift\"]}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"Kothrood\", \"deal\": \"rent\"}",
-     "L-17 L-0 L-1 L-19 L-59 L-81"
-    ],
-    [
-     "property",
-     "{\"city\": \"pune\"}",
-     "P-0 P-100 P-102 P-118 P-129 P-143 P-154 P-17 P-74 P-75 P-98 P-114 P-120 P-133 P-77 P-87 P-108 P-119 P-14 P-152 P-43 P-58 P-62 P-95 P-128 P-153 P-37 P-6 P-103 P-107 P-109 P-111 P-116 P-123 P-13 P-139 P-148 P-157 P-2 P-25 P-29 P-34 P-55 P-67 P-80 P-84 P-97 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11 P-72 P-92 P-94 P-28 P-137 P-15 P-41"
-    ],
-    [
-     "lead",
-     "{\"status\": \"new\"}",
-     "L-58 L-88 L-51 L-77 L-13 L-64 L-75 L-16 L-25 L-28 L-30"
-    ],
-    [
-     "property",
-     "{\"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"min_amount\": 5500000, \"amenities\": []}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"city\": \"pune\", \"deal\": \"rent\", \"source\": \"housing\"}",
-     "L-10"
-    ],
-    [
-     "property",
-     "{\"text\": \"987\", \"bhk\": \"2bhk\", \"amenities\": [\"gym\", \"lift\"]}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"deal\": \"buy\", \"property_type\": \"villa\"}",
-     "L-11 L-35 L-51 L-8 L-82 L-29 L-54 L-43 L-22 L-9 L-76 L-4 L-34 L-50"
-    ],
-    [
-     "property",
-     "{\"bhk\": \"2bhk\", \"status\": \"available\"}",
-     "P-102 P-142 P-143 P-33 P-49 P-75 P-114 P-120 P-31 P-35 P-62 P-8 P-95 P-10 P-149 P-86 P-106 P-22 P-103 P-139 P-2 P-20 P-29 P-40 P-89 P-146 P-73 P-51"
-    ],
-    [
-     "lead",
-     "{\"status\": \"new\"}",
-     "L-58 L-88 L-51 L-77 L-13 L-64 L-75 L-16 L-25 L-28 L-30"
-    ],
-    [
-     "property",
-     "{\"text\": \"Kothrood\", \"property_type\": \"villa\"}",
-     "P-26 P-63 P-24 P-158 P-19"
-    ],
-    [
-     "lead",
-     "{\"city\": \"pune\", \"deal\": \"buy\", \"bhk\": \"2bhk\"}",
-     "L-35 L-49 L-76 L-26"
-    ],
-    [
-     "property",
-     "{\"city\": \"pune\"}",
+     "{\"city\": \"pune\", \"max_amount\": 0}",
      "P-0 P-100 P-102 P-118 P-129 P-143 P-154 P-17 P-74 P-75 P-98 P-114 P-120 P-133 P-77 P-87 P-108 P-119 P-14 P-152 P-43 P-58 P-62 P-95 P-128 P-153 P-37 P-6 P-103 P-107 P-109 P-111 P-116 P-123 P-13 P-139 P-148 P-157 P-2 P-25 P-29 P-34 P-55 P-67 P-80 P-84 P-97 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11 P-72 P-92 P-94 P-28 P-137 P-15 P-41"
     ],
     [
@@ -26220,93 +26421,93 @@
     ],
     [
      "property",
-     "{\"bhk\": \"2bhk\", \"city\": \"pune\", \"min_amount\": 30000}",
-     "P-114 P-120 P-77 P-62 P-95 P-37 P-48"
-    ],
-    [
-     "lead",
-     "{\"text\": \"Arjun\", \"deal\": \"buy\"}",
-     "L-47 L-49 L-76"
-    ],
-    [
-     "property",
-     "{\"text\": \"garden\", \"listing\": \"sale\"}",
+     "{\"text\": \"priya\", \"listing\": \"rent\", \"furnishing\": \"unfurnished\", \"amenities\": [\"lift\"]}",
      ""
     ],
     [
      "lead",
-     "{\"city\": \"pune\"}",
-     "L-20 L-35 L-53 L-74 L-63 L-82 L-75 L-5 L-10 L-37 L-39 L-25 L-44 L-71 L-19 L-38 L-78 L-83 L-86 L-49 L-66 L-67 L-76 L-26 L-81"
+     "{\"deal\": \"buy\"}",
+     "L-58 L-11 L-35 L-51 L-73 L-40 L-8 L-57 L-64 L-82 L-75 L-60 L-29 L-37 L-54 L-3 L-2 L-43 L-16 L-22 L-25 L-9 L-38 L-83 L-86 L-47 L-49 L-76 L-4 L-26 L-34 L-36 L-50 L-56"
     ],
     [
      "property",
-     "{\"text\": \"98450 98450\", \"furnishing\": \"unfurnished\", \"min_amount\": 0}",
+     "{\"amenities\": []}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"text\": \"wakd\", \"city\": \"pune\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"text\": \"aundh baner\", \"furnishing\": \"unfurnished\"}",
      ""
     ],
     [
      "lead",
+     "{\"text\": \"aundg\"}",
+     "L-42 L-68 L-32 L-87 L-7 L-8 L-13 L-23 L-60 L-5 L-48 L-43 L-39 L-65 L-70 L-89 L-21 L-25 L-27 L-38 L-36 L-56"
+    ],
+    [
+     "property",
+     "{\"text\": \"98450 98450\", \"bhk\": \"2bhk\", \"min_amount\": 30000}",
+     "P-31 P-117 P-149 P-37"
+    ],
+    [
+     "lead",
+     "{\"source\": \"housing\"}",
+     "L-77 L-10 L-37 L-54 L-18 L-25 L-52 L-56"
+    ],
+    [
+     "property",
+     "{\"listing\": \"rent\", \"max_amount\": 0}",
+     "P-103 P-105 P-107 P-110 P-121 P-123 P-125 P-139 P-148 P-157 P-16 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-40 P-50 P-55 P-60 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90"
+    ],
+    [
+     "lead",
+     "{\"status\": \"lost\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\", \"bhk\": \"2bhk\", \"furnishing\": \"unfurnished\", \"max_amount\": 0}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"text\": \"gardan\", \"city\": \"delhi_ncr\"}",
+     "L-6 L-7 L-13 L-45 L-54 L-16 L-41 L-21 L-22 L-24 L-36"
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\", \"furnishing\": \"unfurnished\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"text\": \"98450 98450\", \"deal\": \"buy\", \"source\": \"housing\"}",
+     ""
+    ],
+    [
+     "property",
      "{\"property_type\": \"villa\"}",
-     "L-11 L-35 L-51 L-61 L-68 L-77 L-84 L-63 L-0 L-8 L-82 L-46 L-10 L-12 L-29 L-54 L-85 L-43 L-89 L-1 L-22 L-9 L-59 L-62 L-76 L-4 L-34 L-50"
+     "P-0 P-129 P-135 P-142 P-143 P-154 P-75 P-83 P-91 P-133 P-7 P-87 P-152 P-26 P-54 P-8 P-128 P-63 P-69 P-86 P-140 P-144 P-109 P-110 P-116 P-121 P-122 P-123 P-13 P-16 P-18 P-2 P-20 P-30 P-38 P-55 P-67 P-99 P-24 P-81 P-23 P-45 P-48 P-104 P-11 P-158 P-90 P-72 P-92 P-94 P-137 P-19"
+    ],
+    [
+     "lead",
+     "{\"status\": \"lost\", \"property_type\": \"villa\"}",
+     "L-84 L-10 L-43"
     ],
     [
      "property",
-     "{\"text\": \"banner\", \"listing\": \"sale\", \"furnishing\": \"unfurnished\", \"max_amount\": 0}",
+     "{\"city\": \"pune\", \"status\": \"available\", \"furnishing\": \"unfurnished\", \"amenities\": [\"gym\", \"lift\"]}",
      ""
     ],
     [
      "lead",
-     "{\"text\": \"1251\", \"property_type\": \"villa\", \"source\": \"housing\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"text\": \"Arjun\", \"listing\": \"rent\", \"max_amount\": 6600000}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"1251\", \"city\": \"pune\", \"deal\": \"rent\", \"property_type\": \"villa\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"status\": \"sold\", \"furnishing\": \"unfurnished\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"city\": \"delhi_ncr\", \"deal\": \"rent\", \"source\": \"referral\", \"follow_up_by\": \"2026-12-08\"}",
-     "L-42"
-    ],
-    [
-     "property",
-     "{\"furnishing\": \"unfurnished\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"city\": \"pune\"}",
-     "L-20 L-35 L-53 L-74 L-63 L-82 L-75 L-5 L-10 L-37 L-39 L-25 L-44 L-71 L-19 L-38 L-78 L-83 L-86 L-49 L-66 L-67 L-76 L-26 L-81"
-    ],
-    [
-     "property",
-     "{\"listing\": \"sale\", \"property_type\": \"villa\", \"max_amount\": 0}",
-     "P-0 P-129 P-135 P-142 P-143 P-154 P-75 P-83 P-91 P-133 P-7 P-87 P-152 P-26 P-54 P-8 P-128 P-63 P-69 P-86 P-140 P-144"
-    ],
-    [
-     "lead",
-     "{\"city\": \"pune\", \"property_type\": \"villa\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"min_amount\": 5500000}",
-     "P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"city\": \"pune\", \"deal\": \"buy\", \"property_type\": \"villa\", \"follow_up_by\": \"2026-12-08\"}",
-     "L-35 L-82"
+     "{\"follow_up_by\": \"2026-12-05\"}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84"
     ],
     [
      "property",
@@ -26315,22 +26516,52 @@
     ],
     [
      "lead",
-     "{\"bhk\": \"2bhk\", \"property_type\": \"villa\"}",
-     "L-35 L-61 L-29 L-85 L-43 L-76 L-4 L-34"
+     "{\"bhk\": \"2bhk\", \"source\": \"housing\"}",
+     "L-52"
     ],
     [
      "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+     "{\"text\": \"rao\", \"listing\": \"sale\", \"bhk\": \"2bhk\"}",
+     "P-126 P-142 P-143 P-75 P-114 P-120 P-35 P-8 P-95 P-10 P-149 P-22 P-37"
     ],
     [
      "lead",
-     "{\"bhk\": \"2bhk\", \"follow_up_by\": \"2026-12-08\"}",
-     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55"
+     "{\"city\": \"delhi_ncr\", \"source\": \"referral\"}",
+     "L-42 L-16"
     ],
     [
      "property",
-     "{\"city\": \"pune\", \"furnishing\": \"unfurnished\", \"min_amount\": 30000}",
+     "{\"furnishing\": \"unfurnished\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"text\": \"garden\", \"source\": \"referral\"}",
+     "L-12 L-16 L-81"
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\", \"amenities\": [\"gym\", \"lift\"]}",
+     "P-7 P-87 P-144 P-16 P-38 P-55 P-24 P-81 P-90 P-72"
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\", \"city\": \"pune\", \"deal\": \"buy\", \"bhk\": \"2bhk\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"text\": \"Kothrood\", \"listing\": \"sale\", \"status\": \"sold\"}",
+     "P-26"
+    ],
+    [
+     "lead",
+     "{\"text\": \"Arjun\", \"status\": \"new\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-05\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"max_amount\": 44000, \"amenities\": [\"lift\"]}",
      ""
     ],
     [
@@ -26340,27 +26571,17 @@
     ],
     [
      "property",
-     "{\"listing\": \"rent\", \"city\": \"pune\"}",
-     "P-103 P-107 P-123 P-139 P-148 P-157 P-2 P-25 P-29 P-34 P-55 P-84 P-97 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11"
-    ],
-    [
-     "lead",
-     "{\"text\": \"banner\", \"deal\": \"rent\", \"bhk\": \"2bhk\"}",
-     "L-45 L-5 L-85 L-44 L-52"
-    ],
-    [
-     "property",
-     "{\"property_type\": \"villa\", \"status\": \"sold\", \"min_amount\": 5500000, \"amenities\": [\"gym\", \"lift\"]}",
+     "{\"text\": \"1251\", \"property_type\": \"villa\", \"bhk\": \"2bhk\", \"status\": \"sold\", \"min_amount\": 5500000, \"amenities\": [\"gym\", \"lift\"]}",
      ""
     ],
     [
      "lead",
-     "{\"text\": \"98450 98450\", \"city\": \"delhi_ncr\", \"source\": \"referral\"}",
-     ""
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
     ],
     [
      "property",
-     "{\"text\": \"priya\", \"property_type\": \"villa\", \"bhk\": \"2bhk\", \"amenities\": []}",
+     "{\"text\": \"priya\"}",
      ""
     ],
     [
@@ -26370,67 +26591,7 @@
     ],
     [
      "property",
-     "{\"text\": \"\\u00c9\", \"status\": \"available\", \"furnishing\": \"unfurnished\", \"min_amount\": 30000}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"98450 98450\", \"deal\": \"rent\", \"bhk\": \"2bhk\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"text\": \"Kothrood\", \"listing\": \"rent\", \"bhk\": \"2bhk\", \"furnishing\": \"unfurnished\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"status\": \"lost\", \"bhk\": \"2bhk\"}",
-     "L-55 L-43 L-78 L-36"
-    ],
-    [
-     "property",
-     "{\"max_amount\": 44000}",
-     "P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73"
-    ],
-    [
-     "lead",
-     "{\"text\": \"aundh baner\", \"follow_up_by\": \"2026-12-08\"}",
-     "L-68 L-87 L-7 L-8 L-23"
-    ],
-    [
-     "property",
-     "{\"city\": \"pune\", \"status\": \"available\", \"amenities\": [\"gym\", \"lift\"]}",
-     "P-17 P-74 P-87 P-42 P-28 P-15"
-    ],
-    [
-     "lead",
-     "{\"text\": \"banner\", \"status\": \"new\", \"source\": \"referral\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"text\": \"4321\", \"city\": \"pune\", \"furnishing\": \"unfurnished\", \"min_amount\": 30000}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"deal\": \"rent\", \"bhk\": \"2bhk\"}",
-     "L-61 L-17 L-45 L-5 L-85 L-48 L-44 L-52"
-    ],
-    [
-     "property",
-     "{\"bhk\": \"2bhk\"}",
-     "P-102 P-118 P-126 P-142 P-143 P-154 P-33 P-49 P-75 P-83 P-98 P-114 P-120 P-77 P-31 P-35 P-54 P-62 P-8 P-95 P-10 P-117 P-149 P-86 P-106 P-22 P-37 P-103 P-121 P-139 P-155 P-2 P-20 P-29 P-30 P-38 P-40 P-50 P-82 P-84 P-97 P-65 P-89 P-146 P-48 P-73 P-101 P-147 P-51 P-21"
-    ],
-    [
-     "lead",
-     "{\"text\": \"garden\", \"status\": \"new\"}",
-     "L-51 L-77 L-13 L-16"
-    ],
-    [
-     "property",
-     "{\"text\": \"4321\"}",
+     "{\"text\": \"garden\", \"status\": \"available\", \"min_amount\": 5500000, \"max_amount\": 44000, \"amenities\": [\"lift\"]}",
      ""
     ],
     [
@@ -26440,88 +26601,18 @@
     ],
     [
      "property",
-     "{\"text\": \"\\u00c9\", \"listing\": \"rent\"}",
+     "{\"listing\": \"rent\", \"property_type\": \"villa\", \"bhk\": \"2bhk\", \"furnishing\": \"unfurnished\", \"max_amount\": 44000}",
      ""
     ],
     [
      "lead",
-     "{\"text\": \"aundh baner\", \"status\": \"lost\", \"city\": \"delhi_ncr\"}",
-     ""
+     "{\"city\": \"pune\"}",
+     "L-20 L-35 L-53 L-74 L-63 L-82 L-75 L-5 L-10 L-37 L-39 L-25 L-44 L-71 L-19 L-38 L-78 L-83 L-86 L-49 L-66 L-67 L-76 L-26 L-81"
     ],
     [
      "property",
-     "{\"text\": \"banner\", \"listing\": \"sale\", \"property_type\": \"villa\", \"min_amount\": 30000, \"amenities\": [\"gym\", \"lift\"]}",
-     "P-87"
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"text\": \"Kothrood\", \"status\": \"lost\", \"deal\": \"buy\", \"follow_up_by\": \"2026-12-08\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"listing\": \"rent\", \"city\": \"pune\", \"amenities\": []}",
-     "P-103 P-107 P-123 P-139 P-148 P-157 P-2 P-25 P-29 P-34 P-55 P-84 P-97 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11"
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{\"property_type\": \"villa\"}",
-     "P-0 P-129 P-135 P-142 P-143 P-154 P-75 P-83 P-91 P-133 P-7 P-87 P-152 P-26 P-54 P-8 P-128 P-63 P-69 P-86 P-140 P-144 P-109 P-110 P-116 P-121 P-122 P-123 P-13 P-16 P-18 P-2 P-20 P-30 P-38 P-55 P-67 P-99 P-24 P-81 P-23 P-45 P-48 P-104 P-11 P-158 P-90 P-72 P-92 P-94 P-137 P-19"
-    ],
-    [
-     "lead",
-     "{\"text\": \"Arjun\", \"city\": \"pune\", \"source\": \"referral\"}",
-     "L-49"
-    ],
-    [
-     "property",
-     "{\"max_amount\": 44000, \"amenities\": [\"gym\", \"lift\"]}",
-     "P-156 P-24 P-81 P-146 P-150 P-42 P-73"
-    ],
-    [
-     "lead",
-     "{\"text\": \"1251\", \"city\": \"delhi_ncr\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"text\": \"Kothrood\", \"listing\": \"rent\", \"bhk\": \"2bhk\"}",
-     "P-82 P-97 P-65 P-146"
-    ],
-    [
-     "lead",
-     "{\"status\": \"new\"}",
-     "L-58 L-88 L-51 L-77 L-13 L-64 L-75 L-16 L-25 L-28 L-30"
-    ],
-    [
-     "property",
-     "{\"text\": \"priya\", \"listing\": \"sale\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"4321\", \"status\": \"lost\", \"follow_up_by\": \"2026-12-05\"}",
-     "L-84"
-    ],
-    [
-     "property",
-     "{\"text\": \"98450 98450\", \"min_amount\": 0}",
-     "P-102 P-129 P-135 P-74 P-145 P-14 P-31 P-68 P-117 P-149 P-153 P-37 P-44 P-109 P-110 P-111 P-125 P-139 P-155 P-157 P-16 P-2 P-27 P-34 P-38 P-50 P-67 P-156 P-65 P-89 P-159 P-70 P-104 P-64 P-52 P-19"
+     "{\"property_type\": \"villa\", \"bhk\": \"2bhk\"}",
+     "P-142 P-143 P-154 P-75 P-83 P-54 P-8 P-86 P-121 P-2 P-20 P-30 P-38 P-48"
     ],
     [
      "lead",
@@ -26530,23 +26621,233 @@
     ],
     [
      "property",
-     "{\"text\": \"gardan\", \"max_amount\": 0}",
+     "{\"text\": \"aundg\", \"listing\": \"rent\", \"city\": \"pune\", \"max_amount\": 0}",
+     "P-103 P-148 P-2 P-159 P-61"
+    ],
+    [
+     "lead",
+     "{\"text\": \"priya\", \"status\": \"lost\", \"deal\": \"rent\"}",
+     "L-42"
+    ],
+    [
+     "property",
+     "{\"min_amount\": 5500000, \"amenities\": [\"gym\", \"lift\"]}",
+     "P-14 P-117 P-112 P-144 P-22 P-5 P-28 P-15 P-21"
+    ],
+    [
+     "lead",
+     "{\"city\": \"pune\"}",
+     "L-20 L-35 L-53 L-74 L-63 L-82 L-75 L-5 L-10 L-37 L-39 L-25 L-44 L-71 L-19 L-38 L-78 L-83 L-86 L-49 L-66 L-67 L-76 L-26 L-81"
+    ],
+    [
+     "property",
+     "{\"listing\": \"sale\", \"bhk\": \"2bhk\", \"max_amount\": 0, \"amenities\": []}",
+     "P-102 P-118 P-126 P-142 P-143 P-154 P-33 P-49 P-75 P-83 P-98 P-114 P-120 P-77 P-31 P-35 P-54 P-62 P-8 P-95 P-10 P-117 P-149 P-86 P-106 P-22 P-37"
+    ],
+    [
+     "lead",
+     "{\"status\": \"lost\", \"city\": \"delhi_ncr\", \"property_type\": \"villa\", \"follow_up_by\": \"2026-12-05\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"text\": \"98450 98450\", \"listing\": \"sale\", \"property_type\": \"villa\", \"max_amount\": 0}",
+     "P-129 P-135"
+    ],
+    [
+     "lead",
+     "{\"text\": \"wakd\", \"deal\": \"rent\", \"source\": \"housing\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"text\": \"1251\", \"min_amount\": 30000, \"amenities\": []}",
+     "P-132 P-57 P-77 P-119 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-68 P-8 P-128 P-149 P-153 P-63 P-1 P-106 P-112 P-144 P-44 P-5 P-159 P-56 P-61 P-146 P-150 P-23 P-42 P-46 P-70 P-73 P-101 P-51 P-72 P-92 P-28 P-3 P-93 P-15 P-19 P-78 P-21 P-41"
+    ],
+    [
+     "lead",
+     "{\"city\": \"pune\", \"deal\": \"rent\", \"bhk\": \"2bhk\"}",
+     "L-5 L-44"
+    ],
+    [
+     "property",
+     "{\"text\": \"banner\", \"listing\": \"sale\", \"property_type\": \"villa\", \"bhk\": \"2bhk\", \"min_amount\": 30000}",
+     "P-8"
+    ],
+    [
+     "lead",
+     "{\"text\": \"1251\", \"city\": \"delhi_ncr\", \"source\": \"referral\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"text\": \"aundg\", \"status\": \"available\"}",
+     "P-0 P-102 P-129 P-142 P-91 P-85 P-106 P-134 P-103 P-111 P-148 P-2 P-159 P-3 P-15 P-131"
+    ],
+    [
+     "lead",
+     "{\"text\": \"aundg\"}",
+     "L-42 L-68 L-32 L-87 L-7 L-8 L-13 L-23 L-60 L-5 L-48 L-43 L-39 L-65 L-70 L-89 L-21 L-25 L-27 L-38 L-36 L-56"
+    ],
+    [
+     "property",
+     "{\"text\": \"banner\", \"furnishing\": \"unfurnished\", \"min_amount\": 30000, \"amenities\": []}",
      ""
     ],
     [
      "lead",
-     "{\"source\": \"housing\"}",
-     "L-77 L-10 L-37 L-54 L-18 L-25 L-52 L-56"
+     "{\"property_type\": \"villa\", \"source\": \"referral\"}",
+     "L-46 L-12 L-62 L-50"
     ],
     [
      "property",
-     "{\"text\": \"\\u00c9\", \"max_amount\": 6600000, \"amenities\": [\"gym\", \"lift\"]}",
+     "{\"listing\": \"sale\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"max_amount\": 44000}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"status\": \"lost\", \"property_type\": \"villa\"}",
+     "L-84 L-10 L-43"
+    ],
+    [
+     "property",
+     "{\"text\": \"priya\", \"min_amount\": 0, \"max_amount\": 6600000}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"bhk\": \"2bhk\"}",
+     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
+    ],
+    [
+     "property",
+     "{\"furnishing\": \"unfurnished\", \"max_amount\": 44000}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"bhk\": \"2bhk\"}",
+     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
+    ],
+    [
+     "property",
+     "{\"listing\": \"rent\"}",
+     "P-103 P-105 P-107 P-110 P-121 P-123 P-125 P-139 P-148 P-157 P-16 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-40 P-50 P-55 P-60 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90"
+    ],
+    [
+     "lead",
+     "{\"text\": \"\\u00c9\", \"source\": \"referral\"}",
+     "L-2 L-50 L-81"
+    ],
+    [
+     "property",
+     "{\"status\": \"sold\", \"min_amount\": 30000, \"max_amount\": 44000, \"amenities\": [\"lift\"]}",
+     "P-56"
+    ],
+    [
+     "lead",
+     "{\"text\": \"4321\", \"status\": \"new\", \"city\": \"delhi_ncr\"}",
+     "L-16"
+    ],
+    [
+     "property",
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"min_amount\": 5500000, \"max_amount\": 0, \"amenities\": [\"lift\"]}",
+     "P-108 P-119 P-14 P-152 P-26 P-62 P-8 P-117 P-86 P-112 P-144 P-22 P-37 P-5 P-6 P-28 P-52 P-93 P-130 P-15 P-78 P-21 P-76"
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\", \"property_type\": \"villa\", \"source\": \"referral\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"text\": \"priya\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"text\": \"garden\", \"status\": \"new\", \"city\": \"pune\", \"property_type\": \"villa\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"max_amount\": 6600000}",
+     "P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78"
+    ],
+    [
+     "lead",
+     "{\"city\": \"pune\", \"deal\": \"buy\"}",
+     "L-35 L-82 L-75 L-37 L-25 L-38 L-83 L-86 L-49 L-76 L-26"
+    ],
+    [
+     "property",
+     "{\"text\": \"aundg\", \"furnishing\": \"unfurnished\", \"min_amount\": 30000, \"amenities\": [\"lift\"]}",
      ""
     ],
     [
      "lead",
      "{\"status\": \"lost\"}",
      "L-42 L-53 L-84 L-6 L-55 L-10 L-18 L-43 L-19 L-78 L-86 L-36"
+    ],
+    [
+     "property",
+     "{\"text\": \"aundg\", \"property_type\": \"villa\", \"status\": \"sold\", \"max_amount\": 0}",
+     "P-133 P-128 P-16"
+    ],
+    [
+     "lead",
+     "{\"property_type\": \"villa\"}",
+     "L-11 L-35 L-51 L-61 L-68 L-77 L-84 L-63 L-0 L-8 L-82 L-46 L-10 L-12 L-29 L-54 L-85 L-43 L-89 L-1 L-22 L-9 L-59 L-62 L-76 L-4 L-34 L-50"
+    ],
+    [
+     "property",
+     "{\"text\": \"aundg\", \"listing\": \"sale\", \"property_type\": \"villa\", \"max_amount\": 44000, \"amenities\": [\"gym\", \"lift\"]}",
+     ""
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"listing\": \"rent\", \"city\": \"pune\", \"min_amount\": 0, \"amenities\": []}",
+     "P-103 P-107 P-123 P-139 P-148 P-157 P-2 P-25 P-29 P-34 P-55 P-84 P-97 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11"
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\"}",
+     "L-58 L-88 L-51 L-77 L-13 L-64 L-75 L-16 L-25 L-28 L-30"
+    ],
+    [
+     "property",
+     "{\"text\": \"banner\"}",
+     "P-100 P-126 P-143 P-71 P-74 P-114 P-145 P-53 P-87 P-35 P-43 P-8 P-153 P-1 P-110 P-116 P-122 P-123 P-13 P-55 P-60 P-80 P-96 P-89 P-56 P-81 P-124 P-127 P-48 P-104 P-147 P-94 P-4 P-52 P-93 P-130"
+    ],
+    [
+     "lead",
+     "{\"text\": \"Arjun\", \"city\": \"pune\"}",
+     "L-49 L-66 L-67 L-76"
+    ],
+    [
+     "property",
+     "{\"listing\": \"rent\", \"status\": \"sold\"}",
+     "P-107 P-125 P-16 P-30 P-50 P-55 P-84 P-96 P-65 P-56 P-48 P-64 P-90"
+    ],
+    [
+     "lead",
+     "{\"text\": \"Kothrood\"}",
+     "L-17 L-84 L-0 L-41 L-1 L-19 L-59 L-76 L-50 L-81"
     ],
     [
      "property",
@@ -26595,8 +26896,8 @@
     ],
     [
      "lead",
-     "{\"text\": \"gardan\", \"bhk\": \"2bhk\"}",
-     "L-17 L-13 L-45 L-5 L-48 L-76 L-4 L-36"
+     "{\"text\": \"aundg\", \"bhk\": \"2bhk\"}",
+     "L-13 L-60 L-5 L-48 L-43 L-39 L-65 L-27 L-36"
     ],
     [
      "property",
@@ -26610,8 +26911,8 @@
     ],
     [
      "property",
-     "{\"text\": \"gardan\", \"property_type\": \"villa\", \"max_amount\": 6600000}",
-     ""
+     "{\"text\": \"aundg\", \"property_type\": \"villa\", \"max_amount\": 6600000}",
+     "P-133 P-128"
     ],
     [
      "lead",
@@ -26635,8 +26936,8 @@
     ],
     [
      "lead",
-     "{\"text\": \"rao\", \"source\": \"housing\"}",
-     ""
+     "{\"text\": \"garden\", \"source\": \"housing\"}",
+     "L-77 L-37 L-54 L-18 L-56"
     ],
     [
      "property",
@@ -26650,7 +26951,7 @@
     ],
     [
      "property",
-     "{\"text\": \"\\u00c9\", \"city\": \"pune\", \"min_amount\": 5500000}",
+     "{\"text\": \"wakd\", \"city\": \"pune\", \"min_amount\": 5500000}",
      ""
     ],
     [
@@ -26660,13 +26961,13 @@
     ],
     [
      "property",
-     "{\"text\": \"Arjun\"}",
-     ""
+     "{\"text\": \"banner\"}",
+     "P-100 P-126 P-143 P-71 P-74 P-114 P-145 P-53 P-87 P-35 P-43 P-8 P-153 P-1 P-110 P-116 P-122 P-123 P-13 P-55 P-60 P-80 P-96 P-89 P-56 P-81 P-124 P-127 P-48 P-104 P-147 P-94 P-4 P-52 P-93 P-130"
     ],
     [
      "lead",
-     "{\"text\": \"987\", \"city\": \"delhi_ncr\"}",
-     "L-11 L-73 L-68 L-40 L-6 L-45 L-43 L-16 L-41 L-22 L-72"
+     "{\"text\": \"1251\", \"city\": \"delhi_ncr\"}",
+     ""
     ],
     [
      "property",
@@ -26695,8 +26996,8 @@
     ],
     [
      "lead",
-     "{\"text\": \"gardan\", \"status\": \"lost\", \"deal\": \"rent\"}",
-     "L-18 L-19"
+     "{\"text\": \"aundg\", \"status\": \"lost\", \"deal\": \"rent\"}",
+     "L-42"
     ],
     [
      "property",
@@ -26720,7 +27021,7 @@
     ],
     [
      "property",
-     "{\"text\": \"4321\", \"amenities\": [\"lift\"]}",
+     "{\"text\": \"987\", \"amenities\": [\"lift\"]}",
      ""
     ],
     [
@@ -26730,8 +27031,8 @@
     ],
     [
      "property",
-     "{\"text\": \"gardan\", \"status\": \"available\", \"min_amount\": 5500000}",
-     ""
+     "{\"text\": \"aundg\", \"status\": \"available\", \"min_amount\": 5500000}",
+     "P-106 P-134 P-3 P-15 P-131"
     ],
     [
      "lead",
@@ -26750,8 +27051,8 @@
     ],
     [
      "property",
-     "{\"text\": \"garden\"}",
-     ""
+     "{\"text\": \"Kothrood\"}",
+     "P-12 P-136 P-151 P-49 P-132 P-57 P-108 P-26 P-68 P-10 P-149 P-63 P-115 P-157 P-27 P-82 P-97 P-32 P-65 P-24 P-146 P-66 P-70 P-158 P-64 P-28 P-19 P-41"
     ],
     [
      "lead",
@@ -26765,8 +27066,8 @@
     ],
     [
      "lead",
-     "{\"text\": \"gardan\", \"deal\": \"buy\", \"follow_up_by\": \"2026-12-05\"}",
-     "L-51"
+     "{\"text\": \"Kothrood\", \"deal\": \"buy\", \"follow_up_by\": \"2026-12-05\"}",
+     ""
     ],
     [
      "property",
@@ -26800,8 +27101,8 @@
     ],
     [
      "property",
-     "{\"text\": \"1251\", \"listing\": \"rent\", \"status\": \"sold\", \"max_amount\": 0, \"amenities\": [\"lift\"]}",
-     "P-125 P-55 P-65 P-56"
+     "{\"text\": \"rao\", \"listing\": \"rent\", \"status\": \"sold\", \"max_amount\": 0, \"amenities\": [\"lift\"]}",
+     "P-107 P-16 P-50 P-84 P-56 P-64 P-90"
     ],
     [
      "lead",
@@ -26820,8 +27121,8 @@
     ],
     [
      "property",
-     "{\"text\": \"banner\", \"property_type\": \"villa\", \"city\": \"pune\", \"amenities\": []}",
-     "P-143 P-87 P-116 P-123 P-13 P-55 P-48 P-94"
+     "{\"text\": \"aundh baner\", \"property_type\": \"villa\", \"city\": \"pune\", \"amenities\": []}",
+     ""
     ],
     [
      "lead",
@@ -26875,13 +27176,13 @@
     ],
     [
      "lead",
-     "{\"text\": \"Kothrood\"}",
-     "L-17 L-84 L-0 L-41 L-1 L-19 L-59 L-76 L-50 L-81"
+     "{\"text\": \"wakd\"}",
+     ""
     ],
     [
      "property",
-     "{\"text\": \"rao\", \"max_amount\": 44000}",
-     "P-156 P-89 P-24 P-56 P-61 P-81 P-124 P-127 P-23 P-42 P-45 P-46 P-70"
+     "{\"text\": \"garden\", \"max_amount\": 44000}",
+     ""
     ],
     [
      "lead",
@@ -26895,12 +27196,12 @@
     ],
     [
      "lead",
-     "{\"text\": \"garden\"}",
+     "{\"text\": \"gardan\"}",
      "L-15 L-51 L-74 L-77 L-17 L-87 L-6 L-7 L-8 L-13 L-57 L-45 L-5 L-12 L-37 L-54 L-48 L-18 L-16 L-33 L-41 L-21 L-22 L-24 L-19 L-83 L-67 L-76 L-4 L-36 L-56 L-81"
     ],
     [
      "property",
-     "{\"text\": \"garden\", \"bhk\": \"2bhk\"}",
+     "{\"text\": \"gardan\", \"bhk\": \"2bhk\"}",
      ""
     ],
     [
@@ -26915,13 +27216,13 @@
     ],
     [
      "lead",
-     "{\"text\": \"4321\", \"follow_up_by\": \"2026-12-05\"}",
+     "{\"text\": \"987\", \"follow_up_by\": \"2026-12-05\"}",
      "L-11 L-20 L-73 L-74 L-68 L-77 L-84"
     ],
     [
      "property",
-     "{\"text\": \"987\", \"status\": \"available\"}",
-     ""
+     "{\"text\": \"1251\", \"status\": \"available\"}",
+     "P-0 P-100 P-129 P-143 P-151 P-49 P-74 P-75 P-132 P-57 P-31 P-35 P-43 P-58 P-68 P-8 P-149 P-63 P-106 P-112 P-144 P-44 P-103 P-105 P-109 P-110 P-111 P-115 P-123 P-25 P-29 P-34 P-60 P-99 P-89 P-159 P-146 P-150 P-23 P-42 P-46 P-70 P-73 P-51 P-92 P-28 P-3 P-93 P-15 P-19 P-78"
     ],
     [
      "lead",
@@ -26945,7 +27246,7 @@
     ],
     [
      "lead",
-     "{\"text\": \"987\", \"status\": \"new\", \"bhk\": \"2bhk\", \"property_type\": \"villa\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-05\"}",
+     "{\"text\": \"1251\", \"status\": \"new\", \"bhk\": \"2bhk\", \"property_type\": \"villa\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-05\"}",
      ""
     ],
     [
@@ -26960,8 +27261,8 @@
     ],
     [
      "property",
-     "{\"text\": \"987\"}",
-     ""
+     "{\"text\": \"1251\"}",
+     "P-0 P-100 P-118 P-129 P-143 P-151 P-154 P-49 P-74 P-75 P-132 P-57 P-77 P-119 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-68 P-8 P-128 P-149 P-153 P-63 P-1 P-106 P-112 P-144 P-44 P-5 P-103 P-105 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-155 P-18 P-25 P-29 P-34 P-55 P-59 P-60 P-82 P-97 P-99 P-156 P-65 P-89 P-159 P-56 P-61 P-146 P-150 P-23 P-42 P-46 P-70 P-73 P-101 P-51 P-72 P-92 P-28 P-3 P-93 P-15 P-19 P-78 P-21 P-41"
     ],
     [
      "lead",
@@ -26975,18 +27276,18 @@
     ],
     [
      "lead",
-     "{\"text\": \"garden\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
+     "{\"text\": \"gardan\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
      "L-77"
     ],
     [
      "property",
-     "{\"text\": \"\\u00c9\", \"listing\": \"rent\"}",
+     "{\"text\": \"wakd\", \"listing\": \"rent\"}",
      ""
     ],
     [
      "lead",
-     "{\"text\": \"Kothrood\", \"bhk\": \"2bhk\", \"source\": \"referral\"}",
-     ""
+     "{\"text\": \"aundg\", \"bhk\": \"2bhk\", \"source\": \"referral\"}",
+     "L-27"
     ],
     [
      "property",
@@ -27005,12 +27306,12 @@
     ],
     [
      "lead",
-     "{\"text\": \"1251\", \"property_type\": \"villa\"}",
+     "{\"text\": \"rao\", \"property_type\": \"villa\"}",
      ""
     ],
     [
      "property",
-     "{\"text\": \"gardan\", \"listing\": \"sale\", \"bhk\": \"2bhk\", \"furnishing\": \"unfurnished\", \"min_amount\": 5500000, \"max_amount\": 0}",
+     "{\"text\": \"aundg\", \"listing\": \"sale\", \"bhk\": \"2bhk\", \"furnishing\": \"unfurnished\", \"min_amount\": 5500000, \"max_amount\": 0}",
      ""
     ],
     [
@@ -27050,18 +27351,18 @@
     ],
     [
      "property",
-     "{\"status\": \"available\"}",
-     "P-0 P-100 P-102 P-12 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-17 P-33 P-36 P-47 P-49 P-74 P-75 P-91 P-113 P-114 P-120 P-132 P-53 P-57 P-79 P-85 P-87 P-108 P-31 P-35 P-43 P-58 P-62 P-68 P-8 P-95 P-10 P-149 P-63 P-69 P-86 P-106 P-112 P-134 P-140 P-144 P-22 P-44 P-103 P-105 P-109 P-110 P-111 P-115 P-123 P-13 P-139 P-148 P-2 P-20 P-25 P-27 P-29 P-34 P-40 P-60 P-67 P-80 P-99 P-32 P-89 P-159 P-24 P-124 P-146 P-150 P-23 P-42 P-45 P-46 P-66 P-70 P-73 P-104 P-11 P-158 P-51 P-9 P-92 P-94 P-28 P-3 P-93 P-137 P-15 P-19 P-78 P-131 P-76"
+     "{\"listing\": \"sale\"}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6"
     ],
     [
      "lead",
-     "{\"text\": \"Kothrood\"}",
-     "L-17 L-84 L-0 L-41 L-1 L-19 L-59 L-76 L-50 L-81"
+     "{\"follow_up_by\": \"2026-12-08\"}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75"
     ],
     [
      "property",
-     "{\"property_type\": \"villa\"}",
-     "P-0 P-129 P-135 P-142 P-143 P-154 P-75 P-83 P-91 P-133 P-7 P-87 P-152 P-26 P-54 P-8 P-128 P-63 P-69 P-86 P-140 P-144 P-109 P-110 P-116 P-121 P-122 P-123 P-13 P-16 P-18 P-2 P-20 P-30 P-38 P-55 P-67 P-99 P-24 P-81 P-23 P-45 P-48 P-104 P-11 P-158 P-90 P-72 P-92 P-94 P-137 P-19"
+     "{\"text\": \"banner\", \"amenities\": [\"gym\", \"lift\"]}",
+     "P-126 P-74 P-87 P-55 P-81"
     ],
     [
      "lead",
@@ -27070,12 +27371,132 @@
     ],
     [
      "property",
-     "{\"furnishing\": \"unfurnished\", \"min_amount\": 5500000, \"max_amount\": 44000}",
+     "{\"text\": \"gardan\", \"bhk\": \"2bhk\", \"city\": \"pune\"}",
      ""
     ],
     [
      "lead",
-     "{\"text\": \"rao\", \"status\": \"lost\", \"bhk\": \"2bhk\", \"follow_up_by\": \"2026-12-08\"}",
+     "{\"city\": \"delhi_ncr\", \"bhk\": \"2bhk\", \"property_type\": \"villa\", \"follow_up_by\": \"2026-12-08\"}",
+     "L-61"
+    ],
+    [
+     "property",
+     "{\"status\": \"available\", \"max_amount\": 44000, \"amenities\": []}",
+     "P-32 P-89 P-159 P-24 P-124 P-146 P-150 P-23 P-42 P-45 P-46 P-66 P-70 P-73"
+    ],
+    [
+     "lead",
+     "{\"property_type\": \"villa\"}",
+     "L-11 L-35 L-51 L-61 L-68 L-77 L-84 L-63 L-0 L-8 L-82 L-46 L-10 L-12 L-29 L-54 L-85 L-43 L-89 L-1 L-22 L-9 L-59 L-62 L-76 L-4 L-34 L-50"
+    ],
+    [
+     "property",
+     "{\"text\": \"garden\", \"property_type\": \"villa\", \"min_amount\": 5500000}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\", \"city\": \"delhi_ncr\", \"property_type\": \"villa\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"amenities\": []}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\", \"deal\": \"buy\"}",
+     "L-58 L-51 L-64 L-75 L-16 L-25"
+    ],
+    [
+     "property",
+     "{\"text\": \"Arjun\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"city\": \"delhi_ncr\"}",
+     "L-42 L-88 L-11 L-73 L-61 L-68 L-32 L-14 L-40 L-6 L-7 L-13 L-64 L-23 L-45 L-29 L-54 L-85 L-3 L-79 L-43 L-16 L-41 L-65 L-89 L-21 L-22 L-24 L-28 L-30 L-52 L-72 L-47 L-34 L-36"
+    ],
+    [
+     "property",
+     "{\"text\": \"priya\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"text\": \"987\"}",
+     "L-11 L-20 L-73 L-74 L-68 L-77 L-84 L-40 L-6 L-55 L-75 L-45 L-60 L-5 L-10 L-37 L-48 L-18 L-43 L-16 L-33 L-41 L-22 L-44 L-9 L-72 L-83 L-76 L-56"
+    ],
+    [
+     "property",
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"deal\": \"rent\", \"follow_up_by\": \"2026-12-08\"}",
+     "L-42 L-15 L-53 L-61 L-77 L-17 L-87 L-14 L-80 L-0 L-23"
+    ],
+    [
+     "property",
+     "{\"amenities\": []}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"text\": \"banner\", \"status\": \"new\", \"bhk\": \"2bhk\", \"follow_up_by\": \"2026-12-05\"}",
+     "L-58"
+    ],
+    [
+     "property",
+     "{\"text\": \"98450 98450\", \"property_type\": \"villa\", \"bhk\": \"2bhk\", \"min_amount\": 0}",
+     "P-2 P-38"
+    ],
+    [
+     "lead",
+     "{\"deal\": \"rent\", \"bhk\": \"2bhk\"}",
+     "L-61 L-17 L-45 L-5 L-85 L-48 L-44 L-52"
+    ],
+    [
+     "property",
+     "{\"text\": \"priya\", \"city\": \"pune\", \"furnishing\": \"unfurnished\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"city\": \"delhi_ncr\", \"follow_up_by\": \"2026-12-05\"}",
+     "L-42 L-88 L-11 L-73 L-61 L-68 L-32"
+    ],
+    [
+     "property",
+     "{\"listing\": \"sale\"}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6"
+    ],
+    [
+     "lead",
+     "{\"bhk\": \"2bhk\", \"source\": \"referral\"}",
+     "L-2 L-27 L-49"
+    ],
+    [
+     "property",
+     "{\"text\": \"aundg\", \"listing\": \"sale\", \"max_amount\": 0}",
+     "P-0 P-102 P-118 P-129 P-142 P-83 P-91 P-98 P-133 P-85 P-119 P-14 P-128 P-106 P-134"
+    ],
+    [
+     "lead",
+     "{\"text\": \"wakd\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"text\": \"wakd\", \"property_type\": \"villa\", \"bhk\": \"2bhk\", \"max_amount\": 44000}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\", \"city\": \"pune\", \"source\": \"referral\", \"follow_up_by\": \"2026-12-08\"}",
      ""
     ],
     [
@@ -27085,18 +27506,98 @@
     ],
     [
      "lead",
-     "{\"status\": \"new\"}",
-     "L-58 L-88 L-51 L-77 L-13 L-64 L-75 L-16 L-25 L-28 L-30"
+     "{\"status\": \"new\", \"city\": \"pune\", \"bhk\": \"2bhk\", \"source\": \"housing\"}",
+     ""
     ],
     [
      "property",
-     "{\"listing\": \"rent\", \"city\": \"pune\", \"status\": \"sold\", \"max_amount\": 6600000}",
-     "P-48"
+     "{\"bhk\": \"2bhk\", \"amenities\": [\"gym\", \"lift\"]}",
+     "P-126 P-117 P-22 P-38 P-50 P-146 P-73 P-21"
     ],
     [
      "lead",
-     "{\"city\": \"pune\", \"deal\": \"rent\", \"follow_up_by\": \"2026-12-08\"}",
-     "L-53"
+     "{\"text\": \"rao\", \"deal\": \"buy\", \"bhk\": \"2bhk\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"text\": \"Kothrood\", \"status\": \"sold\", \"amenities\": [\"lift\"]}",
+     "P-26 P-65 P-64"
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\", \"furnishing\": \"unfurnished\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"bhk\": \"2bhk\"}",
+     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
+    ],
+    [
+     "property",
+     "{\"status\": \"sold\", \"max_amount\": 0}",
+     "P-118 P-154 P-71 P-98 P-133 P-77 P-14 P-152 P-26 P-54 P-117 P-128 P-6 P-107 P-116 P-122 P-125 P-16 P-18 P-30 P-38 P-50 P-55 P-84 P-96 P-65 P-56 P-48 P-64 P-90 P-101 P-52 P-21 P-41"
+    ],
+    [
+     "lead",
+     "{\"text\": \"gardan\", \"city\": \"pune\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-05\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"min_amount\": 0}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\", \"property_type\": \"villa\", \"follow_up_by\": \"2026-12-05\"}",
+     "L-51 L-77"
+    ],
+    [
+     "property",
+     "{\"text\": \"Kothrood\", \"listing\": \"sale\", \"status\": \"available\", \"amenities\": [\"lift\"]}",
+     "P-12 P-136 P-151 P-132 P-108"
+    ],
+    [
+     "lead",
+     "{\"bhk\": \"2bhk\"}",
+     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
+    ],
+    [
+     "property",
+     "{\"bhk\": \"2bhk\"}",
+     "P-102 P-118 P-126 P-142 P-143 P-154 P-33 P-49 P-75 P-83 P-98 P-114 P-120 P-77 P-31 P-35 P-54 P-62 P-8 P-95 P-10 P-117 P-149 P-86 P-106 P-22 P-37 P-103 P-121 P-139 P-155 P-2 P-20 P-29 P-30 P-38 P-40 P-50 P-82 P-84 P-97 P-65 P-89 P-146 P-48 P-73 P-101 P-147 P-51 P-21"
+    ],
+    [
+     "lead",
+     "{\"bhk\": \"2bhk\", \"property_type\": \"villa\"}",
+     "L-35 L-61 L-29 L-85 L-43 L-76 L-4 L-34"
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\"}",
+     "P-0 P-129 P-135 P-142 P-143 P-154 P-75 P-83 P-91 P-133 P-7 P-87 P-152 P-26 P-54 P-8 P-128 P-63 P-69 P-86 P-140 P-144 P-109 P-110 P-116 P-121 P-122 P-123 P-13 P-16 P-18 P-2 P-20 P-30 P-38 P-55 P-67 P-99 P-24 P-81 P-23 P-45 P-48 P-104 P-11 P-158 P-90 P-72 P-92 P-94 P-137 P-19"
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"text\": \"garden\", \"property_type\": \"villa\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
     ],
     [
      "property",
@@ -27105,118 +27606,28 @@
     ],
     [
      "lead",
-     "{\"text\": \"gardan\", \"status\": \"new\", \"deal\": \"buy\", \"property_type\": \"villa\"}",
-     "L-51"
+     "{\"text\": \"987\", \"status\": \"lost\", \"property_type\": \"villa\"}",
+     "L-84 L-10 L-43"
     ],
     [
      "property",
-     "{\"bhk\": \"2bhk\"}",
-     "P-102 P-118 P-126 P-142 P-143 P-154 P-33 P-49 P-75 P-83 P-98 P-114 P-120 P-77 P-31 P-35 P-54 P-62 P-8 P-95 P-10 P-117 P-149 P-86 P-106 P-22 P-37 P-103 P-121 P-139 P-155 P-2 P-20 P-29 P-30 P-38 P-40 P-50 P-82 P-84 P-97 P-65 P-89 P-146 P-48 P-73 P-101 P-147 P-51 P-21"
+     "{\"text\": \"aundg\", \"listing\": \"sale\", \"max_amount\": 6600000}",
+     "P-133 P-85 P-119 P-14 P-128"
     ],
     [
      "lead",
-     "{\"deal\": \"rent\"}",
-     "L-42 L-15 L-53 L-61 L-77 L-17 L-87 L-14 L-80 L-0 L-23 L-45 L-5 L-10 L-12 L-85 L-48 L-18 L-33 L-89 L-1 L-24 L-28 L-44 L-52 L-71 L-19 L-59 L-67 L-81"
-    ],
-    [
-     "property",
-     "{\"text\": \"garden\", \"min_amount\": 30000, \"max_amount\": 6600000}",
+     "{\"text\": \"1251\", \"status\": \"lost\"}",
      ""
     ],
     [
-     "lead",
-     "{\"status\": \"lost\", \"city\": \"delhi_ncr\", \"bhk\": \"2bhk\"}",
-     "L-43 L-36"
-    ],
-    [
      "property",
-     "{\"text\": \"1251\", \"status\": \"sold\"}",
-     "P-118 P-154 P-77 P-152 P-26 P-54 P-128 P-116 P-122 P-125 P-18 P-55 P-65 P-56 P-101 P-21 P-41"
+     "{\"status\": \"available\"}",
+     "P-0 P-100 P-102 P-12 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-17 P-33 P-36 P-47 P-49 P-74 P-75 P-91 P-113 P-114 P-120 P-132 P-53 P-57 P-79 P-85 P-87 P-108 P-31 P-35 P-43 P-58 P-62 P-68 P-8 P-95 P-10 P-149 P-63 P-69 P-86 P-106 P-112 P-134 P-140 P-144 P-22 P-44 P-103 P-105 P-109 P-110 P-111 P-115 P-123 P-13 P-139 P-148 P-2 P-20 P-25 P-27 P-29 P-34 P-40 P-60 P-67 P-80 P-99 P-32 P-89 P-159 P-24 P-124 P-146 P-150 P-23 P-42 P-45 P-46 P-66 P-70 P-73 P-104 P-11 P-158 P-51 P-9 P-92 P-94 P-28 P-3 P-93 P-137 P-15 P-19 P-78 P-131 P-76"
     ],
     [
      "lead",
-     "{\"city\": \"delhi_ncr\", \"deal\": \"rent\", \"follow_up_by\": \"2026-12-05\"}",
-     "L-42 L-61"
-    ],
-    [
-     "property",
-     "{\"bhk\": \"2bhk\"}",
-     "P-102 P-118 P-126 P-142 P-143 P-154 P-33 P-49 P-75 P-83 P-98 P-114 P-120 P-77 P-31 P-35 P-54 P-62 P-8 P-95 P-10 P-117 P-149 P-86 P-106 P-22 P-37 P-103 P-121 P-139 P-155 P-2 P-20 P-29 P-30 P-38 P-40 P-50 P-82 P-84 P-97 P-65 P-89 P-146 P-48 P-73 P-101 P-147 P-51 P-21"
-    ],
-    [
-     "lead",
-     "{\"text\": \"banner\", \"status\": \"new\"}",
-     "L-58 L-88 L-51 L-64 L-28 L-30"
-    ],
-    [
-     "property",
-     "{\"text\": \"Arjun\", \"listing\": \"rent\", \"min_amount\": 0}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"status\": \"new\", \"deal\": \"buy\"}",
-     "L-58 L-51 L-64 L-75 L-16 L-25"
-    ],
-    [
-     "property",
-     "{\"listing\": \"sale\", \"property_type\": \"villa\", \"status\": \"available\", \"min_amount\": 5500000}",
-     "P-8 P-63 P-69 P-86 P-140 P-144"
-    ],
-    [
-     "lead",
-     "{\"text\": \"Arjun\", \"source\": \"housing\"}",
-     "L-18"
-    ],
-    [
-     "property",
-     "{\"text\": \"garden\", \"furnishing\": \"unfurnished\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"property_type\": \"villa\"}",
-     "L-11 L-35 L-51 L-61 L-68 L-77 L-84 L-63 L-0 L-8 L-82 L-46 L-10 L-12 L-29 L-54 L-85 L-43 L-89 L-1 L-22 L-9 L-59 L-62 L-76 L-4 L-34 L-50"
-    ],
-    [
-     "property",
-     "{\"text\": \"4321\", \"property_type\": \"villa\", \"status\": \"sold\", \"amenities\": [\"lift\"]}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"status\": \"new\"}",
-     "L-58 L-88 L-51 L-77 L-13 L-64 L-75 L-16 L-25 L-28 L-30"
-    ],
-    [
-     "property",
-     "{\"bhk\": \"2bhk\", \"city\": \"pune\"}",
-     "P-102 P-118 P-143 P-154 P-75 P-98 P-114 P-120 P-77 P-62 P-95 P-37 P-103 P-139 P-2 P-29 P-84 P-97 P-48"
-    ],
-    [
-     "lead",
-     "{\"text\": \"banner\", \"bhk\": \"2bhk\"}",
-     "L-58 L-31 L-64 L-45 L-60 L-5 L-29 L-85 L-2 L-65 L-44 L-52 L-26"
-    ],
-    [
-     "property",
-     "{\"listing\": \"sale\", \"property_type\": \"villa\", \"status\": \"sold\", \"furnishing\": \"unfurnished\", \"amenities\": []}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"garden\", \"property_type\": \"villa\", \"follow_up_by\": \"2026-12-05\"}",
-     "L-51 L-77"
-    ],
-    [
-     "property",
-     "{\"text\": \"priya\", \"listing\": \"sale\", \"min_amount\": 30000, \"max_amount\": 0}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"deal\": \"buy\"}",
-     "L-58 L-11 L-35 L-51 L-73 L-40 L-8 L-57 L-64 L-82 L-75 L-60 L-29 L-37 L-54 L-3 L-2 L-43 L-16 L-22 L-25 L-9 L-38 L-83 L-86 L-47 L-49 L-76 L-4 L-26 L-34 L-36 L-50 L-56"
+     "{\"deal\": \"rent\", \"property_type\": \"villa\", \"source\": \"housing\"}",
+     "L-77 L-10"
     ],
     [
      "property",
@@ -27225,57 +27636,217 @@
     ],
     [
      "lead",
-     "{\"text\": \"garden\", \"status\": \"new\", \"bhk\": \"2bhk\", \"source\": \"referral\"}",
-     ""
+     "{\"bhk\": \"2bhk\", \"follow_up_by\": \"2026-12-05\"}",
+     "L-58 L-35 L-61 L-17"
     ],
     [
      "property",
-     "{\"text\": \"98450 98450\", \"min_amount\": 0}",
-     "P-102 P-129 P-135 P-74 P-145 P-14 P-31 P-68 P-117 P-149 P-153 P-37 P-44 P-109 P-110 P-111 P-125 P-139 P-155 P-157 P-16 P-2 P-27 P-34 P-38 P-50 P-67 P-156 P-65 P-89 P-159 P-70 P-104 P-64 P-52 P-19"
+     "{\"status\": \"available\", \"min_amount\": 0, \"max_amount\": 0}",
+     "P-0 P-100 P-102 P-12 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-17 P-33 P-36 P-47 P-49 P-74 P-75 P-91 P-113 P-114 P-120 P-132 P-53 P-57 P-79 P-85 P-87 P-108 P-31 P-35 P-43 P-58 P-62 P-68 P-8 P-95 P-10 P-149 P-63 P-69 P-86 P-106 P-112 P-134 P-140 P-144 P-22 P-44 P-103 P-105 P-109 P-110 P-111 P-115 P-123 P-13 P-139 P-148 P-2 P-20 P-25 P-27 P-29 P-34 P-40 P-60 P-67 P-80 P-99 P-32 P-89 P-159 P-24 P-124 P-146 P-150 P-23 P-42 P-45 P-46 P-66 P-70 P-73 P-104 P-11 P-158 P-51 P-9 P-92 P-94 P-28 P-3 P-93 P-137 P-15 P-19 P-78 P-131 P-76"
     ],
     [
      "lead",
-     "{\"text\": \"98450 98450\", \"source\": \"housing\"}",
-     ""
+     "{\"city\": \"delhi_ncr\"}",
+     "L-42 L-88 L-11 L-73 L-61 L-68 L-32 L-14 L-40 L-6 L-7 L-13 L-64 L-23 L-45 L-29 L-54 L-85 L-3 L-79 L-43 L-16 L-41 L-65 L-89 L-21 L-22 L-24 L-28 L-30 L-52 L-72 L-47 L-34 L-36"
     ],
     [
      "property",
-     "{\"status\": \"sold\", \"min_amount\": 30000, \"amenities\": [\"lift\"]}",
-     "P-14 P-152 P-26 P-117 P-6 P-56 P-64 P-90 P-101 P-52 P-21"
-    ],
-    [
-     "lead",
-     "{\"status\": \"new\", \"source\": \"housing\"}",
-     "L-77 L-25"
-    ],
-    [
-     "property",
-     "{\"listing\": \"sale\", \"city\": \"pune\", \"min_amount\": 0}",
-     "P-0 P-100 P-102 P-118 P-129 P-143 P-154 P-17 P-74 P-75 P-98 P-114 P-120 P-133 P-77 P-87 P-108 P-119 P-14 P-152 P-43 P-58 P-62 P-95 P-128 P-153 P-37 P-6"
-    ],
-    [
-     "lead",
-     "{\"text\": \"gardan\", \"property_type\": \"villa\"}",
-     "L-51 L-77 L-8 L-12 L-54 L-22 L-76 L-4"
-    ],
-    [
-     "property",
-     "{\"text\": \"987\", \"property_type\": \"villa\"}",
+     "{\"text\": \"\\u00c9\", \"listing\": \"sale\", \"property_type\": \"villa\"}",
      ""
     ],
     [
      "lead",
-     "{\"deal\": \"buy\", \"property_type\": \"villa\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
+     "{\"text\": \"aundh baner\", \"status\": \"new\"}",
      ""
     ],
     [
      "property",
-     "{\"min_amount\": 5500000}",
-     "P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+     "{\"text\": \"1251\", \"bhk\": \"2bhk\", \"amenities\": []}",
+     "P-118 P-143 P-154 P-49 P-75 P-77 P-31 P-35 P-54 P-8 P-149 P-106 P-103 P-121 P-155 P-29 P-82 P-97 P-65 P-89 P-146 P-73 P-101 P-51 P-21"
     ],
     [
      "lead",
-     "{\"text\": \"rao\"}",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"min_amount\": 0, \"max_amount\": 6600000, \"amenities\": [\"gym\", \"lift\"]}",
+     "P-132 P-7 P-87 P-14 P-117 P-156 P-24 P-81 P-146 P-150 P-42 P-73 P-90 P-72 P-28 P-15"
+    ],
+    [
+     "lead",
+     "{\"status\": \"lost\", \"follow_up_by\": \"2026-12-05\"}",
+     "L-42 L-53 L-84"
+    ],
+    [
+     "property",
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"city\": \"pune\", \"max_amount\": 6600000}",
+     "P-114 P-120 P-133 P-77 P-87 P-108 P-119 P-14 P-152 P-43 P-58 P-62 P-95 P-128 P-153 P-156 P-32 P-159 P-61 P-42 P-45 P-48 P-66 P-11 P-72 P-92 P-94 P-28 P-137 P-15"
+    ],
+    [
+     "lead",
+     "{\"bhk\": \"2bhk\"}",
+     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
+    ],
+    [
+     "property",
+     "{\"listing\": \"sale\", \"property_type\": \"villa\", \"status\": \"available\", \"furnishing\": \"unfurnished\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"bhk\": \"2bhk\"}",
+     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
+    ],
+    [
+     "property",
+     "{\"text\": \"aundg\", \"listing\": \"rent\", \"status\": \"sold\", \"min_amount\": 30000, \"max_amount\": 44000}",
+     ""
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"text\": \"rao\", \"min_amount\": 30000}",
+     "P-113 P-114 P-120 P-132 P-53 P-57 P-7 P-108 P-119 P-14 P-152 P-26 P-35 P-8 P-95 P-10 P-128 P-149 P-153 P-63 P-69 P-112 P-134 P-144 P-22 P-37 P-6 P-24 P-56 P-61 P-81 P-124 P-127 P-23 P-42 P-45 P-46 P-70 P-11 P-158 P-64 P-90 P-72 P-9 P-94 P-3 P-93 P-130 P-137 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
+    ],
+    [
+     "property",
+     "{\"text\": \"98450 98450\", \"city\": \"pune\"}",
+     "P-102 P-129 P-74 P-14 P-153 P-37 P-109 P-111 P-139 P-157 P-2 P-34 P-67 P-156 P-159"
+    ],
+    [
+     "lead",
+     "{\"text\": \"banner\", \"deal\": \"buy\"}",
+     "L-58 L-51 L-73 L-8 L-64 L-60 L-29 L-37 L-2 L-38 L-86 L-26 L-56"
+    ],
+    [
+     "property",
+     "{\"furnishing\": \"unfurnished\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"city\": \"delhi_ncr\", \"deal\": \"buy\"}",
+     "L-11 L-73 L-40 L-64 L-29 L-54 L-3 L-43 L-16 L-22 L-47 L-34 L-36"
+    ],
+    [
+     "property",
+     "{\"text\": \"Kothrood\", \"status\": \"available\", \"min_amount\": 0}",
+     "P-12 P-136 P-151 P-49 P-132 P-57 P-108 P-68 P-10 P-149 P-63 P-115 P-27 P-32 P-24 P-146 P-66 P-70 P-158 P-28 P-19"
+    ],
+    [
+     "lead",
+     "{\"text\": \"1251\"}",
+     ""
+    ],
+    [
+     "property",
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"text\": \"banner\", \"status\": \"lost\", \"deal\": \"buy\", \"source\": \"housing\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"text\": \"gardan\", \"listing\": \"sale\", \"status\": \"available\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"status\": \"new\", \"city\": \"delhi_ncr\"}",
+     "L-88 L-13 L-64 L-16 L-28 L-30"
+    ],
+    [
+     "property",
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
+    ],
+    [
+     "lead",
+     "{\"deal\": \"rent\"}",
+     "L-42 L-15 L-53 L-61 L-77 L-17 L-87 L-14 L-80 L-0 L-23 L-45 L-5 L-10 L-12 L-85 L-48 L-18 L-33 L-89 L-1 L-24 L-28 L-44 L-52 L-71 L-19 L-59 L-67 L-81"
+    ],
+    [
+     "property",
+     "{\"amenities\": [\"gym\", \"lift\"]}",
+     "P-126 P-136 P-17 P-74 P-132 P-7 P-87 P-14 P-117 P-112 P-144 P-22 P-5 P-115 P-125 P-16 P-38 P-50 P-55 P-156 P-24 P-81 P-146 P-150 P-42 P-73 P-90 P-72 P-28 P-15 P-21"
+    ],
+    [
+     "lead",
+     "{\"text\": \"1251\", \"deal\": \"rent\", \"source\": \"housing\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"listing\": \"rent\"}",
+     "P-103 P-105 P-107 P-110 P-121 P-123 P-125 P-139 P-148 P-157 P-16 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-40 P-50 P-55 P-60 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90"
+    ],
+    [
+     "lead",
+     "{\"text\": \"gardan\", \"deal\": \"rent\", \"property_type\": \"villa\", \"follow_up_by\": \"2026-12-05\"}",
+     "L-77"
+    ],
+    [
+     "property",
+     "{\"listing\": \"sale\"}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6"
+    ],
+    [
+     "lead",
+     "{\"deal\": \"rent\"}",
+     "L-42 L-15 L-53 L-61 L-77 L-17 L-87 L-14 L-80 L-0 L-23 L-45 L-5 L-10 L-12 L-85 L-48 L-18 L-33 L-89 L-1 L-24 L-28 L-44 L-52 L-71 L-19 L-59 L-67 L-81"
+    ],
+    [
+     "property",
+     "{\"listing\": \"sale\", \"status\": \"sold\"}",
+     "P-118 P-154 P-71 P-98 P-133 P-77 P-14 P-152 P-26 P-54 P-117 P-128 P-6"
+    ],
+    [
+     "lead",
+     "{\"source\": \"referral\", \"follow_up_by\": \"2026-12-05\"}",
+     "L-42"
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\", \"max_amount\": 44000, \"amenities\": [\"lift\"]}",
+     "P-24 P-81 P-45"
+    ],
+    [
+     "lead",
+     "{\"status\": \"lost\", \"city\": \"pune\"}",
+     "L-53 L-10 L-19 L-78 L-86"
+    ],
+    [
+     "property",
+     "{\"property_type\": \"villa\", \"min_amount\": 5500000}",
+     "P-152 P-26 P-54 P-8 P-128 P-63 P-69 P-86 P-140 P-144 P-137 P-19"
+    ],
+    [
+     "lead",
+     "{\"text\": \"wakd\", \"city\": \"delhi_ncr\", \"source\": \"referral\", \"follow_up_by\": \"2026-12-05\"}",
      ""
     ],
     [
@@ -27285,318 +27856,8 @@
     ],
     [
      "lead",
-     "{\"follow_up_by\": \"2026-12-08\"}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75"
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"status\": \"new\", \"deal\": \"buy\"}",
-     "L-58 L-51 L-64 L-75 L-16 L-25"
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"follow_up_by\": \"2026-12-08\"}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75"
-    ],
-    [
-     "property",
-     "{\"text\": \"987\", \"listing\": \"rent\", \"furnishing\": \"unfurnished\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"bhk\": \"2bhk\"}",
-     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
-    ],
-    [
-     "property",
-     "{\"text\": \"Arjun\", \"city\": \"pune\", \"status\": \"sold\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"status\": \"lost\", \"source\": \"housing\"}",
-     "L-10 L-18"
-    ],
-    [
-     "property",
-     "{\"bhk\": \"2bhk\", \"status\": \"sold\", \"min_amount\": 0, \"max_amount\": 44000}",
-     "P-65 P-48"
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{\"bhk\": \"2bhk\", \"city\": \"pune\", \"status\": \"sold\", \"min_amount\": 5500000, \"max_amount\": 6600000}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"bhk\": \"2bhk\", \"source\": \"housing\"}",
-     "L-52"
-    ],
-    [
-     "property",
-     "{\"status\": \"available\"}",
-     "P-0 P-100 P-102 P-12 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-17 P-33 P-36 P-47 P-49 P-74 P-75 P-91 P-113 P-114 P-120 P-132 P-53 P-57 P-79 P-85 P-87 P-108 P-31 P-35 P-43 P-58 P-62 P-68 P-8 P-95 P-10 P-149 P-63 P-69 P-86 P-106 P-112 P-134 P-140 P-144 P-22 P-44 P-103 P-105 P-109 P-110 P-111 P-115 P-123 P-13 P-139 P-148 P-2 P-20 P-25 P-27 P-29 P-34 P-40 P-60 P-67 P-80 P-99 P-32 P-89 P-159 P-24 P-124 P-146 P-150 P-23 P-42 P-45 P-46 P-66 P-70 P-73 P-104 P-11 P-158 P-51 P-9 P-92 P-94 P-28 P-3 P-93 P-137 P-15 P-19 P-78 P-131 P-76"
-    ],
-    [
-     "lead",
-     "{\"city\": \"pune\", \"property_type\": \"villa\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-05\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"city\": \"pune\", \"status\": \"available\", \"furnishing\": \"unfurnished\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"status\": \"lost\", \"city\": \"delhi_ncr\", \"property_type\": \"villa\", \"source\": \"housing\", \"follow_up_by\": \"2026-12-08\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"text\": \"rao\"}",
-     "P-12 P-126 P-135 P-136 P-138 P-141 P-142 P-143 P-17 P-75 P-88 P-113 P-114 P-120 P-132 P-53 P-57 P-7 P-108 P-119 P-14 P-152 P-26 P-35 P-8 P-95 P-10 P-128 P-149 P-153 P-63 P-69 P-112 P-134 P-144 P-22 P-37 P-6 P-107 P-115 P-116 P-122 P-13 P-139 P-155 P-16 P-20 P-27 P-29 P-38 P-40 P-50 P-67 P-82 P-84 P-96 P-97 P-156 P-89 P-24 P-56 P-61 P-81 P-124 P-127 P-23 P-42 P-45 P-46 P-70 P-11 P-158 P-64 P-90 P-72 P-9 P-94 P-3 P-93 P-130 P-137 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"status\": \"lost\"}",
-     "L-42 L-53 L-84 L-6 L-55 L-10 L-18 L-43 L-19 L-78 L-86 L-36"
-    ],
-    [
-     "property",
-     "{\"bhk\": \"2bhk\", \"min_amount\": 5500000}",
-     "P-31 P-35 P-54 P-62 P-8 P-95 P-10 P-117 P-149 P-86 P-106 P-22 P-37 P-21"
-    ],
-    [
-     "lead",
-     "{\"text\": \"aundh baner\"}",
-     "L-68 L-87 L-7 L-8 L-23 L-60 L-5 L-65 L-70 L-89 L-21 L-38 L-56"
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{\"min_amount\": 0, \"amenities\": [\"lift\"]}",
-     "P-12 P-126 P-136 P-138 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-71 P-74 P-91 P-113 P-114 P-120 P-132 P-7 P-87 P-108 P-119 P-14 P-152 P-26 P-62 P-8 P-117 P-86 P-112 P-144 P-22 P-37 P-5 P-6 P-103 P-107 P-110 P-111 P-115 P-116 P-121 P-122 P-125 P-148 P-157 P-16 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-50 P-55 P-84 P-97 P-156 P-32 P-65 P-24 P-56 P-81 P-124 P-146 P-150 P-42 P-45 P-73 P-11 P-158 P-64 P-90 P-101 P-72 P-28 P-52 P-93 P-130 P-15 P-78 P-21 P-76"
-    ],
-    [
-     "lead",
-     "{\"text\": \"banner\", \"bhk\": \"2bhk\", \"property_type\": \"villa\"}",
-     "L-29 L-85"
-    ],
-    [
-     "property",
-     "{\"max_amount\": 0}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"status\": \"lost\", \"city\": \"pune\", \"deal\": \"buy\"}",
-     "L-86"
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"text\": \"1251\", \"deal\": \"buy\", \"property_type\": \"villa\"}",
-     ""
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"follow_up_by\": \"2026-12-08\"}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75"
-    ],
-    [
-     "property",
-     "{\"property_type\": \"villa\", \"status\": \"available\"}",
-     "P-0 P-129 P-135 P-142 P-143 P-75 P-91 P-87 P-8 P-63 P-69 P-86 P-140 P-144 P-109 P-110 P-123 P-13 P-2 P-20 P-67 P-99 P-24 P-23 P-45 P-104 P-11 P-158 P-92 P-94 P-137 P-19"
-    ],
-    [
-     "lead",
-     "{\"bhk\": \"2bhk\"}",
-     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
-    ],
-    [
-     "property",
-     "{\"text\": \"aundh baner\", \"amenities\": []}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"status\": \"new\", \"property_type\": \"villa\"}",
-     "L-51 L-77"
-    ],
-    [
-     "property",
-     "{\"bhk\": \"2bhk\", \"city\": \"pune\", \"min_amount\": 30000}",
-     "P-114 P-120 P-77 P-62 P-95 P-37 P-48"
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{\"text\": \"\\u00c9\", \"property_type\": \"villa\", \"bhk\": \"2bhk\", \"min_amount\": 0, \"amenities\": []}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"987\", \"follow_up_by\": \"2026-12-08\"}",
-     "L-11 L-20 L-73 L-74 L-68 L-77 L-84 L-40 L-6 L-55 L-75"
-    ],
-    [
-     "property",
-     "{\"text\": \"4321\", \"property_type\": \"villa\"}",
-     ""
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{\"property_type\": \"villa\", \"min_amount\": 5500000}",
-     "P-152 P-26 P-54 P-8 P-128 P-63 P-69 P-86 P-140 P-144 P-137 P-19"
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{\"listing\": \"rent\", \"bhk\": \"2bhk\", \"min_amount\": 30000}",
-     "P-146 P-48 P-73"
-    ],
-    [
-     "lead",
-     "{\"bhk\": \"2bhk\"}",
-     "L-58 L-35 L-61 L-17 L-13 L-31 L-64 L-55 L-45 L-60 L-5 L-29 L-85 L-3 L-48 L-2 L-43 L-39 L-65 L-44 L-52 L-69 L-27 L-78 L-49 L-66 L-76 L-4 L-26 L-34 L-36"
-    ],
-    [
-     "property",
-     "{\"text\": \"gardan\", \"listing\": \"rent\", \"furnishing\": \"unfurnished\", \"min_amount\": 0, \"max_amount\": 6600000, \"amenities\": [\"gym\", \"lift\"]}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"status\": \"lost\"}",
-     "L-42 L-53 L-84 L-6 L-55 L-10 L-18 L-43 L-19 L-78 L-86 L-36"
-    ],
-    [
-     "property",
-     "{\"text\": \"4321\", \"max_amount\": 0}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"text\": \"garden\", \"property_type\": \"villa\"}",
-     "L-51 L-77 L-8 L-12 L-54 L-22 L-76 L-4"
-    ],
-    [
-     "property",
-     "{\"status\": \"sold\", \"furnishing\": \"unfurnished\", \"max_amount\": 6600000, \"amenities\": [\"gym\", \"lift\"]}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"status\": \"lost\", \"source\": \"referral\"}",
-     "L-42"
-    ],
-    [
-     "property",
-     "{\"text\": \"banner\", \"amenities\": []}",
-     "P-100 P-126 P-143 P-71 P-74 P-114 P-145 P-53 P-87 P-35 P-43 P-8 P-153 P-1 P-110 P-116 P-122 P-123 P-13 P-55 P-60 P-80 P-96 P-89 P-56 P-81 P-124 P-127 P-48 P-104 P-147 P-94 P-4 P-52 P-93 P-130"
-    ],
-    [
-     "lead",
-     "{\"text\": \"Arjun\", \"source\": \"referral\"}",
-     "L-49"
-    ],
-    [
-     "property",
-     "{\"property_type\": \"villa\", \"min_amount\": 5500000, \"max_amount\": 6600000}",
-     "P-152 P-26 P-54 P-8 P-128 P-63 P-69 P-86 P-137 P-19"
-    ],
-    [
-     "lead",
-     "{\"deal\": \"rent\", \"bhk\": \"2bhk\"}",
-     "L-61 L-17 L-45 L-5 L-85 L-48 L-44 L-52"
-    ],
-    [
-     "property",
-     "{\"listing\": \"rent\", \"status\": \"available\"}",
-     "P-103 P-105 P-110 P-123 P-139 P-148 P-2 P-20 P-25 P-27 P-29 P-34 P-40 P-60 P-99 P-32 P-89 P-159 P-24 P-124 P-146 P-150 P-23 P-42 P-45 P-46 P-66 P-70 P-73 P-104 P-11 P-158"
-    ],
-    [
-     "lead",
-     "{}",
-     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
-    ],
-    [
-     "property",
-     "{}",
-     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
-    ],
-    [
-     "lead",
-     "{\"text\": \"priya\", \"city\": \"pune\", \"deal\": \"rent\", \"bhk\": \"2bhk\"}",
-     ""
-    ],
-    [
-     "property",
-     "{\"text\": \"4321\", \"listing\": \"sale\", \"status\": \"sold\", \"min_amount\": 5500000}",
-     ""
-    ],
-    [
-     "lead",
-     "{\"city\": \"delhi_ncr\"}",
-     "L-42 L-88 L-11 L-73 L-61 L-68 L-32 L-14 L-40 L-6 L-7 L-13 L-64 L-23 L-45 L-29 L-54 L-85 L-3 L-79 L-43 L-16 L-41 L-65 L-89 L-21 L-22 L-24 L-28 L-30 L-52 L-72 L-47 L-34 L-36"
-    ],
-    [
-     "property",
-     "{\"listing\": \"sale\", \"property_type\": \"villa\", \"bhk\": \"2bhk\"}",
-     "P-142 P-143 P-154 P-75 P-83 P-54 P-8 P-86"
-    ],
-    [
-     "lead",
-     "{\"city\": \"delhi_ncr\"}",
-     "L-42 L-88 L-11 L-73 L-61 L-68 L-32 L-14 L-40 L-6 L-7 L-13 L-64 L-23 L-45 L-29 L-54 L-85 L-3 L-79 L-43 L-16 L-41 L-65 L-89 L-21 L-22 L-24 L-28 L-30 L-52 L-72 L-47 L-34 L-36"
+     "{\"city\": \"delhi_ncr\", \"source\": \"housing\"}",
+     "L-54 L-52"
     ],
     [
      "property",
@@ -27605,18 +27866,58 @@
     ],
     [
      "lead",
-     "{\"status\": \"new\", \"follow_up_by\": \"2026-12-05\"}",
-     "L-58 L-88 L-51 L-77"
+     "{}",
+     "L-42 L-58 L-88 L-11 L-15 L-20 L-35 L-51 L-53 L-73 L-74 L-61 L-68 L-77 L-17 L-32 L-87 L-84 L-14 L-40 L-63 L-80 L-0 L-6 L-7 L-8 L-13 L-31 L-57 L-64 L-82 L-23 L-55 L-75 L-45 L-46 L-60 L-5 L-10 L-12 L-29 L-37 L-54 L-85 L-3 L-48 L-18 L-79 L-2 L-43 L-16 L-33 L-39 L-41 L-65 L-70 L-89 L-1 L-21 L-22 L-24 L-25 L-28 L-30 L-44 L-52 L-69 L-71 L-9 L-19 L-27 L-38 L-59 L-62 L-72 L-78 L-83 L-86 L-47 L-49 L-66 L-67 L-76 L-4 L-26 L-34 L-36 L-50 L-56 L-81"
     ],
     [
      "property",
-     "{\"property_type\": \"villa\", \"min_amount\": 0}",
-     "P-0 P-129 P-135 P-142 P-143 P-154 P-75 P-83 P-91 P-133 P-7 P-87 P-152 P-26 P-54 P-8 P-128 P-63 P-69 P-86 P-140 P-144 P-109 P-110 P-116 P-121 P-122 P-123 P-13 P-16 P-18 P-2 P-20 P-30 P-38 P-55 P-67 P-99 P-24 P-81 P-23 P-45 P-48 P-104 P-11 P-158 P-90 P-72 P-92 P-94 P-137 P-19"
+     "{}",
+     "P-0 P-100 P-102 P-118 P-12 P-126 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-154 P-17 P-33 P-36 P-39 P-47 P-49 P-71 P-74 P-75 P-83 P-88 P-91 P-98 P-113 P-114 P-120 P-132 P-133 P-145 P-53 P-57 P-7 P-77 P-79 P-85 P-87 P-108 P-119 P-14 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-62 P-68 P-8 P-95 P-10 P-117 P-128 P-149 P-153 P-63 P-69 P-86 P-1 P-106 P-112 P-134 P-140 P-144 P-22 P-37 P-44 P-5 P-6 P-103 P-105 P-107 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-13 P-139 P-148 P-155 P-157 P-16 P-18 P-2 P-20 P-25 P-27 P-29 P-30 P-34 P-38 P-40 P-50 P-55 P-59 P-60 P-67 P-80 P-82 P-84 P-96 P-97 P-99 P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73 P-104 P-11 P-158 P-64 P-90 P-101 P-147 P-51 P-72 P-9 P-92 P-94 P-28 P-3 P-4 P-52 P-93 P-130 P-137 P-15 P-19 P-78 P-131 P-21 P-41 P-76"
     ],
     [
      "lead",
-     "{\"status\": \"lost\", \"city\": \"pune\"}",
-     "L-53 L-10 L-19 L-78 L-86"
+     "{\"text\": \"Arjun\", \"city\": \"pune\", \"deal\": \"buy\"}",
+     "L-49 L-76"
+    ],
+    [
+     "property",
+     "{\"listing\": \"rent\", \"min_amount\": 0, \"max_amount\": 44000}",
+     "P-156 P-32 P-65 P-89 P-159 P-24 P-56 P-61 P-81 P-124 P-127 P-146 P-150 P-23 P-42 P-45 P-46 P-48 P-66 P-70 P-73"
+    ],
+    [
+     "lead",
+     "{\"text\": \"98450 98450\", \"deal\": \"rent\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"status\": \"available\"}",
+     "P-0 P-100 P-102 P-12 P-129 P-135 P-136 P-138 P-141 P-142 P-143 P-151 P-17 P-33 P-36 P-47 P-49 P-74 P-75 P-91 P-113 P-114 P-120 P-132 P-53 P-57 P-79 P-85 P-87 P-108 P-31 P-35 P-43 P-58 P-62 P-68 P-8 P-95 P-10 P-149 P-63 P-69 P-86 P-106 P-112 P-134 P-140 P-144 P-22 P-44 P-103 P-105 P-109 P-110 P-111 P-115 P-123 P-13 P-139 P-148 P-2 P-20 P-25 P-27 P-29 P-34 P-40 P-60 P-67 P-80 P-99 P-32 P-89 P-159 P-24 P-124 P-146 P-150 P-23 P-42 P-45 P-46 P-66 P-70 P-73 P-104 P-11 P-158 P-51 P-9 P-92 P-94 P-28 P-3 P-93 P-137 P-15 P-19 P-78 P-131 P-76"
+    ],
+    [
+     "lead",
+     "{\"source\": \"referral\"}",
+     "L-42 L-46 L-12 L-2 L-16 L-27 L-62 L-49 L-50 L-81"
+    ],
+    [
+     "property",
+     "{\"text\": \"aundh baner\"}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"text\": \"aundh baner\", \"source\": \"referral\"}",
+     ""
+    ],
+    [
+     "property",
+     "{\"text\": \"\\u00c9\", \"furnishing\": \"unfurnished\", \"amenities\": [\"lift\"]}",
+     ""
+    ],
+    [
+     "lead",
+     "{\"text\": \"gardan\", \"status\": \"new\"}",
+     "L-51 L-77 L-13 L-16"
     ],
     [
      "property",
@@ -27625,8 +27926,8 @@
     ],
     [
      "lead",
-     "{\"text\": \"Kothrood\"}",
-     "L-17 L-84 L-0 L-41 L-1 L-19 L-59 L-76 L-50 L-81"
+     "{\"text\": \"aundg\"}",
+     "L-42 L-68 L-32 L-87 L-7 L-8 L-13 L-23 L-60 L-5 L-48 L-43 L-39 L-65 L-70 L-89 L-21 L-25 L-27 L-38 L-36 L-56"
     ],
     [
      "property",
@@ -27705,8 +28006,8 @@
     ],
     [
      "lead",
-     "{\"text\": \"rao\", \"deal\": \"buy\", \"source\": \"housing\"}",
-     ""
+     "{\"text\": \"garden\", \"deal\": \"buy\", \"source\": \"housing\"}",
+     "L-37 L-54 L-56"
     ],
     [
      "property",
@@ -27715,7 +28016,7 @@
     ],
     [
      "lead",
-     "{\"text\": \"garden\"}",
+     "{\"text\": \"gardan\"}",
      "L-15 L-51 L-74 L-77 L-17 L-87 L-6 L-7 L-8 L-13 L-57 L-45 L-5 L-12 L-37 L-54 L-48 L-18 L-16 L-33 L-41 L-21 L-22 L-24 L-19 L-83 L-67 L-76 L-4 L-36 L-56 L-81"
     ],
     [
@@ -27730,13 +28031,13 @@
     ],
     [
      "property",
-     "{\"text\": \"987\"}",
-     ""
+     "{\"text\": \"1251\"}",
+     "P-0 P-100 P-118 P-129 P-143 P-151 P-154 P-49 P-74 P-75 P-132 P-57 P-77 P-119 P-152 P-26 P-31 P-35 P-43 P-54 P-58 P-68 P-8 P-128 P-149 P-153 P-63 P-1 P-106 P-112 P-144 P-44 P-5 P-103 P-105 P-109 P-110 P-111 P-115 P-116 P-121 P-122 P-123 P-125 P-155 P-18 P-25 P-29 P-34 P-55 P-59 P-60 P-82 P-97 P-99 P-156 P-65 P-89 P-159 P-56 P-61 P-146 P-150 P-23 P-42 P-46 P-70 P-73 P-101 P-51 P-72 P-92 P-28 P-3 P-93 P-15 P-19 P-78 P-21 P-41"
     ],
     [
      "lead",
-     "{\"text\": \"rao\"}",
-     ""
+     "{\"text\": \"gardan\"}",
+     "L-15 L-51 L-74 L-77 L-17 L-87 L-6 L-7 L-8 L-13 L-57 L-45 L-5 L-12 L-37 L-54 L-48 L-18 L-16 L-33 L-41 L-21 L-22 L-24 L-19 L-83 L-67 L-76 L-4 L-36 L-56 L-81"
     ],
     [
      "property",
@@ -27770,8 +28071,8 @@
     ],
     [
      "property",
-     "{\"text\": \"987\", \"listing\": \"sale\", \"city\": \"pune\"}",
-     ""
+     "{\"text\": \"1251\", \"listing\": \"sale\", \"city\": \"pune\"}",
+     "P-0 P-100 P-118 P-129 P-143 P-154 P-74 P-75 P-77 P-119 P-152 P-43 P-58 P-128 P-153"
     ],
     [
      "lead",
@@ -27785,8 +28086,8 @@
     ],
     [
      "lead",
-     "{\"text\": \"aundh baner\", \"bhk\": \"2bhk\"}",
-     "L-60 L-5 L-65"
+     "{\"text\": \"4321\", \"bhk\": \"2bhk\"}",
+     "L-55 L-45 L-60 L-5 L-48 L-43 L-44 L-76"
     ],
     [
      "property",
@@ -27840,7 +28141,7 @@
     ],
     [
      "property",
-     "{\"text\": \"gardan\", \"listing\": \"sale\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"min_amount\": 5500000}",
+     "{\"text\": \"Kothrood\", \"listing\": \"sale\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"min_amount\": 5500000}",
      ""
     ],
     [
@@ -27860,7 +28161,7 @@
     ],
     [
      "property",
-     "{\"text\": \"\\u00c9\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"min_amount\": 0, \"max_amount\": 0, \"amenities\": [\"gym\", \"lift\"]}",
+     "{\"text\": \"wakd\", \"property_type\": \"villa\", \"furnishing\": \"unfurnished\", \"min_amount\": 0, \"max_amount\": 0, \"amenities\": [\"gym\", \"lift\"]}",
      ""
     ],
     [
@@ -27870,8 +28171,8 @@
     ],
     [
      "property",
-     "{\"text\": \"rao\", \"max_amount\": 6600000}",
-     "P-113 P-114 P-120 P-132 P-53 P-57 P-7 P-108 P-119 P-14 P-152 P-26 P-35 P-8 P-95 P-10 P-128 P-149 P-153 P-63 P-69 P-156 P-89 P-24 P-56 P-61 P-81 P-124 P-127 P-23 P-42 P-45 P-46 P-70 P-11 P-158 P-64 P-90 P-72 P-9 P-94 P-3 P-93 P-130 P-137"
+     "{\"text\": \"garden\", \"max_amount\": 6600000}",
+     ""
     ]
    ],
    "matches": [
@@ -28321,6 +28622,11 @@
      "0987654321",
      "09876 54321",
      "00987654321"
+    ],
+    "098765432101": [
+     "098765432101",
+     "098765432101",
+     "098765432101"
     ],
     "x": [
      "",

@@ -159,6 +159,19 @@ func TestValuesAreSaidAsInPython(t *testing.T) {
 	}
 }
 
+// The bench's clock stands in the morning, when it is the same day everywhere.
+func TestTodayIsIndias(t *testing.T) {
+	for now, want := range map[string]string{
+		"2026-12-08T18:29:59Z": "2026-12-08",
+		"2026-12-08T18:30:00Z": "2026-12-09",
+	} {
+		t.Setenv("PARITY_NOW", now)
+		if got := isoDate(today()); got != want {
+			t.Errorf("at %s it is %s in India, want %s", now, got, want)
+		}
+	}
+}
+
 // The form's fields are listed twice: for the model, and in the order read_screen has
 // them.
 func TestFormsHaveTheFieldsTheModelFills(t *testing.T) {

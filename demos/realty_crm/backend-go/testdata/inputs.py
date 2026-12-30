@@ -175,6 +175,8 @@ CALLS = [
         tool("find_properties", max_amount="35000"),
         tool("find_properties", amenities=["lift", "gym"], text="lakeside"),
         tool("find_properties", text="rera 1251"),
+        tool("find_properties", text="banar"),
+        tool("find_properties", text="bner"),
         tool("find_properties", listing="sale", city="kolkata"),
         LOOK,
         tool("match_properties"),
@@ -184,6 +186,10 @@ CALLS = [
         tool("go_to", screen="leads"),
         LOOK,
         tool("go_to", screen="properties"),
+        LOOK,
+        # A place is spelled as the first record that names it does.
+        event("records_loaded", leads=[], properties=[{"id": "P-11", "locality": "WHITEFIELD"}]),
+        tool("new_property", locality="whitefield"),
         LOOK,
         # Refused: what is told differs, that nothing is shown does not.
         tool("find_leads", city="goa"),
@@ -221,6 +227,7 @@ CALLS = [
         tool("fill_lead", phone="+91 98450 12345", budget_min=9000000, budget_max=8000000),
         LOOK,
         tool("save"),
+        tool("fill_lead", budget_min=8000000),
         tool("fill_lead", clear=["budget_min", "nothing_like_it", "name"]),
         tool("fill_lead", name="", notes=""),
         LOOK,
@@ -329,7 +336,10 @@ CALLS = [
         LOADED,
         LOOK,
         event("screen_synced", screen="lead", values={"name": "Meena", "phone": "9845012345", "status": "new"}, dirty=True, shown={"lead": {"label": "3 BHK leads", "ids": ["L-3", 7]}, "property": None}),
+        LOOK,
         tool("save"),
+        LOOK,
+        event("save_refused", kind="lead", missing=["the city"]),
         LOOK,
         tool("log_call", note="Spoke."),
         event("screen_synced", screen="property", record_id="P-4"),
@@ -404,6 +414,8 @@ CALLS = [
         event("call_to_log", call={"at": "2026-12-07T09:00:00Z", "name": "Only a name", "direction": "outgoing", "seconds": 89.9}),
         tool("recent_calls"),
         tool("log_call", note="With the latest."),
+        event("calls_loaded", calls=[CALLS_MADE[2], CALLS_MADE[0]]),
+        tool("add_caller"),
         event("calls_loaded", calls=[{"phone": "9988776655", "seconds": 0}]),
         tool("go_to", screen="leads"),
         tool("log_call", note="A call without a direction."),
@@ -593,7 +605,7 @@ def a_query(**values: Any) -> dict[str, Any]:
 def searches() -> dict[str, Any]:
     leads = {f"L-{i}": a_lead() for i in range(90)}
     props = {f"P-{i}": a_property() for i in range(160)}
-    words = ["priya", "Arjun", "banner", "aundh baner", "4321", "987", "1251", "rao", "garden", "gardan", "Kothrood", "É", "98450 98450"]  # fmt: skip
+    words = ["priya", "Arjun", "banner", "aundh baner", "4321", "987", "1251", "rao", "garden", "gardan", "Kothrood", "aundg", "wakd", "É", "98450 98450"]  # fmt: skip
     found = []
     for _ in range(300):
         q = a_query(text=maybe(words), status=maybe(["new", "lost"]), city=maybe(["pune", "delhi_ncr"]), deal=maybe(["buy", "rent"]), bhk=maybe(["2bhk"]), property_type=maybe(["villa"]), source=maybe(["housing", "referral"]), follow_up_by=maybe(["2026-12-08", "2026-12-05"]))  # fmt: skip
@@ -639,7 +651,7 @@ def said() -> dict[str, Any]:
     amounts = [0, 1, 999, 1000, 99999, 100000, 100499, 100500, 105000, 1000000, 1234567, 9999999]
     amounts += [9994999, 10000000, 10050000, 12500000, 125000000, 1234567890, -5, -5000, -500000]
     amounts += [RANDOM.randrange(10 ** RANDOM.randint(3, 11)) for _ in range(300)]
-    numbers = ["", "98765", "+91 98765 43210", "919876543210", "09876543210", "00987654321", "x"]
+    numbers = ["", "98765", "+91 98765 43210", "919876543210", "09876543210", "00987654321", "098765432101", "x"]
     numbers += ["९१9876543210", "०9876543210", "98 7६5-43210", "9198765432101", "1234567890"]
     return {
         "amounts": [f"{a} {rec.rupees(a)}" for a in amounts],

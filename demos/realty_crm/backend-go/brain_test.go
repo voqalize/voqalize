@@ -93,16 +93,17 @@ func TestAnEditDuringATurnIsInTheNext(t *testing.T) {
 	}
 }
 
-// What the agent talked over is said to be so far heard, and the next turn goes on.
-func TestATurnTalkedOverLeavesTheFormAsItIs(t *testing.T) {
+// A tool the model asks for after the agent has talked over it opens no form.
+func TestATurnTalkedOverLeavesTheScreen(t *testing.T) {
 	fills := demotest.Calls("new_lead", fields{"name": "Chitra"})
 	fills.Chunks, fills.Hold = []string{"Starting ", "the lead now."}, scripted.NewHold(1)
 	c := demo.Dial(t, fills, demotest.Calls("read_screen", nil), demotest.Reply("Your leads."))
 	c.Begin("New lead, Chitra.")
 	c.Hears("Starting ")
 	c.Interrupt("Starting")
+	got := c.Settle() // the turn is over before the model goes on
 	close(fills.Hold.Release)
-	if got := c.Settle(); len(got.Shown) != 0 {
+	if len(got.Shown) != 0 {
 		t.Errorf("the turn talked over shows %+v", got.Shown)
 	}
 	c.Says("Wait, what is on screen?")
@@ -240,10 +241,10 @@ func TestToolsAtOnceLeaveTheAppAsTheBrainKnowsIt(t *testing.T) {
 			if b.form.id != nil {
 				believes.id = *b.form.id
 			}
-		} else if f := b.shown[Kind(strings.TrimSuffix(strings.Replace(a.screen, "ies", "y", 1), "s"))]; f != nil {
+			a.label = "" // the app has a list's chip only while it shows the list
+		} else if f := b.shown[map[string]Kind{"leads": Lead, "properties": Property}[a.screen]]; f != nil {
 			believes.label = f.label
 		}
-		a.label = map[bool]string{true: a.label}[a.form == nil]
 		lead := plain(b.leads.byID["L-1"])
 		b.mu.Unlock()
 		if !reflect.DeepEqual(a, believes) || !reflect.DeepEqual(a.records["L-1"], lead) {
