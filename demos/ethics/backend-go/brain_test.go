@@ -78,7 +78,7 @@ func TestATurnCutAfterItsTool(t *testing.T) {
 	c := demo.Dial(t, danger, demotest.Calls("skip", map[string]any{"step": "outcome"}), demotest.Calls("go_to_step", map[string]any{"step": "when"}))
 	c.Begin("There is a fire.")
 	c.Hears("moment")
-	<-danger.Hold.Reached
+	c.Sees("stage_move")
 	c.Interrupt("One")
 	if got := c.Settle(); strings.Contains(strings.Join(got.Spoken, ""), "112") {
 		t.Errorf("the cut turn said %q", got.Spoken)

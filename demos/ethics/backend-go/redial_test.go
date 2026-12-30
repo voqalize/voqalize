@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/voqalize/voqalize-go"
 	"github.com/voqalize/voqalize-go/wire"
@@ -175,12 +176,13 @@ func (l *wireLine) toggle() string {
 
 // dialWire starts a call with a Voqalize that has only these capabilities.
 func dialWire(t *testing.T, can ...wire.Capability) *wireLine {
-	ctx, cancel := context.WithCancel(t.Context())
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	l := &wireLine{t: t, ctx: ctx, toUs: make(chan wire.Frame, 100), brain: make(chan []byte, 10)}
 	deps := host.NewDeps(host.Config{OpenAIAPIKey: "test"})
 	over := make(chan struct{})
 	go func() {
 		defer close(over)
+		defer cancel() // a brain that gives up ends the test's wait too
 		_ = voqalize.RunSession(ctx, l, func(ctx context.Context, id voqalize.Identity) (voqalize.Brain, error) {
 			return Brain.New(ctx, deps, id)
 		}, voqalize.RunOptions{SessionID: t.Name(), AllowUnverified: true})

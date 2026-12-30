@@ -251,7 +251,7 @@ func (c *call) respond(ctx context.Context, s *voqalize.Session, out voqalize.Sp
 	var after ending
 	err := c.Respond(context.WithValue(ctx, endingKey{}, &after), s, c.onTurn.Speaker(s, c.stage.Cued(said)))
 	if err != nil {
-		return err // the turn was cut: what it promised is still to be kept
+		return err // the turn was cut, and the caller is speaking
 	}
 	var line string
 	err = c.step(s, func() error {
