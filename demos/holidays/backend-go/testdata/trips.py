@@ -119,6 +119,7 @@ def day(rng: random.Random) -> str:
             d.isoformat(),
             d.isoformat(),
             d.strftime("%Y%m%d").zfill(8),
+            d.strftime("%Y%m%d").zfill(8) + rng.choice(["00", "xx", "-1", "é"]),
             f"{year:04}-W{week:02}",
             f"{year:04}W{week:02}",
             f"{year:04}-W{week:02}-{weekday}",

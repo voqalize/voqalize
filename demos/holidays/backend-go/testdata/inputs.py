@@ -261,6 +261,26 @@ CALLS: list[Call] = [
         say("Sure.", Reply(calls=(("set_trip", {"budget": 2}),))),
         say("₹15.", Reply("₹8 to 12 lakh.")),
     ),
+    # The first day that a trip may leave on, and the last that it may not.
+    call(
+        tool("set_trip", start_date="2026-12-14"),
+        tool("set_trip", start_date="2026-12-15"),
+        tool("set_trip", from_city="Delhi", destination="Munnar", nights=5),
+        tool("show_hotels", city="Munnar", want="budget"),
+    ),
+    # A flight that lands a day later moves the block printing to a Sunday.
+    call(
+        tool("choose_flight", choice="MAA-rajasthan-2"),
+        init={
+            "trip": {
+                "from_city": "MAA",
+                "destination": "rajasthan",
+                "start_date": "2027-02-12",
+                "nights": 5,
+                "activities": [{"day": 2, "activity_id": "jaipur-block-print"}],
+            }
+        },
+    ),
     # The third turn back is the last that a budget is looked for in.
     call(
         say("Two lakh."),

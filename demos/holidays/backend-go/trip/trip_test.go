@@ -193,8 +193,38 @@ func TestATripIsAValue(t *testing.T) {
 		b := a
 		b.Activities = a.Activities[:len(a.Activities):cap(a.Activities)]
 		change(&b)
+		if what == "an activity" { // another copy, with room for one more in the same slice
+			c := a
+			c.Activities = b.Activities[:len(b.Activities):cap(b.Activities)]
+			d := c
+			c.Add(Plan{3, a.Destination.Cities[0].Activities[1]})
+			after := write(c)
+			d.Add(Plan{4, a.Destination.Cities[0].Activities[2]})
+			if write(c) != after {
+				t.Error("two copies add to one slice")
+			}
+		}
 		if got := write(a); got != before {
 			t.Fatalf("a copy changed %s, and the trip with it:\n%s\n%s", what, got, before)
 		}
+	}
+}
+
+// A package that costs all of the budget keeps its hotels, and one rupee less changes them.
+func TestABudgetIsKeptTo(t *testing.T) {
+	a := New()
+	a.From, a.Start = OriginOf("DEL"), date(t, "2027-02-12")
+	a.GoTo(DestinationOf("bali"))
+	if err := a.StayFor(6); err != nil {
+		t.Fatal(err)
+	}
+	usual := a.Package()
+	a.Budget = usual.Price().Total
+	if got := a.Package().Stays; !slices.Equal(got, usual.Stays) {
+		t.Errorf("the budget is enough, and the hotels are others")
+	}
+	a.Budget--
+	if got := a.Package().Stays; slices.Equal(got, usual.Stays) {
+		t.Errorf("the budget is not enough, and the hotels are the same")
 	}
 }
