@@ -135,8 +135,15 @@ func analyzeStage(in *Inputs, r *Result, add addFunc) {
 			case !ok:
 				row.Target = CaseMissing
 				add(LayerStage, ClassStageMissing, c.Name, "%s's stage.json has no result for it", lang)
+			case runnerTrouble(res) != "":
+				row.Target = CaseDiffers
+				add(LayerStage, ClassRunner, c.Name, "%s", oneLine(runnerTrouble(res)))
 			default:
-				diffs := stagecases.Compare(c, res)
+				want := c
+				if in.Overlay.rule(RuleSpokenText) {
+					want = spokenAtDebug(c)
+				}
+				diffs := stagecases.Compare(want, res)
 				switch {
 				case len(diffs) == 0 && isAccepted:
 					row.Target = CaseSame

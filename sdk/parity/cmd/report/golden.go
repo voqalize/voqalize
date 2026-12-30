@@ -125,6 +125,24 @@ func analyzeGolden(in *Inputs, r *Result, add addFunc) {
 		}
 	}
 	leftOut := func(name, part string) bool { return exempt[name][part].Status == StatusLeftOut }
+	pins := map[string]*goldenGot{}
+	for _, name := range sortedKeys(in.WirePins) {
+		c, known := cases[name]
+		ex := in.Overlay.Wire[name]
+		switch {
+		case !known:
+			add(2, ClassGoldenPinStale, name, "pins/wire/%s.json names no case: remove it", name)
+			continue
+		case ex.Status != StatusDiffers:
+			add(2, ClassGoldenPinStale, name, "the overlay does not accept a difference here: remove pins/wire/%s.json", name)
+			continue
+		}
+		pin, schema, _ := parseGot(in.WirePins[name], c, false, false)
+		for _, m := range schema {
+			add(2, ClassGoldenSchema, name, "pins/wire/%s.json: %s", name, m)
+		}
+		pins[name] = pin
+	}
 
 	// wire.json.
 	gots := map[string]*goldenGot{}
@@ -196,12 +214,25 @@ func analyzeGolden(in *Inputs, r *Result, add addFunc) {
 			var detail string
 			if part == PartEncode {
 				detail = compareEncode(in.Lang.Name, got, w)
+				if detail != "" && in.Overlay.rule(RuleJSONText) && sameButJSONText(got.hex, w.hex) {
+					detail = ""
+					r.JSONTextCases++
+				}
 			} else {
 				detail = compareDecode(in.Lang.Name, got, w)
 			}
 			switch {
 			case detail == "":
 				verdicts[GoldenSame] = true
+				if isExempt {
+					add(2, ClassGoldenSameExempt, name, "%s now matches Python: remove it from the overlay's wire entry (%s)", part, ex.Reason)
+				}
+			case isExempt && pins[name] == nil:
+				verdicts[GoldenDiffers] = true
+				add(2, ClassGoldenPinMissing, name, "%s differs: %s: no pinned result (pins/wire/%s.json): read the difference, then pin it", part, detail, name)
+			case isExempt && comparePin(part, got, pins[name]) != "":
+				verdicts[GoldenDiffers] = true
+				add(2, ClassGoldenPinDiffers, name, "%s is no longer what the accepted difference pinned: %s", part, comparePin(part, got, pins[name]))
 			case isExempt: // status differs
 				verdicts[GoldenExempt] = true
 				r.GoldenNotes = append(r.GoldenNotes, fmt.Sprintf("%s: %s differs (exempt: %s): %s", name, part, ex.Reason, detail))

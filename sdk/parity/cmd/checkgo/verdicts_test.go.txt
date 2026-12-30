@@ -1,0 +1,87 @@
+package main
+
+// Not part of this folder's build: checkgo puts it into its copy of the Go
+// SDK's parity/cmd/report, to write that judge's verdict on every item.
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestWriteVerdicts(t *testing.T) {
+	at := func(p string) string { return filepath.Join(os.Getenv("VERDICTS_ROOT"), "parity", filepath.FromSlash(p)) }
+	in, err := loadInputs(Paths{
+		Python: at("surface/python.json"), Go: at("surface/go.json"), Surface: at("surface.yaml"),
+		Golden: at("golden/frames.json"), GoResults: at("golden/go-results.json"),
+		Cases: at("cases"), CasesPython: at("cases/results/python.json"), CasesGo: at("cases/results/go.json"),
+		Stage: at("stage/cases"), StagePython: at("stage/results/python.json"), StageGo: at("stage/results/go.json"),
+		Contract: at("contract"), ContractPython: at("contract/results/python.json"), ContractGo: at("contract/results/go.json"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := analyze(in)
+	out := map[string]map[string]string{"surface": r.PythonStatus, "surface_target": {}, "wire": {}, "frames": {}, "stage": {}, "contract": {}, "problems": {}}
+	for _, p := range r.Problems {
+		out["problems"][p.String()] = p.Class
+	}
+
+	goItems := map[string]SurfaceItem{}
+	for _, it := range in.Go.Items {
+		goItems[it.ID] = it
+	}
+	targets := map[string]bool{}
+	for _, e := range in.Map.Items {
+		targets[e.Go] = true
+	}
+	for id := range goItems {
+		st := "unlisted"
+		switch {
+		case targets[id]:
+			st = "target"
+		case hasKey(in.Map.GoOnly, id):
+			st = "only"
+		case goOnlyAncestor(id, goItems, in.Map.GoOnly) != "":
+			st = "only (inherited)"
+		}
+		out["surface_target"][id] = st
+	}
+
+	// The report counts layer 2's results, so judge one case at a time.
+	for _, c := range in.Golden.Cases {
+		one, m := *in, *in.Map
+		one.Map, one.Golden, one.GoResults = &m, &Golden{Source: in.Golden.Source, Cases: []GoldenCase{c}}, &GoResults{}
+		m.Golden = map[string]GoldenExemption{}
+		if ex, ok := in.Map.Golden[c.Name]; ok {
+			m.Golden[c.Name] = ex
+		}
+		for _, g := range in.GoResults.Cases {
+			if g.Name == c.Name {
+				one.GoResults.Cases = append(one.GoResults.Cases, g)
+			}
+		}
+		for verdict, n := range analyze(&one).GoldenCounts {
+			if n > 0 {
+				out["wire"][c.Name] = verdict
+			}
+		}
+	}
+	for _, row := range r.CaseRows {
+		out["frames"][row.Name] = row.Go
+	}
+	for _, row := range r.StageRows {
+		out["stage"][row.Name] = row.Go
+	}
+	for _, row := range r.ContractRows {
+		out["contract"][row.Name+"."+row.Engine] = row.Go
+	}
+	b, err := json.MarshalIndent(out, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(os.Getenv("VERDICTS_OUT"), b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}

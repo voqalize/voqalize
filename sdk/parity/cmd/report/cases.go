@@ -144,6 +144,9 @@ func analyzeCases(in *Inputs, r *Result, add addFunc) {
 			case !ok:
 				row.Target = CaseMissing
 				add(3, ClassCaseMissing, c.Name, "%s's frames.json has no result for it", lang)
+			case runnerTrouble(res) != "":
+				row.Target = CaseDiffers
+				add(3, ClassRunner, c.Name, "%s", oneLine(runnerTrouble(res)))
 			default:
 				diffs := cases.Compare(c, res)
 				switch {

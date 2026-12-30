@@ -206,6 +206,8 @@ type Inputs struct {
 	Golden  *Golden
 	// WireResults is wire.json; nil when absent.
 	WireResults *WireResults
+	// WirePins are the pinned results of accepted differences, by case.
+	WirePins map[string]WireResult
 	// Cases are cases/*.json (layer 3); nil when not read.
 	Cases []cases.Case
 	// CasesPython and CasesTarget are the two frames.json; nil when absent.
@@ -273,6 +275,9 @@ func loadInputs(p Paths) (*Inputs, error) {
 		return nil, err
 	}
 	if in.WireResults, err = loadWireResults(result(LayerWire)); err != nil {
+		return nil, err
+	}
+	if in.WirePins, err = loadWirePins(pins(LayerWire)); err != nil {
 		return nil, err
 	}
 	if in.Cases, err = cases.Load(shared("cases")); err != nil {

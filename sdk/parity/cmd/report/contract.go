@@ -172,6 +172,9 @@ func analyzeContract(in *Inputs, r *Result, add addFunc) {
 				case !ok:
 					row.Target = CaseMissing
 					add(LayerContract, ClassContractMissing, key, "%s's contract.json has no run of it", lang)
+				case runnerTrouble(targetRun) != "":
+					row.Target = CaseDiffers
+					add(LayerContract, ClassRunner, key, "%s", oneLine(runnerTrouble(targetRun)))
 				default:
 					if f := contract.Failed(contract.Evaluate(s, targetRun)); len(f) > 0 {
 						row.TargetClauses = fmt.Sprintf("FAIL (%d)", len(f))

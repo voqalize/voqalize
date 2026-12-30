@@ -48,7 +48,10 @@ type Overlay struct {
 	Source string `yaml:"source"`
 	// Layers are the layers with no runner yet, by layer key.
 	Layers map[string]PendingLayer `yaml:"layers"`
-	// Wire excuses a part of a golden case.
+	// Rules turns on an accepted difference that touches many cases.
+	Rules map[string]Accepted `yaml:"rules"`
+	// Wire excuses a part of a golden case; one that differs is pinned in
+	// <pins>/wire/<name>.json.
 	Wire map[string]GoldenExemption `yaml:"wire"`
 	// Frames and Stage accept a case's difference, pinned in
 	// <pins>/frames/<name>.json and <pins>/stage/<name>.json.
@@ -102,6 +105,12 @@ func (o *Overlay) pending(layer int) (PendingLayer, bool) {
 	return p, ok
 }
 
+// rule says whether the overlay turns a rule on.
+func (o *Overlay) rule(id string) bool {
+	_, on := o.Rules[id]
+	return on
+}
+
 // contractLeftOut returns why a script is left out, "" when it is not.
 func (o *Overlay) contractLeftOut(script string) string {
 	return o.Contract[script][StatusLeftOut].Reason
@@ -137,6 +146,16 @@ func analyzeOverlay(in *Inputs, r *Result, add addFunc) {
 		if !reasonOK(p.Reason) {
 			add(LayerOverlay, ClassOverlay, k, "layers: needs a reason (%s)", reasonRule)
 		}
+	}
+	for _, id := range sortedKeys(o.Rules) {
+		if !slices.Contains(ruleIDs, id) {
+			add(LayerOverlay, ClassStaleOverlay, id, "rules: no such rule (want one of %s)", strings.Join(ruleIDs, ", "))
+			continue
+		}
+		if !reasonOK(o.Rules[id].Reason) {
+			add(LayerOverlay, ClassOverlay, id, "rules: needs a reason (%s)", reasonRule)
+		}
+		r.Rules = append(r.Rules, fmt.Sprintf("Rule `%s`: %s", id, o.Rules[id].Reason))
 	}
 	accepted := func(layer int, id string, a Accepted, known bool, what string) {
 		if !known {
@@ -224,8 +243,9 @@ func checkPython(in *Inputs, layer int, found bool, class string, add addFunc) {
 // overlaySection lists the pending layers by name, with their phase.
 func overlaySection(r *Result) section {
 	sec := section{title: "Overlay", list: problemLines(r, LayerOverlay)}
+	sec.lines = slices.Clone(r.Rules)
 	if len(r.Pending) == 0 {
-		sec.lines = []string{"No layer is pending."}
+		sec.lines = append(sec.lines, "No layer is pending.")
 		return sec
 	}
 	t := &table{head: []string{"Pending layer", "Phase", "Why"}}

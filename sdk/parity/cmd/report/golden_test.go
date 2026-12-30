@@ -29,6 +29,13 @@ func setCase(in *Inputs, name string, f func(c *GoldenCase)) {
 	panic("no case " + name)
 }
 
+// acceptWire changes a result, accepts the difference and pins it.
+func acceptWire(in *Inputs, name, part string, change func(gr *WireResult)) {
+	in.Overlay.Wire[name] = GoldenExemption{Part: part, Status: StatusDiffers, Reason: "field order differs (D9)"}
+	setResult(in, name, change)
+	setResult(in, name, func(gr *WireResult) { in.WirePins = map[string]WireResult{name: *gr} })
+}
+
 var pendingWire = map[string]PendingLayer{"wire": {Phase: 1, Reason: "the codec arrives in phase 1"}}
 
 func raw(s string) json.RawMessage { return json.RawMessage(s) }
@@ -352,10 +359,9 @@ func TestGolden(t *testing.T) {
 			},
 		},
 		{
-			name: "exempt differs: a difference is not an error, and is shown",
+			name: "differs as pinned: not an error, and shown",
 			mutate: func(in *Inputs) {
-				in.Overlay.Wire["error_internal"] = GoldenExemption{Part: PartEncode, Status: StatusDiffers, Reason: "field order differs (D9)"}
-				setResult(in, "error_internal", func(gr *WireResult) { gr.Hex = ptr("0a05") })
+				acceptWire(in, "error_internal", PartEncode, func(gr *WireResult) { gr.Hex = ptr("0a05") })
 			},
 			check: func(t *testing.T, r *Result) {
 				if r.GoldenCounts[GoldenExempt] != 2 {
@@ -367,19 +373,64 @@ func TestGolden(t *testing.T) {
 			},
 		},
 		{
-			name: "exempt differs covers only its part",
+			name: "differs, and not as pinned",
 			mutate: func(in *Inputs) {
-				in.Overlay.Wire["error_internal"] = GoldenExemption{Part: PartEncode, Status: StatusDiffers, Reason: "field order differs (D9)"}
+				acceptWire(in, "error_internal", PartEncode, func(gr *WireResult) { gr.Hex = ptr("0a05") })
+				setResult(in, "error_internal", func(gr *WireResult) { gr.Hex = ptr("0a06") })
+			},
+			want: []want{{ClassGoldenPinDiffers, "error_internal", "hex: got 0a06, pinned 0a05"}},
+		},
+		{
+			name: "differs with no pin",
+			mutate: func(in *Inputs) {
+				acceptWire(in, "error_internal", PartEncode, func(gr *WireResult) { gr.Hex = ptr("0a05") })
+				in.WirePins = nil
+			},
+			want: []want{{ClassGoldenPinMissing, "error_internal", "pins/wire/error_internal.json"}},
+		},
+		{
+			name: "a pin nothing accepts, and one of no case",
+			mutate: func(in *Inputs) {
+				in.WirePins = map[string]WireResult{"error_internal": {Name: "error_internal"}, "gone": {Name: "gone"}}
+			},
+			want: []want{{ClassGoldenPinStale, "error_internal", "does not accept"}, {ClassGoldenPinStale, "gone", "names no case"}},
+		},
+		{
+			name: "accepted, but the same as Python",
+			mutate: func(in *Inputs) {
+				acceptWire(in, "error_internal", PartEncode, func(gr *WireResult) {})
+			},
+			want: []want{{ClassGoldenSameExempt, "error_internal", "encode now matches Python"}},
+		},
+		{
+			name: "an accepted difference covers only its part",
+			mutate: func(in *Inputs) {
+				acceptWire(in, "error_internal", PartEncode, func(gr *WireResult) { gr.Hex = ptr("0a05") })
 				setResult(in, "error_internal", func(gr *WireResult) { gr.Decoded = raw(`{"code": "x", "message": "boom"}`) })
 			},
 			want: []want{{ClassGoldenDiffers, "error_internal", "decode differs: strict: $.code"}},
 		},
 		{
-			name: "exempt differs on a decode-only case covers lenient too",
+			name: "an accepted difference on a decode-only case covers lenient too",
 			mutate: func(in *Inputs) {
-				in.Overlay.Wire["decode_unknown_body"] = GoldenExemption{Part: PartDecode, Status: StatusDiffers, Reason: "Go returns the envelope"}
-				setResult(in, "decode_unknown_body", func(gr *WireResult) { gr.DecodedLenient = raw(`{}`) })
+				acceptWire(in, "decode_unknown_body", PartDecode, func(gr *WireResult) { gr.DecodedLenient = raw(`{}`) })
 			},
+		},
+		{
+			name: "a second change in an accepted decode",
+			mutate: func(in *Inputs) {
+				acceptWire(in, "decode_unknown_body", PartDecode, func(gr *WireResult) { gr.DecodedLenient = raw(`{}`) })
+				setResult(in, "decode_unknown_body", func(gr *WireResult) { gr.DecodedLenient = raw(`{"a": 1}`) })
+			},
+			want: []want{{ClassGoldenPinDiffers, "decode_unknown_body", "lenient: $.a"}},
+		},
+		{
+			name: "an accepted decode that now fails",
+			mutate: func(in *Inputs) {
+				acceptWire(in, "decode_unknown_body", PartDecode, func(gr *WireResult) { gr.DecodedLenient = raw(`{}`) })
+				setResult(in, "decode_unknown_body", func(gr *WireResult) { gr.Decoded, gr.Error = nil, ptr("TypeError: x") })
+			},
+			want: []want{{ClassGoldenPinDiffers, "decode_unknown_body", "strict: one of the result and its pin failed"}},
 		},
 		{
 			name: "unknown exemption case name",

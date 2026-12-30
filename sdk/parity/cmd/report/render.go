@@ -105,6 +105,13 @@ func buildSections(r *Result) []section {
 	} else if !r.WireFound {
 		l2lines = append(l2lines, lang.Name+": no results.")
 	}
+	if n := r.JSONTextCases; n > 0 {
+		cases := "cases differ"
+		if n == 1 {
+			cases = "case differs"
+		}
+		l2lines = append(l2lines, fmt.Sprintf("%d %s from Python only in how the JSON text inside it is spelled (rule `%s`).", n, cases, RuleJSONText))
+	}
 	gs := &table{head: []string{"Golden result", GoldenRoundTrip, GoldenDecodeOnly, "total"}}
 	sum := func(c map[string]int) int {
 		return c[GoldenSame] + c[GoldenDiffers] + c[GoldenExempt] + c[GoldenMissing] + c[GoldenPending]

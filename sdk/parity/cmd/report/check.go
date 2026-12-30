@@ -42,26 +42,30 @@ const (
 
 // Error classes. Every Problem has one.
 const (
-	ClassInput           = "input"
-	ClassSchema          = "schema"
-	ClassUnlisted        = "unlisted"
-	ClassTargetMissing   = "missing target"
-	ClassTargetUnlisted  = "unlisted target item"
-	ClassStaleKey        = "stale yaml key"
-	ClassStaleOnly       = "stale only key"
-	ClassConflict        = "conflict"
-	ClassGoldenDiffers   = "golden differs"
-	ClassGoldenStale     = "stale wire result"
-	ClassGoldenMissing   = "missing wire result"
-	ClassPendingExists   = "pending but present"
-	ClassGoldenSchema    = "golden schema"
-	ClassGoldenSource    = "golden source"
-	ClassVersionMismatch = "version mismatch"
-	ClassKindMismatch    = "kind mismatch"
-	ClassExemptPresent   = "exempt but present"
-	ClassGoldenStaleKey  = "stale golden key"
-	ClassCLIFlag         = "cli flag differs"
-	ClassStub            = "stub"
+	ClassInput            = "input"
+	ClassSchema           = "schema"
+	ClassUnlisted         = "unlisted"
+	ClassTargetMissing    = "missing target"
+	ClassTargetUnlisted   = "unlisted target item"
+	ClassStaleKey         = "stale yaml key"
+	ClassStaleOnly        = "stale only key"
+	ClassConflict         = "conflict"
+	ClassGoldenDiffers    = "golden differs"
+	ClassGoldenStale      = "stale wire result"
+	ClassGoldenMissing    = "missing wire result"
+	ClassPendingExists    = "pending but present"
+	ClassGoldenSchema     = "golden schema"
+	ClassGoldenSource     = "golden source"
+	ClassVersionMismatch  = "version mismatch"
+	ClassKindMismatch     = "kind mismatch"
+	ClassExemptPresent    = "exempt but present"
+	ClassGoldenStaleKey   = "stale golden key"
+	ClassGoldenPinStale   = "stale golden pin"
+	ClassGoldenPinMissing = "golden accepted without pin"
+	ClassGoldenPinDiffers = "golden differs from its pin"
+	ClassGoldenSameExempt = "golden accepted but same"
+	ClassCLIFlag          = "cli flag differs"
+	ClassStub             = "stub"
 )
 
 var validKinds = map[string]bool{
@@ -98,6 +102,10 @@ type Result struct {
 	Lang language
 	// Pending are the layers the overlay marks pending.
 	Pending map[int]PendingLayer
+	// Rules are the overlay's rules, for the report, and JSONTextCases how
+	// many cases RuleJSONText made the same.
+	Rules         []string
+	JSONTextCases int
 	// Verdicts is each item's result, by layer key and id (-verdicts).
 	Verdicts map[string]map[string]string
 
