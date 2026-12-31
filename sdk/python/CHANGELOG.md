@@ -17,6 +17,13 @@ kept for the history, and nothing installable was ever cut from them.
 
 ## Unreleased
 
+**`OpenAIBrain` says a reply once.** `gpt-6-luna` can answer in one message and
+then write the same answer in a second message of the same response, and the
+caller heard both. A later message is now spoken a sentence at a time, less the
+sentences already said; a log line says when a response had a second message. The
+`phase` OpenAI puts on a message goes back with it on later requests, as OpenAI
+asks.
+
 ## 0.18.0
 
 **A caller who switches languages.** `SttConfig` gains `languages` and

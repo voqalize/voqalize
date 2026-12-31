@@ -32,6 +32,15 @@ def _message(index: int, *pieces: str) -> list[SimpleNamespace]:
     return [_ev("response.output_text.delta", delta=p, output_index=index) for p in pieces]
 
 
+def _phased(index: int, phase: str, *pieces: str) -> list[SimpleNamespace]:
+    item = SimpleNamespace(type="message", phase=phase)
+    return [
+        _ev("response.output_item.added", output_index=index, item=item),
+        *_message(index, *pieces),
+        _ev("response.output_item.done", output_index=index, item=item),
+    ]
+
+
 def _call(name: str, arguments: str = "{}", call_id: str = "c1") -> SimpleNamespace:
     item = SimpleNamespace(type="function_call", call_id=call_id, name=name, arguments=arguments)
     return _ev("response.output_item.done", item=item)
@@ -346,3 +355,59 @@ async def test_a_second_message_that_says_something_else_is_spoken_whole() -> No
     ]
     spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
     assert spoken == "[Yes, of course. Yes, and it is free.]"
+
+
+async def test_a_repeat_that_moves_a_comma_is_still_a_repeat() -> None:
+    """As gpt-6-luna sent it, a comma apart; a guard that wanted the same letters
+    let it through."""
+    script = [
+        *_phased(0, "commentary", "Yes, I can. Is it the home loan or a different one?"),
+        *_phased(1, "final_answer", "Yes, I can. Is it the home loan, ", "or a different one?"),
+        _done(),
+    ]
+    spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
+    assert spoken == "[Yes, I can. Is it the home loan or a different one?]"
+
+
+async def test_a_repeat_in_an_indian_script_is_a_repeat() -> None:
+    script = [
+        *_message(0, "हाँ, बिल्कुल। मैं आपकी कैसे मदद करूँ?"),
+        *_message(1, "हाँ बिल्कुल। ", "मैं आपकी कैसे मदद करूँ?"),
+        _done(),
+    ]
+    spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
+    assert spoken == "[हाँ, बिल्कुल। मैं आपकी कैसे मदद करूँ?]"
+
+
+async def test_only_the_repeated_sentence_of_a_second_message_is_left_out() -> None:
+    script = [
+        *_message(0, "Monday at ten is free."),
+        *_message(1, "Monday at ten is free. Tuesday at ten is free. ", "Which one?"),
+        _done(),
+    ]
+    spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
+    assert spoken == "[Monday at ten is free. Tuesday at ten is free. Which one?]"
+
+
+async def test_what_a_message_was_goes_back_with_it() -> None:
+    """OpenAI asks for ``phase`` back on every message it put one on."""
+    client = _Client(
+        [
+            [
+                *_phased(0, "commentary", "Let me look."),
+                _call("open_section", '{"section": "pricing"}'),
+                _done(),
+            ],
+            [*_phased(0, "final_answer", "Here."), _done()],
+            [*_say("Bye."), _done()],
+        ]
+    )
+    brain = _Guide(client)
+    await _drain(brain)
+    await _drain(brain)
+    await _drain(brain)
+    said = [i for i in client.responses.requests[-1]["input"] if i.get("role") == "assistant"]
+    assert [(m["content"], m.get("phase")) for m in said] == [
+        ("Let me look.", "commentary"),
+        ("Here.", "final_answer"),
+    ]
