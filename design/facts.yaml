@@ -663,9 +663,9 @@ facts:
     reproduce: grep '"name"' ../avatar-public/packages/avatar/package.json
 
   avatar.npm.version:
-    value: '0.9.4'
+    value: '0.9.5'
     source: avatar-public/packages/avatar/package.json
-    verified: 2026-12-30
+    verified: 2026-12-31
     reproduce: npm view @voqalize/avatar version
     note: >-
       The latest release on npm. The owner's rule (2026-11-24) is that a demo uses the latest

@@ -46,7 +46,7 @@ Another framework or language connects through the published protobuf
 
 The page side is your client on `@voqalize/client-transport@0.5.0`, which
 handles the media. See [Client libraries](/build/client/). The talking-head
-avatar is `@voqalize/avatar@0.9.4` on npm; see [The avatar](/build/avatar/).
+avatar is `@voqalize/avatar@0.9.5` on npm; see [The avatar](/build/avatar/).
 
 | Environment | Client | Voqalize example |
 |---|---|---|
