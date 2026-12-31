@@ -297,8 +297,8 @@ async def test_one_stray_word_does_not_move_the_call_to_another_language() -> No
         await rig.driver.user_says("છે", language="gu")
         assert "You are speaking English." in _screen(llm)
         await rig.driver.user_says("मेरा बैलेंस कितना है", language="hi")
-        assert "The customer last spoke Hindi." in _screen(llm)
-        assert "last spoke" not in _items(llm)
+        assert "last message was in Hindi." in _screen(llm)
+        assert "last message was in" not in _items(llm)
 
 
 def test_the_prompt_names_every_language() -> None:
