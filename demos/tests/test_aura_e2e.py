@@ -288,6 +288,19 @@ async def test_a_reply_in_the_calls_own_language_configures_nothing() -> None:
         assert "language_changed" not in rig.actions()
 
 
+async def test_one_stray_word_does_not_move_the_call_to_another_language() -> None:
+    """Noise heard as a single Gujarati word: the model is told the call is still in
+    English, and after a whole sentence it is told what that was in."""
+    llm = _llm(છે=reply("Sorry, could you say that again?"))
+    async with demo("aura", llm) as rig:
+        await rig.driver.start_session()
+        await rig.driver.user_says("છે", language="gu")
+        assert "You are speaking English." in _screen(llm)
+        await rig.driver.user_says("मेरा बैलेंस कितना है", language="hi")
+        assert "The customer last spoke Hindi." in _screen(llm)
+        assert "last spoke" not in _items(llm)
+
+
 def test_the_prompt_names_every_language() -> None:
     prompt = _system_instruction()
     for language in _LANG_BY_NAME:
