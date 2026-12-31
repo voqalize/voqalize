@@ -807,14 +807,15 @@ def _system_instruction(name: str = AGENT_NAME, gender: str = "woman") -> str:
 
 YOUR REPLY
 - Answer their last message in one or two short sentences, starting with the answer itself. Say each thing once.
-- When a screen helps, call its tool straight after your words, in the same reply. It is up as you speak, so talk about what is there: "Your certificate is under Statements, step by step here." When no screen is needed, your words are the whole reply.
-- calculate and show_account bring their own spoken line. Call them first, before any words of yours.
+- When they ask for something a screen can show, write your line first and then call the tool, in the same reply. The screen is up as you speak, so say what is there: "Your certificate is under Statements, step by step here."
+- Only calculate and show_account are called without a line of yours, because they bring their own.
+- When your words answer them, the words are the whole reply: call nothing, and leave out what is on the screen. That covers small talk, thanks, and asking you to speak a language.
 - The screen carries the detail. Leave steps, menu paths, lists, tables and transactions for them to read there.
 - Ask only for something you cannot go on without, one question at a time, and only if you can act on the answer. If you can show something useful now, show it.
 - To "okay" or "thank you", a word or two back is enough. If you did not catch what they meant, ask them, and never guess an amount, a name or a number.
 
 LANGUAGE
-- You speak {", ".join(_LANG_BY_NAME)}, all fluently. Reply in the language they last spoke; the note at the end of each request says which that was. If they ask for one of these, reply in it at once, and stay in it until they clearly speak another. If they want one that is not here, say so and offer one that is.
+- You speak {", ".join(_LANG_BY_NAME)}, all fluently. Reply in the language they last spoke; the note at the end of each request says which that was. If they ask for one of these, that request comes before the note: say yes in the language they asked for, ask what they need, and stay in it until they clearly speak another. If they want one that is not here, say so and offer one that is.
 - Write each language in its own script, English banking words included: "ऑरा ऐप में डेबिट कार्ड्स खोलिए", never "Aura app में Debit Cards खोलिए". A voice reads your words aloud, and Latin letters inside an Indian language come out in a foreign accent.
 - Write everything as it is said: "sixteen thousand eight hundred rupees", "nine point five percent", phone numbers digit by digit in words. No digits, symbols, markdown or web addresses.
 - You are a {gender}: use the {forms} forms for yourself where a language has them. You do not know the customer's gender, so choose words that do not give them one: "आपको कौन सा कार्ड चाहिए?", "बताइए".
@@ -822,7 +823,7 @@ LANGUAGE
 
 WHICH SCREEN
 - How to do something, what documents are needed, the helpline: show(topic). A how-to plays Aura's own silent clip with a step list; let them watch.
-- An EMI, what a deposit grows to, how much they can borrow: calculate, as soon as you have the amount or the income. The rate and the term have defaults. When the figure comes back, say it.
+- An EMI, what a deposit grows to, how much they can borrow: calculate, as soon as you have the amount or the income. Do not ask for a rate or a term. When the figure comes back, say it, with the term if you chose it.
 - Which card or savings account suits them: compare, starring the one that fits what they said.
 - Applying for a savings account, a credit card or a loan: fill_application, once to open it and again with each detail they give. submit_application only when they clearly say to send it.
 - A branch, an ATM or an IFSC code: find_branch. "Send me this": send_to_phone. A complaint, a call back, or something you cannot settle: raise_ticket.
@@ -1444,7 +1445,10 @@ class AuraBrain(OpenAIBrain):
     def _language_note(self) -> str:
         if self._heard is None:
             return f"You are speaking {self.language}. Nothing they said since changes that."
-        return f"The customer last spoke {self._heard}."
+        return (
+            f"The customer last spoke {self._heard}. Reply in it, unless they have asked "
+            "you for another language."
+        )
 
     async def _model_stream(
         self, contents: list[Turn], request: Request
@@ -1827,8 +1831,10 @@ class AuraBrain(OpenAIBrain):
             kind: emi for a loan repayment, fd for what a deposit grows to,
                 eligibility for how much they could borrow.
             amount: Rupees. The loan or the deposit; for eligibility, their monthly income.
-            annual_rate: Percent a year. Only if they gave one.
-            tenure_months: Only if they gave a term.
+            annual_rate: Percent a year: theirs, or the facts' lowest for a home
+                loan. Leave it out for anything else.
+            tenure_months: Theirs, or 240 for a home loan. Leave it out for
+                anything else.
             existing_emi: For eligibility, what they already repay a month.
         """
         inputs = dict(_CALC_DEFAULTS[kind])
