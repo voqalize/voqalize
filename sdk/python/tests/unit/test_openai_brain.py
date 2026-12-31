@@ -389,6 +389,16 @@ async def test_only_the_repeated_sentence_of_a_second_message_is_left_out() -> N
     assert spoken == "[Monday at ten is free. Tuesday at ten is free. Which one?]"
 
 
+async def test_a_question_is_not_asked_again_in_other_words() -> None:
+    script = [
+        *_phased(0, "commentary", "Which loan is it: personal or home?"),
+        *_phased(1, "final_answer", "Would you like to see the personal loan or the home one?"),
+        _done(),
+    ]
+    spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
+    assert spoken == "[Which loan is it: personal or home?]"
+
+
 async def test_what_a_message_was_goes_back_with_it() -> None:
     """OpenAI asks for ``phase`` back on every message it put one on."""
     client = _Client(

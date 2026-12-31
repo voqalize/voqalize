@@ -190,7 +190,11 @@ class _Messages:
     and then written the same answer in another, not always to the comma: the
     caller hears it twice. The first message streams as it comes. A later one is
     let through a sentence at a time, less the sentences already said. That wait
-    is not heard, because the first message is still being spoken."""
+    is not heard, because the first message is still being spoken.
+
+    Nothing follows a message that ends in a question. The caller has the turn by
+    then, and what luna writes next is the same question in other words, which no
+    comparison of the words catches."""
 
     def __init__(self) -> None:
         self._index: int | None = None
@@ -199,6 +203,7 @@ class _Messages:
         self._said: list[list[str]] = []
         self._text = ""
         self._spoke = False
+        self._asked = False
         self._dropped = 0
 
     def opened(self, index: int, phase: str | None) -> str:
@@ -232,10 +237,11 @@ class _Messages:
         text, self._text = self._text, ""
         if self._first:
             self._said += [w for s in _SENTENCE_END.split(text) if (w := _words(s))]
+            self._asked = self._asked or text.rstrip().endswith("?")
             return ""
         owed = self._new(text)
         if self._dropped:
-            logger.info("openai: left out {} repeated sentences", self._dropped)
+            logger.info("openai: left out {} sentences of it", self._dropped)
             self._dropped = 0
         return owed
 
@@ -244,7 +250,9 @@ class _Messages:
         words = _words(sentence)
         if not words:
             return ""
-        if any(SequenceMatcher(None, said, words).ratio() >= _SAME_WORDS for said in self._said):
+        if self._asked or any(
+            SequenceMatcher(None, said, words).ratio() >= _SAME_WORDS for said in self._said
+        ):
             self._dropped += 1
             return ""
         self._said.append(words)
