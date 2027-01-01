@@ -193,6 +193,10 @@ the skills:
 npx skills add voqalize/plugin
 ```
 
+Installed the skills from `voqalize/voqalize` before January 2027? Run your
+`npx skills add voqalize/plugin ...` line again: the skills now come from
+voqalize/plugin, and that repository no longer has them.
+
 **Try the development version.** It may change without notice. Add `#dev` to
 the marketplace and skills commands, and `--ref dev` to the Gemini CLI command:
 

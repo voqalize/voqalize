@@ -260,6 +260,10 @@ sign-in prompt. Your agent must support MCP's OAuth sign-in.
 Check it worked. Look for `voqalize` in your agent's list of MCP servers, then
 sign in again if it is not connected. Or use the `whoami` prompt above.
 
+Installed the skills from `voqalize/voqalize` before January 2027? Run your
+`npx skills add voqalize/plugin ...` line again: the skills now come from
+voqalize/plugin, and that repository no longer has them.
+
 ### Try the development version
 
 The installs above give you the released plugin. To try the development
