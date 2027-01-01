@@ -7,7 +7,7 @@ Look up exact signatures, fields, codes and tools here. For guidance on building
 start with [Build an agent](/build/) or [Troubleshooting](/operate/troubleshooting/).
 
 **The brain and the wire**
-- [Brain API](/reference/brain/) — Every Brain callback and Session method in voqalize-agent-sdk 0.18.0, with signatures: only on_user_message is required, and it and on_user_idle are the generators
+- [Brain API](/reference/brain/) — Every Brain callback and Session method in voqalize-agent-sdk 0.19.0, with signatures: only on_user_message is required, and it and on_user_idle are the generators
 - [The wire](/reference/wire/) — One WebSocket per session carries protobuf envelopes between Voqalize and your brain; every message, in the order a call uses them, with the tables at the end
 - [RTVI messages](/reference/rtvi/) — Only whitelisted RTVI message types cross between your brain and your page, verbatim; everything else is dropped, and that exclusion is the security property
 

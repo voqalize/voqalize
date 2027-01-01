@@ -33,12 +33,12 @@ The plugin does not install anything. Your brain uses the Python SDK
 versions and checksums.
 
 Python: save this as `requirements-voqalize.txt`. Each `--hash` is the PyPI
-SHA-256 of one file of 0.18.0 (the wheel, then the source archive).
+SHA-256 of one file of 0.19.0 (the wheel, then the source archive).
 
 ```
-voqalize-agent-sdk==0.18.0 \
-    --hash=sha256:74d521669491e1c0e613239f8d14615ae9c853beb2ee8ab564a17872c6142b6e \
-    --hash=sha256:1853eca9d4ae28c13da9458c1ead609a4f5c66474ca6ea0c2776710fcb3e0720
+voqalize-agent-sdk==0.19.0 \
+    --hash=sha256:4b82942ca4a460068d83f77b41bc692b783ecadf56be27287da05e6a24a81adf \
+    --hash=sha256:00bf991b3cf14ffc8da9c97c4bf9a22602ce843b5ef4d1a4ec128b5e6445fea1
 ```
 
 Then install it in two steps, with pip or with uv. The first installs only the
@@ -51,11 +51,11 @@ uv pip install --no-deps --require-hashes -r requirements-voqalize.txt
 ```
 
 The second installs the SDK's dependencies. The SDK itself is already installed
-at 0.18.0, so it is not fetched again:
+at 0.19.0, so it is not fetched again:
 
 ```sh
-pip install voqalize-agent-sdk==0.18.0
-uv pip install voqalize-agent-sdk==0.18.0
+pip install voqalize-agent-sdk==0.19.0
+uv pip install voqalize-agent-sdk==0.19.0
 ```
 
 The hashes pin the SDK only. Its dependencies are resolved from its own version

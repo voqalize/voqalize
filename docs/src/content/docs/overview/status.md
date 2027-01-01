@@ -23,7 +23,7 @@ agent's model, and it runs in India only.
 
 ## Brain SDKs
 
-The published Python SDK is `voqalize-agent-sdk==0.18.0`, for Python 3.12 or
+The published Python SDK is `voqalize-agent-sdk==0.19.0`, for Python 3.12 or
 later. Pin the version you build against: releases before 1.0 may change the
 brain API.
 
@@ -33,8 +33,8 @@ brain API.
 | `openai` | `OpenAIBrain` |
 | `litellm` | `LiteLLMBrain` |
 
-The published Go SDK is `github.com/voqalize/voqalize-go` v0.4.0, for Go 1.26 or
-later. It matches the Python SDK 0.18.0 and ships `GeminiBrain` and `OpenAIBrain`.
+The published Go SDK is `github.com/voqalize/voqalize-go` v0.5.0, for Go 1.26 or
+later. It matches the Python SDK 0.19.0 and ships `GeminiBrain` and `OpenAIBrain`.
 Choose it to host many live calls on less CPU:
 [Write the brain in Go](/build/go-sdk/).
 
