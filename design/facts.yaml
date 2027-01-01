@@ -260,6 +260,18 @@ facts:
       benchmark table in build/go-sdk.md is dated and names the versions it
       ran: re-run it rather than editing a version in it.
 
+  sdk.node.version.published:
+    value: '0.1.0'
+    source: https://registry.npmjs.org/@voqalize%2fagent-sdk
+    verified: 2027-01-01
+    reproduce: >-
+      npm view @voqalize/agent-sdk version
+    note: >-
+      The Node.js SDK is its own repo (voqalize/voqalize-node) with its own
+      version numbers; 0.1.0 matches voqalize-agent-sdk 0.19.0. docs
+      build/node-sdk.md and overview/status.md name both versions, so move
+      them together.
+
   sdk.python.version.published:
     value: '0.19.0'
     source: https://pypi.org/pypi/voqalize-agent-sdk/json
