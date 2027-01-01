@@ -12,8 +12,7 @@ agent.
 The server is hosted at `https://app.voqalize.com/mcp/`. You sign in to
 Voqalize in your browser, the way you do to the console. There is no API key
 or client secret to configure. Every plugin and skills install below comes
-from the `prod` branch of
-[voqalize/voqalize](https://github.com/voqalize/voqalize), the released
+from [voqalize/plugin](https://github.com/voqalize/plugin), the released
 plugin.
 
 ## Pick your tool
@@ -43,7 +42,7 @@ signed in.
 Install the plugin. It adds the skills and the server:
 
 ```text
-/plugin marketplace add voqalize/voqalize#prod
+/plugin marketplace add voqalize/plugin
 /plugin install voqalize@voqalize
 ```
 
@@ -84,7 +83,7 @@ Add the server and install the skills in your project:
 
 ```bash
 codex mcp add voqalize --url https://app.voqalize.com/mcp/
-npx skills add voqalize/voqalize#prod -a codex
+npx skills add voqalize/plugin -a codex
 ```
 
 Sign in. In a terminal:
@@ -108,7 +107,7 @@ Or install the plugin from the same marketplace, which adds the skills and
 the server in one step:
 
 ```bash
-codex plugin marketplace add voqalize/voqalize --ref prod
+codex plugin marketplace add voqalize/plugin
 codex plugin add voqalize@voqalize
 ```
 
@@ -130,7 +129,7 @@ Or put this in `~/.cursor/mcp.json`, save the file and restart Cursor:
 Install the skills in your project:
 
 ```bash
-npx skills add voqalize/voqalize#prod -a cursor
+npx skills add voqalize/plugin -a cursor
 ```
 
 Sign in. Open Customize in the sidebar, click MCPs and find `voqalize`, then
@@ -154,7 +153,7 @@ Install the skills in your project. When it asks which agent, choose
 Windsurf (or Devin):
 
 ```bash
-npx skills add voqalize/voqalize#prod
+npx skills add voqalize/plugin
 ```
 
 Sign in. Open Customize in the agent sidebar, click MCPs and find `voqalize`
@@ -181,7 +180,7 @@ Add the server to `~/.gemini/config/mcp_config.json`:
 Install the skills in your project:
 
 ```bash
-npx skills add voqalize/voqalize#prod -a antigravity
+npx skills add voqalize/plugin -a antigravity
 ```
 
 Sign in. In the Antigravity app, open Plugins, then Installed. Under MCP
@@ -198,11 +197,8 @@ Servers, add it again.
 Install the extension. It adds the skills and the server:
 
 ```bash
-gemini extensions install https://github.com/voqalize/voqalize --ref prod
+gemini extensions install https://github.com/voqalize/plugin
 ```
-
-Keep `--ref prod`. Without it, Gemini CLI installs the repository's latest
-GitHub release, which is a Python SDK release and not the plugin.
 
 Sign in. In a Gemini CLI session, type `/mcp auth voqalize`.
 
@@ -214,7 +210,7 @@ In Copilot CLI, install the plugin from the same marketplace. It adds the
 skills and the server, and asks you to sign in on first use:
 
 ```bash
-copilot plugin marketplace add voqalize/voqalize#prod
+copilot plugin marketplace add voqalize/plugin
 copilot plugin install voqalize@voqalize
 ```
 
@@ -223,7 +219,7 @@ your project. VS Code asks you to sign in when it first starts the server.
 
 ```bash
 code --add-mcp '{"name":"voqalize","type":"http","url":"https://app.voqalize.com/mcp/"}'
-npx skills add voqalize/voqalize#prod -a github-copilot
+npx skills add voqalize/plugin -a github-copilot
 ```
 
 Check it worked with the `whoami` prompt above.
@@ -235,7 +231,7 @@ Add the server, sign in, then install the skills in your project:
 ```bash
 opencode mcp add voqalize --url https://app.voqalize.com/mcp/
 opencode mcp auth voqalize
-npx skills add voqalize/voqalize#prod -a opencode
+npx skills add voqalize/plugin -a opencode
 ```
 
 Check it worked with the `whoami` prompt above.
@@ -251,7 +247,7 @@ https://app.voqalize.com/mcp/
 Install the skills in your project:
 
 ```bash
-npx skills add voqalize/voqalize#prod
+npx skills add voqalize/plugin
 ```
 
 Sign in. Choose OAuth if your agent asks how to sign in, then follow its
@@ -259,6 +255,18 @@ sign-in prompt. Your agent must support MCP's OAuth sign-in.
 
 Check it worked. Look for `voqalize` in your agent's list of MCP servers, then
 sign in again if it is not connected. Or use the `whoami` prompt above.
+
+### Try the development version
+
+The installs above give you the released plugin. To try the development
+version, which may change without notice, add `#dev` to the marketplace and
+skills commands, and `--ref dev` to the Gemini CLI command:
+
+```text
+/plugin marketplace add voqalize/plugin#dev
+npx skills add voqalize/plugin#dev
+gemini extensions install https://github.com/voqalize/plugin --ref dev
+```
 
 ### Signing in and approvals
 
@@ -339,20 +347,20 @@ the code it reads:
 
 If your app uses [Stage](/build/stage/), the plugin carries these skills for
 it, in
-[`plugins/voqalize/skills/`](https://github.com/voqalize/voqalize/tree/prod/plugins/voqalize/skills):
+[`skills/`](https://github.com/voqalize/plugin/tree/main/skills):
 
 | Skill | Use it to |
 |---|---|
-| [`stage-author`](https://github.com/voqalize/voqalize/blob/prod/plugins/voqalize/skills/stage-author/SKILL.md) | Add Stage to your web app: the spec, the page's performers and the state events. |
-| [`stage-move`](https://github.com/voqalize/voqalize/blob/prod/plugins/voqalize/skills/stage-move/SKILL.md) | Add or change one move in your Stage Spec, then regenerate and check it. |
-| [`stage-debug`](https://github.com/voqalize/voqalize/blob/prod/plugins/voqalize/skills/stage-debug/SKILL.md) | Turn a session into a timeline of speech against screen, to find why the page did not move. |
-| [`stage-review`](https://github.com/voqalize/voqalize/blob/prod/plugins/voqalize/skills/stage-review/SKILL.md) | Review a diff that touches Stage against Stage's rules. |
-| [`stage-explorer`](https://github.com/voqalize/voqalize/blob/prod/plugins/voqalize/skills/stage-explorer/SKILL.md) | Study a live website you do not control and write its Stage Spec. |
+| [`stage-author`](https://github.com/voqalize/plugin/blob/main/skills/stage-author/SKILL.md) | Add Stage to your web app: the spec, the page's performers and the state events. |
+| [`stage-move`](https://github.com/voqalize/plugin/blob/main/skills/stage-move/SKILL.md) | Add or change one move in your Stage Spec, then regenerate and check it. |
+| [`stage-debug`](https://github.com/voqalize/plugin/blob/main/skills/stage-debug/SKILL.md) | Turn a session into a timeline of speech against screen, to find why the page did not move. |
+| [`stage-review`](https://github.com/voqalize/plugin/blob/main/skills/stage-review/SKILL.md) | Review a diff that touches Stage against Stage's rules. |
+| [`stage-explorer`](https://github.com/voqalize/plugin/blob/main/skills/stage-explorer/SKILL.md) | Study a live website you do not control and write its Stage Spec. |
 
 To install only the Stage skills in your project:
 
 ```bash
-npx skills add voqalize/voqalize#prod \
+npx skills add voqalize/plugin \
   --skill stage-author --skill stage-move --skill stage-debug \
   --skill stage-review --skill stage-explorer
 ```

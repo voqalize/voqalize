@@ -13,17 +13,18 @@ and connects the Voqalize MCP server at `https://app.voqalize.com/mcp/`.
 
 The MCP server asks you to sign in on first use.
 
-In Claude Code, from the `prod` branch (the released plugin; `main` is
-development):
+In Claude Code:
 
 ```
-/plugin marketplace add voqalize/voqalize#prod
+/plugin marketplace add voqalize/plugin
 /plugin install voqalize@voqalize
 ```
 
 Install and sign-in steps for every other coding agent are in
 [Use Voqalize from your coding agent](https://docs.voqalize.com/build/coding-agent/).
-Documentation: [docs.voqalize.com](https://docs.voqalize.com).
+Documentation: [docs.voqalize.com](https://docs.voqalize.com). This plugin is
+published to [voqalize/plugin](https://github.com/voqalize/plugin) from its
+source in [voqalize/voqalize](https://github.com/voqalize/voqalize/tree/main/plugins/voqalize).
 
 ## Install the SDK
 
