@@ -65,14 +65,15 @@ The Voqalize plugin for coding agents lives in
 [`plugins/voqalize/`](plugins/voqalize/). It gives your agent the Voqalize
 skills (the playbooks and the Stage skills) and connects the Voqalize MCP
 server at `https://app.voqalize.com/mcp/`. You sign in to Voqalize in your
-browser; there is no API key. Every install comes from the `prod` branch, the
-released plugin; `main` is development.
+browser; there is no API key. Every plugin and skills install comes from the
+`prod` branch, the released plugin; `main` is development.
 
 The full guide, with how to check each install worked, is
 [Use Voqalize from your coding agent](https://docs.voqalize.com/build/coding-agent/).
 
-**Claude Code.** Install the plugin, then run `/mcp`, choose `voqalize` and
-choose Authenticate:
+**Claude Code.** Install the plugin, then run `/mcp`, choose
+`plugin:voqalize:voqalize` and choose Authenticate. `claude mcp list` shows
+it as `plugin:voqalize:voqalize`:
 
 ```
 /plugin marketplace add voqalize/voqalize#prod
@@ -86,12 +87,20 @@ Run `/voqalize:build-voice-agent` in your project, or
 connector directory:
 [Voqalize in Claude](https://claude.ai/plugins/id/plugin_01Cu4PLAYiLXpz8fBoYo693f).
 
-**Codex.** Install the plugin, then sign in:
+**Codex.** Add the server, sign in, then install the skills in your project.
+Run `codex mcp list` to check it is there:
+
+```sh
+codex mcp add voqalize --url https://app.voqalize.com/mcp/
+codex mcp login voqalize
+npx skills add voqalize/voqalize#prod -a codex
+```
+
+Or install the plugin, then type `/mcp` in Codex to sign in:
 
 ```sh
 codex plugin marketplace add voqalize/voqalize --ref prod
 codex plugin add voqalize@voqalize
-codex mcp login voqalize
 ```
 
 **Cursor.** Add the server to `~/.cursor/mcp.json`, save the file and restart
@@ -104,8 +113,8 @@ Cursor, or use the
 }}}
 ```
 
-Install the skills with `npx skills add voqalize/voqalize#prod`. To sign in,
-open Customize in the sidebar, click MCPs, find voqalize and follow the
+Install the skills with `npx skills add voqalize/voqalize#prod -a cursor`. To
+sign in, open Customize in the sidebar, click MCPs, find voqalize and follow the
 sign-in prompt.
 
 **Windsurf** (now Devin Desktop). Add the server to
@@ -117,8 +126,9 @@ sign-in prompt.
 }}}
 ```
 
-Install the skills with `npx skills add voqalize/voqalize#prod`. To sign in,
-open Customize in the agent sidebar, click MCPs, find voqalize under This
+Install the skills with `npx skills add voqalize/voqalize#prod`; when it asks
+which agent, choose Windsurf (or Devin). To sign in, open Customize in the
+agent sidebar, click MCPs, find voqalize under This
 computer and click Authenticate, or run `devin mcp login voqalize` in the
 Devin CLI.
 
@@ -137,8 +147,8 @@ npx skills add voqalize/voqalize#prod -a antigravity
 
 To sign in, in the app open Plugins, then Installed, and click Authenticate
 next to voqalize under MCP Servers; sign in, copy the code, paste it and click
-Submit. In the CLI, run `/mcp`, choose voqalize, then Authenticate. Never send
-that code to anyone, because it gives access to your account.
+Submit. Never send that code to anyone, because it gives access to your
+account. In the CLI, run `/mcp`, choose voqalize, then Authenticate.
 
 **Gemini CLI.** Install the extension from `prod`, then run
 `/mcp auth voqalize` in a session to sign in:

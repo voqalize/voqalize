@@ -11,9 +11,10 @@ agent.
 
 The server is hosted at `https://app.voqalize.com/mcp/`. You sign in to
 Voqalize in your browser, the way you do to the console. There is no API key
-or client secret to configure. Every install below comes from the `prod`
-branch of [voqalize/voqalize](https://github.com/voqalize/voqalize), the
-released plugin.
+or client secret to configure. Every plugin and skills install below comes
+from the `prod` branch of
+[voqalize/voqalize](https://github.com/voqalize/voqalize), the released
+plugin.
 
 ## Pick your tool
 
@@ -46,8 +47,9 @@ Install the plugin. It adds the skills and the server:
 /plugin install voqalize@voqalize
 ```
 
-Sign in. In Claude Code, type `/mcp`, choose `voqalize`, press Enter, then
-choose `Authenticate` and press Enter.
+Sign in. Claude Code names a server that comes from a plugin
+`plugin:voqalize:voqalize`. Type `/mcp`, choose `plugin:voqalize:voqalize`,
+press Enter, then choose `Authenticate` and press Enter.
 
 Check it worked. In a terminal, run:
 
@@ -55,15 +57,19 @@ Check it worked. In a terminal, run:
 claude mcp list
 ```
 
-If `voqalize` says "Needs authentication", sign in again.
+Look for `plugin:voqalize:voqalize`. If it says "Needs authentication", sign
+in again.
 
 To add only the server and not the skills, run this in a terminal. It
-connects the server in every folder:
+connects the server in every folder, as `voqalize`:
 
 ```bash
 claude mcp add --scope user --transport http voqalize https://app.voqalize.com/mcp/
 claude mcp login voqalize
 ```
+
+Then `claude mcp list` shows `voqalize`. If it says "Needs authentication",
+run `claude mcp login voqalize` again.
 
 ### Claude (web, desktop, mobile)
 
@@ -74,14 +80,14 @@ the `whoami` prompt above.
 
 ### Codex
 
-Install the plugin from the same marketplace:
+Add the server and install the skills in your project:
 
 ```bash
-codex plugin marketplace add voqalize/voqalize --ref prod
-codex plugin add voqalize@voqalize
+codex mcp add voqalize --url https://app.voqalize.com/mcp/
+npx skills add voqalize/voqalize#prod -a codex
 ```
 
-Sign in. Codex lists the server as not logged in until you do. In a terminal:
+Sign in. In a terminal:
 
 ```bash
 codex mcp login voqalize
@@ -95,7 +101,19 @@ Check it worked:
 codex mcp list
 ```
 
-If `voqalize` is not in the list, add it again. If it is, sign in again.
+If `voqalize` is missing, run the `codex mcp add` line above. If it is there,
+sign in again.
+
+Or install the plugin from the same marketplace, which adds the skills and
+the server in one step:
+
+```bash
+codex plugin marketplace add voqalize/voqalize --ref prod
+codex plugin add voqalize@voqalize
+```
+
+Codex lists the plugin's server as not logged in until you sign in. Type
+`/mcp` in Codex and sign in to it there.
 
 ### Cursor
 
@@ -112,7 +130,7 @@ Or put this in `~/.cursor/mcp.json`, save the file and restart Cursor:
 Install the skills in your project:
 
 ```bash
-npx skills add voqalize/voqalize#prod
+npx skills add voqalize/voqalize#prod -a cursor
 ```
 
 Sign in. Open Customize in the sidebar, click MCPs and find `voqalize`, then
@@ -132,7 +150,8 @@ Windsurf is now Devin Desktop. Add the server to
 }}}
 ```
 
-Install the skills in your project:
+Install the skills in your project. When it asks which agent, choose
+Windsurf (or Devin):
 
 ```bash
 npx skills add voqalize/voqalize#prod
@@ -167,9 +186,9 @@ npx skills add voqalize/voqalize#prod -a antigravity
 
 Sign in. In the Antigravity app, open Plugins, then Installed. Under MCP
 Servers, click Authenticate next to `voqalize`. Sign in, copy the code, paste
-it and click Submit. In the Antigravity CLI, type `/mcp`, choose `voqalize`,
-press Enter, then choose `Authenticate` and press Enter. Never send that code
-to anyone: it gives access to your account.
+it and click Submit. Never send that code to anyone: it gives access to your
+account. In the Antigravity CLI, type `/mcp`, choose `voqalize`, press Enter,
+then choose `Authenticate` and press Enter.
 
 Check it worked. Open Plugins, then Installed. If `voqalize` is not under MCP
 Servers, add it again.
@@ -320,15 +339,15 @@ the code it reads:
 
 If your app uses [Stage](/build/stage/), the plugin carries these skills for
 it, in
-[`plugins/voqalize/skills/`](https://github.com/voqalize/voqalize/tree/main/plugins/voqalize/skills):
+[`plugins/voqalize/skills/`](https://github.com/voqalize/voqalize/tree/prod/plugins/voqalize/skills):
 
 | Skill | Use it to |
 |---|---|
-| [`stage-author`](https://github.com/voqalize/voqalize/blob/main/plugins/voqalize/skills/stage-author/SKILL.md) | Add Stage to your web app: the spec, the page's performers and the state events. |
-| [`stage-move`](https://github.com/voqalize/voqalize/blob/main/plugins/voqalize/skills/stage-move/SKILL.md) | Add or change one move in your Stage Spec, then regenerate and check it. |
-| [`stage-debug`](https://github.com/voqalize/voqalize/blob/main/plugins/voqalize/skills/stage-debug/SKILL.md) | Turn a session into a timeline of speech against screen, to find why the page did not move. |
-| [`stage-review`](https://github.com/voqalize/voqalize/blob/main/plugins/voqalize/skills/stage-review/SKILL.md) | Review a diff that touches Stage against Stage's rules. |
-| [`stage-explorer`](https://github.com/voqalize/voqalize/blob/main/plugins/voqalize/skills/stage-explorer/SKILL.md) | Study a live website you do not control and write its Stage Spec. |
+| [`stage-author`](https://github.com/voqalize/voqalize/blob/prod/plugins/voqalize/skills/stage-author/SKILL.md) | Add Stage to your web app: the spec, the page's performers and the state events. |
+| [`stage-move`](https://github.com/voqalize/voqalize/blob/prod/plugins/voqalize/skills/stage-move/SKILL.md) | Add or change one move in your Stage Spec, then regenerate and check it. |
+| [`stage-debug`](https://github.com/voqalize/voqalize/blob/prod/plugins/voqalize/skills/stage-debug/SKILL.md) | Turn a session into a timeline of speech against screen, to find why the page did not move. |
+| [`stage-review`](https://github.com/voqalize/voqalize/blob/prod/plugins/voqalize/skills/stage-review/SKILL.md) | Review a diff that touches Stage against Stage's rules. |
+| [`stage-explorer`](https://github.com/voqalize/voqalize/blob/prod/plugins/voqalize/skills/stage-explorer/SKILL.md) | Study a live website you do not control and write its Stage Spec. |
 
 To install only the Stage skills in your project:
 
