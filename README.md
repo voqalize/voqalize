@@ -61,11 +61,11 @@ for the browser side.
 
 ## Use Voqalize from your coding agent
 
-The Voqalize plugin for coding agents is written in
-[`plugins/voqalize/`](plugins/voqalize/) and published to
+The Voqalize plugin for coding agents lives in its own repo,
 [github.com/voqalize/plugin](https://github.com/voqalize/plugin), which every
-install below uses. It gives your agent the Voqalize skills (the playbooks and
-the Stage skills) and connects the Voqalize MCP server at
+install below uses (this repo keeps only a root `.claude-plugin/marketplace.json`
+pointing at it, for installs made from `voqalize/voqalize`). It gives your
+agent the Voqalize skills (the playbooks and the Stage skills) and connects the Voqalize MCP server at
 `https://app.voqalize.com/mcp/`. You sign in to Voqalize in your browser;
 there is no API key.
 
@@ -157,6 +157,9 @@ session to sign in:
 ```sh
 gemini extensions install https://github.com/voqalize/plugin
 ```
+
+Installed it from `voqalize/voqalize` before? Run
+`gemini extensions uninstall voqalize`, then the install line above.
 
 **GitHub Copilot.** In Copilot CLI, the same marketplace works:
 

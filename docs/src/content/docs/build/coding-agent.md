@@ -200,6 +200,10 @@ Install the extension. It adds the skills and the server:
 gemini extensions install https://github.com/voqalize/plugin
 ```
 
+If you installed it from `voqalize/voqalize` before, reinstall it from
+voqalize/plugin: run `gemini extensions uninstall voqalize`, then the install
+line above.
+
 Sign in. In a Gemini CLI session, type `/mcp auth voqalize`.
 
 Check it worked with the `whoami` prompt above.
@@ -365,12 +369,9 @@ npx skills add voqalize/plugin \
   --skill stage-review --skill stage-explorer
 ```
 
-The skills cite the Stage contract and example in the public repository, so
-keep a clone beside your project:
-
-```bash
-git clone --depth 1 --branch prod https://github.com/voqalize/voqalize ../voqalize
-```
+The skills read the [Stage](/build/stage/) page for the spec, the performers
+and the rules, so there is nothing to clone. Their source is in
+[voqalize/plugin](https://github.com/voqalize/plugin/tree/main/skills).
 
 ## Read next
 
