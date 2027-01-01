@@ -11,6 +11,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any, Literal
 
+import pytest
 from pydantic import BaseModel
 
 from voqalize.sdk import Finalize, Speech, SpeechChunk, SpeechEnd, SpeechStart, UserMessage
@@ -329,74 +330,175 @@ async def test_usage_counts_reasoning_apart_from_output() -> None:
 
 
 async def test_a_failed_response_raises() -> None:
-    import pytest
-
     failed = _ev("response.failed", response=SimpleNamespace(error="server_error"))
     client = _Client([[failed]])
     with pytest.raises(RuntimeError, match="server_error"):
         await _drain(_Guide(client))
 
 
-async def test_a_reply_written_twice_in_one_response_is_spoken_once() -> None:
+# ─── One response, several messages ───────────────────────────────────────────
+
+_COMMENTARY, _FINAL = "commentary", "final_answer"
+_PRICING = _call("open_section", '{"section": "pricing"}')
+
+
+@pytest.mark.parametrize(
+    ("items", "spoken"),
+    [
+        pytest.param(
+            [*_phased(0, _COMMENTARY, "It is ", "ten."), *_phased(1, _FINAL, "It is ten.")],
+            "[It is ten.]",
+            id="the same answer twice",
+        ),
+        pytest.param(
+            [*_phased(0, _COMMENTARY, "Which city?"), *_phased(1, _FINAL, "I need a city.")],
+            "[I need a city.]",
+            id="an answer in other words",
+        ),
+        pytest.param(
+            [*_phased(0, _COMMENTARY, "Which city?"), *_phased(1, _FINAL)],
+            "[Which city?]",
+            id="an empty answer",
+        ),
+        pytest.param(
+            [*_phased(0, _COMMENTARY, "Which city?"), *_phased(1, _FINAL, " ", "\n")],
+            "[Which city?]",
+            id="a blank answer",
+        ),
+        pytest.param(
+            [*_phased(0, _COMMENTARY, "Which city?"), *_phased(1, _FINAL, "\n", "In Pune.")],
+            "[In Pune.]",
+            id="an answer that opens with a blank",
+        ),
+        pytest.param(
+            [*_phased(0, _COMMENTARY, "Which ", "city?")],
+            "[Which city?]",
+            id="commentary alone",
+        ),
+        pytest.param(
+            [*_phased(0, _COMMENTARY, "One."), *_phased(1, _COMMENTARY, "Two.")],
+            "[Two.]",
+            id="commentary twice",
+        ),
+        pytest.param(
+            [*_phased(0, _COMMENTARY, "One."), *_phased(1, _COMMENTARY)],
+            "[One.]",
+            id="empty commentary after commentary",
+        ),
+        pytest.param(
+            [*_phased(0, _FINAL, "It is ten."), *_phased(1, _COMMENTARY, "It is ten.")],
+            "[It is ten.]",
+            id="commentary after the answer",
+        ),
+        pytest.param(
+            [*_phased(0, _FINAL, "It is ten."), *_phased(1, _FINAL, "Or eleven.")],
+            "[It is ten. Or eleven.]",
+            id="two answers",
+        ),
+        pytest.param(
+            [*_message(0, "It is ten."), *_message(1, "Or ", "eleven.")],
+            "[It is ten. Or eleven.]",
+            id="no labels",
+        ),
+        pytest.param(
+            [*_message(0, "It is ten."), *_message(1, " Or eleven.")],
+            "[It is ten. Or eleven.]",
+            id="no labels, and a space of its own",
+        ),
+        pytest.param(
+            [*_phased(0, _COMMENTARY, "One."), *_message(1, "Two.")],
+            "[Two.]",
+            id="commentary, then no label",
+        ),
+    ],
+)
+async def test_which_messages_of_a_response_are_spoken(
+    items: list[SimpleNamespace], spoken: str
+) -> None:
+    brain = _Guide(_Client([[*items, _done()]]))
+    assert "".join(_shape(await _drain(brain))) == spoken
+    # The context holds what was spoken, and nothing that was left out.
+    [_, reply] = brain._history  # pyright: ignore[reportPrivateUsage]
+    assert reply.text == spoken[1:-1]
+
+
+@pytest.mark.parametrize("end", [[_done()], []], ids=["ended", "no final event"])
+async def test_a_line_ahead_of_a_call_goes_out_ahead_of_it(end: list[SimpleNamespace]) -> None:
+    brain = _Guide(_Client([[*_phased(0, _COMMENTARY, "Opening it."), _PRICING, *end]]))
+    ran_at: list[int] = []
+    async for event in brain.on_user_message(_Session(), UserMessage("hi")):  # pyright: ignore[reportArgumentType]
+        if isinstance(event, SpeechChunk):
+            assert event.text == "Opening it."
+            ran_at.append(len(brain.ran))
+    assert ran_at == [0]
+    assert brain.ran == ["open:pricing"]
+
+
+async def test_an_answer_after_a_call_replaces_the_line_ahead_of_it() -> None:
     script = [
-        *_message(0, "Yes, of course. ", "How can I help?"),
-        *_message(1, "Yes, of", " course. How can I help?"),
+        _thought(),
+        *_phased(1, _COMMENTARY, "It is ten."),
+        _PRICING,
+        *_phased(3, _FINAL, "It is ten."),
         _done(),
     ]
-    spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
-    assert spoken == "[Yes, of course. How can I help?]"
-
-
-async def test_a_second_message_that_says_something_else_is_spoken_whole() -> None:
-    script = [
-        *_message(0, "Yes, of course."),
-        *_message(1, "Yes, ", "and it is free."),
-        _done(),
+    client = _Client([script, [*_say("Bye."), _done()]])
+    brain = _Guide(client)
+    assert "".join(_shape(await _drain(brain))) == "[It is ten.]"
+    assert brain.ran == ["open:pricing"]
+    await _drain(brain)
+    sent = client.responses.requests[-1]["input"]
+    assert [i.get("type", i.get("role")) for i in sent] == [
+        "user",
+        "reasoning",
+        "function_call",
+        "assistant",
+        "function_call_output",
+        "user",
     ]
-    spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
-    assert spoken == "[Yes, of course. Yes, and it is free.]"
+    assert sent[3] == {"role": "assistant", "content": "It is ten.", "phase": _FINAL}
 
 
-async def test_a_repeat_that_moves_a_comma_is_still_a_repeat() -> None:
-    """As gpt-6-luna sent it, a comma apart; a guard that wanted the same letters
-    let it through."""
-    script = [
-        *_phased(0, "commentary", "Yes, I can. Is it the home loan or a different one?"),
-        *_phased(1, "final_answer", "Yes, I can. Is it the home loan, ", "or a different one?"),
-        _done(),
-    ]
-    spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
-    assert spoken == "[Yes, I can. Is it the home loan or a different one?]"
+async def test_an_answer_is_not_held() -> None:
+    """Each piece goes out before the next is read, labelled as the answer or not
+    labelled at all; commentary waits for the end."""
+
+    async def read_before_first_word(items: list[SimpleNamespace]) -> int:
+        read = 0
+
+        class _Counted(_Stream):
+            async def _gen(self) -> Any:
+                nonlocal read
+                for event in self._events:
+                    read += event.type == "response.output_text.delta"
+                    yield event
+
+        client = _Client([])
+
+        async def create(**_: Any) -> _Stream:
+            return _Counted([*items, _done()])
+
+        client.responses.create = create
+        async for event in _Guide(client).on_user_message(_Session(), UserMessage("hi")):  # pyright: ignore[reportArgumentType]
+            if isinstance(event, SpeechChunk):
+                return read
+        raise AssertionError("nothing was said")
+
+    pieces = ("It is ten. ", "Shall I book it? ", "It takes a minute.")
+    assert await read_before_first_word(_phased(0, _FINAL, *pieces)) == 1
+    assert await read_before_first_word(_say(*pieces)) == 1
+    assert await read_before_first_word(_phased(0, _COMMENTARY, *pieces)) == len(pieces)
 
 
-async def test_a_repeat_in_an_indian_script_is_a_repeat() -> None:
-    script = [
-        *_message(0, "हाँ, बिल्कुल। मैं आपकी कैसे मदद करूँ?"),
-        *_message(1, "हाँ बिल्कुल। ", "मैं आपकी कैसे मदद करूँ?"),
-        _done(),
-    ]
-    spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
-    assert spoken == "[हाँ, बिल्कुल। मैं आपकी कैसे मदद करूँ?]"
-
-
-async def test_only_the_repeated_sentence_of_a_second_message_is_left_out() -> None:
-    script = [
-        *_message(0, "Monday at ten is free."),
-        *_message(1, "Monday at ten is free. Tuesday at ten is free. ", "Which one?"),
-        _done(),
-    ]
-    spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
-    assert spoken == "[Monday at ten is free. Tuesday at ten is free. Which one?]"
-
-
-async def test_a_question_is_not_asked_again_in_other_words() -> None:
-    script = [
-        *_phased(0, "commentary", "Which loan is it: personal or home?"),
-        *_phased(1, "final_answer", "Would you like to see the personal loan or the home one?"),
-        _done(),
-    ]
-    spoken = "".join(_shape(await _drain(_Guide(_Client([script])))))
-    assert spoken == "[Which loan is it: personal or home?]"
+async def test_commentary_of_a_response_that_failed_is_not_spoken() -> None:
+    failed = _ev("response.failed", response=SimpleNamespace(error="server_error"))
+    brain = _Guide(_Client([[*_phased(0, _COMMENTARY, "Opening it."), _PRICING, failed]]))
+    said: list[Speech] = []
+    with pytest.raises(RuntimeError, match="server_error"):
+        async for event in brain.on_user_message(_Session(), UserMessage("hi")):  # pyright: ignore[reportArgumentType]
+            said.append(event)
+    assert said == []
+    assert brain.ran == []
 
 
 async def test_what_a_message_was_goes_back_with_it() -> None:
