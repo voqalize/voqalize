@@ -18,7 +18,7 @@ pnpm add @voqalize/stage@0.2.0              # the page
 Working with a coding agent? The Voqalize plugin carries Stage skills
 (`stage-author`, `stage-move`, `stage-explorer`, `stage-debug`, `stage-review`)
 that walk it through each step below
-([Work with a coding agent](/build/coding-agent/#stage-skills)).
+([Use Voqalize from your coding agent](/build/coding-agent/#stage-skills)).
 
 ## The words
 
@@ -203,4 +203,4 @@ fill in, by field name only. Nothing is reported unless your spec takes it.
 
 - [Actions](/build/brain/actions/): moving the screen from a tool.
 - [Connect your app](/build/connect/): the client Stage attaches to.
-- [Work with a coding agent](/build/coding-agent/): the Stage skills.
+- [Use Voqalize from your coding agent](/build/coding-agent/): the Stage skills.

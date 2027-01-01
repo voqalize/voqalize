@@ -14,12 +14,8 @@ of `python brain.py`.
 
 ## With a coding agent
 
-Connect the Voqalize MCP server to your coding agent. In Claude Code:
-
-```bash
-claude mcp add --transport http voqalize https://app.voqalize.com/mcp/
-```
-
+Install the Voqalize MCP server in your coding agent with the steps for your
+tool in [Use Voqalize from your coding agent](/build/coding-agent/#pick-your-tool).
 Then ask:
 
 ```text
@@ -27,8 +23,7 @@ Follow https://docs.voqalize.com/build/quickstart.md: write the brain, create
 the agent and its Cortex credentials, run the brain, and give me the test_url.
 ```
 
-[Work with a coding agent](/build/coding-agent/) covers the setup and what your
-agent can do from there. The steps below are what it will do.
+The steps below are what it will do.
 
 ## By hand
 
