@@ -21,8 +21,8 @@ development):
 /plugin install voqalize@voqalize
 ```
 
-Install commands for every other coding agent are in the
-[repository README](https://github.com/voqalize/voqalize#use-voqalize-from-your-coding-agent).
+Install and sign-in steps for every other coding agent are in
+[Use Voqalize from your coding agent](https://docs.voqalize.com/build/coding-agent/).
 Documentation: [docs.voqalize.com](https://docs.voqalize.com).
 
 ## Install the SDK

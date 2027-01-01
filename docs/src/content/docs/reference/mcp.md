@@ -15,8 +15,8 @@ OAuth server: you sign in the way you do to the console, and you approve each
 client every time it connects. There is no API key, client ID or secret to
 configure, and your first sign-in creates your Voqalize user. Your approvals are
 listed, and can be revoked, on the console's Security page.
-[Work with a coding agent](/build/coding-agent/#connect-the-mcp-server) has the
-setup for Claude Code and `.mcp.json`.
+[Use Voqalize from your coding agent](/build/coding-agent/#pick-your-tool) has the
+setup for each coding agent.
 
 ## Auth, organizations and limits
 
@@ -221,7 +221,7 @@ which `list_members`' `console_url` opens. Grant the narrowest role that works.
 
 ## Read next
 
-- [Work with a coding agent](/build/coding-agent/): the end-to-end flow with these tools.
+- [Use Voqalize from your coding agent](/build/coding-agent/): the end-to-end flow with these tools.
 - [Reading a call back](/operate/reading-a-call/): the record first, then the logs.
 - [Deploy the brain](/build/hosting/): inbound or Cortex.
 - [MCP tools for hosted agents](/hosted/mcp/): the tools for an agent Voqalize builds from a website.
