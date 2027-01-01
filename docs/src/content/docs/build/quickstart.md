@@ -35,7 +35,7 @@ agent can do from there. The steps below are what it will do.
 ### 1. Install the SDK
 
 ```bash
-pip install voqalize-agent-sdk==0.18.0
+pip install voqalize-agent-sdk==0.19.0
 ```
 
 Pin the version: releases before 1.0 may change the brain API, and the 0.0.x
@@ -142,7 +142,7 @@ one of the SDK's model brains and start from these:
 Each installs with its extra, named after the provider:
 
 ```bash
-pip install "voqalize-agent-sdk[openai]==0.18.0"   # or [gemini], [litellm]
+pip install "voqalize-agent-sdk[openai]==0.19.0"   # or [gemini], [litellm]
 ```
 
 These are the models our own demos and examples run. On another model, measure

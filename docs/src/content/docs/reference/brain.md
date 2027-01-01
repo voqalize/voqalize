@@ -1,6 +1,6 @@
 ---
 title: Brain API
-description: "Every Brain callback and Session method in voqalize-agent-sdk 0.18.0, with signatures: only on_user_message is required, and it and on_user_idle are the generators."
+description: "Every Brain callback and Session method in voqalize-agent-sdk 0.19.0, with signatures: only on_user_message is required, and it and on_user_idle are the generators."
 ---
 
 Only `on_user_message` is required. `on_user_message` and `on_user_idle` are
@@ -11,7 +11,7 @@ work that outlives one.
 A brain is a subclass of `Brain`. Voqalize opens one WebSocket per session, and
 what arrives on it reaches your code as a callback, each handed the `Session`
 for that call. This page is every signature on that surface,
-read out of `voqalize-agent-sdk` 0.18.0 and speaking wire version 3. The
+read out of `voqalize-agent-sdk` 0.19.0 and speaking wire version 3. The
 practices behind them are in [the rules](/rules/). For the Go SDK, see
 [Python names in Go](/build/go-sdk/#python-names-in-go) and
 [pkg.go.dev](https://pkg.go.dev/github.com/voqalize/voqalize-go).
@@ -577,7 +577,7 @@ from voqalize.sdk.litellm import LiteLLMBrain
 from voqalize.sdk.voice import TOOL_BUDGET_MS, ToolChoice, needs_result_now
 ```
 
-`OpenAIBrain` is installed with `pip install "voqalize-agent-sdk[openai]==0.18.0"`;
+`OpenAIBrain` is installed with `pip install "voqalize-agent-sdk[openai]==0.19.0"`;
 the others take the `gemini` and `litellm` extras the same way. All of them are
 hosted exactly like any other brain.
 

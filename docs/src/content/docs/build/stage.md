@@ -11,7 +11,7 @@ a page is one reply, with no tool round trip between its parts.
 Stage ships as a Python package for the brain and an npm package for the page. Pin both:
 
 ```bash
-pip install voqalize-agent-sdk==0.18.0      # the brain: voqalize.sdk.stage
+pip install voqalize-agent-sdk==0.19.0      # the brain: voqalize.sdk.stage
 pnpm add @voqalize/stage@0.2.0              # the page
 ```
 
