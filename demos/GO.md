@@ -154,7 +154,7 @@ in a comment.
 | A silent turn, a language switch, a mirrored screen | `kit.FallbackLine`, `kit.ConfigureSoon`, `kit.ScreenState` |
 | Stage in a call | `kit.StageTurn`, `kit.Rejoin` |
 
-## What the SDK's v0.4.0 says for you
+## What the SDK says for you
 
 - **Defaults and limits** are tags: `default:"1"`, `default:"null"`, `default_factory:"[]"`, `limits:"ge=1,le=20"`. The
   model may leave the field out, and the page is still always sent it, so an action that is also a tool's arguments is

@@ -11,7 +11,7 @@ tool github.com/voqalize/voqalize-go/cmd/voqalize
 
 require (
 	github.com/openai/openai-go/v4 v4.7.0
-	github.com/voqalize/voqalize-go v0.4.1
+	github.com/voqalize/voqalize-go v0.5.0
 	github.com/voqalize/voqalize/go/brainkit v0.0.0
 	golang.org/x/text v0.44.0
 	google.golang.org/genai v1.82.0

@@ -54,11 +54,11 @@ You need Go 1.26 or later.
 
 ```bash
 go mod init example.com/concierge
-go get github.com/voqalize/voqalize-go@v0.4.0
+go get github.com/voqalize/voqalize-go@v0.5.0
 ```
 
 Pin the version: releases before 1.0 may change the API. The Go SDK has its own
-version numbers; v0.3.0 matches `voqalize-agent-sdk` 0.18.0.
+version numbers; v0.5.0 matches `voqalize-agent-sdk` 0.19.0.
 
 ## Write the brain
 
@@ -337,7 +337,7 @@ These docs show Python. Read them with this table:
 | `voqalize types`, `voqalize stage`, `python -m voqalize.conformance` | `voqalize types`, `voqalize stage`, `voqalize conformance` |
 
 Install the Go command line with
-`go install github.com/voqalize/voqalize-go/cmd/voqalize@v0.4.0`. Every signature is on
+`go install github.com/voqalize/voqalize-go/cmd/voqalize@v0.5.0`. Every signature is on
 [pkg.go.dev](https://pkg.go.dev/github.com/voqalize/voqalize-go).
 
 **What to watch for when you port a brain:**

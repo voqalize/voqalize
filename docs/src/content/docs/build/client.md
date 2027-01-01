@@ -156,7 +156,7 @@ and `keepAcrossPageLoads` are web only.
 |---|---|
 | `@voqalize/client-transport` | `0.5.0`, pinned exactly ([CHANGELOG](https://github.com/voqalize/voqalize-client-transport/blob/main/CHANGELOG.md)); bundles `@pipecat-ai/small-webrtc-transport` |
 | `@pipecat-ai/client-js` | `>=1.13.0 <2` (the transport's only peer) |
-| `voqalize-agent-sdk` (your server) | `==0.18.0`; installs websockets, protobuf, pydantic, a JWT library and loguru |
+| `voqalize-agent-sdk` (your server) | `==0.19.0`; installs websockets, protobuf, pydantic, a JWT library and loguru |
 
 ## Read next
 
