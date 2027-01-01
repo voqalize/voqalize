@@ -44,15 +44,17 @@ which is served as raw markdown at its URL plus `.md` and indexed at
 of the documentation: keeping it honest is a job nobody does, and the last one
 drifted.
 
-`plugins/voqalize/` is the coding-agent plugin, and `plugins/voqalize/skills/`
-holds all of its skills: the playbooks, which carry judgement (what to ask, how
-to design, what to avoid) that the docs do not, and the Stage skills. Playbooks
-link to docs pages for every fact (API names, parameters, limits) and never
-restate them. A fact that belongs in the docs goes in the docs.
-`.claude/skills/stage-*` are symlinks into the plugin, so Claude Code in this
-repo keeps the Stage skills; edit the plugin copy. The root `skills` symlink and
-`gemini-extension.json` exist for Gemini CLI, which reads an extension only from
-a repository's root.
+The coding-agent plugin (the playbooks, which carry judgement the docs do not,
+and the Stage skills) lives in its own repo,
+[github.com/voqalize/plugin](https://github.com/voqalize/plugin), edited there by
+pull request: work lands on `dev`, and a release fast-forwards `main`. This repo
+keeps only the root `.claude-plugin/marketplace.json`, whose one plugin points at
+voqalize/plugin, so installs made from `voqalize/voqalize` keep working. There is
+no plugin copy, `skills` symlink, `gemini-extension.json` or `.claude/skills/` here
+any more; to have the Stage skills while working in this repo, install the plugin
+(`/plugin marketplace add voqalize/plugin`, then `/plugin install voqalize@voqalize`).
+Playbooks link to docs pages for every fact and never restate them: a fact that
+belongs in the docs goes in the docs.
 
 Read `README.md` for what each directory is and `demos/README.md` for how a demo
 is built and deployed and the rules every demo follows. `docs/README.md` says how
@@ -129,6 +131,9 @@ Consequences to internalize:
   greps, and saying what is published is the one job that sentence has. More sites move with the *tag* rather than
   the version — `sdk/python/README.md` links the proto and the wire reference at
   `blob/python-sdk-v0.5.0/`. Harmless on dev, wrong the moment it is public.
+  The plugin repo carries pins too: voqalize/plugin's `README.md` lists the SDK
+  versions with their hashes (PyPI SHA-256, npm `integrity`), and every SDK release
+  needs a pull request there bumping them, as the root `README.md` here does.
   **Release the SDK and bump the pins before you fast-forward `prod`** — or check
   by diffing `__all__`:
 

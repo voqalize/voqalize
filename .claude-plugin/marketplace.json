@@ -9,10 +9,8 @@
     {
       "name": "voqalize",
       "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/voqalize/voqalize.git",
-        "path": "plugins/voqalize",
-        "ref": "prod"
+        "source": "url",
+        "url": "https://github.com/voqalize/plugin.git"
       },
       "description": "Build Voqalize voice agents from your coding agent: playbooks, the Stage skills, and the Voqalize MCP server."
     }
