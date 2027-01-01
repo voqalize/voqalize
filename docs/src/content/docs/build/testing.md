@@ -16,7 +16,8 @@ primitive: a scenario is a conversation script plus assertions. Keep a scenario 
 per use case in your repo and run it in CI.
 
 The Go SDK ships the same harness for `go test`:
-[Write the brain in Go](/build/go-sdk/#test-it).
+[Write the brain in Go](/build/go-sdk/#test-it). So does the Node.js SDK, for any test
+runner: [Write the brain in Node.js](/build/node-sdk/#test-it).
 
 ## Set it up
 

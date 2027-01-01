@@ -14,7 +14,8 @@ for that call. This page is every signature on that surface,
 read out of `voqalize-agent-sdk` 0.19.0 and speaking wire version 3. The
 practices behind them are in [the rules](/rules/). For the Go SDK, see
 [Python names in Go](/build/go-sdk/#python-names-in-go) and
-[pkg.go.dev](https://pkg.go.dev/github.com/voqalize/voqalize-go).
+[pkg.go.dev](https://pkg.go.dev/github.com/voqalize/voqalize-go); for the Node.js SDK,
+[Python names in Node.js](/build/node-sdk/#python-names-in-nodejs).
 
 ## The import surface
 

@@ -15,6 +15,7 @@ more live calls, and a new instance is ready almost at once.
 |---|---|
 | **Go** | You host hundreds of live calls, pay for CPU per instance, scale from few instances to many, or your backend is already in Go |
 | **Python** | You want the shortest path to a first agent, use `LiteLLMBrain`, or build on a Python agent framework |
+| **[Node.js](/build/node-sdk/)** | Your backend or your team is already in TypeScript |
 
 **Go does not make the model faster.** Most of the wait before a reply is your
 model's time to first token, and it is the same in both languages. On a host
@@ -162,8 +163,8 @@ func main() {
 
 Keep one of the two `main` files, then start the brain with `go run .`.
 
-[Deploy the brain](/build/hosting/) covers the rest, and it is the same for both
-languages: `brain_url`, timeouts, concurrency and warm instances.
+[Deploy the brain](/build/hosting/) covers the rest, and it is the same for every
+language: `brain_url`, timeouts, concurrency and warm instances.
 
 ### Redeploy without ending calls
 
@@ -355,5 +356,5 @@ Install the Go command line with
 
 - [Deploy the brain](/build/hosting/): the route, redial and serverless settings.
 - [Size your brain's host](/rules/size-the-host/): measure memory and CPU per live session.
-- [Rules for a voice brain](/rules/): they hold in either language.
+- [Rules for a voice brain](/rules/): they hold in every language.
 - [`voqalize-go` on GitHub](https://github.com/voqalize/voqalize-go): source and releases.

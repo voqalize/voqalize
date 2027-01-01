@@ -38,6 +38,11 @@ later. It matches the Python SDK 0.19.0 and ships `GeminiBrain` and `OpenAIBrain
 Choose it to host many live calls on less CPU:
 [Write the brain in Go](/build/go-sdk/).
 
+The published Node.js SDK is `@voqalize/agent-sdk` 0.1.0, for Node.js 26.15.1 or
+later. It matches the Python SDK 0.19.0 and ships `GeminiBrain` and `OpenAIBrain`.
+Choose it when your backend or your team is already in Node:
+[Write the brain in Node.js](/build/node-sdk/).
+
 Another framework or language connects through the published protobuf
 [wire](/reference/wire/), checked by the conformance harness.
 [Use another agent framework](/build/existing-agent/) shows how.
