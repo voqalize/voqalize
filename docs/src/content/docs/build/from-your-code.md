@@ -1,6 +1,6 @@
 ---
 title: Build an agent from your codebase
-description: Connect the Voqalize MCP server to the coding assistant in your repository (Claude Code, Cursor, Codex or any MCP client) and give it one prompt; it reads your code, asks you to choose hosted or self-hosted, builds the agent and ends with a test call on localhost.
+description: Connect the Voqalize MCP server to the coding assistant in your repository and give it one prompt; it reads your code, asks you to choose hosted or self-hosted, builds the agent and ends with a test call on localhost.
 ---
 
 Your coding assistant already reads your codebase, so it can build the agent
@@ -11,19 +11,9 @@ by step, with a link to the page that holds the detail for each.
 
 ## Connect the MCP server
 
-The server is hosted at `https://app.voqalize.com/mcp/`, over HTTP. There is
-nothing to install, and no key or client secret to configure: on first use your
-client opens a browser to sign you in to Voqalize and approve it.
-
-| Client | Add it with |
-|---|---|
-| Claude Code | `claude mcp add --transport http voqalize https://app.voqalize.com/mcp/`, or `.mcp.json` ([Work with a coding agent](/build/coding-agent/#connect-the-mcp-server)) |
-| Cursor | `.cursor/mcp.json` in the repository: `{"mcpServers": {"voqalize": {"url": "https://app.voqalize.com/mcp/"}}}` |
-| Codex | `codex mcp add voqalize --url https://app.voqalize.com/mcp/`, then `codex mcp login voqalize` to sign in |
-| VS Code | `.vscode/mcp.json`: `{"servers": {"voqalize": {"type": "http", "url": "https://app.voqalize.com/mcp/"}}}` |
-| Any other | A server named `voqalize` at that URL, over streamable HTTP. The client must support MCP's OAuth sign-in. |
-
-Open the assistant in the repository of the app the agent goes into.
+Install the server and skills in your coding agent with the steps for your
+tool in [Use Voqalize from your coding agent](/build/coding-agent/#pick-your-tool),
+then open it in the repository of the app the agent goes into.
 
 ## Give it one prompt
 
@@ -183,6 +173,6 @@ rename leaves it a draft. Other hosted-agent tools refuse a draft with
 
 ## Read next
 
-- [Work with a coding agent](/build/coding-agent/): every tool your assistant has, and the Stage skills.
+- [Use Voqalize from your coding agent](/build/coding-agent/): install steps for every coding agent, what it reads, and the Stage skills.
 - [Quickstart](/build/quickstart/): the same brain, by hand, in ten minutes.
 - [Rules for a voice brain](/rules/): what the assistant follows as it writes.

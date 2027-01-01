@@ -10,7 +10,7 @@ Read [the rules](/rules/) before the brain pages: each is something that failed
 in production.
 
 **Build the brain**
-- [Build an agent from your codebase](/build/from-your-code/) — Connect the Voqalize MCP server to the coding assistant in your repository (Claude Code, Cursor, Codex or any MCP client) and give it one prompt; it reads your code, asks you to choose hosted or self-hosted, builds the agent and ends with a test call on localhost
+- [Build an agent from your codebase](/build/from-your-code/) — Connect the Voqalize MCP server to the coding assistant in your repository and give it one prompt; it reads your code, asks you to choose hosted or self-hosted, builds the agent and ends with a test call on localhost
 - [Write the brain](/build/brain/) — A brain is a Brain subclass whose on_user_message yields speech and screen actions; its pages cover speaking, actions, tools, context and the history the user heard
 - [Test the brain](/build/testing/) — Test a brain without a microphone: the SDK drives it over the real wire in text, you assert on what it said, heard and sent the model, and the conformance suite runs in CI
 - [Write the brain in Go](/build/go-sdk/) — The Go SDK, voqalize-go, runs a brain on a little over a third of the CPU that Python needs per call and starts in milliseconds; choose it when you host many live calls at once
@@ -23,7 +23,7 @@ in production.
 - [Connect your app](/build/connect/) — Start a session with one sessions.connect request from your server (sk_) or your page (pk_), then pass the response, unchanged, to the client's connect
 - [Client libraries](/build/client/) — In the browser, install `@pipecat-ai/client-js` and `@voqalize/client-transport`, which bundles the WebRTC transport and owns the microphone, camera and audio
 - [Android and Flutter apps](/build/mobile/) — Android and Flutter apps call a Voqalize agent with one VoqalizeClient, from a session your backend starts with an sk_ key; iOS is not supported yet
-- [Work with a coding agent](/build/coding-agent/) — Add the hosted Voqalize MCP server to your coding agent (Claude Code, Cursor, Codex or any MCP client), and it can build the agent from your code, mint keys, run the brain and read sessions back from your editor
+- [Use Voqalize from your coding agent](/build/coding-agent/) — Install the Voqalize MCP server and skills in your coding agent (Claude Code, Claude, Codex, Cursor, Windsurf, Antigravity, Gemini CLI, GitHub Copilot, opencode or any other), sign in, and ask it to build a voice agent from your code
 
 **Add capabilities**
 - [Voice and language](/build/voice-and-language/) — Voice, language and turn-taking are set per session, always on both legs: at connect or from the brain with Config. Switch mid-call, listen for a caller who mixes languages, tune patience, idle and ack
