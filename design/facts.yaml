@@ -168,13 +168,14 @@ facts:
       pattern: '^name = "(.+)"$'
 
   sdk.python.version.tree:
-    value: '0.18.0'
+    value: '0.19.0'
     source: sdk/python/pyproject.toml:3
-    verified: 2026-12-08
+    verified: 2027-01-01
     derive:
       file: sdk/python/pyproject.toml
       pattern: '^version = "(.+)"$'
     note: >-
+      Bumped to 0.19.0 on 2027-01-01: OpenAIBrain speaks one answer per response.
       Bumped to 0.18.0 on 2026-12-08: SttConfig.model and SttConfig.languages
       (a caller who switches languages; UserMessage.language says which was
       heard), SttConfig.language deprecated for languages, capabilities

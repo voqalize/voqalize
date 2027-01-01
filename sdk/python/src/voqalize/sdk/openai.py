@@ -41,6 +41,9 @@ OpenAI's half:
 - **Tools are declared from their signatures.** One pydantic model parameter is
   declared flat — the model fills its fields directly — and validated by that
   model before the tool runs; plain parameters work too.
+- **One response speaks one answer.** What OpenAI labels ``commentary`` is spoken
+  only when no other message follows it in the response, so an answer written
+  twice is heard once. The label goes back with the message on later requests.
 - **Reasoning** is ``reasoning="none" | "low" | "medium" | "high"``, as the model
   takes it. On a voice turn every reasoning token is silence the user sits
   through, so start low and measure.
@@ -48,10 +51,7 @@ OpenAI's half:
 
 from __future__ import annotations
 
-import re
-import unicodedata
 from collections.abc import AsyncIterator, Mapping
-from difflib import SequenceMatcher
 from typing import Any
 
 from loguru import logger
@@ -130,33 +130,19 @@ class OpenAIBrain(PortableBrain):
         self, contents: list[Turn], request: Request
     ) -> AsyncIterator[ModelChunk]:
         stream = await self._client.responses.create(**self._arguments(contents, request))
-        messages = _Messages()
-
-        def said(text: str) -> ModelChunk:
-            part = {"type": "text", "text": text}
-            if messages.phase is not None:
-                part["phase"] = messages.phase
-            return ModelChunk([ModelPart("text", part, text=text)])
-
+        response = _Response()
         async for event in stream:
             match event.type:
                 case "response.output_item.added":
                     item = event.item  # pyright: ignore[reportAttributeAccessIssue]
-                    if item.type == "message" and (
-                        text := messages.opened(event.output_index, getattr(item, "phase", None))  # pyright: ignore[reportAttributeAccessIssue]
-                    ):
-                        yield said(text)
+                    if item.type == "message":
+                        response.opened(event.output_index, getattr(item, "phase", None))  # pyright: ignore[reportAttributeAccessIssue]
                 case "response.output_text.delta" | "response.refusal.delta":
-                    text = messages.heard(
-                        getattr(event, "output_index", 0),
-                        event.delta,  # pyright: ignore[reportAttributeAccessIssue]
-                    )
-                    if text:
-                        yield said(text)
+                    index = getattr(event, "output_index", 0)
+                    for chunk in response.text(index, event.delta):  # pyright: ignore[reportAttributeAccessIssue]
+                        yield chunk
                 case "response.output_item.done":
                     item = event.item  # pyright: ignore[reportAttributeAccessIssue]
-                    if text := messages.closed():
-                        yield said(text)
                     if item.type == "function_call":
                         call = {
                             "type": "function_call",
@@ -164,16 +150,20 @@ class OpenAIBrain(PortableBrain):
                             "name": item.name,
                             "arguments": item.arguments,
                         }
-                        yield ModelChunk([ModelPart("call", call, call=call)])
+                        part = ModelPart("call", call, call=call)
                     elif item.type == "reasoning":
                         raw: dict[str, Any] = item.model_dump(exclude_none=True, mode="json")
                         raw.pop("status", None)
-                        yield ModelChunk([ModelPart("thought", raw)])
+                        part = ModelPart("thought", raw)
+                    else:
+                        continue
+                    for chunk in response.other(ModelChunk([part])):
+                        yield chunk
                 case "response.completed" | "response.incomplete":
-                    if text := messages.closed():
-                        yield said(text)
-                    response = event.response  # pyright: ignore[reportAttributeAccessIssue]
-                    yield ModelChunk(finished=True, usage=_usage(response.usage))
+                    for chunk in response.ended():
+                        yield chunk
+                    usage = event.response.usage  # pyright: ignore[reportAttributeAccessIssue]
+                    yield ModelChunk(finished=True, usage=_usage(usage))
                 case "response.failed":
                     error = event.response.error  # pyright: ignore[reportAttributeAccessIssue]
                     raise RuntimeError(f"OpenAI response failed: {error}")
@@ -181,101 +171,79 @@ class OpenAIBrain(PortableBrain):
                     raise RuntimeError(f"OpenAI stream error: {event.message}")  # pyright: ignore[reportAttributeAccessIssue]
                 case _:
                     pass
+        # A server that ends its stream without a final event.
+        for chunk in response.ended():
+            yield chunk
 
 
-class _Messages:
-    """The text of one response, without what a second message only says again.
+class _Response:
+    """Which words of one response are spoken.
 
-    A response can hold more than one message, and gpt-6-luna has answered in one
-    and then written the same answer in another, not always to the comma: the
-    caller hears it twice. The first message streams as it comes. A later one is
-    let through a sentence at a time, less the sentences already said. That wait
-    is not heard, because the first message is still being spoken.
+    A response can hold more than one message, and OpenAI labels each with a
+    ``phase``: ``commentary`` on the way to the answer, ``final_answer`` for the
+    answer. gpt-6-luna often writes its answer as both, in the same words or
+    nearly, and a caller who is read every message hears it twice. So commentary
+    is spoken only when no other message follows it in the response.
 
-    Nothing follows a message that ends in a question. The caller has the turn by
-    then, and what luna writes next is the same question in other words, which no
-    comparison of the words catches."""
+    That is known at the first word of the next message or when the response ends,
+    so commentary waits until then, and the calls after it wait with it: a line
+    said ahead of a call goes out ahead of it. The wait is short, because a call
+    is written in a tenth of a second or so. An answer never waits, and neither
+    does a message with no label, from a model or a server that gives none."""
 
     def __init__(self) -> None:
-        self._index: int | None = None
-        self._phase: str | None = None
-        self._first = True
-        self._said: list[list[str]] = []
-        self._text = ""
-        self._spoke = False
-        self._asked = False
-        self._dropped = 0
+        self._phases: dict[int, str | None] = {}
+        #: Commentary nobody has heard, and everything that came after it.
+        self._held: list[ModelChunk] = []
+        #: The message whose commentary is held, and the last one that was spoken.
+        self._holding: int | None = None
+        self._spoken: int | None = None
 
-    def opened(self, index: int, phase: str | None) -> str:
-        """A message begins at ``index``. Returns what the last one still owed."""
-        owed = self.closed()
-        if self._index is not None:
-            self._first = False
-            logger.info(
-                "openai: a second message in one response (phase {} after {})", phase, self._phase
-            )
-        self._index, self._phase, self._spoke = index, phase, False
-        return owed
+    def opened(self, index: int, phase: str | None) -> None:
+        """A message begins at ``index``."""
+        self._phases[index] = phase
 
-    @property
-    def phase(self) -> str | None:
-        """What OpenAI calls the current message: ``commentary``, ``final_answer``,
-        or ``None`` from a model that does not say."""
-        return self._phase
+    def text(self, index: int, delta: str) -> list[ModelChunk]:
+        """What to pass on now that ``delta`` has come for the message at ``index``."""
+        phase = self._phases.get(index)
+        if not delta or (phase == "commentary" and self._spoken is not None):
+            return []
+        out: list[ModelChunk] = []
+        if self._holding not in (None, index):
+            # A message with no words in it replaces nothing.
+            if not delta.strip():
+                return []
+            logger.debug("openai: left out commentary; another message followed it")
+            out = [c for c in self._held if c.parts[0].kind != "text"]
+            self._held, self._holding = [], None
+        if phase == "commentary":
+            self._holding = index
+            self._held.append(_said(delta, phase))
+            return out
+        if self._spoken not in (None, index) and not delta[0].isspace():
+            # Two messages arrive with nothing between them, and are one speech.
+            delta = " " + delta
+        self._spoken = index
+        return [*out, _said(delta, phase)]
 
-    def heard(self, index: int, delta: str) -> str:
-        """What to speak now that ``delta`` has come for the message at ``index``."""
-        owed = "" if index == self._index else self.opened(index, None)
-        self._text += delta
-        if self._first:
-            return owed + delta
-        *whole, self._text = _SENTENCE_END.split(self._text)
-        return owed + "".join(self._new(sentence) for sentence in whole)
+    def other(self, chunk: ModelChunk) -> list[ModelChunk]:
+        """What to pass on now that a call or a reasoning item has come."""
+        if self._holding is None:
+            return [chunk]
+        self._held.append(chunk)
+        return []
 
-    def closed(self) -> str:
-        """The current message is complete. Returns what of it is still to speak."""
-        text, self._text = self._text, ""
-        if self._first:
-            self._said += [w for s in _SENTENCE_END.split(text) if (w := _words(s))]
-            self._asked = self._asked or text.rstrip().endswith("?")
-            return ""
-        owed = self._new(text)
-        if self._dropped:
-            logger.info("openai: left out {} sentences of it", self._dropped)
-            self._dropped = 0
-        return owed
-
-    def _new(self, sentence: str) -> str:
-        """``sentence`` as it should be spoken, or nothing if it has been said."""
-        words = _words(sentence)
-        if not words:
-            return ""
-        if self._asked or any(
-            SequenceMatcher(None, said, words).ratio() >= _SAME_WORDS for said in self._said
-        ):
-            self._dropped += 1
-            return ""
-        self._said.append(words)
-        # Two messages arrive with nothing between them, and are one speech.
-        spoken = sentence if self._spoke else " " + sentence.lstrip()
-        self._spoke = True
-        return spoken
+    def ended(self) -> list[ModelChunk]:
+        """What was still held when the response ended."""
+        held, self._held, self._holding = self._held, [], None
+        return held
 
 
-#: After the stop and before the space that follows it, so the space opens the next
-#: sentence and a decimal point ends none.
-_SENTENCE_END = re.compile(r"(?<=[.?!।॥])(?=\s)")
-#: How much of two sentences must be the same words for the second to be a repeat:
-#: a word changed in a long sentence is still one, a word changed in a short one
-#: ("Monday at ten." and "Tuesday at ten.") is something new.
-_SAME_WORDS = 0.85
-
-
-def _words(text: str) -> list[str]:
-    """``text`` as bare words. By Unicode category and not ``\\w``, which leaves out
-    the vowel signs of every Indian script."""
-    bare = "".join(" " if unicodedata.category(ch)[0] in "PSZC" else ch for ch in text)
-    return bare.casefold().split()
+def _said(text: str, phase: str | None) -> ModelChunk:
+    part = {"type": "text", "text": text}
+    if phase is not None:
+        part["phase"] = phase
+    return ModelChunk([ModelPart("text", part, text=text)])
 
 
 def _choice(choice: ToolChoice) -> Any:

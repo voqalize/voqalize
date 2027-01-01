@@ -17,13 +17,17 @@ kept for the history, and nothing installable was ever cut from them.
 
 ## Unreleased
 
-**`OpenAIBrain` says a reply once.** `gpt-6-luna` can answer in one message and
-then write the same answer in a second message of the same response, and the
-caller heard both. A later message is now spoken a sentence at a time, less the
-sentences already said, and not at all after a message that ends in a question;
-a log line says when a response had a second message. The
-`phase` OpenAI puts on a message goes back with it on later requests, as OpenAI
-asks.
+## 0.19.0
+
+**`OpenAIBrain` says a reply once.** One OpenAI response can hold several
+messages, each labelled with a `phase`: `commentary` on the way to the answer,
+`final_answer` for the answer. `gpt-6-luna` often writes its answer as both, and
+the caller heard it twice. Commentary is now spoken only when no other message
+follows it in the response. It waits until that is known, so a line ahead of a
+tool call, and the call, start when the response ends: a few tenths of a second
+later. A final answer and a message with no label stream as before. The `phase`
+goes back with the message on later requests, as OpenAI asks. Two messages that
+are both spoken are now separated by a space.
 
 ## 0.18.0
 
