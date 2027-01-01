@@ -1,0 +1,127 @@
+# Rebuild the public repo voqalize/plugin from plugins/voqalize/.
+#
+#   push to prod  ->  voqalize/plugin `main` (the released plugin)
+#   push to main  ->  voqalize/plugin `dev`  (the latest)
+#
+# voqalize/plugin is generated and never edited by hand: its root is the plugin,
+# its own Claude Code marketplace and its own Gemini CLI extension, and
+# plugins/build_plugin_repo.py says exactly what goes in it. Each sync is one
+# ordinary commit on the target branch, "Sync from voqalize/voqalize@<short sha>
+# (<branch>)", and no commit at all when the build comes out the same. Never a
+# force-push, never a tag or a release there: with a release, Gemini CLI would
+# install that instead of the default branch.
+#
+# Pushed with a GitHub App installation token (deploy keys are disabled in the
+# organization). One-time setup, by a person, in this repository's settings:
+#   - variable PLUGIN_SYNC_APP_ID: the GitHub App's id
+#   - secret PLUGIN_SYNC_APP_PRIVATE_KEY: the App's private key (PEM)
+# The App needs Contents: read and write, installed on voqalize/plugin only.
+name: sync plugin repo
+
+on:
+  push:
+    branches: [main, prod]
+    paths:
+      - plugins/voqalize/**
+      - plugins/build_plugin_repo.py
+      - plugins/tests/test_build_plugin_repo.py
+      - .github/workflows/sync-plugin-repo.yml
+      - gemini-extension.json
+      - LICENSE
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Monorepo branch to sync from (prod -> plugin main, main -> plugin dev)"
+        type: choice
+        options: [main, prod]
+        default: main
+
+# One run at a time per target branch, and never cancel one: a run killed between
+# its commit and its push just leaves the next run more to do, but a run killed
+# mid-push is not worth reasoning about.
+concurrency:
+  group: sync-plugin-repo-${{ (github.event_name == 'workflow_dispatch' && inputs.branch || github.ref_name) == 'prod' && 'main' || 'dev' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: sync voqalize/plugin
+    runs-on: ubuntu-24.04 # its python3 is 3.12, what the build script is written for
+    env:
+      SOURCE_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || github.ref_name }}
+    steps:
+      - name: Target branch
+        id: target
+        run: |
+          set -euo pipefail
+          case "$SOURCE_BRANCH" in
+            prod) echo "branch=main" >> "$GITHUB_OUTPUT" ;;
+            main) echo "branch=dev" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::cannot sync from $SOURCE_BRANCH; only main and prod"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || github.sha }}
+          persist-credentials: false
+
+      - name: Test the build script
+        run: python3 plugins/tests/test_build_plugin_repo.py
+
+      - name: Build
+        run: python3 plugins/build_plugin_repo.py . "$RUNNER_TEMP/plugin-out"
+
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        with:
+          app-id: ${{ vars.PLUGIN_SYNC_APP_ID }}
+          private-key: ${{ secrets.PLUGIN_SYNC_APP_PRIVATE_KEY }}
+          owner: voqalize
+          repositories: plugin
+          permission-contents: write
+
+      # The token is masked in the log by the action that minted it; it is only
+      # ever passed through the environment, never printed.
+      - name: Commit and push
+        env:
+          TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          TARGET: ${{ steps.target.outputs.branch }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          out="$RUNNER_TEMP/plugin-out"
+          repo="$RUNNER_TEMP/plugin-repo"
+
+          # The App's bot account, so commits show as the App.
+          bot_id=$(GH_TOKEN="$TOKEN" gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)
+          bot_name="${APP_SLUG}[bot]"
+          bot_email="${bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+
+          git clone --quiet "https://x-access-token:${TOKEN}@github.com/voqalize/plugin.git" "$repo"
+          cd "$repo"
+          if git ls-remote --exit-code --heads origin "$TARGET" > /dev/null; then
+            git switch --quiet "$TARGET"
+          else
+            echo "voqalize/plugin has no $TARGET branch yet; starting it from an empty orphan"
+            git switch --quiet --orphan "$TARGET"
+          fi
+
+          # Replace the whole tree with the build, keeping only .git.
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$out/." .
+          git add -A
+
+          if git rev-parse --verify --quiet HEAD > /dev/null && git diff --cached --quiet; then
+            echo "voqalize/plugin $TARGET already matches voqalize/voqalize@$sha; nothing to commit"
+            exit 0
+          fi
+          git status --short
+          git -c user.name="$bot_name" -c user.email="$bot_email" commit --quiet \
+            -m "Sync from voqalize/voqalize@${sha:0:7} (${SOURCE_BRANCH})" \
+            -m "Source commit: https://github.com/voqalize/voqalize/commit/${sha}"
+          git push --quiet origin "HEAD:refs/heads/${TARGET}"
+          echo "pushed $(git rev-parse --short HEAD) to voqalize/plugin $TARGET"

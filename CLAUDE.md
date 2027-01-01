@@ -54,6 +54,13 @@ repo keeps the Stage skills; edit the plugin copy. The root `skills` symlink and
 `gemini-extension.json` exist for Gemini CLI, which reads an extension only from
 a repository's root.
 
+The public repo `voqalize/plugin` is generated from `plugins/voqalize/` and never
+edited by hand: `.github/workflows/sync-plugin-repo.yml` runs
+`plugins/build_plugin_repo.py` and commits the result there (`prod` → its
+`main`, `main` → its `dev`). The script fails on a new top-level entry in
+`plugins/voqalize/`, on a README link that would break at that repo's root, and
+when `gemini-extension.json` names different MCP servers from `plugin.json`.
+
 Read `README.md` for what each directory is and `demos/README.md` for how a demo
 is built and deployed and the rules every demo follows. `docs/README.md` says how
 a docs page is shaped, and `proto/README.md` which file is the wire contract.
