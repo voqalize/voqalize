@@ -300,8 +300,14 @@ CHAPTERS_BEFORE_TRIAL = 3
 READY = re.compile(
     r"\b(test me|quiz me|judge me|challenge me|ask me|i'?m ready|i am ready|ready|"
     r"(begin|start) the (trial|test|quiz)|let'?s (begin|start|go|do it)|bring it on|"
-    r"enough (history|stories|of this)|that'?s (all|enough)|i'?m done|move on)\b",
+    r"enough (history|stories|of this)|that'?s (all|enough)|i'?m done|move on|"
+    r"(let'?s |can we |we can )?(proceed|continue|go ahead|move (on|forward)|skip( ahead)?)|"
+    r"next( part| step)?)\b",
     re.IGNORECASE,
+)
+#: A plain yes, which says the visitor is ready only when Doom has just asked them so.
+AFFIRM = re.compile(
+    r"\b(yes|yeah|yep|sure|okay|ok|of course|absolutely|indeed|do it|go)\b", re.IGNORECASE
 )
 #: A ``say`` shorter than this many words is replaced by Doom's written line.
 MIN_SAY_WORDS = 3
@@ -482,6 +488,9 @@ class DoomBrain(GeminiBrain):
         self.mic_muted = False
         #: What the visitor said last: the Trial begins only when they are ready.
         self._heard = ""
+        #: Doom's last reply asked whether the visitor is ready for the Trial, so a
+        #: plain yes now means they are.
+        self._offered_trial = False
         #: Stage moves sent and not yet answered: (move, its value, a model's cue).
         self._pending: dict[str, tuple[str, str, bool]] = {}
         self._bargain: _Bargain | None = None
@@ -547,6 +556,7 @@ class DoomBrain(GeminiBrain):
             return False
         return (
             bool(READY.search(self._heard))
+            or (self._offered_trial and bool(AFFIRM.search(self._heard)))
             or len(self.screen.chapters) >= CHAPTERS_BEFORE_TRIAL
             or self.elapsed() >= CHRONICLE_END_S
         )
@@ -652,6 +662,7 @@ class DoomBrain(GeminiBrain):
             await turn.aclose()
         heard = _norm("".join(text))
         spoke = bool(heard)
+        self._offered_trial = self.act == "chronicle" and "trial" in heard and "?" in "".join(text)
         for said, written in says:
             if said and heard and _norm(said) in heard:
                 continue  # the model said it as text as well
