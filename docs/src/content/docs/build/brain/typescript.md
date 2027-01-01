@@ -13,7 +13,9 @@ uv run voqalize types backend/brain.py -o frontend/src/actions.gen.ts
 ```
 
 For a Go brain, give the Go SDK's `voqalize types` your package instead of a file:
-`voqalize types ./brain -o frontend/src/actions.gen.ts`.
+`voqalize types ./brain -o frontend/src/actions.gen.ts`. For a Node.js brain, give the
+Node.js SDK's the file that exports your actions and events:
+`npx voqalize types actions.ts -o frontend/src/actions.gen.ts`.
 
 Out comes one file covering both directions: an interface per action and per
 event, an interface per nested model, a union over `command` and a union over

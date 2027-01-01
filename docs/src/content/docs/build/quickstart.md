@@ -10,7 +10,8 @@ set up: the brain dials out to Voqalize through the Cortex relay.
 You need Python 3.12 or later and a Google account to sign in to Voqalize. To
 write the brain in Go, take its code from [Write the brain in Go](/build/go-sdk/)
 (`brain.go` and `cortex.go`), then follow steps 3 to 5 here with `go run .` in place
-of `python brain.py`.
+of `python brain.py`. In Node.js, do the same with `concierge.ts` and `cortex.ts` from
+[Write the brain in Node.js](/build/node-sdk/) and `node cortex.ts`.
 
 ## With a coding agent
 

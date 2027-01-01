@@ -25,7 +25,9 @@ reaches your brain through it. It adds a hop, so in production prefer an inbound
 route wherever your backend can take one.
 
 The code on this page is Python. In Go, `voqalize.Handler` is the inbound route and
-`voqalize.Serve` dials Cortex: [Write the brain in Go](/build/go-sdk/#host-it).
+`voqalize.Serve` dials Cortex: [Write the brain in Go](/build/go-sdk/#host-it). In
+Node.js they are `attach` and `serve`:
+[Write the brain in Node.js](/build/node-sdk/#host-it).
 
 ## Setting the `brain_url`
 

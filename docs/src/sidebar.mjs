@@ -195,6 +195,7 @@ export const sidebar = [
       },
       { label: "Test the brain", slug: "build/testing" },
       { label: "Write the brain in Go", slug: "build/go-sdk" },
+      { label: "Write the brain in Node.js", slug: "build/node-sdk" },
       { label: "Use another agent framework", slug: "build/existing-agent" },
       { label: "Designing for voice", slug: "design" },
       {

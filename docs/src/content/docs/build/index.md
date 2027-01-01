@@ -14,6 +14,7 @@ in production.
 - [Write the brain](/build/brain/) — A brain is a Brain subclass whose on_user_message yields speech and screen actions; its pages cover speaking, actions, tools, context and the history the user heard
 - [Test the brain](/build/testing/) — Test a brain without a microphone: the SDK drives it over the real wire in text, you assert on what it said, heard and sent the model, and the conformance suite runs in CI
 - [Write the brain in Go](/build/go-sdk/) — The Go SDK, voqalize-go, runs a brain on a little over a third of the CPU that Python needs per call and starts in milliseconds; choose it when you host many live calls at once
+- [Write the brain in Node.js](/build/node-sdk/) — The Node.js SDK, @voqalize/agent-sdk, runs a brain in TypeScript or JavaScript with the same callbacks, tools and Stage as the Python SDK; choose it when your backend or your team is already in Node
 - [Use another agent framework](/build/existing-agent/) — Give an existing agent a voice by calling its streamed runner from on_user_message; history must be what the user heard, and tools must return in 20 ms
 - [Designing for voice](/design/) — Voice points and the screen holds the detail; speech has no scrollback and can be interrupted, so design for that. The long argument behind the one-line rules at /rules/
 

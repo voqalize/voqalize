@@ -72,8 +72,9 @@ called `managed agent`, and self-hosted agent was called `custom agent`, until
 
 ### Install the SDK in your backend
 
-The brain is Python, so it goes in your backend or beside it. The install line,
-with the version to pin, is in the [Quickstart](/build/quickstart/#1-install-the-sdk).
+The brain is Python, [Go](/build/go-sdk/#install) or [Node.js](/build/node-sdk/#install),
+so it goes in your backend or beside it. The Python install line, with the version to
+pin, is in the [Quickstart](/build/quickstart/#1-install-the-sdk).
 If the backend already runs an agent framework, the brain calls it instead
 ([Use another agent framework](/build/existing-agent/)).
 
