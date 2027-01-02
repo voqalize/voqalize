@@ -28,6 +28,18 @@ plugin.
 - [opencode](#opencode)
 - [Any other agent](#any-other-agent)
 
+Three tools keep the server in a config file, and its path is different on
+Windows. Create the file, and its folder, if it is not there:
+
+| Tool | macOS and Linux | Windows |
+|---|---|---|
+| Cursor | `~/.cursor/mcp.json` | `%USERPROFILE%\.cursor\mcp.json` |
+| Windsurf (Devin Desktop) | `~/.config/devin/mcp_config.json` | `%APPDATA%\devin\mcp_config.json` |
+| Antigravity | `~/.gemini/config/mcp_config.json` | `%USERPROFILE%\.gemini\config\mcp_config.json` |
+
+On Windows, type `%APPDATA%` or `%USERPROFILE%` into File Explorer's address bar
+to open that folder.
+
 Where a tool has no check of its own below, ask it:
 
 ```text
@@ -118,7 +130,8 @@ Codex lists the plugin's server as not logged in until you sign in. Type
 
 Add the server. Open this link with Cursor installed:
 [Add voqalize to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=voqalize&config=eyJ1cmwiOiJodHRwczovL2FwcC52b3FhbGl6ZS5jb20vbWNwLyJ9).
-Or put this in `~/.cursor/mcp.json`, save the file and restart Cursor:
+Or put this in `~/.cursor/mcp.json` (on Windows,
+`%USERPROFILE%\.cursor\mcp.json`), save the file and restart Cursor:
 
 ```json
 {"mcpServers": {"voqalize": {
@@ -141,7 +154,8 @@ add it again and restart Cursor.
 ### Windsurf
 
 Windsurf is now Devin Desktop. Add the server to
-`~/.config/devin/mcp_config.json`:
+`~/.config/devin/mcp_config.json`. On Windows the file is
+`%APPDATA%\devin\mcp_config.json`; Devin does not read `.config\devin` there:
 
 ```json
 {"mcpServers": {"voqalize": {
@@ -169,7 +183,8 @@ authentication", click Authenticate again.
 
 ### Antigravity
 
-Add the server to `~/.gemini/config/mcp_config.json`:
+Add the server to `~/.gemini/config/mcp_config.json` (on Windows,
+`%USERPROFILE%\.gemini\config\mcp_config.json`):
 
 ```json
 {"mcpServers": {"voqalize": {
@@ -225,6 +240,11 @@ your project. VS Code asks you to sign in when it first starts the server.
 code --add-mcp '{"name":"voqalize","type":"http","url":"https://app.voqalize.com/mcp/"}'
 npx skills add voqalize/plugin -a github-copilot
 ```
+
+On Windows, PowerShell can strip the quotes from the `code --add-mcp` line. Add
+the server inside VS Code instead: open the Command Palette, run
+`MCP: Add Server`, choose HTTP, enter `https://app.voqalize.com/mcp/` and name
+it `voqalize`.
 
 Check it worked with the `whoami` prompt above.
 
@@ -368,9 +388,7 @@ it, in
 To install only the Stage skills in your project:
 
 ```bash
-npx skills add voqalize/plugin \
-  --skill stage-author --skill stage-move --skill stage-debug \
-  --skill stage-review --skill stage-explorer
+npx skills add voqalize/plugin --skill stage-author --skill stage-move --skill stage-debug --skill stage-review --skill stage-explorer
 ```
 
 The skills read the [Stage](/build/stage/) page for the spec, the performers

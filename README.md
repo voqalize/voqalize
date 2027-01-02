@@ -104,8 +104,8 @@ codex plugin marketplace add voqalize/plugin
 codex plugin add voqalize@voqalize
 ```
 
-**Cursor.** Add the server to `~/.cursor/mcp.json`, save the file and restart
-Cursor, or use the
+**Cursor.** Add the server to `~/.cursor/mcp.json` (on Windows,
+`%USERPROFILE%\.cursor\mcp.json`), save the file and restart Cursor, or use the
 [Add to Cursor link](https://docs.voqalize.com/build/coding-agent/#cursor):
 
 ```json
@@ -119,7 +119,8 @@ sign in, open Customize in the sidebar, click MCPs, find voqalize and follow the
 sign-in prompt.
 
 **Windsurf** (now Devin Desktop). Add the server to
-`~/.config/devin/mcp_config.json`:
+`~/.config/devin/mcp_config.json` (on Windows,
+`%APPDATA%\devin\mcp_config.json`):
 
 ```json
 {"mcpServers": {"voqalize": {
@@ -133,8 +134,9 @@ agent sidebar, click MCPs, find voqalize under This
 computer and click Authenticate, or run `devin mcp login voqalize` in the
 Devin CLI.
 
-**Antigravity.** Add the server to `~/.gemini/config/mcp_config.json`, then
-install the skills:
+**Antigravity.** Add the server to `~/.gemini/config/mcp_config.json` (on
+Windows, `%USERPROFILE%\.gemini\config\mcp_config.json`), then install the
+skills:
 
 ```json
 {"mcpServers": {"voqalize": {
@@ -175,6 +177,9 @@ your project. VS Code asks you to sign in when it first starts the server.
 code --add-mcp '{"name":"voqalize","type":"http","url":"https://app.voqalize.com/mcp/"}'
 npx skills add voqalize/plugin -a github-copilot
 ```
+
+On Windows, add the server with `MCP: Add Server` in VS Code's Command Palette
+instead: PowerShell can strip the quotes from the `code --add-mcp` line.
 
 **opencode.** Add the server, sign in, then install the skills in your
 project:
